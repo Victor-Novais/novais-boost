@@ -53,7 +53,7 @@ internal sealed partial class WindowsHardwareProbe
             Try("VRR", () => ReadWindowedVrr() is { } vrr ? new StrongBoxed<bool>(vrr) : null)?.Value,
             Try("Jogos", () => ReadGames(volumes)),
             KnownSoftware.MatchOverlays(processes),
-            Try("Otimizadores", () => KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes)),
+            Try("Otimizadores", () => ReadOptimizers(processes)),
             Try("Saúde dos discos (SMART)", ReadReliability),
             Try("Placas de rede (RSS/buffers)", ReadNics),
             Try("Afinidade de interrupções", ReadAffinity),
@@ -62,6 +62,9 @@ internal sealed partial class WindowsHardwareProbe
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
+
+    internal static IReadOnlyList<string> ReadOptimizers(IEnumerable<string>? processes = null) =>
+        KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes ?? ProcessNames());
 
     private static string[] ProcessNames()
     {
@@ -341,6 +344,24 @@ internal sealed partial class WindowsHardwareProbe
 /// </summary>
 internal static class Nvml
 {
+    public static bool IsAvailable()
+    {
+        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+            return false;
+        try
+        {
+            if (!NativeLibrary.TryGetExport(library, "nvmlInit_v2", out var init) ||
+                !NativeLibrary.TryGetExport(library, "nvmlShutdown", out var shutdown) ||
+                Marshal.GetDelegateForFunctionPointer<Init>(init)() != 0)
+                return false;
+            return Marshal.GetDelegateForFunctionPointer<Shutdown>(shutdown)() == 0;
+        }
+        finally
+        {
+            NativeLibrary.Free(library);
+        }
+    }
+
     private delegate int Init();
     private delegate int Shutdown();
     private delegate int GetCount(out uint count);

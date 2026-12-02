@@ -208,11 +208,12 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         .OfType<NetworkInfo>().ToArray();
 
     /// <summary>powercfg works without elevation, unlike the Win32_PowerPlan WMI class.</summary>
-    private static PowerPlanInfo? ReadPowerPlan()
+    private static PowerPlanInfo? ReadPowerPlan() => ParsePowerPlan(WindowsCommand.Run("powercfg.exe", "/getactivescheme"));
+
+    internal static PowerPlanInfo? ParsePowerPlan(string output)
     {
-        var output = WindowsCommand.Run("powercfg.exe", "/getactivescheme");
         var id = GuidPattern().Match(output);
-        var name = Regex.Match(output, @"\((.+)\)\s*$");
+        var name = Regex.Match(id.Success ? output[(id.Index + id.Length)..] : "", @"\((.+)\)\s*$");
         return id.Success ? new PowerPlanInfo(Guid.Parse(id.Value), name.Success ? name.Groups[1].Value.Trim() : id.Value) : null;
     }
 

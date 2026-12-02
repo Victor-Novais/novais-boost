@@ -1,0 +1,62 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+public sealed class SettingsViewTests
+{
+    [Theory]
+    [InlineData(null, "auto", Strings.Portuguese)]
+    [InlineData("auto", "auto", Strings.Portuguese)]
+    [InlineData(Strings.Portuguese, Strings.Portuguese, Strings.English)]
+    [InlineData(Strings.English, Strings.English, "auto")]
+    public void SettingsLanguageCyclesAndDisplaysItsCurrentValue(string? language, string label, string next)
+    {
+        var settings = new AppSettings(Language: language);
+        var option = SettingsView.Options(settings, () => new PcSettings())[^1];
+        Assert.Equal(label, option.Value);
+        Assert.Equal(next, option.Toggle(settings).Language);
+    }
+
+    [Theory]
+    [InlineData(PriorityLevel.AboveNormal, "settings.aboveNormal", PriorityLevel.High)]
+    [InlineData(PriorityLevel.High, "settings.high", PriorityLevel.AboveNormal)]
+    public void SettingsPriorityTogglesWithoutChangingOtherOptions(PriorityLevel current, string label, PriorityLevel next)
+    {
+        var settings = new AppSettings(new GuardianSettings(GamePriority: current, ObsCpuSets: true), Cleanup: new CleanupSettings(Browsers: true));
+        var option = SettingsView.Options(settings, () => new PcSettings())[0];
+        Assert.Equal(Strings.T(label), option.Value);
+        var updated = option.Toggle(settings);
+        Assert.Equal(next, updated.GuardianOrDefault.GamePriority);
+        Assert.True(updated.GuardianOrDefault.ObsCpuSets);
+        Assert.Equal(settings.Cleanup, updated.Cleanup);
+    }
+
+    [Fact]
+    public void PowerSupplyOptionReadsThePromptOnlyWhenSelected()
+    {
+        var settings = new AppSettings(Pc: new PcSettings(750, PsuRating.Gold));
+        var prompts = 0;
+        var option = SettingsView.Options(settings, () =>
+        {
+            prompts++;
+            return new PcSettings(850, PsuRating.Platinum);
+        })[^2];
+        Assert.Equal(0, prompts);
+        Assert.Contains("750 W", option.Value);
+        Assert.Equal(new PcSettings(850, PsuRating.Platinum), option.Toggle(settings).Pc);
+        Assert.Equal(1, prompts);
+    }
+
+    [Fact]
+    public void CommunityToggleKeepsEndpointAndRecordsConsent()
+    {
+        var original = new CommunitySettings(Endpoint: "https://example.org");
+        var settings = new AppSettings(Community: original);
+        var option = SettingsView.Options(settings, () => new PcSettings())[^4];
+        var changed = option.Toggle(settings).CommunityOrDefault;
+        Assert.True(changed.Prompted);
+        Assert.True(changed.Enabled);
+        Assert.Equal(original.Endpoint, changed.Endpoint);
+    }
+}

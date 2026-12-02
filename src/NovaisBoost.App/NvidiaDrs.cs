@@ -21,6 +21,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
     private const string OwnProfilePrefix = "NOVAIS boost - ";
 
     [DllImport("nvapi64.dll", EntryPoint = "nvapi_QueryInterface")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern IntPtr QueryInterface(uint id);
 
     private delegate int InitializeFn();
@@ -44,7 +45,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         {
             try
             {
-                return NativeLibrary.TryLoad("nvapi64.dll", out _) && Initialized.Value;
+                return Initialized.Value;
             }
             catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or InvalidOperationException)
             {

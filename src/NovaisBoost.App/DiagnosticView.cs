@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using NovaisBoost.Core;
 using Spectre.Console;
 
@@ -8,12 +7,6 @@ namespace NovaisBoost.App;
 
 internal static class DiagnosticView
 {
-    private static readonly JsonSerializerOptions ReportJson = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-    };
-
     public static DiagnosticReport Run(AppServices app)
     {
         var report = Run(() =>
@@ -56,8 +49,7 @@ internal static class DiagnosticView
         HardwareSnapshot pc = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start("Analisando o PC...", _ => pc = capture());
-        var report = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), user);
-        log.Info($"Diagnóstico concluído: nota {report.Score}, {report.Findings.Count} ponto(s) de atenção.");
+        var report = Evaluate(pc, log, user);
 
         DrawHardware(pc);
         DrawScore(report);
@@ -68,6 +60,13 @@ internal static class DiagnosticView
             AnsiConsole.MarkupLine($"[grey]Não foi possível ler: {Markup.Escape(string.Join("; ", pc.ProbeErrors))}[/]");
         if (reportDirectory is not null)
             Save(pc, report, reportDirectory, log);
+        return report;
+    }
+
+    internal static DiagnosticReport Evaluate(HardwareSnapshot pc, IActionLog log, PcSettings? user = null)
+    {
+        var report = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), user);
+        log.Info($"Diagnóstico concluído: nota {report.Score}, {report.Findings.Count} ponto(s) de atenção.");
         return report;
     }
 
@@ -198,7 +197,7 @@ internal static class DiagnosticView
         {
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, ReportJson));
+            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, ReportStore.Json));
             log.Info($"Relatório de diagnóstico salvo em {path}.");
             AnsiConsole.MarkupLine($"[grey]Relatório salvo em {Markup.Escape(path)}[/]");
         }

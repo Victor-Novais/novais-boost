@@ -5,6 +5,11 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
+internal sealed record SimulationScan(
+    List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> Pending,
+    List<(TweakDefinition Tweak, string Reason)> Skipped,
+    int AlreadyApplied);
+
 internal sealed class ConsoleUi
 {
     private static readonly string[] Brand =
@@ -183,6 +188,12 @@ internal sealed class ConsoleUi
         }
     }
 
+    public object PreviewReport(TweakLevel level)
+    {
+        var scan = CollectSimulation(TweakLevels.Select(_app.AllTweaks, level, _app.LocalEvidence, _app.CommunityEvidence));
+        return ReadOnlyCommand.SimulationReport(level, scan, AntiCheatWarnings(scan.Pending));
+    }
+
     /// <summary>Simulates the tweaks, lets the user review and deselect, then applies them as one batch.</summary>
     /// <returns>The batch results (empty when the user cancels or nothing is pending).</returns>
     public IReadOnlyList<BatchResult> ReviewAndApply(IEnumerable<TweakDefinition> candidates)
@@ -232,8 +243,11 @@ internal sealed class ConsoleUi
         }
     }
 
-    private (List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> Pending, List<(TweakDefinition Tweak, string Reason)> Skipped, int AlreadyApplied)
-        Simulate(IEnumerable<TweakDefinition> candidates)
+    private SimulationScan Simulate(IEnumerable<TweakDefinition> candidates) =>
+        AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
+            .Start("Simulando os ajustes...", _ => CollectSimulation(candidates));
+
+    private SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
     {
         var ordered = candidates.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture)
             .ThenBy(tweak => tweak.Name, StringComparer.CurrentCulture).ToArray();
@@ -242,36 +256,33 @@ internal sealed class ConsoleUi
         var alreadyApplied = 0;
         var avoided = _app.AvoidedTweaks;
 
-        AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247))).Start("Simulando os ajustes...", _ =>
+        foreach (var tweak in ordered)
         {
-            foreach (var tweak in ordered)
+            if (avoided.Contains(tweak.Id))
             {
-                if (avoided.Contains(tweak.Id))
-                {
-                    skipped.Add((tweak, "o perfil deste hardware desaconselha este ajuste"));
-                    continue;
-                }
-                if (Engine.CheckCompatibility(tweak) is { } reason)
-                {
-                    skipped.Add((tweak, reason));
-                    continue;
-                }
-                try
-                {
-                    var changes = Engine.Detect(tweak);
-                    if (changes.Count == 0)
-                        alreadyApplied++;
-                    else
-                        pending.Add((tweak, changes));
-                }
-                catch (Exception error) when (error is not OutOfMemoryException)
-                {
-                    Log.Warning($"Simulação de {tweak.Id} falhou: {error.Message}");
-                    skipped.Add((tweak, error.Message));
-                }
+                skipped.Add((tweak, "o perfil deste hardware desaconselha este ajuste"));
+                continue;
             }
-        });
-        return (pending, skipped, alreadyApplied);
+            if (Engine.CheckCompatibility(tweak) is { } reason)
+            {
+                skipped.Add((tweak, reason));
+                continue;
+            }
+            try
+            {
+                var changes = Engine.Detect(tweak);
+                if (changes.Count == 0)
+                    alreadyApplied++;
+                else
+                    pending.Add((tweak, changes));
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                Log.Warning($"Simulação de {tweak.Id} falhou: {error.Message}");
+                skipped.Add((tweak, error.Message));
+            }
+        }
+        return new SimulationScan(pending, skipped, alreadyApplied);
     }
 
     private IReadOnlyList<BatchResult> RunBatch(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
