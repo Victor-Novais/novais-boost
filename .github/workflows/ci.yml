@@ -22,3 +22,39 @@ jobs:
         with:
           name: test-results
           path: "**/TestResults/*.trx"
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Área de Trabalho/NOVAIS boost
+      - name: Instalar em modo somente diagnóstico (Windows PowerShell 5.1)
+        shell: cmd
+        working-directory: Área de Trabalho/NOVAIS boost
+        run: |
+          call INSTALAR.cmd -SoDiagnostico -SemAtalhos < nul
+          if errorlevel 1 exit /b 1
+          if not exist "artifacts\diagnostic-publish\NOVAIS boost.exe" exit /b 1
+      - name: Verificar os modos JSON do executável publicado
+        shell: pwsh
+        working-directory: Área de Trabalho/NOVAIS boost
+        run: |
+          $exe = '.\artifacts\diagnostic-publish\NOVAIS boost.exe'
+          foreach ($mode in '--doctor', '--diagnostico', '--simular', '--reparar') {
+            $raw = & $exe $mode --json
+            if ($LASTEXITCODE -ne 0) { throw "$mode retornou código $LASTEXITCODE." }
+            $result = ($raw -join "`n") | ConvertFrom-Json -ErrorAction Stop
+            if ($null -eq $result -or $result.error) { throw "JSON inesperado em $mode." }
+            if ($mode -eq '--doctor' -and -not ($result.checks | Where-Object { $_.id -eq 'presentmon' -and $_.status -eq 'green' })) {
+              throw 'PresentMon ausente ou com SHA256 incorreto.'
+            }
+            if ($mode -eq '--diagnostico' -and -not $result.pc.memory.modules -and 'memory-unreadable' -notin $result.report.findings.id) {
+              throw 'O diagnóstico não informou o estado da leitura da memória.'
+            }
+          }
+      - name: Log do instalador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-log
+          path: "Área de Trabalho/NOVAIS boost/artifacts/install.log"
