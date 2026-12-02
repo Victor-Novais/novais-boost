@@ -11,6 +11,22 @@
 5. `git tag vX.Y.Z`, crie o release `vX.Y.Z` no GitHub e envie `NOVAIS boost.exe`, `latest.json`, `SHA256.txt` e o `.zip` da pasta.
 6. Envie o exe à Microsoft (WDSI, seção 3).
 
+### Instalação a partir do ZIP (F24 e F25)
+
+- [ ] Em uma VM Windows 11 x64 limpa, com internet, pelo menos 3 GB livres e sem SDK do .NET, Git ou PowerShell 7,
+      extraia o ZIP dos fontes em uma pasta com acento e espaço, como `Área de Trabalho\NOVAIS boost`.
+- [ ] Cronometre do clique em `INSTALAR.cmd` até o aplicativo aberto. Meta de menos de 5 minutos. Verifique o SDK
+      local em `.dotnet\`, os arquivos em `%LOCALAPPDATA%\Programs\NOVAIS boost` e os atalhos no Menu Iniciar e na
+      Área de Trabalho. Repita com o app fechado. Meta de menos de 1 minuto na segunda execução.
+- [ ] Rode `INSTALAR.cmd -SoDiagnostico -SemAtalhos`. Confira código `0`, o EXE em `artifacts\diagnostic-publish`,
+      `artifacts\install.log`, os módulos de RAM ou o aviso em destaque `memory-unreadable` e a ausência de UAC.
+- [ ] No executável publicado, rode `--doctor` e as opções `--doctor --json`, `--diagnostico --json`, `--simular --json`
+      e `--reparar --json`. Confira um documento JSON no stdout de cada modo e o SHA256 verde do PresentMon no `--doctor`.
+- [ ] Na VM, rode `INSTALAR.cmd -Desinstalar`, recuse apagar os dados e verifique a remoção dos atalhos e da pasta instalada.
+      Confirme que `%ProgramData%\NOVAIS boost` continua disponível com os backups.
+- [ ] Em um notebook na tomada e na bateria, a simulação bloqueia o plano de desktop, MSI, os ajustes de energia da placa
+      de rede, a moderação de interrupções e o modo de desempenho máximo da GPU.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
@@ -32,7 +48,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Com o VALORANT ou o Fortnite abertos, o log diz "anti-cheat protegido" e o jogo mantém a prioridade Normal; com o CS2, vai a AboveNormal.
 - [ ] Navegador aberto durante o jogo: aparece como "Eficiência" no Gerenciador de Tarefas e volta ao normal ao fechar o jogo.
 - [ ] Intel 12ª+ / X3D de 2 CCDs: com `backgroundCpuSets`, o navegador roda só nos E-cores / no CCD sem V-Cache durante o jogo (Process Explorer > Afinidade de CPU Sets).
-- [ ] `powerPlanDuringGame: true`: o plano NOVAIS boost entra com o jogo e o anterior volta ao fechar.
+- [ ] Em desktop compatível com o plano e `powerPlanDuringGame: true`, o plano NOVAIS boost entra com o jogo e o anterior volta ao fechar.
 - [ ] `standbyPurge: true` com pouca RAM livre: o log mostra a limpeza no máximo a cada 5 min.
 - [ ] Exclusões do Defender: aplicar → aparecem em Segurança do Windows > Exclusões; reverter → somem. Com a Proteção contra
       Adulteração bloqueando, a mensagem explica como fazer manualmente.
