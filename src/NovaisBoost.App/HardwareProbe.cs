@@ -18,14 +18,15 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     public HardwareSnapshot Capture()
     {
         _errors.Clear();
+        var memory = ReadMemory();
         var gpus = Try("GPU", ReadGpus) ?? [];
         var volumes = Try("Volumes", ReadVolumes) ?? [];
         return new HardwareSnapshot(
             DateTimeOffset.Now,
-            Try("Windows", ReadOs) ?? new OsInfo("Windows", "?", null, TimeSpan.FromMilliseconds(Environment.TickCount64), false, false),
+            ReadOs(),
             Try("CPU", ReadCpu),
             gpus,
-            Try("RAM", ReadMemory),
+            memory,
             Try("Placa-mãe", ReadBoard),
             Try("Discos", ReadDisks) ?? [],
             volumes,
@@ -129,26 +130,6 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             return null;
         var match = Bar1Total().Match(WindowsCommand.Run("nvidia-smi.exe", "-q", "-d", "MEMORY"));
         return match.Success ? new StrongBox<bool>(long.Parse(match.Groups[1].Value) > 256) : null;
-    }
-
-    private static MemoryInfo ReadMemory()
-    {
-        var totalKb = Wmi.Query("SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem",
-            item => Convert.ToInt64(item["TotalVisibleMemorySize"])).Single();
-        // Perf class names are not localized, unlike performance counter paths.
-        var (availableMb, nonPaged) = Wmi.Query("SELECT AvailableMBytes, PoolNonpagedBytes FROM Win32_PerfFormattedData_PerfOS_Memory",
-            item => (Convert.ToInt64(item["AvailableMBytes"]), Convert.ToInt64(item["PoolNonpagedBytes"]))).Single();
-        var modules = Wmi.Query("SELECT DeviceLocator, BankLabel, Capacity, Speed, ConfiguredClockSpeed, SMBIOSMemoryType, Manufacturer, PartNumber FROM Win32_PhysicalMemory",
-            item => new MemoryModule(
-                ((string?)item["DeviceLocator"] ?? "?").Trim(),
-                Convert.ToInt64(item["Capacity"] ?? 0L),
-                Convert.ToInt32(item["Speed"] ?? 0),
-                Convert.ToInt32(item["ConfiguredClockSpeed"] ?? 0),
-                Convert.ToInt32(item["SMBIOSMemoryType"] ?? 0) switch { 24 => MemoryKind.Ddr3, 26 => MemoryKind.Ddr4, 34 => MemoryKind.Ddr5, _ => MemoryKind.Unknown },
-                ((string?)item["Manufacturer"])?.Trim(),
-                ((string?)item["PartNumber"])?.Trim(),
-                ((string?)item["BankLabel"])?.Trim()));
-        return new MemoryInfo(totalKb * 1024, availableMb * 1_048_576, modules, nonPaged);
     }
 
     private static BoardInfo ReadBoard()

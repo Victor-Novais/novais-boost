@@ -93,7 +93,9 @@ internal static class DiagnosticView
             var modules = memory.Modules.GroupBy(module => (module.CapacityBytes, module.Kind, module.RatedMts, module.ConfiguredMts))
                 .Select(group => $"{group.Count()}× {Core.Diagnostics.Gb(group.Key.CapacityBytes)} {group.Key.Kind.ToString().ToUpperInvariant()} " +
                     $"{group.Key.ConfiguredMts} MT/s" + (group.Key.RatedMts > group.Key.ConfiguredMts ? $" (nominal {group.Key.RatedMts})" : ""));
-            Row("RAM", $"{Core.Diagnostics.Gb(memory.TotalBytes)} · {memory.UsedPercent:0}% em uso · {string.Join(", ", modules)}");
+            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? $"{used:0}% em uso" : null,
+                memory.Modules.Count > 0 ? string.Join(", ", modules) : null, memory.ModuleSource };
+            Row("RAM", string.Join(" · ", parts.OfType<string>()));
         }
         Row("Placa-mãe", pc.Board is { } board
             ? $"{board.Manufacturer} {board.Product} · BIOS {board.BiosVersion}{(board.BiosDate is { } date ? $" ({date:dd/MM/yyyy})" : "")}" : null);

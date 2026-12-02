@@ -6,11 +6,11 @@ namespace NovaisBoost.App;
 
 internal static class Wmi
 {
-    public static T[] Query<T>(string query, Func<ManagementBaseObject, T> select, string scope = @"root\cimv2")
+    public static T[] Query<T>(string query, Func<ManagementBaseObject, T> select, string scope = @"root\cimv2", TimeSpan? timeout = null)
     {
         using var searcher = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(query), new System.Management.EnumerationOptions
         {
-            Timeout = TimeSpan.FromSeconds(5), ReturnImmediately = true, Rewindable = false
+            Timeout = timeout ?? TimeSpan.FromSeconds(5), ReturnImmediately = true, Rewindable = false
         });
         using var results = searcher.Get();
         var values = new List<T>();
