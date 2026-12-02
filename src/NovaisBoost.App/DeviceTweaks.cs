@@ -12,6 +12,7 @@ internal sealed class DeviceTweaks(IActionLog log)
 {
     private const string NetClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
     private static readonly TweakCompatibility None = new([], []);
+    private static readonly Lazy<IReadOnlyList<TweakDefinition>> MsiTemplates = new(TweakCatalog.LoadDynamicTemplates);
 
     /// <summary>Network adapter keywords that save power at the cost of latency, and the value that turns them off.</summary>
     private static readonly (string Keyword, string Off)[] NicPowerKeywords =
@@ -37,7 +38,7 @@ internal sealed class DeviceTweaks(IActionLog log)
             }
         }
 
-        Add("msi-mode", MsiMode);
+        tweaks.AddRange(Try(MsiMode) ?? []);
         Add("nic-power", () => NicKeywords("nic-power", "Placa de rede sem economia de energia",
             "Desliga Energy Efficient Ethernet, Green Ethernet e economias de energia da placa de rede, que adicionam atraso ao acordar o link.",
             TweakLevel.Competitive, NicPowerKeywords, includePnpCapabilities: true));
@@ -53,28 +54,34 @@ internal sealed class DeviceTweaks(IActionLog log)
         return tweaks;
     }
 
-    private TweakDefinition? MsiMode()
+    private static IReadOnlyList<TweakDefinition> MsiMode()
     {
-        var devices = Wmi.Query("SELECT PNPDeviceID, Name, PNPClass FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'PCI\\\\%'",
-            item => (Id: item["PNPDeviceID"] as string, Name: (item["Name"] as string ?? "?").Trim(), Class: item["PNPClass"] as string));
-        var actions = new List<TweakAction>();
-        var names = new List<string>();
-        foreach (var (id, name, deviceClass) in devices)
+        var devices = Wmi.Query("SELECT PNPDeviceID, Name, PNPClass, CompatibleID FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'PCI\\\\%'",
+            item => (Id: item["PNPDeviceID"] as string, Name: (item["Name"] as string ?? "?").Trim(), Class: item["PNPClass"] as string,
+                CompatibleIds: item["CompatibleID"] as string[] ?? []));
+        var templates = MsiTemplates.Value.ToDictionary(tweak => tweak.Id);
+        var pathTemplate = ((RegistryAction)templates["msi-mode"].Actions.Single()).Path;
+        var eligible = new List<(string TweakId, string Path, string Name)>();
+        foreach (var (id, name, deviceClass, compatibleIds) in devices.DistinctBy(device => device.Id, StringComparer.OrdinalIgnoreCase))
         {
-            if (id is null || deviceClass is not ("Display" or "SCSIAdapter" or "HDC" or "Net" or "USB"))
+            if (id is null || MsiModeRules.TweakFor(true, null, deviceClass, compatibleIds) is null)
                 continue;
-            var path = $@"SYSTEM\CurrentControlSet\Enum\{id}\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties";
+            var path = pathTemplate.Replace("{deviceId}", id, StringComparison.Ordinal);
             using var key = Registry.LocalMachine.OpenSubKey(path);
-            // Only devices whose driver declares MSI support (the key exists) and that are not already in MSI mode.
-            if (key is null || key.GetValue("MSISupported") is 1)
-                continue;
-            actions.Add(Dword(RegistryHiveName.LocalMachine, path, "MSISupported", 1));
-            names.Add(name);
+            var current = key?.GetValue("MSISupported", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            if (MsiModeRules.TweakFor(key is not null, current, deviceClass, compatibleIds) is { } tweakId)
+                eligible.Add((tweakId, path, name));
         }
-        return actions.Count == 0 ? null : new TweakDefinition("msi-mode", "Interrupções em modo MSI",
-            $"Coloca em modo MSI (Message Signaled Interrupts) os dispositivos que suportam e ainda não usam: {string.Join(", ", names)}. " +
-            "Interrupções MSI têm menos latência e não compartilham linha com outros dispositivos.",
-            "Latência", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. Se algum dispositivo falhar após reiniciar, use Reverter tudo.", true, None, actions.ToArray());
+        return eligible.GroupBy(device => device.TweakId).Select(group =>
+        {
+            var template = templates[group.Key];
+            var action = (RegistryAction)template.Actions.Single();
+            return template with
+            {
+                Description = $"{template.Description} {Strings.T("device.targets", string.Join(", ", group.Select(device => device.Name)))}",
+                Actions = group.Select(device => (TweakAction)(action with { Path = device.Path })).ToArray()
+            };
+        }).ToArray();
     }
 
     private TweakDefinition? NicKeywords(string id, string name, string description, TweakLevel level,

@@ -1,5 +1,23 @@
 namespace NovaisBoost.Core;
 
+public static class MsiModeRules
+{
+    /// <summary>Only an existing MSI key with no driver-defined value is eligible.</summary>
+    public static string? TweakFor(bool keyExists, object? msiSupported, string? deviceClass, IEnumerable<string> compatibleIds)
+    {
+        if (!keyExists || msiSupported is not null)
+            return null;
+        return deviceClass?.ToUpperInvariant() switch
+        {
+            "DISPLAY" or "NET" => "msi-mode",
+            "SCSIADAPTER" when compatibleIds.Any(id => id.Equals(@"PCI\CC_010802", StringComparison.OrdinalIgnoreCase) ||
+                id.EndsWith("&CC_010802", StringComparison.OrdinalIgnoreCase)) => "msi-mode",
+            "USB" or "HDC" => "msi-mode-other",
+            _ => null
+        };
+    }
+}
+
 /// <summary>F19 diagnosis: disk reliability, network adapter tuning, interrupt affinity, USB layout, game storage.</summary>
 public static class DeviceRules
 {

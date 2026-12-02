@@ -1,0 +1,16 @@
+{
+  "id": "msi-mode",
+  "name": "Interrupções em modo MSI (GPU, NVMe e rede)",
+  "description": "Ativa MSI em GPUs, controladores NVMe e adaptadores de rede PCI elegíveis com chave MSI e sem valor MSISupported.",
+  "category": "Latência",
+  "level": "competitive",
+  "evidence": "documented",
+  "risk": "Baixo. Se algum dispositivo falhar após reiniciar, use Reverter tudo.",
+  "requiresReboot": true,
+  "compat": { "hardware": ["desktop"], "antiCheat": [] },
+  "actions": [{
+    "type": "registry", "hive": "localMachine",
+    "path": "SYSTEM\\CurrentControlSet\\Enum\\{deviceId}\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties",
+    "valueName": "MSISupported", "operation": "set", "expected": { "kind": "dword", "value": 1 }, "onlyIfValueMissing": true
+  }]
+}

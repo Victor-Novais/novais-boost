@@ -27,6 +27,8 @@ public static class TweakCatalog
     /// <summary>The optimization catalog (data/tweaks). Repairs are loaded separately and never take part in the levels.</summary>
     public static IReadOnlyList<TweakDefinition> LoadEmbedded() => Load(ResourcePrefix);
 
+    public static IReadOnlyList<TweakDefinition> LoadDynamicTemplates() => Load("DynamicTweaks.");
+
     /// <summary>Repairs of changes left by other optimizers (data/repairs), same schema with category "Reparo".</summary>
     public static IReadOnlyList<TweakDefinition> LoadRepairs()
     {

@@ -1,0 +1,16 @@
+{
+  "id": "msi-mode-other",
+  "name": "Interrupções em modo MSI (USB e HDC)",
+  "description": "Ativa MSI em controladores PCI USB e HDC elegíveis com chave MSI e sem valor MSISupported.",
+  "category": "Latência",
+  "level": "extreme",
+  "evidence": "experimental",
+  "risk": "O controlador pode falhar após reiniciar. Use Reverter tudo para restaurar o estado anterior.",
+  "requiresReboot": true,
+  "compat": { "hardware": ["desktop"], "antiCheat": [] },
+  "actions": [{
+    "type": "registry", "hive": "localMachine",
+    "path": "SYSTEM\\CurrentControlSet\\Enum\\{deviceId}\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties",
+    "valueName": "MSISupported", "operation": "set", "expected": { "kind": "dword", "value": 1 }, "onlyIfValueMissing": true
+  }]
+}
