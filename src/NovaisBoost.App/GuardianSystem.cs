@@ -18,6 +18,18 @@ internal sealed class GuardianEnvironment
 
     public CpuTopology? Topology { get; }
     public bool DualCcdX3d { get; }
+    private readonly Lazy<bool> _canUseDesktopPlan = new(() =>
+    {
+        try
+        {
+            return !WindowsHardwareProbe.IsPortableOrUnknown(WindowsHardwareProbe.ReadChassis());
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return false;
+        }
+    });
+    public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     public (long FreeBytes, long StandbyBytes, double UsedPercent)? ReadMemory()
     {

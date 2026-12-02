@@ -150,7 +150,8 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (gameStarted)
         {
-            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, _environment.DualCcdX3d, PowerPlans.NovaisPlanInstalled()))
+            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, _environment.DualCcdX3d, PowerPlans.NovaisPlanInstalled()) ||
+                !_environment.CanUseDesktopPlan)
                 return;
             _previousPlan = PowerPlans.Active();
             if (_previousPlan != PowerPlans.Novais && PowerPlans.Activate(PowerPlans.Novais))

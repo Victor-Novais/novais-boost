@@ -120,12 +120,15 @@ internal sealed class DeviceTweaks(IActionLog log)
                     adapters.Add(adapter.GetValue("DriverDesc") as string ?? sub);
             }
         }
-        return actions.Count == 0 ? null : new TweakDefinition(id, name, $"{description} Adaptadores: {string.Join(", ", adapters)}.",
-            "Rede", level, TweakEvidence.Documented, "Baixo. O adaptador é reiniciado no próximo boot.", true,
-            level == TweakLevel.Competitive ? new TweakCompatibility(["desktop"], []) : None, actions.ToArray());
+        return actions.Count == 0 ? null : BuildNicTweak(id, name, description, level, actions.ToArray(), adapters);
     }
 
-    private static TweakDefinition? GpuPreference(IReadOnlyList<InstalledGame> games, HardwareSnapshot pc)
+    internal static TweakDefinition BuildNicTweak(string id, string name, string description, TweakLevel level, TweakAction[] actions, IReadOnlyList<string> adapters) =>
+        new(id, name, $"{description} Adaptadores: {string.Join(", ", adapters)}.",
+            "Rede", level, TweakEvidence.Documented, "Baixo. O adaptador é reiniciado no próximo boot.", true,
+            new TweakCompatibility(["desktop"], []), actions);
+
+    internal static TweakDefinition? GpuPreference(IReadOnlyList<InstalledGame> games, HardwareSnapshot pc)
     {
         if (games.Count == 0 || !pc.Gpus.Any(gpu => !gpu.IsIntegrated))
             return null;
@@ -136,7 +139,7 @@ internal sealed class DeviceTweaks(IActionLog log)
         return new TweakDefinition("games-gpu-preference", "Jogos e OBS sempre na GPU dedicada",
             $"Fixa {string.Join(", ", games.Select(game => game.Game.Name).Distinct())} na GPU de alto desempenho " +
             "(Configurações > Sistema > Tela > Gráficos). Evita o jogo rodar na GPU integrada.",
-            "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["gpu-discrete"], []), actions);
+            "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["desktop", "gpu-discrete"], []), actions);
     }
 
     private static TweakDefinition? Qos(IReadOnlyList<InstalledGame> games)

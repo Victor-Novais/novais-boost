@@ -5,10 +5,10 @@
   "category": "Latência",
   "level": "competitive",
   "evidence": "experimental",
-  "risk": "Baixo. Consumo um pouco maior em notebooks.",
+  "risk": "Baixo. Pode aumentar o consumo de energia.",
   "requiresReboot": true,
   "compat": {
-    "hardware": [],
+    "hardware": ["desktop"],
     "antiCheat": []
   },
   "actions": [

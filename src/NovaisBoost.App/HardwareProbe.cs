@@ -54,18 +54,28 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         }
     }
 
-    private static OsInfo ReadOs()
+    private OsInfo ReadOs()
     {
-        var (caption, build) = Wmi.Query("SELECT Caption, BuildNumber FROM Win32_OperatingSystem",
-            item => ((string)item["Caption"], (string)item["BuildNumber"])).Single();
-        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-        var chassis = Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure", item => item["ChassisTypes"] as ushort[] ?? []);
-        var laptopTypes = new ushort[] { 8, 9, 10, 11, 14, 30, 31, 32 };
-        var laptop = chassis.SelectMany(types => types).Any(laptopTypes.Contains);
-        var onBattery = Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)).Any(status => status == 1);
-        return new OsInfo(caption.Trim(), build, key?.GetValue("DisplayVersion") as string,
+        var os = Try("Windows", () => Wmi.Query("SELECT Caption FROM Win32_OperatingSystem", item => (string)item["Caption"]).Single());
+        var release = Try("Versão do Windows", () =>
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+            return key?.GetValue("DisplayVersion") as string;
+        });
+        var chassis = Try("Gabinete", ReadChassis);
+        var batteries = Try("Bateria", () => Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)));
+        // Without a known chassis, block desktop-only tweaks. A desktop UPS alone does not make it a laptop.
+        var laptop = IsPortableOrUnknown(chassis ?? []);
+        var onBattery = batteries?.Contains(1) == true;
+        return new OsInfo(os?.Trim() ?? "Windows", Environment.OSVersion.Version.Build.ToString(System.Globalization.CultureInfo.InvariantCulture), release,
             TimeSpan.FromMilliseconds(Environment.TickCount64), laptop, onBattery);
     }
+
+    internal static ushort[] ReadChassis() => Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure",
+        item => item["ChassisTypes"] as ushort[] ?? []).SelectMany(types => types).ToArray();
+
+    internal static bool IsPortableOrUnknown(ushort[] types) => types.All(type => type is 0 or 1 or 2) ||
+        types.Any(type => type is 8 or 9 or 10 or 11 or 14 or 30 or 31 or 32);
 
     private static CpuInfo ReadCpu()
     {
