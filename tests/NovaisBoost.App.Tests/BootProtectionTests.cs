@@ -86,6 +86,7 @@ public sealed class BootProtectionTests
         public List<string> Removed { get; } = [];
         public List<string> Mounted { get; } = [];
         public List<string> Notifications { get; } = [];
+        public bool IsRegistered(ScheduleDefinition schedule) => Registered.Contains(schedule.Id) && !Removed.Contains(schedule.Id);
         public void Register(ScheduleDefinition schedule) => Registered.Add(schedule.Id);
         public void Remove(ScheduleDefinition schedule)
         {

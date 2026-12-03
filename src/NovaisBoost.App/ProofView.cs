@@ -148,7 +148,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
             }
             try
             {
-                var run = Spin($"Capturando {state.Seconds} s...", () => Benchmark.Capture(presentMon, state.Executable, state.Game,
+                var run = Spin($"Capturando {state.Seconds} s...", () => app.ViewTools.Capture(presentMon, state.Executable, state.Game,
                     $"prova-{side}-{round}", state.Seconds, app, BenchmarkSession.WarmupSeconds));
                 runs.Add(run);
                 Save(state);

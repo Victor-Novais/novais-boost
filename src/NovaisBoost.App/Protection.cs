@@ -12,6 +12,7 @@ namespace NovaisBoost.App;
 
 internal interface IBootProtectionSystem
 {
+    bool IsRegistered(ScheduleDefinition schedule);
     void Register(ScheduleDefinition schedule);
     void Remove(ScheduleDefinition schedule);
     IDisposable MountUser(string owner, IActionLog log);
@@ -25,6 +26,7 @@ internal sealed class WindowsBootProtectionSystem : IBootProtectionSystem
 
     private WindowsBootProtectionSystem() { }
 
+    public bool IsRegistered(ScheduleDefinition schedule) => TaskSchedulerService.IsRegistered(schedule);
     public void Register(ScheduleDefinition schedule) => TaskSchedulerService.Register(schedule);
     public void Remove(ScheduleDefinition schedule) => TaskSchedulerService.Remove(schedule);
     public IDisposable MountUser(string owner, IActionLog log) => UserHive.Mount(owner, log);
