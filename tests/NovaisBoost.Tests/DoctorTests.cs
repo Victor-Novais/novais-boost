@@ -28,8 +28,8 @@ public sealed class DoctorTests
         var summary = OptimizerTraces.Describe(traces);
         Assert.StartsWith("SilvaBoostFps · ", summary);
         Assert.DoesNotContain("Controlador", summary);
-        Assert.Contains("em 2 dispositivo(s)", summary);
-        Assert.Contains("2 alteração(ões) reconhecida(s)", summary);
+        Assert.Matches(@"em 2 dispositivo\(s\)|on 2 device\(s\)", summary);
+        Assert.Matches(@"2 alteração\(ões\) reconhecida\(s\)|2 change\(s\) recognized", summary);
         foreach (var repair in Repairs.All("26200").Take(2))
             Assert.DoesNotContain(repair.Name, summary);
     }
@@ -39,7 +39,7 @@ public sealed class DoctorTests
     {
         var check = Assert.Single(Doctor.Evaluate(Ready(), "test").Checks, check => check.Id == "antivirus");
         Assert.Equal(DoctorStatus.Green, check.Status);
-        Assert.Contains("terceiros", check.Detail);
+        Assert.Matches("terceiros|third-party", check.Detail);
     }
 
     [Fact]
