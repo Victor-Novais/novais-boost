@@ -20,6 +20,10 @@ public sealed class SnapshotManager(
 {
     private const int Version = 1;
     private readonly string _backupDirectory = Path.Combine(dataDirectory, "backups");
+    private readonly Action<Stream, Action<Stream>> _write = (stream, serialize) => serialize(stream);
+
+    internal SnapshotManager(string dataDirectory, string owner, IRestorePointProvider restorePoints, IActionLog log,
+        Action<Stream, Action<Stream>> write) : this(dataDirectory, owner, restorePoints, log) => _write = write;
 
     public SnapshotInfo? GetActive()
     {
@@ -107,7 +111,7 @@ public sealed class SnapshotManager(
         log.Info($"Estado anterior à reversão gravado em {path}.");
     }
 
-    private static void WriteAtomic<T>(string path, T value)
+    private void WriteAtomic<T>(string path, T value)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -115,7 +119,7 @@ public sealed class SnapshotManager(
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(stream, value, TweakCatalog.JsonOptions);
+                _write(stream, output => JsonSerializer.Serialize(output, value, TweakCatalog.JsonOptions));
                 stream.Flush(flushToDisk: true);
             }
             File.Move(temporary, path, overwrite: true);

@@ -133,6 +133,24 @@ public sealed class ConsoleReviewTests
         Assert.Null(app.Snapshots.GetActive());
     }
 
+    [Fact]
+    public void DiskFullDuringBackupLeavesNoPartialSnapshotAndDoesNotApply()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([MenuFixture.Tweak("safe", "Ajuste disponível")], snapshotWriter: (stream, _) =>
+        {
+            stream.WriteByte(0x7b);
+            throw new IOException("disco cheio", unchecked((int)0x80070070));
+        });
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n0\n");
+
+        Assert.Contains("disco cheio", output);
+        Assert.Equal(["restore-point"], fixture.Events);
+        Assert.Null(app.Snapshots.GetActive());
+        Assert.Empty(System.IO.Directory.GetFiles(Path.Combine(fixture.Directory, "backups"), "*", SearchOption.AllDirectories));
+    }
+
     internal static string Draw(Action<ConsoleUi> action, AppServices app, string input, int width = 140)
     {
         var display = new TestConsole().Width(width);
@@ -162,9 +180,11 @@ internal sealed class MenuFixture : IDisposable, IRegistry, IServiceController, 
         new OsInfo("Windows de teste", "26200", "25H2", TimeSpan.FromHours(1), FormFactor.Desktop, false),
         null, [], null, null, [], [], [], [], null, new SystemFlags(true, true, false, false), [], []);
 
-    public AppServices Create(IReadOnlyList<TweakDefinition> catalog, IReadOnlyList<InstalledGame>? games = null)
+    public AppServices Create(IReadOnlyList<TweakDefinition> catalog, IReadOnlyList<InstalledGame>? games = null,
+        Action<Stream, Action<Stream>>? snapshotWriter = null)
     {
-        var snapshots = new SnapshotManager(Directory, Owner, this, this);
+        var snapshots = snapshotWriter is null ? new SnapshotManager(Directory, Owner, this, this) :
+            new SnapshotManager(Directory, Owner, this, this, snapshotWriter);
         var engine = new TweakEngine(this, this, this, snapshots, this, compatibility: compatibility => Compatibility.Check(compatibility, Hardware));
         return new AppServices(Directory, this, Owner, snapshots, _ => new AppRuntime(this, engine, catalog, () => games ?? [], () => []));
     }
