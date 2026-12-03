@@ -24,7 +24,7 @@ internal static class DoctorProbe
         ];
     }
 
-    internal static DoctorInput Capture(bool isAdmin)
+    internal static DoctorInput Capture(bool isAdmin, AppServices app)
     {
         var timeout = TimeSpan.FromMilliseconds(500);
         var reads = CollectWmi((name, query, select, scope, allowEmpty) =>
@@ -52,12 +52,13 @@ internal static class DoctorProbe
         var memoryTimer = Stopwatch.StartNew();
         var lists = Try<MemoryStats?>(() => NativeMemory.ReadLists(), null);
         memoryTimer.Stop();
+        var traces = WindowsHardwareProbe.CollectOptimizerTraces(app.Log, () => RepairView.Scan(app, TimeSpan.FromMilliseconds(900)));
         return new DoctorInput(windows, RuntimeInformation.OSArchitecture.ToString(), isAdmin, queries,
             vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Nvidia), vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Amd),
             Try<bool?>(() => NvidiaDrs.IsAvailable, null), Try<bool?>(() => Nvml.IsAvailable(), null), Try<bool?>(() => AmdAdlx.DriverHasAdlx, null),
             hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus.OfType<string>()) : null, domain,
             Try<bool?>(() => IsDeviceRegisteredWithManagement(out var managed, 0, IntPtr.Zero) == 0 ? managed : null, null),
-            Try(() => WindowsHardwareProbe.ReadOptimizers(), (IReadOnlyList<string>?)null), lists, memoryTimer.ElapsedMilliseconds);
+            WindowsHardwareProbe.OptimizerNames(traces), lists, memoryTimer.ElapsedMilliseconds, traces);
     }
 
     internal static (DoctorWmi Check, T[] Results) Measure<T>(string name, Func<T[]> read, bool allowEmpty)

@@ -50,7 +50,8 @@ public sealed record DeepInfo(
     IReadOnlyList<NicTuning>? Nics = null,
     IReadOnlyList<InterruptAffinity>? Affinity = null,
     IReadOnlyList<UsbDevice>? Usb = null,
-    string? BypassIo = null);
+    string? BypassIo = null,
+    IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
 
 /// <summary>MSFT_StorageReliabilityCounter of one physical disk (F19). Null fields: not reported by the drive.</summary>
 /// <param name="Wear">Percentage of the rated endurance already used (NVMe "Percentage Used").</param>

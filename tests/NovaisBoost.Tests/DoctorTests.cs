@@ -4,6 +4,21 @@ namespace NovaisBoost.Tests;
 
 public sealed class DoctorTests
 {
+    [Fact]
+    public void DoctorAndDiagnosticsAgreeOnOptimizerTraces()
+    {
+        var traces = OptimizerTraces.Collect(DataCatalog.Optimizers(), ["Razer Cortex 11"], ["ProcessGovernor"],
+            [new(Guid.NewGuid(), "SilvaBoostFps - Ultimate Performance"), new(PowerPlanInfo.Balanced, "SilvaBoostFps")],
+            [new("USB", 4, 1), new("Default", 0, null)], [Repairs.All("26200")[0]]);
+        Assert.Equal(5, traces.Select(trace => trace.Kind).Distinct().Count());
+        Assert.Single(traces, trace => trace.Kind == OptimizerTraceKind.PowerPlan);
+        var pc = DiagnosticsTests.HealthyPc() with { Deep = new DeepInfo(OptimizerTraces: traces) };
+        var finding = Assert.Single(Diagnostics.Evaluate(pc, DiagnosticsTests.Today).Findings, finding => finding.Id == "other-optimizers");
+        var doctor = Doctor.Evaluate(Ready() with { OptimizerTraces = traces }, "test");
+        Assert.Contains("SilvaBoostFps", finding.Title);
+        Assert.Contains(Assert.Single(doctor.Checks, check => check.Id == "optimizers").Detail, finding.Title);
+    }
+
     private static DoctorInput Ready() => new(new DoctorWindows("Windows 11 Pro", "25H2", "Professional", 26200, 1),
         "X64", true, [new("Win32_PhysicalMemory", 8, true)], true, false, true, true, false, PresentMonTool.Sha256, true,
         [new("C:", Doctor.MinimumFreeBytes)], [], false, false, [], new MemoryStats(4096, 8192));

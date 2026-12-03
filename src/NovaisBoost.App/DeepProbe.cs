@@ -46,6 +46,8 @@ internal sealed partial class WindowsHardwareProbe
     private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
+        var affinity = Try("Afinidade de interrupções", ReadAffinity);
+        var traces = CollectOptimizerTraces(log, scanRepairs, processes, affinity ?? []);
         return new DeepInfo(
             Try("Eventos", ReadEvents),
             Try("Microcódigo", () => ReadMicrocode() is { } revision ? new StrongBoxed<uint>(revision) : null)?.Value,
@@ -54,18 +56,39 @@ internal sealed partial class WindowsHardwareProbe
             Try("VRR", () => ReadWindowedVrr() is { } vrr ? new StrongBoxed<bool>(vrr) : null)?.Value,
             Try("Jogos", () => ReadGames(volumes)),
             KnownSoftware.MatchOverlays(processes),
-            Try("Otimizadores", () => ReadOptimizers(processes)),
+            OptimizerNames(traces),
             Try("Saúde dos discos (SMART)", ReadReliability),
             Try("Placas de rede (RSS/buffers)", ReadNics),
-            Try("Afinidade de interrupções", ReadAffinity),
+            affinity,
             Try("Controladores USB", ReadUsb),
-            Try("BypassIO", ReadBypassIo));
+            Try("BypassIO", ReadBypassIo), traces);
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
 
-    internal static IReadOnlyList<string> ReadOptimizers(IEnumerable<string>? processes = null) =>
-        KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes ?? ProcessNames());
+    internal static IReadOnlyList<string> OptimizerNames(IEnumerable<OptimizerTrace> traces) =>
+        traces.Select(trace => trace.Optimizer).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    internal static IReadOnlyList<OptimizerTrace> CollectOptimizerTraces(IActionLog log, Func<RepairScan>? repairs,
+        IEnumerable<string>? processes = null, IReadOnlyList<InterruptAffinity>? affinity = null)
+    {
+        T[] Read<T>(string source, Func<IEnumerable<T>> read)
+        {
+            try { return read().ToArray(); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                log.Warning($"{source}: {error.Message}");
+                return [];
+            }
+        }
+
+        return OptimizerTraces.Collect(DataCatalog.Optimizers(), Read("Uninstall", InstalledPrograms),
+            processes ?? Read("GetProcesses", ProcessNames), Read("powercfg /list", () =>
+                WindowsCommand.Run(TimeSpan.FromMilliseconds(700), "powercfg.exe", "/list").Split('\n')
+                    .Select(line => ParsePowerPlan(line.TrimEnd().TrimEnd('*'))).OfType<PowerPlanInfo>()),
+            affinity ?? Read("Affinity Policy", () => Wmi.Within(ReadAffinity, TimeSpan.FromMilliseconds(500))),
+            Read("Reparos", () => repairs?.Invoke().Found.Select(item => item.Repair) ?? []));
+    }
 
     private static string[] ProcessNames()
     {

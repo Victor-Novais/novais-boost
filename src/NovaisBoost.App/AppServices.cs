@@ -18,7 +18,8 @@ internal sealed class AppServices
         Log = log;
         Snapshots = snapshots;
         Probe = new WindowsHardwareProbe(log, () => Games, () =>
-            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor);
+            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor,
+            () => RepairView.Scan(this, TimeSpan.FromMilliseconds(900)));
         Appx = new WindowsAppxPackages(log);
         var nvidia = new NvidiaDrs();
         Engine = new TweakEngine(new WindowsRegistry(userSid), new WindowsServiceController(), new WindowsPowerConfig(), snapshots, log,

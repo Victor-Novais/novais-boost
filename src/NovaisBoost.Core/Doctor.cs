@@ -8,7 +8,7 @@ public sealed record DoctorDisk(string Drive, long? FreeBytes);
 public sealed record DoctorInput(DoctorWindows Windows, string Architecture, bool IsAdmin, IReadOnlyList<DoctorWmi> Wmi,
     bool? HasNvidia, bool? HasAmd, bool? Nvapi, bool? Nvml, bool? Adlx, string? PresentMonSha256, bool PresentMonExists,
     IReadOnlyList<DoctorDisk> Disks, IReadOnlyList<string>? Antivirus, bool? Domain, bool? Mdm, IReadOnlyList<string>? Optimizers,
-    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null);
+    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null, IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
 public sealed record DoctorCheck(string Id, DoctorStatus Status, string Detail);
 public sealed record DoctorReport(string AppVersion, DoctorInput System, IReadOnlyList<DoctorCheck> Checks);
 
@@ -53,7 +53,10 @@ public static class Doctor
         AddList("antivirus", input.Antivirus);
         AddFlag("domain", input.Domain);
         AddFlag("mdm", input.Mdm);
-        AddList("optimizers", input.Optimizers);
+        if (input.OptimizerTraces is { Count: > 0 } traces)
+            Add("optimizers", DoctorStatus.Yellow, OptimizerTraces.Describe(traces));
+        else
+            AddList("optimizers", input.Optimizers);
         return new DoctorReport(version, input, checks);
 
         void AddLibrary(string id, bool? ready, bool? expected)

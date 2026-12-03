@@ -44,10 +44,13 @@ internal static class Program
         {
             using var identity = WindowsIdentity.GetCurrent();
             var isAdmin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+            var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
+            var previewDirectory = Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
 
             if (readOnly.Mode == ReadOnlyMode.Doctor)
             {
-                var report = Doctor.Evaluate(DoctorProbe.Capture(isAdmin), Version);
+                var doctor = AppServices.Create(previewDirectory, new NullLog(), owner);
+                var report = Doctor.Evaluate(DoctorProbe.Capture(isAdmin, doctor), Version);
                 if (readOnly.Json)
                     ReadOnlyCommand.WriteJson(Console.Out, report);
                 else
@@ -59,7 +62,7 @@ internal static class Program
                 var directory = isAdmin && !readOnly.Json ? AppStorage.Open() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
                 var settings = AppSettings.Load(directory ?? AppStorage.DefaultDirectory, log).PcOrDefault;
-                var probe = new WindowsHardwareProbe(log, formFactorPreference: () => settings.FormFactor);
+                var probe = AppServices.Create(directory ?? previewDirectory, log, owner, hardwareSettingsDirectory: AppStorage.DefaultDirectory).Probe;
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
@@ -70,11 +73,10 @@ internal static class Program
                 return 0;
             }
 
-            var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
             if (readOnly.Mode is ReadOnlyMode.Simulate or ReadOnlyMode.Repair)
             {
                 log = new NullLog();
-                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner,
+                var preview = AppServices.Create(previewDirectory, log, owner,
                     hardwareSettingsDirectory: AppStorage.DefaultDirectory);
                 if (readOnly.Mode == ReadOnlyMode.Simulate)
                 {

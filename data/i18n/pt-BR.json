@@ -1,4 +1,7 @@
 {
+  "optimizer.traces": "Vestígios de outros otimizadores: {0}",
+  "optimizer.review": "Veja as origens listadas e revise as alterações no Modo Reparar.",
+  "optimizer.readTimeout": "Tempo limite para leitura do reparo.",
   "menu.diagnostic": "Diagnóstico completo",
   "menu.universal": "Otimização Universal",
   "menu.hardware": "Perfil do meu Hardware",

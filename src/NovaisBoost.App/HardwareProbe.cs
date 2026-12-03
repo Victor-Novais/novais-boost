@@ -11,7 +11,7 @@ namespace NovaisBoost.App;
 /// <summary>Read-only hardware and settings probe. Each area fails independently.</summary>
 /// <param name="games">Already detected games, to avoid scanning the launcher folders twice (null = scan here).</param>
 internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null,
-    Func<FormFactorPreference>? formFactorPreference = null) : IHardwareProbe
+    Func<FormFactorPreference>? formFactorPreference = null, Func<RepairScan>? scanRepairs = null) : IHardwareProbe
 {
     private readonly List<string> _errors = [];
     private readonly Func<IReadOnlyList<InstalledGame>>? _games = games;
@@ -22,6 +22,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         var memory = ReadMemory();
         var gpus = Try("GPU", ReadGpus) ?? [];
         var volumes = Try("Volumes", ReadVolumes) ?? [];
+        var deep = ReadDeep(volumes);
         return new HardwareSnapshot(
             DateTimeOffset.Now,
             ReadOs(),
@@ -37,7 +38,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             ReadFlags(),
             Try("Processos", ReadTopProcesses) ?? [],
             _errors.ToArray(),
-            ReadDeep(volumes),
+            deep,
             AreaSources);
     }
 

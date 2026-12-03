@@ -1,5 +1,11 @@
 [
   {
+    "name": "SilvaBoostFps",
+    "displayNames": [ "^SilvaBoostFps\\b" ],
+    "processes": [ "SilvaBoostFps" ],
+    "powerPlanNames": [ "^SilvaBoostFps\\b" ]
+  },
+  {
     "name": "Razer Cortex",
     "displayNames": [ "^Razer Cortex" ],
     "processes": [ "RazerCortex", "CortexLauncherService" ]

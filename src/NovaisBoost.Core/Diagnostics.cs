@@ -391,7 +391,11 @@ public static class Diagnostics
                 $"{string.Join(", ", overlays)}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos.",
                 "Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa.",
                 "Processos em execução"));
-        if (deep.Optimizers is { Count: > 0 } optimizers)
+        if (deep.OptimizerTraces is { Count: > 0 } traces)
+            findings.Add(new Finding("other-optimizers", Severity.Info, Strings.T("optimizer.traces", OptimizerTraces.Describe(traces)),
+                string.Join(" · ", traces.Select(trace => $"{trace.Detail} ({trace.Source})")), Strings.T("optimizer.review"),
+                string.Join(" + ", traces.Select(trace => trace.Source).Distinct(StringComparer.Ordinal))));
+        else if (deep.Optimizers is { Count: > 0 } optimizers)
             findings.Add(new Finding("other-optimizers", Severity.Info, $"Outro otimizador instalado: {string.Join(", ", optimizers)}",
                 "Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC.",
                 "Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado.",

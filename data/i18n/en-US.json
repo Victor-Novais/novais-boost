@@ -1,4 +1,7 @@
 {
+  "optimizer.traces": "Traces of other optimizers: {0}",
+  "optimizer.review": "Check the listed sources and review the changes in Repair Mode.",
+  "optimizer.readTimeout": "Repair check timed out.",
   "menu.diagnostic": "Full diagnosis",
   "menu.universal": "Universal optimization",
   "menu.hardware": "My hardware profile",
