@@ -56,7 +56,7 @@ internal static partial class WifiScan
         }
         finally
         {
-            WlanCloseHandle(handle, IntPtr.Zero);
+            _ = WlanCloseHandle(handle, IntPtr.Zero);
         }
         if (changed > 0)
             log.Info($"Guardian: varredura Wi-Fi em segundo plano {(enabled ? "religada" : "pausada")} em {changed} adaptador(es).");
@@ -95,7 +95,7 @@ internal static partial class WifiScan
         }
         finally
         {
-            WlanCloseHandle(handle, IntPtr.Zero);
+            _ = WlanCloseHandle(handle, IntPtr.Zero);
         }
     }
 

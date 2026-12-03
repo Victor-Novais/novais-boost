@@ -29,7 +29,8 @@ internal static class LatencyProbe
         if (valid.Count == 0)
             throw new InvalidOperationException("Não foi possível ler os contadores de DPC/interrupções.");
 
-        NtQueryTimerResolution(out _, out _, out var current);
+        if (NtQueryTimerResolution(out _, out _, out var current) < 0)
+            current = 0;
         return new LatencySample(valid.Average(s => s.Dpc), valid.Max(s => s.Dpc), valid.Average(s => s.Isr), valid.Max(s => s.Isr),
             valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), current / 10_000d);
     }
