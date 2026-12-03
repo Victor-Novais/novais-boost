@@ -374,14 +374,8 @@ Ryzen 5 7600X · RTX 4070 · 32 GB · Windows 11 25H2
 
 ## Próximo passo
 
-F0 a F14 estão concluídas; F10, F15, F16 e F17 estão parciais (ver P2.2). Ordem a partir daqui (27/11/2026):
-
-1. **Portão de validação V** (P2.4): rodar o checklist de `docs/LANCAMENTO.md` numa VM e num PC real. F12, F14 e F16
-   estão marcadas como prontas sem validação no Windows real. Manual, pode correr em paralelo com o item 2.
-2. ~~F18~~, ~~F23~~, ~~F19~~, ~~F20~~, ~~F21~~ e ~~F22~~ implementadas (as partes que dependem só de código). O que falta depende de
-   ações fora do código: certificado (20.1), envio ao WDSI (20.2), publicar o backend (F21), hardware Radeon/Arc (B6, B7),
-   arquivos reais dos jogos (B5) e o portão V. Em código, sobra a tradução das demais telas para o inglês (F22).
-3. Itens do **backlog das fases parciais** (P2.4) encaixados entre as fases, sem bloquear o roadmap.
+Validar o instalador da F24 numa VM Windows 11 limpa pelo checklist de `docs/LANCAMENTO.md`. A F26 fica como próxima
+fase do roadmap. As pendências das fases anteriores estão em P2.2 e P2.4.
 
 ---
 
@@ -822,3 +816,41 @@ correspondente (P2.1).
 | F17 | Guardian v2 com jogos com e sem anti-cheat, EcoQoS e CPU Sets no Gerenciador de Tarefas / Process Explorer |
 
 Resultado de cada validação: data, máquina e "ok"/problema numa linha da tabela P2.2 da fase.
+
+---
+
+# Parte 3 do roadmap (F24 a F32)
+
+## P3.1 Visão geral e marcos
+
+As regras de P2.0 continuam valendo. Detalhes de cada fase estão na seção 7 de `ANALISE_COMPLETA.md`.
+
+| Fase | Nome | Duração | Métricas que sobem | Depende de |
+|---|---|---|---|---|
+| **F24** | Instalador universal + `--doctor` | 1–2 sem | Instalação 2,5 → 9 | — |
+| **F25** | Correções críticas | 1 sem | Diagnóstico, Engenharia | — |
+| **F26** | Portão V + laboratório de prova | 3 sem | Evidência 4 → 8, Validação 2 → 9, DPC, Leveza | F24 |
+| **F27** | Notebook de primeira classe | 3 sem | Notebook 3 → 9 | F25 |
+| **F28** | Cobertura universal de hardware | 3–4 sem | Desktop 6 → 9, GPU AMD/Intel 4 → 8,5, Anti-cheat | F25 (+ hardware) |
+| **F29** | Windows 10, ARM64 e edições | 2–3 sem | Windows/arquitetura 4 → 8,5 | F24 |
+| **F30** | Mais ganho real | 4 sem | FPS 5 → 9, 1% low, latência, jogos 4,5 → 9, rede, debloat | F26 |
+| **F31** | Distribuição confiável | paralelo | Distribuição 3 → 9 | CNPJ/certificado |
+| **F32** | Base coletiva ativa + inglês completo | 3 sem | Evidência → 9, Idioma 5 → 9 | F26, F31 |
+
+**Total:** ~21 a 25 semanas para uma pessoa. Marcos: **v1.4** = F24 + F25 + F26 · **v1.5** = F27 + F28 + F29 ·
+**v2.0** = F30 + F31 + F32.
+
+## P3.2 Status da Parte 3
+
+| Fase | Status | Observações |
+|---|---|---|
+| F24 | Implementada, validação na VM pendente | Instalador em PowerShell 5.1 e 7, SDK local, publicação e `--doctor` somente leitura com JSON. Smoke test no caminho do OneDrive. Download de release assinado previsto na F31. |
+| F25 | Implementada | RAM com `GetPerformanceInfo`, nova tentativa WMI e reserva SMBIOS tipo 17. MSI preserva o valor do driver e separa USB/HDC. Compatibilidade de notebook, JSON da CLI e testes adicionais do App. |
+| F25b | Implementada, Sandbox pendente | SMBIOS primeiro com orçamento de 6 s, leitura nativa de standby no Guardian e no `--doctor`, tipo de PC por sinais e teste forçado do SDK local na CI. |
+| F26 | Pendente | — |
+| F27 | Pendente | — |
+| F28 | Pendente | — |
+| F29 | Pendente | — |
+| F30 | Pendente | — |
+| F31 | Pendente | — |
+| F32 | Pendente | — |

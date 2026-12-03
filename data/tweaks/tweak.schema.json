@@ -304,6 +304,10 @@
           "description": "A DWORD with none of these bits set already satisfies the action.",
           "type": "integer",
           "minimum": 1
+        },
+        "onlyIfValueMissing": {
+          "description": "Only set a missing value in an existing key. Revert only while the value still matches the setting we wrote.",
+          "type": "boolean"
         }
       },
       "if": {
@@ -324,6 +328,9 @@
         "properties": {
           "expected": {
             "type": "null"
+          },
+          "onlyIfValueMissing": {
+            "const": false
           }
         }
       }

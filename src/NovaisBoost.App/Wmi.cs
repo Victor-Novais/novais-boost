@@ -6,11 +6,29 @@ namespace NovaisBoost.App;
 
 internal static class Wmi
 {
-    public static T[] Query<T>(string query, Func<ManagementBaseObject, T> select, string scope = @"root\cimv2")
+    // EnumerationOptions.Timeout does not bound connecting to the provider or the whole enumeration.
+    public static T Within<T>(Func<T> read, TimeSpan timeout, CancellationToken cancellation = default) =>
+        Task.Run(read, cancellation).WaitAsync(timeout, cancellation).GetAwaiter().GetResult();
+
+    public static T[] QueryPerformance<T>(string query, Func<ManagementBaseObject, T> select, CancellationToken cancellation)
+    {
+        var timeout = TimeSpan.FromSeconds(2);
+        try
+        {
+            var rows = Within(() => Query(query, select, timeout: timeout), timeout, cancellation);
+            return rows.Length > 0 ? rows : throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
+        }
+        catch (Exception error) when (error is TimeoutException or ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            throw new InvalidOperationException(Strings.T("memory.perfUnavailable"), error);
+        }
+    }
+
+    public static T[] Query<T>(string query, Func<ManagementBaseObject, T> select, string scope = @"root\cimv2", TimeSpan? timeout = null)
     {
         using var searcher = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(query), new System.Management.EnumerationOptions
         {
-            Timeout = TimeSpan.FromSeconds(5), ReturnImmediately = true, Rewindable = false
+            Timeout = timeout ?? TimeSpan.FromSeconds(5), ReturnImmediately = true, Rewindable = false
         });
         using var results = searcher.Get();
         var values = new List<T>();

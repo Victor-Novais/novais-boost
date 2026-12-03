@@ -11,6 +11,39 @@
 5. `git tag vX.Y.Z`, crie o release `vX.Y.Z` no GitHub e envie `NOVAIS boost.exe`, `latest.json`, `SHA256.txt` e o `.zip` da pasta.
 6. Envie o exe à Microsoft (WDSI, seção 3).
 
+### Instalação a partir do ZIP (F24 e F25)
+
+- [ ] Em uma VM Windows 11 x64 limpa, com internet, pelo menos 3 GB livres e sem SDK do .NET, Git ou PowerShell 7,
+      extraia o ZIP dos fontes em uma pasta com acento e espaço, como `Área de Trabalho\NOVAIS boost`.
+- [ ] Cronometre do clique em `INSTALAR.cmd` até o aplicativo aberto. Meta de menos de 5 minutos. Verifique o SDK
+      local em `.dotnet\`, os arquivos em `%LOCALAPPDATA%\Programs\NOVAIS boost` e os atalhos no Menu Iniciar e na
+      Área de Trabalho. Repita com o app fechado. Meta de menos de 1 minuto na segunda execução.
+- [ ] Rode `INSTALAR.cmd -SoDiagnostico -SemAtalhos`. Confira código `0`, o EXE em `artifacts\diagnostic-publish`,
+      `artifacts\install.log`, os módulos de RAM ou o aviso em destaque `memory-unreadable` e a ausência de UAC.
+- [ ] No executável publicado, rode `--doctor` e as opções `--doctor --json`, `--diagnostico --json`, `--simular --json`
+      e `--reparar --json`. Confira um documento JSON no stdout de cada modo e o SHA256 verde do PresentMon no `--doctor`.
+- [ ] Na VM, rode `INSTALAR.cmd -Desinstalar`, recuse apagar os dados e verifique a remoção dos atalhos e da pasta instalada.
+      Confirme que `%ProgramData%\NOVAIS boost` continua disponível com os backups.
+- [ ] Em um notebook na tomada e na bateria, a simulação bloqueia o plano de desktop, MSI, os ajustes de energia da placa
+      de rede, a moderação de interrupções e o modo de desempenho máximo da GPU.
+
+### Validação do SDK e da detecção de hardware (F25b)
+
+- [ ] Em um checkout sem `.dotnet\`, rode `INSTALAR.cmd -SoDiagnostico -SemAtalhos -ForcarSdkLocal`. Mesmo com SDK
+      do sistema, o instalador instala o SDK local. Confira `.dotnet\dotnet.exe` e a linha `Instalando o SDK do .NET`
+      em `artifacts\install.log`. Com o SDK local presente, a segunda execução deve reutilizá-lo.
+- [ ] Com o Windows Sandbox já ativo, rode `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\sandbox-test.ps1`.
+      O teste arquiva o `HEAD` e verifica o diagnóstico, a instalação do SDK local e o CRLF do `INSTALAR.cmd`.
+      Confira `artifacts\sandbox-*\results\resultado.json`. Com o Sandbox indisponível, o script informa como
+      habilitá-lo em Recursos do Windows e retorna código 3.
+- [ ] Compare a standby de `--doctor --json` com **Monitor de Recursos → Memória**, com diferença de até 10% entre
+      amostras próximas. O Guardian usa o mesmo leitor e suspende a limpeza de standby se ela ficar indisponível.
+      Os testes de CPU sob carga e de DPC/ISR têm limite de 2 s por consulta WMI de contadores e encerram a medição
+      com aviso se o provedor falhar. Os comandos `lodctr /R` e `winmgmt /resyncperf` são apenas referências do `--doctor`.
+- [ ] Use `--diagnostico --json` e `--simular` em notebook, desktop montado e desktop com no-break. Confira a origem
+      em `pc.os.formFactorSource`, o motivo dos ajustes de desktop pulados quando o tipo for desconhecido e o aviso
+      ao selecionar Desktop em um notebook identificado na tela **[11] Configurações**.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
@@ -32,7 +65,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Com o VALORANT ou o Fortnite abertos, o log diz "anti-cheat protegido" e o jogo mantém a prioridade Normal; com o CS2, vai a AboveNormal.
 - [ ] Navegador aberto durante o jogo: aparece como "Eficiência" no Gerenciador de Tarefas e volta ao normal ao fechar o jogo.
 - [ ] Intel 12ª+ / X3D de 2 CCDs: com `backgroundCpuSets`, o navegador roda só nos E-cores / no CCD sem V-Cache durante o jogo (Process Explorer > Afinidade de CPU Sets).
-- [ ] `powerPlanDuringGame: true`: o plano NOVAIS boost entra com o jogo e o anterior volta ao fechar.
+- [ ] Em desktop compatível com o plano e `powerPlanDuringGame: true`, o plano NOVAIS boost entra com o jogo e o anterior volta ao fechar.
 - [ ] `standbyPurge: true` com pouca RAM livre: o log mostra a limpeza no máximo a cada 5 min.
 - [ ] Exclusões do Defender: aplicar → aparecem em Segurança do Windows > Exclusões; reverter → somem. Com a Proteção contra
       Adulteração bloqueando, a mensagem explica como fazer manualmente.

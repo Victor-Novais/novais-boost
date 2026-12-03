@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using NovaisBoost.Core;
 using Spectre.Console;
 
@@ -8,12 +7,6 @@ namespace NovaisBoost.App;
 
 internal static class DiagnosticView
 {
-    private static readonly JsonSerializerOptions ReportJson = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-    };
-
     public static DiagnosticReport Run(AppServices app)
     {
         var report = Run(() =>
@@ -56,10 +49,11 @@ internal static class DiagnosticView
         HardwareSnapshot pc = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start("Analisando o PC...", _ => pc = capture());
-        var report = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), user);
-        log.Info($"Diagnóstico concluído: nota {report.Score}, {report.Findings.Count} ponto(s) de atenção.");
+        var report = Evaluate(pc, log, user);
 
         DrawHardware(pc);
+        if (pc.Os.FormFactorOverrideIgnored)
+            HardwareCard.DrawOverrideWarning();
         DrawScore(report);
         DrawFindings(report);
         DrawProcesses(pc);
@@ -71,12 +65,20 @@ internal static class DiagnosticView
         return report;
     }
 
+    internal static DiagnosticReport Evaluate(HardwareSnapshot pc, IActionLog log, PcSettings? user = null)
+    {
+        var report = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), user);
+        log.Info($"Diagnóstico concluído: nota {report.Score}, {report.Findings.Count} ponto(s) de atenção.");
+        return report;
+    }
+
     private static void DrawHardware(HardwareSnapshot pc)
     {
         var grid = new Grid().AddColumn(new GridColumn().NoWrap()).AddColumn();
         void Row(string label, string? value) => grid.AddRow($"[#C084FC]{label}[/]", Markup.Escape(value ?? "Indisponível"));
 
-        Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}{(pc.Os.IsLaptop ? " · notebook" : "")}");
+        Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}");
+        Row(Strings.T("formFactor.label"), HardwareCard.FormatFormFactor(pc.Os.FormFactor, pc.Os.FormFactorSource));
         Row("CPU", pc.Cpu is { } cpu ? $"{cpu.Name} · {cpu.Cores} núcleos / {cpu.Threads} threads" : null);
         foreach (var gpu in pc.Gpus)
             Row(gpu.IsIntegrated ? "GPU integrada" : "GPU", string.Join(" · ", new[]
@@ -93,7 +95,9 @@ internal static class DiagnosticView
             var modules = memory.Modules.GroupBy(module => (module.CapacityBytes, module.Kind, module.RatedMts, module.ConfiguredMts))
                 .Select(group => $"{group.Count()}× {Core.Diagnostics.Gb(group.Key.CapacityBytes)} {group.Key.Kind.ToString().ToUpperInvariant()} " +
                     $"{group.Key.ConfiguredMts} MT/s" + (group.Key.RatedMts > group.Key.ConfiguredMts ? $" (nominal {group.Key.RatedMts})" : ""));
-            Row("RAM", $"{Core.Diagnostics.Gb(memory.TotalBytes)} · {memory.UsedPercent:0}% em uso · {string.Join(", ", modules)}");
+            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? $"{used:0}% em uso" : null,
+                memory.Modules.Count > 0 ? string.Join(", ", modules) : null, memory.ModuleSource };
+            Row("RAM", string.Join(" · ", parts.OfType<string>()));
         }
         Row("Placa-mãe", pc.Board is { } board
             ? $"{board.Manufacturer} {board.Product} · BIOS {board.BiosVersion}{(board.BiosDate is { } date ? $" ({date:dd/MM/yyyy})" : "")}" : null);
@@ -196,7 +200,7 @@ internal static class DiagnosticView
         {
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, ReportJson));
+            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, ReportStore.Json));
             log.Info($"Relatório de diagnóstico salvo em {path}.");
             AnsiConsole.MarkupLine($"[grey]Relatório salvo em {Markup.Escape(path)}[/]");
         }

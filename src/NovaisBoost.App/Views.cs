@@ -227,7 +227,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                     Console.CancelKeyPress += stop;
                     try
                     {
-                        new GuardianService(app.GuardianPolicy(), app.Log, echo: true).Run(cancel.Token);
+                        new GuardianService(app.GuardianPolicy(), app.Log, echo: true,
+                            environment: new GuardianEnvironment(app.Settings.PcOrDefault.FormFactor, app.Log)).Run(cancel.Token);
                     }
                     finally
                     {

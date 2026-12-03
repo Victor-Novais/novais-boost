@@ -3,6 +3,24 @@
 Otimizador de PC para Windows 11, no terminal, feito para jogadores competitivos e streamers.
 Mais FPS, menos input lag e frametime estável. Cada ajuste é simulado antes, tem backup e pode ser desfeito.
 
+## Instalar em 1 minuto
+
+1. Clone o repositório ou baixe o ZIP do código-fonte e extraia todos os arquivos.
+2. No Windows 11 x64, dê dois cliques em `INSTALAR.cmd`. O instalador usa o Windows PowerShell que já vem com o
+   sistema. Na primeira compilação, baixa o SDK em `.dotnet\` se precisar. Tenha internet e pelo menos 3 GB livres.
+3. O instalador copia o app para `%LOCALAPPDATA%\Programs\NOVAIS boost`, cria os atalhos e abre o terminal do app.
+   O NOVAIS boost pede administrador para entrar no menu. O primeiro build pode levar alguns minutos.
+
+| Opção de `INSTALAR.cmd` | O que faz |
+|---|---|
+| `-SoDiagnostico -SemAtalhos` | Compila em `artifacts\diagnostic-publish` e roda só o diagnóstico, sem pedir administrador. |
+| `-SemAtalhos` | Instala sem criar atalhos. |
+| `-Atualizar` | Em um clone, faz `git pull --ff-only` e recompila. Para atualizar um ZIP, extraia o ZIP novo. |
+| `-ComTestes` | Executa os testes antes de publicar. |
+| `-Desinstalar` | Abre a desinstalação do aplicativo, oferece a reversão e pede confirmação para apagar os dados. Depois remove os arquivos instalados e os atalhos. |
+
+O log do instalador fica em `artifacts\install.log`. O download de um release assinado está previsto na F31.
+
 ## Como usar
 
 Duas portas de entrada, com o mesmo motor, backup e reversão:
@@ -13,8 +31,8 @@ Duas portas de entrada, com o mesmo motor, backup e reversão:
 - **`NOVAIS boost.exe`** — o terminal completo (todas as telas abaixo), usado também pelas tarefas agendadas e pelo Guardian.
 
 **Idioma:** português ou inglês, automático pelo Windows ou em [11] Configurações (`language`: `auto`, `pt-BR`, `en-US`).
-Nesta versão, o menu, o termo de uso, as Configurações e a interface gráfica estão traduzidos; as outras telas ainda estão
-só em português.
+Nesta versão, o menu, o termo de uso, as Configurações, o `--doctor` e a interface gráfica estão traduzidos. As demais
+telas continuam em português.
 
 Execute `NOVAIS boost.exe` (pede administrador). O menu tem:
 
@@ -35,9 +53,10 @@ Execute `NOVAIS boost.exe` (pede administrador). O menu tem:
 Linha de comando:
 
 ```
-NOVAIS boost.exe --diagnostico         diagnóstico somente leitura (sem administrador)
-NOVAIS boost.exe --simular [--extremo] mostra o que seria alterado, sem alterar nada
-NOVAIS boost.exe --reparar             procura alterações de outros otimizadores, sem alterar nada
+NOVAIS boost.exe --doctor [--json]                     ambiente, dependências e tempos do WMI
+NOVAIS boost.exe --diagnostico [--json]                diagnóstico somente leitura (sem administrador)
+NOVAIS boost.exe --simular [--extremo] [--json]        mostra o que seria alterado, sem alterar nada
+NOVAIS boost.exe --reparar [--json]                    procura alterações de outros otimizadores, sem alterar nada
 NOVAIS boost.exe --guardian            Process Guardian (usado pela tarefa de logon)
 NOVAIS boost.exe --tarefa <id>         reaplicar | limpeza | ssd | saude | drivers | rede
 NOVAIS boost.exe --aplicar <1|2|3> --confirmar   aplica um nível sem perguntas (testes em VM; com backup)
@@ -48,6 +67,8 @@ NOVAIS boost.exe --versao
 ```
 
 Na primeira vez, o menu mostra o **termo de uso**; sem aceite, só os modos somente leitura funcionam.
+`--json` escreve um único documento no stdout. O `--doctor` verifica Windows, arquitetura, elevação, WMI, APIs da GPU,
+SHA256 do PresentMon, disco, antivírus de terceiros, domínio, MDM e otimizadores conhecidos.
 
 ## Segurança
 
@@ -58,6 +79,8 @@ Na primeira vez, o menu mostra o **termo de uso**; sem aceite, só os modos some
   (Vanguard, FACEIT, EAC, BattlEye e Ricochet). O nível 3 desliga a Integridade de memória (HVCI), que a Riot
   pode exigir de algumas contas: com o Valorant instalado, a revisão mostra um aviso antes de aplicar.
 - Os níveis só têm ajustes com efeito documentado ou medido. Os experimentais ficam em "Ajustes individuais".
+- MSI preserva os valores definidos pelo driver. USB e HDC ficam em um ajuste experimental separado. Ajustes que
+  aumentam o consumo de energia, como os de rede e o plano de energia, exigem desktop.
 - Logs diários em `C:\ProgramData\NOVAIS boost\logs`.
 - **Proteção depois do reinício:** depois de ajustes que pedem reinício, uma tarefa de inicialização (SYSTEM) conta os boots.
   Se você não chegar à área de trabalho 2 vezes seguidas, o terceiro boot executa "Reverter tudo" sozinho (o que depende da
@@ -75,7 +98,9 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 | Verificação | De onde vem o dado |
 |---|---|
 | GPU em menos linhas PCIe do que suporta (slot errado, riser) | Propriedades PCI do dispositivo (`DEVPKEY_PciDevice_*`) |
-| Pentes de RAM no mesmo canal | Nome do slot (`Win32_PhysicalMemory`) + `data/memory-slots.json` |
+| Pentes de RAM no mesmo canal e velocidade XMP/EXPO | SMBIOS tipo 17 primeiro. Uma tentativa de até 5 s em `Win32_PhysicalMemory` serve de reserva, dentro de um limite total de 6 s. Os canais usam `data/memory-slots.json` |
+| Uso de RAM e listas de memória | `GetPerformanceInfo` para uso. `--doctor` lê memória livre e standby pelas listas nativas do Windows |
+| Tipo de PC | Papel da plataforma, tampa, tipo de bateria e gabinete. O diagnóstico JSON mostra `pc.os.formFactor` e `pc.os.formFactorSource` |
 | Erros de hardware WHEA, telas azuis, desligamentos inesperados, driver de vídeo reiniciado (TDR) | Log do Sistema dos últimos 30 dias e `%SystemRoot%\Minidump` |
 | Microcódigo desatualizado nos Intel 13ª/14ª geração (mínimo 0x12B, recomendado 0x12F) | Registro do processador + `data/microcode.json` |
 | GPU limitada por temperatura ou energia | NVML (driver NVIDIA) |
@@ -87,6 +112,10 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 **Nota v2:** cada categoria (estabilidade, memória, vídeo, armazenamento, monitor, energia, Windows, rede, programas) tem
 um teto de pontos que pode tirar. Dez avisos de disco não zeram a nota, e a estabilidade é a que pesa mais. O relatório
 JSON (`reports\diagnostico-*.json`) traz a fonte de cada dado e de cada problema.
+O diagnóstico destaca `memory-unreadable` quando as duas fontes de módulos não fornecem dados suficientes para verificar XMP/EXPO.
+Em **[11] Configurações**, `pc.formFactor` aceita `auto`, `desktop` ou `laptop` no `settings.json`. A escolha manual vale
+quando o tipo de PC fica não identificado. Um notebook identificado mantém essa classificação e avisa se Desktop estiver
+configurado. Modos sem elevação usam a detecção automática quando o arquivo está protegido pelo Windows.
 
 ## Configuração dentro dos jogos
 

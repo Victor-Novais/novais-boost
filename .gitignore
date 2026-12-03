@@ -2,4 +2,6 @@ bin/
 obj/
 TestResults/
 artifacts/
+.dotnet/
+dist/
 .vs/

@@ -1,0 +1,34 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+public sealed class DeviceCompatibilityTests
+{
+    [Fact]
+    public void LaptopNeverGetsBatteryHostileTweaks()
+    {
+        var desktop = new HardwareSnapshot(DateTimeOffset.UnixEpoch, new OsInfo("Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, false, false),
+            null, [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)], new MemoryInfo(32L << 30, 16L << 30, []),
+            null, [], [], [], [], null, new SystemFlags(null, null, null, null), [], []);
+        var catalog = TweakCatalog.LoadEmbedded().ToDictionary(tweak => tweak.Id);
+        var game = new InstalledGame(DataCatalog.Games().First(game => game.Id == "cs2"), @"C:\Games\cs2.exe");
+        var hostile = new[]
+        {
+            catalog["power-plan"], catalog["power-throttling-off"], catalog["timer-resolution"], catalog["nvidia-power-max"],
+            catalog["memory-compression-off"], Debloat.HibernationTweak(null), AmdProfiles.Competitive(),
+            DeviceTweaks.BuildNicTweak("nic-power", "Rede", "Rede", TweakLevel.Competitive, [], ["Ethernet"]),
+            DeviceTweaks.BuildNicTweak("nic-interrupt-moderation", "Rede", "Rede", TweakLevel.Extreme, [], ["Ethernet"]),
+            DeviceTweaks.GpuPreference([game], desktop)!, Assert.Single(NvidiaProfiles.Build([game], null))
+        }.Concat(TweakCatalog.LoadDynamicTemplates());
+
+        foreach (var tweak in hostile)
+        {
+            Assert.Contains("desktop", tweak.Compat.Hardware);
+            Assert.Null(Compatibility.Check(tweak.Compat, desktop));
+            foreach (var onBattery in new[] { false, true })
+                Assert.NotNull(Compatibility.Check(tweak.Compat, desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = onBattery } }));
+        }
+        Assert.Null(Compatibility.Check(catalog["game-mode"].Compat, desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = true } }));
+    }
+}

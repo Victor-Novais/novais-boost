@@ -20,7 +20,8 @@ internal sealed partial class WindowsHardwareProbe
         new("GPU", "Win32_VideoController, registro da classe de vídeo, nvidia-smi (BAR1)"),
         new("PCIe da GPU", "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
         new("Sensores da GPU", "NVML (nvml.dll do driver NVIDIA)"),
-        new("RAM", "Win32_OperatingSystem, Win32_PerfFormattedData_PerfOS_Memory, Win32_PhysicalMemory"),
+        new("RAM", "GetPerformanceInfo, SMBIOS tipo 17, Win32_PhysicalMemory como reserva"),
+        new("Tipo de PC", "PowerDeterminePlatformRoleEx, SystemPowerCapabilities, Win32_SystemEnclosure.ChassisTypes"),
         new("Placa-mãe", "Win32_BaseBoard, Win32_BIOS"),
         new("Discos", @"root\Microsoft\Windows\Storage: MSFT_PhysicalDisk, MSFT_Partition"),
         new("Volumes", "DriveInfo + MSFT_Partition/MSFT_PhysicalDisk (tipo de mídia)"),
@@ -53,7 +54,7 @@ internal sealed partial class WindowsHardwareProbe
             Try("VRR", () => ReadWindowedVrr() is { } vrr ? new StrongBoxed<bool>(vrr) : null)?.Value,
             Try("Jogos", () => ReadGames(volumes)),
             KnownSoftware.MatchOverlays(processes),
-            Try("Otimizadores", () => KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes)),
+            Try("Otimizadores", () => ReadOptimizers(processes)),
             Try("Saúde dos discos (SMART)", ReadReliability),
             Try("Placas de rede (RSS/buffers)", ReadNics),
             Try("Afinidade de interrupções", ReadAffinity),
@@ -62,6 +63,9 @@ internal sealed partial class WindowsHardwareProbe
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
+
+    internal static IReadOnlyList<string> ReadOptimizers(IEnumerable<string>? processes = null) =>
+        KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes ?? ProcessNames());
 
     private static string[] ProcessNames()
     {
@@ -341,6 +345,24 @@ internal sealed partial class WindowsHardwareProbe
 /// </summary>
 internal static class Nvml
 {
+    public static bool IsAvailable()
+    {
+        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+            return false;
+        try
+        {
+            if (!NativeLibrary.TryGetExport(library, "nvmlInit_v2", out var init) ||
+                !NativeLibrary.TryGetExport(library, "nvmlShutdown", out var shutdown) ||
+                Marshal.GetDelegateForFunctionPointer<Init>(init)() != 0)
+                return false;
+            return Marshal.GetDelegateForFunctionPointer<Shutdown>(shutdown)() == 0;
+        }
+        finally
+        {
+            NativeLibrary.Free(library);
+        }
+    }
+
     private delegate int Init();
     private delegate int Shutdown();
     private delegate int GetCount(out uint count);
@@ -486,12 +508,12 @@ internal static class CpuLoadTest
         {
             while (DateTime.UtcNow < end && !stop.IsCancellationRequested)
             {
-                var row = Wmi.Query("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
+                var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
                         "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
                     item => (Convert.ToDouble(item["PercentProcessorPerformance"]), Convert.ToDouble(item["PercentPerformanceLimit"]),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"]))).FirstOrDefault();
+                        Convert.ToDouble(item["PercentofMaximumFrequency"])), stop.Token);
                 if (DateTime.UtcNow >= warmup)
-                    samples.Add(row);
+                    samples.AddRange(rows);
                 stop.Token.WaitHandle.WaitOne(1000);
             }
         }

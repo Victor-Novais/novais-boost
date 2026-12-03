@@ -61,7 +61,7 @@ public static class Diagnostics
     public static FindingCategory CategoryOf(string id) => id switch
     {
         "whea-fatal" or "whea-corrected" or "crashes" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
-        "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
+        "memory-unreadable" or "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
         "hybrid-gpu" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" => FindingCategory.Graphics,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
         "refresh-rate" or "display-hdmi" or "vrr-off" => FindingCategory.Display,
@@ -75,11 +75,13 @@ public static class Diagnostics
 
     private static void Memory(HardwareSnapshot pc, List<Finding> findings)
     {
+        if (pc.Memory?.Modules.Any(module => module.CanCheckProfile()) != true)
+            findings.Add(new Finding("memory-unreadable", Severity.Warning, Strings.T("memory.unreadableTitle"),
+                Strings.T("memory.unreadableDetail"), Strings.T("memory.unreadableAdvice"), "Win32_PhysicalMemory / SMBIOS 17"));
         if (pc.Memory is not { } memory)
             return;
 
-        var used = memory.UsedPercent;
-        if (used >= 80)
+        if (memory.UsedPercent is { } used && used >= 80)
         {
             var top = string.Join(", ", pc.TopProcesses.Take(3).Select(process => $"{process.Name} ({Gb(process.WorkingSetBytes)})"));
             findings.Add(new Finding("memory-pressure", used >= 90 ? Severity.Critical : Severity.Warning,
@@ -115,7 +117,7 @@ public static class Diagnostics
                     $"Pentes de RAM no mesmo canal ({channels[0]}): {string.Join(", ", memory.Modules.Select(module => module.Slot))}",
                     "Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes.",
                     "Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2).",
-                    "Win32_PhysicalMemory.DeviceLocator/BankLabel + data/memory-slots.json"));
+                    $"{memory.ModuleSource ?? "Win32_PhysicalMemory"} + data/memory-slots.json"));
         }
 
         var slow = memory.Modules.FirstOrDefault(module => module.RatedMts > 0 && module.ConfiguredMts > 0 && module.ConfiguredMts < module.RatedMts - 100);
@@ -124,7 +126,7 @@ public static class Diagnostics
             findings.Add(new Finding("xmp-expo", Severity.Critical,
                 $"RAM abaixo da velocidade nominal: {slow.ConfiguredMts} de {slow.RatedMts} MT/s",
                 "O perfil XMP/EXPO está desligado ou não aplicado.",
-                "Ative XMP (Intel) ou EXPO (AMD) na BIOS."));
+                "Ative XMP (Intel) ou EXPO (AMD) na BIOS.", memory.ModuleSource));
             return;
         }
 
@@ -135,7 +137,7 @@ public static class Diagnostics
             findings.Add(new Finding("xmp-expo-likely", Severity.Warning,
                 $"RAM {Kind(baseline.Kind)} na velocidade padrão: {baseline.ConfiguredMts} MT/s",
                 "Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais.",
-                $"Confira a velocidade do seu kit{(baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")} e ative XMP/EXPO na BIOS."));
+                $"Confira a velocidade do seu kit{(baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")} e ative XMP/EXPO na BIOS.", memory.ModuleSource));
     }
 
     private static void Storage(HardwareSnapshot pc, List<Finding> findings)

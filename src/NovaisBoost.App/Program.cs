@@ -18,25 +18,25 @@ internal static class Program
         Console.OutputEncoding = new UTF8Encoding(false);
         Strings.Use(LanguageSetting());
         bool Has(string flag) => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
+        var readOnly = ReadOnlyCommand.Parse(args);
+        if (readOnly.ErrorKey is { } errorKey)
+            return CommandError(Strings.T(errorKey), readOnly.Json, 2);
 
-        if (Has("--versao") || Has("--version"))
+        if (!readOnly.Json && (Has("--versao") || Has("--version")))
         {
             Console.WriteLine($"NOVAIS boost {Version}");
             return 0;
         }
         var background = Has("--guardian") || Has("--tarefa");
-        if (!background)
+        if (!background && !readOnly.Json)
             ConsoleUi.DrawBanner();
-        if (Has("--ajuda") || Has("--help") || Has("/?"))
+        if (!readOnly.Json && (Has("--ajuda") || Has("--help") || Has("/?")))
         {
             Help();
             return 0;
         }
-        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
-        {
-            AnsiConsole.MarkupLine("[red]O NOVAIS boost requer Windows 11.[/]");
-            return 1;
-        }
+        if (!OperatingSystem.IsWindows() || readOnly.Mode != ReadOnlyMode.Doctor && !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+            return CommandError(Strings.T("cli.windowsRequired"), readOnly.Json, 1);
 
         IActionLog? log = null;
         string? dataDirectoryForReports = null;
@@ -44,30 +44,57 @@ internal static class Program
         {
             using var identity = WindowsIdentity.GetCurrent();
             var isAdmin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-            var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
 
-            // Read-only modes: work without elevation; nothing is written.
-            if (Has("--diagnostico"))
+            if (readOnly.Mode == ReadOnlyMode.Doctor)
             {
-                var directory = isAdmin ? AppStorage.Open() : null;
+                var report = Doctor.Evaluate(DoctorProbe.Capture(isAdmin), Version);
+                if (readOnly.Json)
+                    ReadOnlyCommand.WriteJson(Console.Out, report);
+                else
+                    DoctorView.Draw(report);
+                return 0;
+            }
+            if (readOnly.Mode == ReadOnlyMode.Diagnostic)
+            {
+                var directory = isAdmin && !readOnly.Json ? AppStorage.Open() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
-                var probe = new WindowsHardwareProbe(log);
-                DiagnosticView.Run(probe.Capture, log, directory is null ? null : Path.Combine(directory, "reports"));
+                var settings = AppSettings.Load(directory ?? AppStorage.DefaultDirectory, log).PcOrDefault;
+                var probe = new WindowsHardwareProbe(log, formFactorPreference: () => settings.FormFactor);
+                if (readOnly.Json)
+                {
+                    var pc = probe.Capture();
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings) });
+                }
+                else
+                    DiagnosticView.Run(probe.Capture, log, directory is null ? null : Path.Combine(directory, "reports"), settings);
                 return 0;
             }
-            if (Has("--simular"))
+
+            var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
+            if (readOnly.Mode is ReadOnlyMode.Simulate or ReadOnlyMode.Repair)
             {
                 log = new NullLog();
-                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner);
-                new ConsoleUi(preview).Preview(Has("--extremo") ? TweakLevel.Extreme : TweakLevel.Competitive);
-                return 0;
-            }
-            if (Has("--reparar"))
-            {
-                log = new NullLog();
-                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner);
-                RepairView.Draw(RepairView.Scan(preview));
-                AnsiConsole.MarkupLine("[grey]Somente leitura: nada foi alterado. Para reparar, abra o menu [[10]] Modo Reparar (pede administrador).[/]");
+                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner,
+                    hardwareSettingsDirectory: AppStorage.DefaultDirectory);
+                if (readOnly.Mode == ReadOnlyMode.Simulate)
+                {
+                    var view = new ConsoleUi(preview);
+                    if (readOnly.Json)
+                        ReadOnlyCommand.WriteJson(Console.Out, view.PreviewReport(readOnly.Level));
+                    else
+                        view.Preview(readOnly.Level);
+                }
+                else
+                {
+                    var scan = RepairView.Scan(preview);
+                    if (readOnly.Json)
+                        ReadOnlyCommand.WriteJson(Console.Out, ReadOnlyCommand.RepairReport(scan));
+                    else
+                    {
+                        RepairView.Draw(scan);
+                        AnsiConsole.MarkupLine("[grey]Somente leitura: nada foi alterado. Para reparar, abra o menu [[10]] Modo Reparar (pede administrador).[/]");
+                    }
+                }
                 return 0;
             }
 
@@ -103,7 +130,8 @@ internal static class Program
             {
                 using var stop = new CancellationTokenSource();
                 Console.CancelKeyPress += (_, eventArgs) => { eventArgs.Cancel = true; stop.Cancel(); };
-                new GuardianService(app.GuardianPolicy(), log, echo: !Console.IsOutputRedirected).Run(stop.Token);
+                new GuardianService(app.GuardianPolicy(), log, echo: !Console.IsOutputRedirected,
+                    environment: new GuardianEnvironment(app.Settings.PcOrDefault.FormFactor, log)).Run(stop.Token);
                 return 0;
             }
             var task = Array.FindIndex(args, arg => string.Equals(arg, "--tarefa", StringComparison.OrdinalIgnoreCase));
@@ -115,13 +143,15 @@ internal static class Program
                 return 0;
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
-            HardwareCard.Draw(log);
+            HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
             new ConsoleUi(app).Run();
             log.Info("NOVAIS boost encerrado.");
             return 0;
         }
         catch (Exception error)
         {
+            if (readOnly.Json)
+                return CommandError(error.Message, json: true, 1);
             try
             {
                 log?.Error(error.ToString());
@@ -134,6 +164,15 @@ internal static class Program
             AnsiConsole.MarkupLine($"[red]{Markup.Escape(error.Message)}[/]");
             return 1;
         }
+    }
+
+    private static int CommandError(string error, bool json, int exitCode)
+    {
+        if (json)
+            ReadOnlyCommand.WriteJson(Console.Out, new { error });
+        else
+            AnsiConsole.MarkupLine($"[red]{Markup.Escape(error)}[/]");
+        return exitCode;
     }
 
     /// <summary>F22: language from settings.json (readable without administrator); "auto" when missing or unreadable.</summary>
@@ -155,8 +194,10 @@ internal static class Program
         var table = new Table().Border(TableBorder.Rounded).AddColumn("Comando").AddColumn("O que faz");
         table.AddRow("(sem argumentos)", "Abre o menu (pede administrador).");
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
+        table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
+        table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));
         table.AddRow("--guardian", "Roda o Process Guardian (usado pela tarefa de logon).");
         table.AddRow("--tarefa <id>", "Executa uma tarefa agendada: reaplicar, limpeza, ssd, saude, drivers, rede, protecao-boot, protecao-logon.");
         table.AddRow("--aplicar <<1|2|3>> --confirmar", "Aplica um nível sem perguntas (para testes em VM; sempre com backup).");

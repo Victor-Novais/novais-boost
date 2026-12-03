@@ -11,7 +11,12 @@ public static partial class Compatibility
         {
             var reason = token switch
             {
-                "desktop" => pc.Os.IsLaptop ? "requer um desktop (em notebook afeta bateria e temperatura)" : null,
+                "desktop" => pc.Os.FormFactor switch
+                {
+                    FormFactor.Desktop => null,
+                    FormFactor.Laptop => "requer um desktop (em notebook afeta bateria e temperatura)",
+                    _ => Strings.T("formFactor.desktopBlocked")
+                },
                 "gpu-discrete" => pc.Gpus.Any(gpu => !gpu.IsIntegrated) ? null : "requer uma GPU dedicada",
                 "gpu-nvidia" => pc.Gpus.Any(gpu => !gpu.IsIntegrated && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
                 "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : "requer GPU com HAGS bem suportado (NVIDIA RTX 30 ou mais nova, Radeon RX 6000 ou mais nova, Intel Arc)",

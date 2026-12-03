@@ -236,6 +236,7 @@ public sealed class TweakEngine(
     {
         var current = original.Select(entry => new SettingBackup(entry.Action, Read(entry.Action))).ToArray();
         var plan = original.Zip(current, (before, now) => new PlannedChange(before.Action, now.Before, before.Before))
+            .Where(change => change.Action is not RegistryAction registry || registry.MayRestore(change.Current))
             .Where(change => !change.Current.Matches(change.Expected)).ToArray();
         return (current, Describe(plan));
     }
@@ -245,6 +246,7 @@ public sealed class TweakEngine(
         var before = Read(action);
         SettingState expected = action switch
         {
+            RegistryAction { OnlyIfValueMissing: true } when before is not RegistryState { KeyExists: true, Value: null } => before,
             RegistryAction registryAction when before is RegistryState { Value: { } current } && registryAction.Accepts(current) => before,
             RegistryAction { Operation: RegistryOperation.Set, Expected: not null } set => new RegistryState(true, set.Expected),
             RegistryAction { Operation: RegistryOperation.Delete, Expected: null } when before is RegistryState state =>
@@ -383,17 +385,23 @@ public sealed class TweakEngine(
     {
         foreach (var entry in settings)
         {
-            if (!Read(entry.Action).Matches(entry.Before))
+            var current = Read(entry.Action);
+            if (entry.Action is RegistryAction registry && !registry.MayRestore(current))
+                continue;
+            if (!current.Matches(entry.Before))
                 Write(entry.Action, entry.Before);
         }
-        Verify(settings);
+        Verify(settings, restoring: true);
     }
 
-    private void Verify(IEnumerable<SettingBackup> settings)
+    private void Verify(IEnumerable<SettingBackup> settings, bool restoring = false)
     {
         foreach (var entry in settings)
         {
-            if (!Read(entry.Action).Matches(entry.Before))
+            var current = Read(entry.Action);
+            if (restoring && entry.Action is RegistryAction registry && !registry.MayRestore(current))
+                continue;
+            if (!current.Matches(entry.Before))
                 throw new InvalidOperationException($"O Windows não confirmou o estado esperado em {entry.Action.Target}.");
         }
     }

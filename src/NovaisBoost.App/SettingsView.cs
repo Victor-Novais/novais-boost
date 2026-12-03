@@ -76,30 +76,38 @@ internal static class FirstRun
 /// <summary>20.6: non-interactive modes for automated VM tests. They still create the restore point and the backup.</summary>
 internal static class CommandLine
 {
-    public static int? TryRun(string[] args, AppServices app)
+    internal static (bool Requested, bool Confirmed, bool Revert, TweakLevel? Level) ParseChanges(string[] args)
     {
         bool Has(string flag) => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
         var apply = Array.FindIndex(args, arg => string.Equals(arg, "--aplicar", StringComparison.OrdinalIgnoreCase));
-        if (apply < 0 && !Has("--reverter-tudo"))
+        var revert = Has("--reverter-tudo");
+        var level = apply >= 0 && apply + 1 < args.Length && int.TryParse(args[apply + 1], out var number) && number is >= 1 and <= 3
+            ? (TweakLevel?)(number - 1) : null;
+        return (apply >= 0 || revert, Has("--confirmar"), revert, level);
+    }
+
+    public static int? TryRun(string[] args, AppServices app)
+    {
+        var command = ParseChanges(args);
+        if (!command.Requested)
             return null;
-        if (!Has("--confirmar"))
+        if (!command.Confirmed)
         {
             AnsiConsole.MarkupLine("[yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/]");
             return 2;
         }
-        if (Has("--reverter-tudo"))
+        if (command.Revert)
         {
             var changes = app.Engine.RevertAll(dryRun: false);
             app.Log.Info($"--reverter-tudo: {changes.Count} valor(es) restaurado(s).");
             AnsiConsole.MarkupLine($"[green]{changes.Count} valor(es) restaurado(s).[/]");
             return 0;
         }
-        if (apply + 1 >= args.Length || !int.TryParse(args[apply + 1], out var number) || number is < 1 or > 3)
+        if (command.Level is not { } level)
         {
             AnsiConsole.MarkupLine("[yellow]--aplicar precisa do nível: 1, 2 ou 3.[/]");
             return 2;
         }
-        var level = (TweakLevel)(number - 1);
         var avoided = app.AvoidedTweaks;
         var reviewed = new Dictionary<string, IReadOnlyList<SettingChange>>(StringComparer.Ordinal);
         var batch = new List<TweakDefinition>();
@@ -129,32 +137,7 @@ internal sealed class SettingsView(AppServices app)
         while (true)
         {
             var settings = app.Settings;
-            var guardian = settings.GuardianOrDefault;
-            var cleanup = settings.CleanupOrDefault;
-            var options = new (string Label, string Value, Func<AppSettings, AppSettings> Toggle)[]
-            {
-                (Strings.T("settings.gamePriority"), guardian.GamePriority == PriorityLevel.High ? Strings.T("settings.high") : Strings.T("settings.aboveNormal"),
-                    s => s with { Guardian = guardian with { GamePriority = guardian.GamePriority == PriorityLevel.High ? PriorityLevel.AboveNormal : PriorityLevel.High } }),
-                (Strings.T("settings.touchProtected"), OnOff(guardian.TouchProtectedGames), s => s with { Guardian = guardian with { TouchProtectedGames = !guardian.TouchProtectedGames } }),
-                (Strings.T("settings.efficiency"), OnOff(guardian.EfficiencyMode), s => s with { Guardian = guardian with { EfficiencyMode = !guardian.EfficiencyMode } }),
-                (Strings.T("settings.backgroundCpuSets"), OnOff(guardian.BackgroundCpuSets), s => s with { Guardian = guardian with { BackgroundCpuSets = !guardian.BackgroundCpuSets } }),
-                (Strings.T("settings.gameCpuSets"), OnOff(guardian.GameCpuSets), s => s with { Guardian = guardian with { GameCpuSets = !guardian.GameCpuSets } }),
-                (Strings.T("settings.obsCpuSets"), OnOff(guardian.ObsCpuSets), s => s with { Guardian = guardian with { ObsCpuSets = !guardian.ObsCpuSets } }),
-                (Strings.T("settings.powerPlan"), OnOff(guardian.PowerPlanDuringGame), s => s with { Guardian = guardian with { PowerPlanDuringGame = !guardian.PowerPlanDuringGame } }),
-                (Strings.T("settings.standby"), OnOff(guardian.StandbyPurge), s => s with { Guardian = guardian with { StandbyPurge = !guardian.StandbyPurge } }),
-                (Strings.T("settings.wifi"), OnOff(guardian.WifiScanOff), s => s with { Guardian = guardian with { WifiScanOff = !guardian.WifiScanOff } }),
-                (Strings.T("settings.browsers"), OnOff(cleanup.Browsers), s => s with { Cleanup = cleanup with { Browsers = !cleanup.Browsers } }),
-                (Strings.T("settings.launchers"), OnOff(cleanup.Launchers), s => s with { Cleanup = cleanup with { Launchers = !cleanup.Launchers } }),
-                (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = new UpdateSettings(!settings.UpdatesOrDefault.Check) }),
-                (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
-                    s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
-                (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
-                    s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
-                (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
-                    s => s with { Pc = AskPsu() }),
-                (Strings.T("settings.language"), settings.Language ?? "auto",
-                    s => s with { Language = settings.Language switch { null or "auto" => Strings.Portuguese, Strings.Portuguese => Strings.English, _ => "auto" } })
-            };
+            var options = Options(settings, AskPsu);
 
             var table = new Table().Border(TableBorder.Rounded).BorderColor(new Color(168, 85, 247)).AddColumn("#").AddColumn(Strings.T("settings.option")).AddColumn(Strings.T("settings.value"));
             for (var index = 0; index < options.Length; index++)
@@ -169,6 +152,12 @@ internal sealed class SettingsView(AppServices app)
                 var updated = options[number - 1].Toggle(settings);
                 updated.Save(app.DataDirectory);
                 Strings.Use(updated.Language);
+                if (updated.PcOrDefault.FormFactor != settings.PcOrDefault.FormFactor)
+                {
+                    app.Refresh();
+                    if (updated.PcOrDefault.FormFactor == FormFactorPreference.Desktop && FormFactorProbe.Detect(updated.PcOrDefault.FormFactor, app.Log).DesktopOverrideIgnored)
+                        HardwareCard.DrawOverrideWarning();
+                }
                 app.Log.Info($"Configuração alterada: {options[number - 1].Label}.");
                 AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("settings.saved"))}[/] [grey]{Markup.Escape(Strings.T("settings.savedHint"))}[/]");
             }
@@ -177,6 +166,43 @@ internal sealed class SettingsView(AppServices app)
                 AnsiConsole.MarkupLine($"[red]{Markup.Escape(Strings.T("settings.saveFailed", error.Message))}[/]");
             }
         }
+    }
+
+    internal static (string Label, string Value, Func<AppSettings, AppSettings> Toggle)[] Options(AppSettings settings, Func<PcSettings> askPsu)
+    {
+        var guardian = settings.GuardianOrDefault;
+        var cleanup = settings.CleanupOrDefault;
+        var (formLabel, nextForm) = settings.PcOrDefault.FormFactor switch
+        {
+            FormFactorPreference.Desktop => ("formFactor.desktop", FormFactorPreference.Laptop),
+            FormFactorPreference.Laptop => ("formFactor.laptop", FormFactorPreference.Auto),
+            _ => ("formFactor.auto", FormFactorPreference.Desktop)
+        };
+        return
+        [
+            (Strings.T("settings.gamePriority"), guardian.GamePriority == PriorityLevel.High ? Strings.T("settings.high") : Strings.T("settings.aboveNormal"),
+                s => s with { Guardian = guardian with { GamePriority = guardian.GamePriority == PriorityLevel.High ? PriorityLevel.AboveNormal : PriorityLevel.High } }),
+            (Strings.T("settings.touchProtected"), OnOff(guardian.TouchProtectedGames), s => s with { Guardian = guardian with { TouchProtectedGames = !guardian.TouchProtectedGames } }),
+            (Strings.T("settings.efficiency"), OnOff(guardian.EfficiencyMode), s => s with { Guardian = guardian with { EfficiencyMode = !guardian.EfficiencyMode } }),
+            (Strings.T("settings.backgroundCpuSets"), OnOff(guardian.BackgroundCpuSets), s => s with { Guardian = guardian with { BackgroundCpuSets = !guardian.BackgroundCpuSets } }),
+            (Strings.T("settings.gameCpuSets"), OnOff(guardian.GameCpuSets), s => s with { Guardian = guardian with { GameCpuSets = !guardian.GameCpuSets } }),
+            (Strings.T("settings.obsCpuSets"), OnOff(guardian.ObsCpuSets), s => s with { Guardian = guardian with { ObsCpuSets = !guardian.ObsCpuSets } }),
+            (Strings.T("settings.powerPlan"), OnOff(guardian.PowerPlanDuringGame), s => s with { Guardian = guardian with { PowerPlanDuringGame = !guardian.PowerPlanDuringGame } }),
+            (Strings.T("settings.standby"), OnOff(guardian.StandbyPurge), s => s with { Guardian = guardian with { StandbyPurge = !guardian.StandbyPurge } }),
+            (Strings.T("settings.wifi"), OnOff(guardian.WifiScanOff), s => s with { Guardian = guardian with { WifiScanOff = !guardian.WifiScanOff } }),
+            (Strings.T("settings.browsers"), OnOff(cleanup.Browsers), s => s with { Cleanup = cleanup with { Browsers = !cleanup.Browsers } }),
+            (Strings.T("settings.launchers"), OnOff(cleanup.Launchers), s => s with { Cleanup = cleanup with { Launchers = !cleanup.Launchers } }),
+            (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = new UpdateSettings(!settings.UpdatesOrDefault.Check) }),
+            (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
+            (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
+                s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
+            (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
+                s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
+            (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
+                s => s with { Pc = askPsu() with { FormFactor = s.PcOrDefault.FormFactor } }),
+            (Strings.T("settings.language"), settings.Language ?? "auto",
+                s => s with { Language = settings.Language switch { null or "auto" => Strings.Portuguese, Strings.Portuguese => Strings.English, _ => "auto" } })
+        ];
     }
 
     private static PcSettings AskPsu()

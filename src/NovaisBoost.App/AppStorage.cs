@@ -8,6 +8,8 @@ namespace NovaisBoost.App;
 
 internal static class AppStorage
 {
+    public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NOVAIS boost");
+
     public static string Open()
     {
         var commonData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);

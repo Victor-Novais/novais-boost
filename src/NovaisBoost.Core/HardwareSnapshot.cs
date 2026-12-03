@@ -102,7 +102,23 @@ public sealed record GpuSensors(int TemperatureC, int UtilizationPercent, ulong 
     public bool PowerLimited => (ClocksEventReasons & (SwPowerCap | HwPowerBrakeSlowdown)) != 0;
 }
 
-public sealed record OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, bool IsLaptop, bool OnBattery);
+[method: System.Text.Json.Serialization.JsonConstructor]
+public sealed record OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, FormFactor FormFactor, bool OnBattery,
+    string? FormFactorSource = null, bool FormFactorOverrideIgnored = false)
+{
+    public OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, bool IsLaptop, bool OnBattery)
+        : this(Caption, Build, DisplayVersion, Uptime, IsLaptop ? FormFactor.Laptop : FormFactor.Desktop, OnBattery) { }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsLaptop
+    {
+        get => FormFactor == FormFactor.Laptop;
+        init => FormFactor = value ? FormFactor.Laptop : FormFactor.Desktop;
+    }
+
+    [System.Text.Json.Serialization.JsonPropertyName("isLaptop")]
+    public bool IsLaptopForJson => IsLaptop;
+}
 
 public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Threads, int MaxClockMhz);
 
@@ -113,16 +129,20 @@ public sealed record GpuInfo(string Name, string? DriverVersion, DateOnly? Drive
     public bool IsIntegrated => GpuClassifier.IsIntegrated(Name);
 }
 
-public sealed record MemoryInfo(long TotalBytes, long AvailableBytes, IReadOnlyList<MemoryModule> Modules, long NonPagedPoolBytes = 0)
+public sealed record MemoryInfo(long TotalBytes, long AvailableBytes, IReadOnlyList<MemoryModule> Modules, long NonPagedPoolBytes = 0,
+    string? ModuleSource = null, bool UsageKnown = true)
 {
-    public double UsedPercent => TotalBytes <= 0 ? 0 : 100d * (TotalBytes - AvailableBytes) / TotalBytes;
+    public double? UsedPercent => UsageKnown && TotalBytes > 0 ? 100d * (TotalBytes - AvailableBytes) / TotalBytes : null;
 }
 
 /// <param name="Slot">Win32_PhysicalMemory.DeviceLocator ("DIMM_A2", "ChannelA-DIMM1"...).</param>
 /// <param name="Bank">Win32_PhysicalMemory.BankLabel ("BANK 0", "P0 CHANNEL A"...).</param>
 public sealed record MemoryModule(
     string Slot, long CapacityBytes, int RatedMts, int ConfiguredMts, MemoryKind Kind, string? Manufacturer, string? PartNumber,
-    string? Bank = null);
+    string? Bank = null)
+{
+    public bool CanCheckProfile() => ConfiguredMts > 0 && (Kind != MemoryKind.Unknown || RatedMts > 0);
+}
 
 public sealed record BoardInfo(string Manufacturer, string Product, string BiosVersion, DateOnly? BiosDate);
 

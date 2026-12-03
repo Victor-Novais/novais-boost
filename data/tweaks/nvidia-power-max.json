@@ -9,6 +9,7 @@
   "requiresReboot": false,
   "compat": {
     "hardware": [
+      "desktop",
       "gpu-nvidia"
     ],
     "antiCheat": []

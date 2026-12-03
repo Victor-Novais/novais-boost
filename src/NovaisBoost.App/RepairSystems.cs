@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Management;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text.RegularExpressions;
 using NovaisBoost.Core;
@@ -20,6 +21,11 @@ internal sealed partial class WindowsBcdStore : IBcdStore
         {
             throw new UnauthorizedAccessException("Ler a configuração de inicialização (BCD) precisa de administrador.");
         }
+        return Parse(output, element);
+    }
+
+    internal static BcdState Parse(string output, string element)
+    {
         // Element names are not translated by bcdedit; boolean values are ("Yes" / "Sim" / "Ja"...).
         foreach (var line in output.Split('\n'))
         {
@@ -106,24 +112,54 @@ internal sealed class WindowsPagefile : IPagefile
 }
 
 /// <summary>
-/// Global TCP settings. Read through WMI (independent of the Windows language: MSFT_NetTCPSetting "Internet" and
-/// MSFT_NetOffloadGlobalSetting), written with "netsh int tcp set global".
+/// Global TCP settings. Prefer locale-independent WMI. Fall back to recognized netsh output, and fail closed on unknown values.
 /// </summary>
 internal sealed class WindowsTcpSettings : ITcpSettings
 {
     private const string Scope = @"root\StandardCimv2";
     private static readonly string[] AutoTuningLevels = ["disabled", "highlyrestricted", "restricted", "normal", "experimental"];
 
-    public TcpState Read(string setting) => setting.ToLowerInvariant() switch
+    public TcpState Read(string setting)
     {
-        "autotuninglevel" => new TcpState(Wmi.Query("SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'",
-                item => Convert.ToInt32(item["AutoTuningLevelLocal"] ?? -1), Scope)
-            .Select(level => level >= 0 && level < AutoTuningLevels.Length ? AutoTuningLevels[level] : "desconhecido").FirstOrDefault() ?? "desconhecido"),
-        "rss" => new TcpState(Wmi.Query("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting",
-                item => Convert.ToInt32(item["ReceiveSideScaling"] ?? -1), Scope)
-            .Select(value => value switch { 1 => "enabled", 0 => "disabled", _ => "desconhecido" }).FirstOrDefault() ?? "desconhecido"),
-        _ => throw new InvalidDataException($"Configuração TCP desconhecida: {setting}.")
-    };
+        var key = setting.ToLowerInvariant();
+        string? value;
+        try
+        {
+            value = key switch
+            {
+                "autotuninglevel" => Wmi.Query("SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'",
+                        item => Convert.ToInt32(item["AutoTuningLevelLocal"] ?? -1), Scope)
+                    .Select(level => level >= 0 && level < AutoTuningLevels.Length ? AutoTuningLevels[level] : null).FirstOrDefault(),
+                "rss" => Wmi.Query("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting",
+                        item => Convert.ToInt32(item["ReceiveSideScaling"] ?? -1), Scope)
+                    .Select(level => level switch { 1 => "enabled", 0 => "disabled", _ => null }).FirstOrDefault(),
+                _ => throw new InvalidDataException($"Configuração TCP desconhecida: {setting}.")
+            };
+        }
+        catch (Exception error) when (error is ManagementException or COMException or UnauthorizedAccessException or TimeoutException)
+        {
+            value = null;
+        }
+        value ??= ParseGlobal(WindowsCommand.Run("netsh.exe", "int", "tcp", "show", "global"), key);
+        return value is not null ? new TcpState(value) : throw new InvalidDataException(Strings.T("cli.tcpUnreadable", key));
+    }
+
+    internal static string? ParseGlobal(string output, string setting)
+    {
+        var (labels, values) = setting.ToLowerInvariant() switch
+        {
+            "autotuninglevel" => (new[] { "Receive Window Auto-Tuning Level", "Nível de Ajuste Automático da Janela de Recebimento" }, AutoTuningLevels),
+            "rss" => (new[] { "Receive-Side Scaling State", "Estado de Dimensionamento no Lado de Recepção" }, new[] { "enabled", "disabled" }),
+            _ => (Array.Empty<string>(), Array.Empty<string>())
+        };
+        foreach (var line in output.Split('\n'))
+        {
+            var parts = line.Split(':', 2, StringSplitOptions.TrimEntries);
+            if (parts.Length == 2 && labels.Contains(parts[0], StringComparer.OrdinalIgnoreCase))
+                return values.FirstOrDefault(value => value.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
+        }
+        return null;
+    }
 
     public void Write(string setting, TcpState state)
     {

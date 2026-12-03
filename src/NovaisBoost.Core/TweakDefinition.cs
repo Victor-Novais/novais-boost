@@ -75,10 +75,22 @@ public abstract record TweakAction
 /// <param name="Accept">Other values that already satisfy the tweak (e.g. a stricter setting made by the user).</param>
 /// <param name="AcceptRange">A DWORD/QWORD inside this range already satisfies the tweak (repairs: only fix values out of range).</param>
 /// <param name="AcceptIfBitsClear">A DWORD with none of these bits set already satisfies the tweak.</param>
+/// <param name="OnlyIfValueMissing">Set a missing value in an existing key, and preserve subsequent changes made elsewhere.</param>
 public sealed record RegistryAction(
     RegistryHiveName Hive, string Path, string ValueName, RegistryOperation Operation,
-    RegistryValue? Expected, RegistryValue[]? Accept = null, NumberRange? AcceptRange = null, long? AcceptIfBitsClear = null) : TweakAction
+    RegistryValue? Expected, RegistryValue[]? Accept = null, NumberRange? AcceptRange = null, long? AcceptIfBitsClear = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool OnlyIfValueMissing = false) : TweakAction
 {
+    internal bool MayRestore(SettingState current)
+    {
+        // Backups from before F25 did not mark their MSI actions as conditional.
+        if (ValueName.Equals("MSISupported", StringComparison.OrdinalIgnoreCase) &&
+            Path.EndsWith(@"\Interrupt Management\MessageSignaledInterruptProperties", StringComparison.OrdinalIgnoreCase) &&
+            current is RegistryState { Value: { Kind: RegistryValueType.Dword } msi } && msi.Value.TryGetInt32(out var value) && value == 0)
+            return false;
+        return !OnlyIfValueMissing || current is RegistryState { Value: { } registryValue } && Expected?.Matches(registryValue) == true;
+    }
+
     /// <summary>True when <paramref name="current"/> already satisfies the tweak through Accept, AcceptRange or AcceptIfBitsClear.</summary>
     public bool Accepts(RegistryValue current)
     {

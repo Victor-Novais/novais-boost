@@ -29,6 +29,21 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
     public void Write(RegistryAction action, RegistryState state)
     {
         using var root = OpenHive(action.Hive);
+        if (action.OnlyIfValueMissing)
+        {
+            using var key = root.OpenSubKey(action.Path, writable: true);
+            if (key is null)
+                return;
+            var current = ReadValue(key.Handle, action.ValueName);
+            if (state.Value is { } value && current is null)
+            {
+                var (data, kind) = ToNative(value);
+                key.SetValue(action.ValueName, data, kind);
+            }
+            else if (state.Value is null && current is not null && action.Expected?.Matches(DescribeValue(current, action)) == true)
+                key.DeleteValue(action.ValueName, throwOnMissingValue: false);
+            return;
+        }
         if (state.KeyExists)
         {
             // Creates every missing key in the path (policy keys usually do not exist yet).

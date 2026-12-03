@@ -10,7 +10,8 @@ namespace NovaisBoost.App;
 
 /// <summary>Read-only hardware and settings probe. Each area fails independently.</summary>
 /// <param name="games">Already detected games, to avoid scanning the launcher folders twice (null = scan here).</param>
-internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null) : IHardwareProbe
+internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null,
+    Func<FormFactorPreference>? formFactorPreference = null) : IHardwareProbe
 {
     private readonly List<string> _errors = [];
     private readonly Func<IReadOnlyList<InstalledGame>>? _games = games;
@@ -18,14 +19,15 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     public HardwareSnapshot Capture()
     {
         _errors.Clear();
+        var memory = ReadMemory();
         var gpus = Try("GPU", ReadGpus) ?? [];
         var volumes = Try("Volumes", ReadVolumes) ?? [];
         return new HardwareSnapshot(
             DateTimeOffset.Now,
-            Try("Windows", ReadOs) ?? new OsInfo("Windows", "?", null, TimeSpan.FromMilliseconds(Environment.TickCount64), false, false),
+            ReadOs(),
             Try("CPU", ReadCpu),
             gpus,
-            Try("RAM", ReadMemory),
+            memory,
             Try("Placa-mãe", ReadBoard),
             Try("Discos", ReadDisks) ?? [],
             volumes,
@@ -53,17 +55,19 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         }
     }
 
-    private static OsInfo ReadOs()
+    private OsInfo ReadOs()
     {
-        var (caption, build) = Wmi.Query("SELECT Caption, BuildNumber FROM Win32_OperatingSystem",
-            item => ((string)item["Caption"], (string)item["BuildNumber"])).Single();
-        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-        var chassis = Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure", item => item["ChassisTypes"] as ushort[] ?? []);
-        var laptopTypes = new ushort[] { 8, 9, 10, 11, 14, 30, 31, 32 };
-        var laptop = chassis.SelectMany(types => types).Any(laptopTypes.Contains);
-        var onBattery = Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)).Any(status => status == 1);
-        return new OsInfo(caption.Trim(), build, key?.GetValue("DisplayVersion") as string,
-            TimeSpan.FromMilliseconds(Environment.TickCount64), laptop, onBattery);
+        var os = Try("Windows", () => Wmi.Query("SELECT Caption FROM Win32_OperatingSystem", item => (string)item["Caption"]).Single());
+        var release = Try("Versão do Windows", () =>
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+            return key?.GetValue("DisplayVersion") as string;
+        });
+        var batteries = Try("Bateria", () => Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)));
+        var form = FormFactorProbe.Detect(formFactorPreference?.Invoke() ?? FormFactorPreference.Auto, log);
+        var onBattery = batteries?.Contains(1) == true;
+        return new OsInfo(os?.Trim() ?? "Windows", Environment.OSVersion.Version.Build.ToString(System.Globalization.CultureInfo.InvariantCulture), release,
+            TimeSpan.FromMilliseconds(Environment.TickCount64), form.Value, onBattery, form.Source, form.DesktopOverrideIgnored);
     }
 
     private static CpuInfo ReadCpu()
@@ -129,26 +133,6 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             return null;
         var match = Bar1Total().Match(WindowsCommand.Run("nvidia-smi.exe", "-q", "-d", "MEMORY"));
         return match.Success ? new StrongBox<bool>(long.Parse(match.Groups[1].Value) > 256) : null;
-    }
-
-    private static MemoryInfo ReadMemory()
-    {
-        var totalKb = Wmi.Query("SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem",
-            item => Convert.ToInt64(item["TotalVisibleMemorySize"])).Single();
-        // Perf class names are not localized, unlike performance counter paths.
-        var (availableMb, nonPaged) = Wmi.Query("SELECT AvailableMBytes, PoolNonpagedBytes FROM Win32_PerfFormattedData_PerfOS_Memory",
-            item => (Convert.ToInt64(item["AvailableMBytes"]), Convert.ToInt64(item["PoolNonpagedBytes"]))).Single();
-        var modules = Wmi.Query("SELECT DeviceLocator, BankLabel, Capacity, Speed, ConfiguredClockSpeed, SMBIOSMemoryType, Manufacturer, PartNumber FROM Win32_PhysicalMemory",
-            item => new MemoryModule(
-                ((string?)item["DeviceLocator"] ?? "?").Trim(),
-                Convert.ToInt64(item["Capacity"] ?? 0L),
-                Convert.ToInt32(item["Speed"] ?? 0),
-                Convert.ToInt32(item["ConfiguredClockSpeed"] ?? 0),
-                Convert.ToInt32(item["SMBIOSMemoryType"] ?? 0) switch { 24 => MemoryKind.Ddr3, 26 => MemoryKind.Ddr4, 34 => MemoryKind.Ddr5, _ => MemoryKind.Unknown },
-                ((string?)item["Manufacturer"])?.Trim(),
-                ((string?)item["PartNumber"])?.Trim(),
-                ((string?)item["BankLabel"])?.Trim()));
-        return new MemoryInfo(totalKb * 1024, availableMb * 1_048_576, modules, nonPaged);
     }
 
     private static BoardInfo ReadBoard()
@@ -217,11 +201,12 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         .OfType<NetworkInfo>().ToArray();
 
     /// <summary>powercfg works without elevation, unlike the Win32_PowerPlan WMI class.</summary>
-    private static PowerPlanInfo? ReadPowerPlan()
+    private static PowerPlanInfo? ReadPowerPlan() => ParsePowerPlan(WindowsCommand.Run("powercfg.exe", "/getactivescheme"));
+
+    internal static PowerPlanInfo? ParsePowerPlan(string output)
     {
-        var output = WindowsCommand.Run("powercfg.exe", "/getactivescheme");
         var id = GuidPattern().Match(output);
-        var name = Regex.Match(output, @"\((.+)\)\s*$");
+        var name = Regex.Match(id.Success ? output[(id.Index + id.Length)..] : "", @"\((.+)\)\s*$");
         return id.Success ? new PowerPlanInfo(Guid.Parse(id.Value), name.Success ? name.Groups[1].Value.Trim() : id.Value) : null;
     }
 

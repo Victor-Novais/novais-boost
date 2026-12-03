@@ -9,6 +9,7 @@
   "requiresReboot": true,
   "compat": {
     "hardware": [
+      "desktop",
       "ram-32gb"
     ],
     "antiCheat": []

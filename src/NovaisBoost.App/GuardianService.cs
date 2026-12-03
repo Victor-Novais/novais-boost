@@ -25,6 +25,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     private DateTimeOffset _lastAlert = DateTimeOffset.MinValue;
     private Guid? _previousPlan;
     private bool _gameRunning;
+    private bool _warnedMemoryLists;
 
     public void Run(CancellationToken cancel)
     {
@@ -117,23 +118,45 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                     Say($"{names[id]}: fixado nos núcleos do jogo (experimental).");
                 }
 
-        Memory();
+        var now = DateTimeOffset.Now;
+        var memory = Memory();
+        CheckStandby(memory.Lists, now);
+        CheckAlerts(memory.UsedPercent, now);
     }
 
-    private void Memory()
+    private (double? UsedPercent, MemoryStats? Lists) Memory()
     {
-        var now = DateTimeOffset.Now;
-        var memory = _environment.ReadMemory();
-        if (memory is { } stats && GuardianRules.ShouldPurgeStandby(policy.Settings, stats.FreeBytes, stats.StandbyBytes, _lastPurge, now))
+        double? usedPercent = null;
+        try { usedPercent = NativeMemory.ReadUsage().UsedPercent; }
+        catch (Exception error) when (error is System.ComponentModel.Win32Exception or OverflowException) { }
+        try { return (usedPercent, NativeMemory.ReadLists()); }
+        catch (Exception error) when (error is InvalidOperationException or OverflowException)
+        {
+            if (!_warnedMemoryLists)
+            {
+                _warnedMemoryLists = true;
+                log.Warning(Strings.T("memory.guardianListsError", error.Message));
+            }
+            return (usedPercent, null);
+        }
+    }
+
+    private void CheckStandby(MemoryStats? lists, DateTimeOffset now)
+    {
+        if (lists is { } stats && GuardianRules.ShouldPurgeStandby(policy.Settings, stats.FreeBytes, stats.StandbyBytes, _lastPurge, now))
         {
             _lastPurge = now;
             Say(ProcessControl.PurgeStandbyList()
                 ? $"Lista standby limpa (livre {Core.Diagnostics.Gb(stats.FreeBytes)}, standby {Core.Diagnostics.Gb(stats.StandbyBytes)})."
                 : "Não foi possível limpar a lista standby.");
         }
+    }
+
+    private void CheckAlerts(double? usedPercent, DateTimeOffset now)
+    {
         if (now - _lastAlert < TimeSpan.FromMinutes(5))
             return;
-        var alerts = GuardianRules.Alerts(memory?.UsedPercent, _environment.ReadVramPercent()).ToList();
+        var alerts = GuardianRules.Alerts(usedPercent, _environment.ReadVramPercent()).ToList();
         alerts.AddRange(_leaks.Record(now, Sample(includeCpu: false))
             .Select(name => $"{name} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa."));
         foreach (var alert in alerts)
@@ -150,7 +173,8 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (gameStarted)
         {
-            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, _environment.DualCcdX3d, PowerPlans.NovaisPlanInstalled()))
+            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, _environment.DualCcdX3d, PowerPlans.NovaisPlanInstalled()) ||
+                !_environment.CanUseDesktopPlan)
                 return;
             _previousPlan = PowerPlans.Active();
             if (_previousPlan != PowerPlans.Novais && PowerPlans.Activate(PowerPlans.Novais))

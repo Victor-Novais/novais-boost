@@ -28,7 +28,8 @@ public static class NvidiaProfiles
             tweaks.Add(new TweakDefinition($"nvidia-profile-{game.Id}", $"NVIDIA: {game.Name} em desempenho máximo",
                 $"No perfil do {game.Name} no driver NVIDIA ({string.Join(", ", exes)}), o modo de energia fica em \"Preferir desempenho máximo\". " +
                 "Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil \"NOVAIS boost\" é criado.",
-                $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Documented, "Baixo. A GPU consome mais energia com o jogo aberto.", false, compat,
+                $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Documented, "Baixo. A GPU consome mais energia com o jogo aberto.", false,
+                new TweakCompatibility(["desktop", "gpu-nvidia"], []),
                 exes.Select(exe => (TweakAction)new NvidiaProfileAction(exe, PowerManagementMode, "Power management mode", PreferMaximumPerformance)).ToArray()));
             if (frameCap is { } cap)
                 tweaks.Add(new TweakDefinition($"nvidia-fps-limit-{game.Id}", $"NVIDIA: limite de {cap} FPS no {game.Name}",
@@ -47,7 +48,7 @@ public static class AmdProfiles
     public static TweakDefinition Competitive() => new("amd-competitive", "AMD Radeon: ajustes competitivos",
         "Liga o Radeon Anti-Lag e desliga Radeon Chill, Radeon Boost, Enhanced Sync e HYPR-RX, que trocam latência ou nitidez por FPS ou economia.",
         "GPU", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. Pode ser revertido no Adrenalin ou em Reverter / Backups.", false,
-        new TweakCompatibility(["gpu-discrete"], []),
+        new TweakCompatibility(["desktop", "gpu-discrete"], []),
         [new AmdSettingAction("AntiLag", true), new AmdSettingAction("Chill", false), new AmdSettingAction("Boost", false),
             new AmdSettingAction("EnhancedSync", false), new AmdSettingAction("HyprRx", false)]);
 }
