@@ -147,11 +147,47 @@ public sealed class BatteryTelemetryTests
         Assert.Equal("CallNtPowerInformation(SystemBatteryState)", reading.Source);
     }
 
+    [Fact]
+    public void BatteryReaderReturnsUnavailableIfBatteryDisappearsAfterStart()
+    {
+        NativeBatteryState?[] states =
+        [
+            new NativeBatteryState(1, 1, 0, 100, 70, 0, 0),
+            null,
+            new NativeBatteryState(1, 0, 0, 100, 70, 0, 0)
+        ];
+        var next = 0;
+        var reader = new WindowsBatteryTelemetryReader(() => states[next++], () => null);
+
+        Assert.True(reader.Start());
+        Assert.Null(reader.Read());
+        Assert.Null(reader.Read());
+    }
+
+    [Fact]
+    public void BatteryMonitorContainsReaderFailuresAndKeepsSamplingAvailable()
+    {
+        var monitor = new BatteryTelemetryMonitor(new ThrowingReader());
+
+        Assert.True(monitor.Start());
+        monitor.Sample();
+
+        Assert.Null(monitor.Latest);
+        monitor.Dispose();
+    }
+
     private sealed class FakeReader(BatteryTelemetryReading reading) : IBatteryTelemetryReader
     {
         public int Stopped { get; private set; }
         public bool Start() => true;
         public BatteryTelemetryReading Read() => reading;
         public void Stop() => Stopped++;
+    }
+
+    private sealed class ThrowingReader : IBatteryTelemetryReader
+    {
+        public bool Start() => true;
+        public BatteryTelemetryReading? Read() => throw new InvalidOperationException("fixture failure");
+        public void Stop() { }
     }
 }
