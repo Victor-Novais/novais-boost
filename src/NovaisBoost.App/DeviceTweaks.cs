@@ -189,20 +189,31 @@ internal sealed class DeviceTweaks(IActionLog log)
     private static TweakDefinition? AudioEnhancements()
     {
         using var render = Registry.LocalMachine.OpenSubKey(RenderKey);
-        var actions = new List<TweakAction>();
-        foreach (var endpoint in render?.GetSubKeyNames() ?? [])
+        return BuildAudioEnhancements(render?.GetSubKeyNames() ?? [], endpoint =>
         {
             using var key = render!.OpenSubKey(endpoint);
-            using var fx = key?.OpenSubKey("FxProperties");
-            // DeviceState 1 = active; only endpoints whose driver offers effects (FxProperties exists).
-            if (key?.GetValue("DeviceState") is not 1 || fx is null || fx.GetValue(DisableSysFx) is 1)
-                continue;
-            actions.Add(Dword(RegistryHiveName.LocalMachine, $@"{RenderKey}\{endpoint}\FxProperties", DisableSysFx, 1));
+            if (key?.GetValue("DeviceState") is not 1)
+                return false;
+            using var fx = key.OpenSubKey("FxProperties", RegistryKeyPermissionCheck.ReadWriteSubTree,
+                System.Security.AccessControl.RegistryRights.QueryValues | System.Security.AccessControl.RegistryRights.SetValue);
+            return fx is not null && fx.GetValue(DisableSysFx) is not 1;
+        });
+    }
+
+    internal static TweakDefinition? BuildAudioEnhancements(IEnumerable<string> endpoints, Func<string, bool> canAdjust)
+    {
+        bool CanAdjust(string endpoint)
+        {
+            try { return canAdjust(endpoint); }
+            catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException) { return false; }
         }
-        return actions.Count == 0 ? null : new TweakDefinition("audio-enhancements-off", "Áudio sem \"melhorias\"",
+
+        var actions = endpoints.Where(CanAdjust).Select(endpoint =>
+            Dword(RegistryHiveName.LocalMachine, $@"{RenderKey}\{endpoint}\FxProperties", DisableSysFx, 1)).ToArray();
+        return actions.Length == 0 ? null : new TweakDefinition("audio-enhancements-off", "Áudio sem \"melhorias\"",
             "Desliga as melhorias de áudio (equalizador, som espacial do driver, realce de graves) nos dispositivos de reprodução. " +
             "Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois.",
-            "Áudio", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. O som fica \"cru\", como o jogo o gerou.", false, None, actions.ToArray());
+            "Áudio", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. O som fica \"cru\", como o jogo o gerou.", false, None, actions);
     }
 
     /// <summary>F19: HDMI/DisplayPort audio of the graphics card, one tweak each (custom list: only if you do not use the monitor speakers).</summary>

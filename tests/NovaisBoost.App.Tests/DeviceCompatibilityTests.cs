@@ -6,6 +6,16 @@ namespace NovaisBoost.App.Tests;
 public sealed class DeviceCompatibilityTests
 {
     [Fact]
+    public void AudioTweakHiddenWithoutWriteAccess()
+    {
+        Assert.Null(DeviceTweaks.BuildAudioEnhancements(["denied"], _ => throw new UnauthorizedAccessException()));
+        var tweak = DeviceTweaks.BuildAudioEnhancements(["denied", "available"], endpoint =>
+            endpoint == "available" ? true : throw new System.Security.SecurityException());
+        var action = Assert.IsType<RegistryAction>(Assert.Single(tweak!.Actions));
+        Assert.EndsWith(@"\available\FxProperties", action.Path);
+    }
+
+    [Fact]
     public void LaptopNeverGetsBatteryHostileTweaks()
     {
         var desktop = new HardwareSnapshot(DateTimeOffset.UnixEpoch, new OsInfo("Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, false, false),
