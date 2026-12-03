@@ -28,39 +28,7 @@ if (-not $Version) { $Version = ([xml] [IO.File]::ReadAllText((Join-Path $root "
 $output = Join-Path $root "artifacts\publish"
 if ($DiagnosticBuild) { $output = Join-Path $root "artifacts\diagnostic-publish" }
 
-# PresentMon (Intel, licença MIT) embutido em tools\. Versão e SHA256 fixos: iguais a PresentMonTool no Core
-# (o teste BuildScriptDownloadsThePinnedPresentMon confere). Para atualizar, troque os dois lugares.
-$presentMonVersion = "2.6.0"
-$presentMonSha256 = "b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af"
-$presentMonFile = "PresentMon-$presentMonVersion-x64.exe"
-$presentMonUrl = "https://github.com/GameTechDev/PresentMon/releases/download/v$presentMonVersion/$presentMonFile"
-
-function Get-Sha256([string] $Path) {
-    $algorithm = [Security.Cryptography.SHA256]::Create()
-    try {
-        $stream = [IO.File]::OpenRead($Path)
-        try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace("-", "") }
-        finally { $stream.Dispose() }
-    }
-    finally { $algorithm.Dispose() }
-}
-
-function Get-PresentMon {
-    $cache = Join-Path $root "artifacts\cache"
-    New-Item -ItemType Directory -Force $cache | Out-Null
-    $file = Join-Path $cache $presentMonFile
-    if (-not (Test-Path -LiteralPath $file) -or (Get-Sha256 $file) -ne $presentMonSha256) {
-        Write-Host "Baixando $presentMonUrl"
-        Invoke-WebRequest -Uri $presentMonUrl -OutFile "$file.download" -UseBasicParsing
-        $hash = Get-Sha256 "$file.download"
-        if ($hash -ne $presentMonSha256) {
-            Remove-Item -LiteralPath "$file.download" -Force
-            throw "SHA256 do PresentMon não confere (esperado $presentMonSha256, recebido $hash)."
-        }
-        Move-Item -LiteralPath "$file.download" -Destination $file -Force
-    }
-    return $file
-}
+. (Join-Path $PSScriptRoot "fetch-tools.ps1")
 
 Push-Location $root
 try {

@@ -24,4 +24,12 @@
     <PackageReference Include="Spectre.Console" Version="0.54.0" />
     <PackageReference Include="System.Management" Version="10.0.9" />
   </ItemGroup>
+  <PropertyGroup>
+    <PresentMonCacheDirectory Condition="'$(PresentMonCacheDirectory)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cache</PresentMonCacheDirectory>
+    <PresentMonFileName>PresentMon-2.6.0-x64.exe</PresentMonFileName>
+  </PropertyGroup>
+  <Target Name="CopyCachedPresentMon" AfterTargets="Build"
+          Condition="('$(RuntimeIdentifier)' == '' Or '$(RuntimeIdentifier)' == 'win-x64') And Exists('$(PresentMonCacheDirectory)/$(PresentMonFileName)')">
+    <Copy SourceFiles="$(PresentMonCacheDirectory)/$(PresentMonFileName)" DestinationFolder="$(TargetDir)tools" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

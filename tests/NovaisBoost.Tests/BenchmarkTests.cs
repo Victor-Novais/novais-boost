@@ -352,11 +352,13 @@ public sealed class BenchmarkTests
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "NovaisBoost.slnx")))
             root = Path.GetDirectoryName(root) ?? throw new DirectoryNotFoundException("Raiz do repositório não encontrada.");
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "build.ps1"));
+        Assert.Contains("fetch-tools.ps1", File.ReadAllText(Path.Combine(root, "scripts", "build.ps1")));
+        var script = File.ReadAllText(Path.Combine(root, "scripts", "fetch-tools.ps1"));
         Assert.Contains($"\"{PresentMonTool.Version}\"", script);
         Assert.Contains(PresentMonTool.Sha256, script, StringComparison.OrdinalIgnoreCase);
         Assert.Matches("^[0-9a-f]{64}$", PresentMonTool.Sha256);
         Assert.Contains("PresentMon", File.ReadAllText(Path.Combine(root, "THIRD_PARTY_NOTICES.md")));
+        Assert.Contains(PresentMonTool.FileName, File.ReadAllText(Path.Combine(root, "src", "NovaisBoost.App", "NovaisBoost.App.csproj")));
     }
 
     // ------------------------------------------------------------------ fakes
