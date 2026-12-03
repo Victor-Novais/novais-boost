@@ -86,6 +86,23 @@ public sealed class ProgramFlowTests
     }
 
     [Fact]
+    public void LaboratoryCommandRunsThroughTheReadOnlyProgramRoute()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+
+        var result = Invoke(host, "--laboratorio", "cs2-demo", "--grupo", "CPU", "--rodadas", "5", "--json");
+
+        Assert.Equal(0, result.Code);
+        using var report = JsonDocument.Parse(result.Json);
+        Assert.Equal("cs2-demo", report.RootElement.GetProperty("id").GetString());
+        Assert.Equal("CPU", report.RootElement.GetProperty("group").GetString());
+        Assert.Equal(1, host.IdentityCalls);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void AnalyzeCsvReportsStatsAndInsightsAndRejectsMissingFiles()
     {
         using var fixture = new MenuFixture();

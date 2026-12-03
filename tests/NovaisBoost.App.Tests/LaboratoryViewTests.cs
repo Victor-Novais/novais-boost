@@ -98,5 +98,11 @@ public sealed class LaboratoryViewTests : IDisposable
         var badRounds = LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "Energia", "--rodadas", "five"], false);
         Assert.Equal(-1, badRounds.Rounds);
         Assert.Equal("lab.badRounds", badRounds.ErrorKey);
+
+        var tooManyRounds = LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "Energia", "--rodadas", "6"], false);
+        Assert.Equal("lab.badRounds", tooManyRounds.ErrorKey);
+
+        var maximumRounds = LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "Energia", "--rodadas", "5"], false);
+        Assert.Null(maximumRounds.ErrorKey);
     }
 }
