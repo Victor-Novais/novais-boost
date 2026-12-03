@@ -52,6 +52,8 @@ internal static class DiagnosticView
         var report = Evaluate(pc, log, user);
 
         DrawHardware(pc);
+        if (pc.Os.FormFactorOverrideIgnored)
+            HardwareCard.DrawOverrideWarning();
         DrawScore(report);
         DrawFindings(report);
         DrawProcesses(pc);
@@ -75,7 +77,8 @@ internal static class DiagnosticView
         var grid = new Grid().AddColumn(new GridColumn().NoWrap()).AddColumn();
         void Row(string label, string? value) => grid.AddRow($"[#C084FC]{label}[/]", Markup.Escape(value ?? "Indisponível"));
 
-        Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}{(pc.Os.IsLaptop ? " · notebook" : "")}");
+        Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}");
+        Row(Strings.T("formFactor.label"), HardwareCard.FormatFormFactor(pc.Os.FormFactor, pc.Os.FormFactorSource));
         Row("CPU", pc.Cpu is { } cpu ? $"{cpu.Name} · {cpu.Cores} núcleos / {cpu.Threads} threads" : null);
         foreach (var gpu in pc.Gpus)
             Row(gpu.IsIntegrated ? "GPU integrada" : "GPU", string.Join(" · ", new[]

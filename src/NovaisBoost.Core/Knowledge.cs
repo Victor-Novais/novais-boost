@@ -76,7 +76,7 @@ public static class ProfileMatcher
             && (match.Memory is null || pc.Memory?.Modules.Any(module => module.Kind == match.Memory) == true)
             && (match.MinRamGb is null || ramGb >= match.MinRamGb)
             && (match.MaxRamGb is null || ramGb > 0 && ramGb <= match.MaxRamGb)
-            && (match.Laptop is null || pc.Os.IsLaptop == match.Laptop);
+            && (match.Laptop is null || pc.Os.FormFactor == (match.Laptop.Value ? FormFactor.Laptop : FormFactor.Desktop));
     }
 }
 

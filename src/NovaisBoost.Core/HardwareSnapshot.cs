@@ -102,7 +102,23 @@ public sealed record GpuSensors(int TemperatureC, int UtilizationPercent, ulong 
     public bool PowerLimited => (ClocksEventReasons & (SwPowerCap | HwPowerBrakeSlowdown)) != 0;
 }
 
-public sealed record OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, bool IsLaptop, bool OnBattery);
+[method: System.Text.Json.Serialization.JsonConstructor]
+public sealed record OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, FormFactor FormFactor, bool OnBattery,
+    string? FormFactorSource = null, bool FormFactorOverrideIgnored = false)
+{
+    public OsInfo(string Caption, string Build, string? DisplayVersion, TimeSpan Uptime, bool IsLaptop, bool OnBattery)
+        : this(Caption, Build, DisplayVersion, Uptime, IsLaptop ? FormFactor.Laptop : FormFactor.Desktop, OnBattery) { }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsLaptop
+    {
+        get => FormFactor == FormFactor.Laptop;
+        init => FormFactor = value ? FormFactor.Laptop : FormFactor.Desktop;
+    }
+
+    [System.Text.Json.Serialization.JsonPropertyName("isLaptop")]
+    public bool IsLaptopForJson => IsLaptop;
+}
 
 public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Threads, int MaxClockMhz);
 

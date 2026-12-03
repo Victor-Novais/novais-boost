@@ -1,3 +1,4 @@
+using System.Text.Json;
 using NovaisBoost.App;
 using NovaisBoost.Core;
 
@@ -89,13 +90,13 @@ public sealed class DoctorAndMemoryTests
         Assert.Equal("CHANNEL A", Assert.Single(result.Modules).Bank);
     }
 
-    [Theory]
-    [InlineData(3, false)]
-    [InlineData(8, true)]
-    [InlineData(9, true)]
-    [InlineData(31, true)]
-    [InlineData(0, true)]
-    [InlineData(2, true)]
-    public void ChassisBlocksDesktopSettingsWhenPortableOrUnknown(int chassis, bool blocked) =>
-        Assert.Equal(blocked, WindowsHardwareProbe.IsPortableOrUnknown([(ushort)chassis]));
+    [Fact]
+    public void DiagnosticOsJsonKeepsUnknownDistinctFromDesktop()
+    {
+        var os = new OsInfo("Windows", "26200", null, TimeSpan.Zero, FormFactor.Unknown, false, "test");
+        using var json = CommandLineTests.Serialize(os);
+        Assert.Equal("unknown", json.RootElement.GetProperty("formFactor").GetString());
+        Assert.False(json.RootElement.GetProperty("isLaptop").GetBoolean());
+        Assert.Equal(os, json.RootElement.Deserialize<OsInfo>(ReportStore.Json));
+    }
 }

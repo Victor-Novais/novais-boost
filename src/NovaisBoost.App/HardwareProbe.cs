@@ -10,7 +10,8 @@ namespace NovaisBoost.App;
 
 /// <summary>Read-only hardware and settings probe. Each area fails independently.</summary>
 /// <param name="games">Already detected games, to avoid scanning the launcher folders twice (null = scan here).</param>
-internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null) : IHardwareProbe
+internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null,
+    Func<FormFactorPreference>? formFactorPreference = null) : IHardwareProbe
 {
     private readonly List<string> _errors = [];
     private readonly Func<IReadOnlyList<InstalledGame>>? _games = games;
@@ -62,20 +63,12 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
             return key?.GetValue("DisplayVersion") as string;
         });
-        var chassis = Try("Gabinete", ReadChassis);
         var batteries = Try("Bateria", () => Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)));
-        // Without a known chassis, block desktop-only tweaks. A desktop UPS alone does not make it a laptop.
-        var laptop = IsPortableOrUnknown(chassis ?? []);
+        var form = FormFactorProbe.Detect(formFactorPreference?.Invoke() ?? FormFactorPreference.Auto, log);
         var onBattery = batteries?.Contains(1) == true;
         return new OsInfo(os?.Trim() ?? "Windows", Environment.OSVersion.Version.Build.ToString(System.Globalization.CultureInfo.InvariantCulture), release,
-            TimeSpan.FromMilliseconds(Environment.TickCount64), laptop, onBattery);
+            TimeSpan.FromMilliseconds(Environment.TickCount64), form.Value, onBattery, form.Source, form.DesktopOverrideIgnored);
     }
-
-    internal static ushort[] ReadChassis() => Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure",
-        item => item["ChassisTypes"] as ushort[] ?? []).SelectMany(types => types).ToArray();
-
-    internal static bool IsPortableOrUnknown(ushort[] types) => types.All(type => type is 0 or 1 or 2) ||
-        types.Any(type => type is 8 or 9 or 10 or 11 or 14 or 30 or 31 or 32);
 
     private static CpuInfo ReadCpu()
     {

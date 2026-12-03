@@ -152,6 +152,12 @@ internal sealed class SettingsView(AppServices app)
                 var updated = options[number - 1].Toggle(settings);
                 updated.Save(app.DataDirectory);
                 Strings.Use(updated.Language);
+                if (updated.PcOrDefault.FormFactor != settings.PcOrDefault.FormFactor)
+                {
+                    app.Refresh();
+                    if (updated.PcOrDefault.FormFactor == FormFactorPreference.Desktop && FormFactorProbe.Detect(updated.PcOrDefault.FormFactor, app.Log).DesktopOverrideIgnored)
+                        HardwareCard.DrawOverrideWarning();
+                }
                 app.Log.Info($"Configuração alterada: {options[number - 1].Label}.");
                 AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("settings.saved"))}[/] [grey]{Markup.Escape(Strings.T("settings.savedHint"))}[/]");
             }
@@ -166,6 +172,12 @@ internal sealed class SettingsView(AppServices app)
     {
         var guardian = settings.GuardianOrDefault;
         var cleanup = settings.CleanupOrDefault;
+        var (formLabel, nextForm) = settings.PcOrDefault.FormFactor switch
+        {
+            FormFactorPreference.Desktop => ("formFactor.desktop", FormFactorPreference.Laptop),
+            FormFactorPreference.Laptop => ("formFactor.laptop", FormFactorPreference.Auto),
+            _ => ("formFactor.auto", FormFactorPreference.Desktop)
+        };
         return
         [
             (Strings.T("settings.gamePriority"), guardian.GamePriority == PriorityLevel.High ? Strings.T("settings.high") : Strings.T("settings.aboveNormal"),
@@ -181,12 +193,13 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("settings.browsers"), OnOff(cleanup.Browsers), s => s with { Cleanup = cleanup with { Browsers = !cleanup.Browsers } }),
             (Strings.T("settings.launchers"), OnOff(cleanup.Launchers), s => s with { Cleanup = cleanup with { Launchers = !cleanup.Launchers } }),
             (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = new UpdateSettings(!settings.UpdatesOrDefault.Check) }),
+            (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
             (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
                 s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
             (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
                 s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
             (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
-                s => s with { Pc = askPsu() }),
+                s => s with { Pc = askPsu() with { FormFactor = s.PcOrDefault.FormFactor } }),
             (Strings.T("settings.language"), settings.Language ?? "auto",
                 s => s with { Language = settings.Language switch { null or "auto" => Strings.Portuguese, Strings.Portuguese => Strings.English, _ => "auto" } })
         ];

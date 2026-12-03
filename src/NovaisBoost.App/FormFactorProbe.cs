@@ -1,0 +1,56 @@
+using System.Runtime.InteropServices;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App;
+
+internal static class FormFactorProbe
+{
+    public static FormFactorDecision Detect(FormFactorPreference preference, IActionLog log)
+    {
+        const uint platformRoleV2 = 2; // winnt.h: POWER_PLATFORM_ROLE_V2
+        var role = PowerDeterminePlatformRoleEx(platformRoleV2) switch
+        {
+            1 => PlatformRole.Desktop,
+            2 => PlatformRole.Mobile,
+            3 => PlatformRole.Workstation,
+            8 => PlatformRole.Slate,
+            _ => PlatformRole.Unknown
+        };
+        const int systemPowerCapabilities = 4;
+        var available = CallNtPowerInformation(systemPowerCapabilities, IntPtr.Zero, 0, out var power, (uint)Marshal.SizeOf<PowerCapabilities>()) == 0;
+        ushort[] chassis = [];
+        var timeout = TimeSpan.FromSeconds(2);
+        try
+        {
+            chassis = Wmi.Within(() => Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure",
+                item => item["ChassisTypes"] as ushort[] ?? [], timeout: timeout).SelectMany(types => types).ToArray(), timeout);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            log.Warning($"Win32_SystemEnclosure.ChassisTypes: {error.Message}");
+        }
+        var decision = FormFactorClassifier.Classify(new(role, available && power.LidPresent != 0, available && power.SystemBatteriesPresent != 0,
+            available && power.BatteriesAreShortTerm != 0, chassis), preference);
+        if (decision.DesktopOverrideIgnored)
+            log.Warning(Strings.T("formFactor.overrideIgnored"));
+        return decision;
+    }
+
+    // One-byte BOOLEAN fields, followed by BATTERY_REPORTING_SCALE[3] and five 32-bit SYSTEM_POWER_STATE values.
+    // https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_power_capabilities
+    [StructLayout(LayoutKind.Explicit, Size = 76)]
+    private struct PowerCapabilities
+    {
+        [FieldOffset(2)] public byte LidPresent;
+        [FieldOffset(30)] public byte SystemBatteriesPresent;
+        [FieldOffset(31)] public byte BatteriesAreShortTerm;
+    }
+
+    // https://learn.microsoft.com/windows/win32/api/powerbase/nf-powerbase-powerdetermineplatformroleex
+    [DllImport("powrprof.dll", ExactSpelling = true)]
+    private static extern int PowerDeterminePlatformRoleEx(uint version);
+
+    // https://learn.microsoft.com/windows/win32/api/powerbase/nf-powerbase-callntpowerinformation
+    [DllImport("powrprof.dll", ExactSpelling = true)]
+    private static extern int CallNtPowerInformation(int level, IntPtr input, uint inputLength, out PowerCapabilities output, uint outputLength);
+}

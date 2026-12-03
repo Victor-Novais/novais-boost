@@ -131,5 +131,12 @@
   "memory.perfUnavailable": "Performance counters did not respond. Check --doctor and try again.",
   "doctor.memoryLists": "Memory lists (standby)",
   "doctor.memoryListsDetail": "Free {0:N0} MiB · Standby {1:N0} MiB",
-  "doctor.perfMemoryUnused": "The app does not use this query; performance counters may be slow or corrupted. If needed, look up lodctr /R or winmgmt /resyncperf."
+  "doctor.perfMemoryUnused": "The app does not use this query; performance counters may be slow or corrupted. If needed, look up lodctr /R or winmgmt /resyncperf.",
+  "formFactor.label": "PC type",
+  "formFactor.desktop": "Desktop",
+  "formFactor.laptop": "Laptop",
+  "formFactor.unknown": "unidentified",
+  "formFactor.auto": "Automatic",
+  "formFactor.desktopBlocked": "requires a desktop: the PC type could not be identified",
+  "formFactor.overrideIgnored": "The Desktop setting was ignored because the computer was identified as a laptop."
 }

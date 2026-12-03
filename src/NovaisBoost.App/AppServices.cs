@@ -12,12 +12,13 @@ internal sealed class AppServices
     private LocalEvidence? _evidence;
     private IReadOnlyList<TweakDefinition>? _repairs;
 
-    private AppServices(string dataDirectory, IActionLog log, SnapshotManager snapshots, string? userSid)
+    private AppServices(string dataDirectory, IActionLog log, SnapshotManager snapshots, string? userSid, string? hardwareSettingsDirectory)
     {
         DataDirectory = dataDirectory;
         Log = log;
         Snapshots = snapshots;
-        Probe = new WindowsHardwareProbe(log, () => Games);
+        Probe = new WindowsHardwareProbe(log, () => Games, () =>
+            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor);
         Appx = new WindowsAppxPackages(log);
         var nvidia = new NvidiaDrs();
         Engine = new TweakEngine(new WindowsRegistry(userSid), new WindowsServiceController(), new WindowsPowerConfig(), snapshots, log,
@@ -37,8 +38,8 @@ internal sealed class AppServices
     public IReadOnlyList<TweakDefinition> StaticTweaks { get; } = TweakCatalog.LoadEmbedded();
 
     /// <param name="userSid">Boot protection only: running as SYSTEM, map "HKCU" to this account's hive.</param>
-    public static AppServices Create(string dataDirectory, IActionLog log, string owner, string? userSid = null) =>
-        new(dataDirectory, log, new SnapshotManager(dataDirectory, owner, new WindowsRestorePoints(), log), userSid)
+    public static AppServices Create(string dataDirectory, IActionLog log, string owner, string? userSid = null, string? hardwareSettingsDirectory = null) =>
+        new(dataDirectory, log, new SnapshotManager(dataDirectory, owner, new WindowsRestorePoints(), log), userSid, hardwareSettingsDirectory)
         {
             Owner = owner
         };

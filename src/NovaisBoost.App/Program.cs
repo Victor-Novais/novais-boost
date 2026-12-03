@@ -58,14 +58,15 @@ internal static class Program
             {
                 var directory = isAdmin && !readOnly.Json ? AppStorage.Open() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
-                var probe = new WindowsHardwareProbe(log);
+                var settings = AppSettings.Load(directory ?? AppStorage.DefaultDirectory, log).PcOrDefault;
+                var probe = new WindowsHardwareProbe(log, formFactorPreference: () => settings.FormFactor);
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
-                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log) });
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings) });
                 }
                 else
-                    DiagnosticView.Run(probe.Capture, log, directory is null ? null : Path.Combine(directory, "reports"));
+                    DiagnosticView.Run(probe.Capture, log, directory is null ? null : Path.Combine(directory, "reports"), settings);
                 return 0;
             }
 
@@ -73,7 +74,8 @@ internal static class Program
             if (readOnly.Mode is ReadOnlyMode.Simulate or ReadOnlyMode.Repair)
             {
                 log = new NullLog();
-                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner);
+                var preview = AppServices.Create(Path.Combine(Path.GetTempPath(), "NOVAIS boost preview"), log, owner,
+                    hardwareSettingsDirectory: AppStorage.DefaultDirectory);
                 if (readOnly.Mode == ReadOnlyMode.Simulate)
                 {
                     var view = new ConsoleUi(preview);
@@ -128,7 +130,8 @@ internal static class Program
             {
                 using var stop = new CancellationTokenSource();
                 Console.CancelKeyPress += (_, eventArgs) => { eventArgs.Cancel = true; stop.Cancel(); };
-                new GuardianService(app.GuardianPolicy(), log, echo: !Console.IsOutputRedirected).Run(stop.Token);
+                new GuardianService(app.GuardianPolicy(), log, echo: !Console.IsOutputRedirected,
+                    environment: new GuardianEnvironment(app.Settings.PcOrDefault.FormFactor, log)).Run(stop.Token);
                 return 0;
             }
             var task = Array.FindIndex(args, arg => string.Equals(arg, "--tarefa", StringComparison.OrdinalIgnoreCase));
@@ -140,7 +143,7 @@ internal static class Program
                 return 0;
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
-            HardwareCard.Draw(log);
+            HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
             new ConsoleUi(app).Run();
             log.Info("NOVAIS boost encerrado.");
             return 0;

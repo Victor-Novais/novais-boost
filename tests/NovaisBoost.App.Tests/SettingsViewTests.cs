@@ -5,6 +5,18 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class SettingsViewTests
 {
+    [Fact]
+    public void FormFactorOptionCyclesAndKeepsThePowerSupplySettings()
+    {
+        var settings = new AppSettings(Pc: new PcSettings(750, PsuRating.Gold));
+        foreach (var expected in new[] { FormFactorPreference.Desktop, FormFactorPreference.Laptop, FormFactorPreference.Auto })
+        {
+            var option = Assert.Single(SettingsView.Options(settings, () => new PcSettings()), option => option.Label == Strings.T("formFactor.label"));
+            settings = option.Toggle(settings);
+            Assert.Equal(new PcSettings(750, PsuRating.Gold, expected), settings.Pc);
+        }
+    }
+
     [Theory]
     [InlineData(null, "auto", Strings.Portuguese)]
     [InlineData("auto", "auto", Strings.Portuguese)]

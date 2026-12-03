@@ -21,6 +21,7 @@ internal sealed partial class WindowsHardwareProbe
         new("PCIe da GPU", "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
         new("Sensores da GPU", "NVML (nvml.dll do driver NVIDIA)"),
         new("RAM", "GetPerformanceInfo, SMBIOS tipo 17, Win32_PhysicalMemory como reserva"),
+        new("Tipo de PC", "PowerDeterminePlatformRoleEx, SystemPowerCapabilities, Win32_SystemEnclosure.ChassisTypes"),
         new("Placa-mãe", "Win32_BaseBoard, Win32_BIOS"),
         new("Discos", @"root\Microsoft\Windows\Storage: MSFT_PhysicalDisk, MSFT_Partition"),
         new("Volumes", "DriveInfo + MSFT_Partition/MSFT_PhysicalDisk (tipo de mídia)"),

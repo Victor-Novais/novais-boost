@@ -9,26 +9,18 @@ namespace NovaisBoost.App;
 /// <summary>What the Guardian reads about this PC once: CPU topology and whether it is a dual-CCD X3D.</summary>
 internal sealed class GuardianEnvironment
 {
-    public GuardianEnvironment()
+    private readonly Lazy<bool> _canUseDesktopPlan;
+
+    public GuardianEnvironment(FormFactorPreference preference = FormFactorPreference.Auto, IActionLog? log = null)
     {
         Topology = CpuTopologyReader.TryRead();
         using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
         DualCcdX3d = key?.GetValue("ProcessorNameString") is string cpu && Compatibility.IsDualCcdX3d(cpu);
+        _canUseDesktopPlan = new(() => FormFactorProbe.Detect(preference, log ?? new NullLog()).Value == FormFactor.Desktop);
     }
 
     public CpuTopology? Topology { get; }
     public bool DualCcdX3d { get; }
-    private readonly Lazy<bool> _canUseDesktopPlan = new(() =>
-    {
-        try
-        {
-            return !WindowsHardwareProbe.IsPortableOrUnknown(WindowsHardwareProbe.ReadChassis());
-        }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        {
-            return false;
-        }
-    });
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>

@@ -33,7 +33,7 @@ public sealed record CleanupSettings(bool Browsers = false, bool Launchers = fal
 public enum PsuRating { Unknown, White, Bronze, Silver, Gold, Platinum, Titanium }
 
 /// <summary>What the PC cannot report about itself (23.5): the power supply, answered optionally by the user.</summary>
-public sealed record PcSettings(int? PsuWatts = null, PsuRating PsuRating = PsuRating.Unknown);
+public sealed record PcSettings(int? PsuWatts = null, PsuRating PsuRating = PsuRating.Unknown, FormFactorPreference FormFactor = FormFactorPreference.Auto);
 
 /// <summary>
 /// User options in %ProgramData%\NOVAIS boost\settings.json (folder writable only by administrators). Example:
