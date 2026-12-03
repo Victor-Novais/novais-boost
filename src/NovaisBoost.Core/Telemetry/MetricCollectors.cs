@@ -12,7 +12,7 @@ public static class MetricCollectors
             "SY-01 SY-02 SY-03 SY-13 SY-14 SY-15 SY-17 SY-19 SY-20 SY-24 NW-07 NW-08"),
         ["presentmon"] = Ids("FR-01 FR-02 FR-03 FR-04 FR-05 FR-06 FR-07 FR-08 FR-09 FR-10 FR-11 FR-12 FR-13 " +
             "LT-01 LT-02 LT-03 LT-04 LT-05 LT-06 GP-17"),
-        ["etw-kernel"] = Ids("LT-10 LT-11"),
+        ["etw-kernel"] = Ids("LT-09 LT-10 LT-11 LT-12 CP-17 CP-18"),
         ["guardian"] = Ids("SY-05 SY-06 SY-10 SY-11 RM-21"),
         ["network"] = Ids("NW-01 NW-02 NW-03 NW-04 NW-05 NW-06"),
         ["input"] = Ids("LT-07"),

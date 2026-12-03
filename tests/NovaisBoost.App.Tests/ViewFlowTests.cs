@@ -87,6 +87,8 @@ public sealed class ViewFlowTests
             "7\n2\nS\n7\n3\n7\n7\nS\n7\n8\nS\n7\n4\nfixture.exe\n\nS\n0\n");
 
         Assert.Contains("fixture.sys", output);
+        Assert.Contains(Strings.T("kernel.usb", "USBXHCI.SYS", 90d), output);
+        Assert.Contains(Strings.T("kernel.scheduling", 25d, 25d, 0d), output);
         Assert.Contains("Resolução do timer", output);
         Assert.Contains("CPU · 1 núcleo", output);
         Assert.Contains("Polling medido", output);
@@ -226,6 +228,10 @@ public sealed class ViewFlowTests
             var accumulator = new KernelLatencyAccumulator();
             accumulator.Add(new KernelEvent(KernelEventKind.ImageLoad, 1000, Size: 500, FileName: "fixture.sys"));
             accumulator.Add(new KernelEvent(KernelEventKind.Dpc, 1010, 1500));
+            accumulator.Add(new KernelEvent(KernelEventKind.ImageLoad, 4000, Size: 500, FileName: "USBXHCI.SYS"));
+            accumulator.Add(new KernelEvent(KernelEventKind.Isr, 4010, 90));
+            accumulator.Add(new KernelEvent(KernelEventKind.ReadyThread, 0, ThreadId: 5, TimestampMicroseconds: 10));
+            accumulator.Add(new KernelEvent(KernelEventKind.ContextSwitch, 0, ThreadId: 5, Processor: 1, TimestampMicroseconds: 35));
             return accumulator.Build(duration);
         }
         public LatencySample Latency(TimeSpan duration) => new(2, 8, 1, 6, 20, 60, 1);

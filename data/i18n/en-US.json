@@ -199,6 +199,8 @@
   "frames.pacingAdvice": "A steady FPS cap (in the game or in the driver) usually makes pacing more even.",
   "frames.insights": "  std dev {0:0.00} ms · CV {1:0.0}% · pacing {2:0.00} ms · dropped {3} · queue {4}",
   "frames.latency": "  latency: game {0:0.0} → queue {1:0.0} → GPU {2:0.0} → display {3:0.0} = {4:0.0} ms",
+  "kernel.scheduling": "Scheduling: a ready thread waits {0:0} µs (median) and {1:0} µs (p99) to run · {2:N0} core changes per second.",
+  "kernel.usb": "USB controller ({0}): longest DPC/ISR of {1:0} µs.",
   "cli.jsonHelp": "Outputs only JSON with --doctor, --diagnostico, --simular, --reparar or --metricas.",
   "cli.windowsRequired": "NOVAIS boost requires Windows 11.",
   "cli.tcpUnreadable": "The current state of {0} could not be read.",

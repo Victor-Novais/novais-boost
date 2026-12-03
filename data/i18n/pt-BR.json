@@ -199,6 +199,8 @@
   "frames.pacingAdvice": "Um limite de FPS estável (no jogo ou no driver) costuma deixar o ritmo mais regular.",
   "frames.insights": "  desvio {0:0.00} ms · CV {1:0.0}% · pacing {2:0.00} ms · perdidos {3} · fila {4}",
   "frames.latency": "  latência: jogo {0:0.0} → fila {1:0.0} → GPU {2:0.0} → tela {3:0.0} = {4:0.0} ms",
+  "kernel.scheduling": "Agendamento: uma thread pronta espera {0:0} µs (mediana) e {1:0} µs (p99) para rodar · {2:N0} trocas de núcleo por segundo.",
+  "kernel.usb": "Controlador USB ({0}): DPC/ISR mais longa de {1:0} µs.",
   "cli.jsonHelp": "Emite somente JSON em --doctor, --diagnostico, --simular, --reparar ou --metricas.",
   "cli.windowsRequired": "O NOVAIS boost requer Windows 11.",
   "cli.tcpUnreadable": "O estado atual de {0} não pôde ser lido.",

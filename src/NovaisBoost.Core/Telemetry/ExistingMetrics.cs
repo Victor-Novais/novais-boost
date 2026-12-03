@@ -117,6 +117,13 @@ public static class ExistingMetrics
             if (driver.IsrCount > 0)
                 yield return Number("LT-11", timestamp, driver.MaxIsrMicroseconds, "Windows ETW ISR", driver.Module);
         }
+        yield return Number("LT-09", timestamp, report.UsbController is { } usb ? usb.MaxMicroseconds / 1000 : null,
+            "Windows ETW DPC/ISR of USBXHCI.SYS", report.UsbController?.Module);
+        var scheduling = report.Scheduling;
+        yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP99Microseconds, "Windows ETW ReadyThread to CSwitch", "p99");
+        yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP50Microseconds, "Windows ETW ReadyThread to CSwitch", "p50");
+        yield return Number("CP-18", timestamp, scheduling?.ReadyToRunMeanMicroseconds, "Windows ETW ReadyThread to CSwitch");
+        yield return Number("CP-17", timestamp, scheduling?.MigrationsPerSecond, "Windows ETW CSwitch (processor change)");
     }
 
     public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)
