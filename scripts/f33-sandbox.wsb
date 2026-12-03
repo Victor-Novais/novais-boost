@@ -1,0 +1,27 @@
+<Configuration>
+  <Networking>Disable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <VideoInput>Disable</VideoInput>
+  <AudioInput>Disable</AudioInput>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>%NOVAIS_F33_PACKAGE%</HostFolder>
+      <SandboxFolder>C:\NovaisPackage</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>%NOVAIS_F33_SCRIPTS%</HostFolder>
+      <SandboxFolder>C:\NovaisScripts</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>%NOVAIS_F33_RESULTS%</HostFolder>
+      <SandboxFolder>C:\NovaisResults</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\NovaisScripts\vm-smoke.ps1 -ExePath "C:\NovaisPackage\NOVAIS boost.exe" -ResultsDirectory C:\NovaisResults</Command>
+  </LogonCommand>
+</Configuration>
