@@ -95,6 +95,95 @@ public sealed partial class TweakEngineTests
         Assert.Equal(1, _windows.Writes);
     }
 
+    [Fact]
+    public void ReviewAndRevertLogTheTargetsAndPersistThePreRevertState()
+    {
+        var action = RegistrySet("target");
+        _windows.Seed(action, RegistryValue.From(RegistryValueType.Dword, 11));
+        var tweak = Tweak("audit", action);
+        var preview = Assert.Single(Engine.Apply(tweak));
+        Assert.Contains("Simulação de aplicação: audit.", _log.Messages);
+        Assert.Contains("Detecção de audit: 1 alteração(ões).", _log.Messages);
+        Engine.Apply(tweak, dryRun: false, reviewedChanges: [preview]);
+        var path = Assert.IsType<SnapshotInfo>(Snapshots.GetActive()).Path;
+        Assert.Contains("Ponto de restauração criado: 42.", _log.Messages);
+        Assert.Contains($"Backup gravado em {path}.", _log.Messages);
+        Assert.Contains($"Alteração em {preview.Target} → Dword 0.", _log.Messages);
+        Assert.Contains("Ajuste aplicado: audit.", _log.Messages);
+        Assert.Empty(Engine.Apply(tweak, dryRun: false));
+        Assert.Contains("O ajuste audit já está aplicado.", _log.Messages);
+        var reverse = Assert.Single(Engine.Revert(tweak.Id));
+        Assert.Contains("Simulação de reversão: audit.", _log.Messages);
+        Assert.Contains("Dword 11", reverse.Expected);
+        Engine.Revert(tweak.Id, dryRun: false);
+        var folder = new DirectoryInfo(Path.GetDirectoryName(path)!);
+        var snapshot = Assert.Single(folder.GetFiles("pre-revert-*.json"));
+        var data = JsonNode.Parse(File.ReadAllText(snapshot.FullName))!;
+        Assert.Equal("pre-revert", data["tweaks"]![0]!["id"]!.GetValue<string>());
+        Assert.False(data["pending"]!.GetValue<bool>());
+        Assert.True(data["closed"]!.GetValue<bool>());
+        Assert.Contains("Ponto de restauração existente verificado: 42.", _log.Messages);
+        Assert.Contains($"Estado anterior à reversão gravado em {snapshot.FullName}.", _log.Messages);
+        Assert.Contains("Reversão concluída: audit.", _log.Messages);
+        Assert.False(folder.EnumerateFiles("*.tmp").Any());
+    }
+
+    [Fact]
+    public void EngineRejectsAnUnconfirmedRestorePointAndNeverWritesOrBacksUp()
+    {
+        var tweak = Tweak("point-required", RegistrySet("target"));
+        _points.SequenceNumber = 0;
+        var error = Assert.Throws<InvalidOperationException>(() => Engine.Apply(tweak, dryRun: false));
+        Assert.Contains("não confirmou um ponto de restauração", error.Message);
+        Assert.Equal(0, _windows.Writes);
+        Assert.Null(Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void EngineSurfacesAnUnverifiedWriteAndPreservesTheBackupForAnUnverifiedRevert()
+    {
+        var action = RegistrySet("target");
+        _windows.Seed(action, RegistryValue.From(RegistryValueType.Dword, 11));
+        var tweak = Tweak("verify", action);
+        _windows.IgnoreRegistryWrites = true;
+        var error = Assert.Throws<InvalidOperationException>(() => Engine.Apply(tweak, dryRun: false));
+        Assert.Contains("não confirmou o estado esperado", error.Message);
+        Assert.Contains($"Falha ao aplicar verify: {error.Message}", _log.Messages);
+        Assert.Contains("O estado anterior a verify foi restaurado.", _log.Messages);
+        Assert.Null(Snapshots.GetActive());
+
+        _windows.IgnoreRegistryWrites = false;
+        Engine.Apply(tweak, dryRun: false);
+        _windows.IgnoreRegistryWrites = true;
+        error = Assert.Throws<InvalidOperationException>(() => Engine.RevertAll(dryRun: false));
+        Assert.Contains("não confirmou o estado esperado", error.Message);
+        Assert.True(Assert.IsType<SnapshotInfo>(Snapshots.GetActive()).Pending);
+        var next = Tweak("blocked", RegistrySet("another"));
+        Assert.Contains("Reverter tudo", Assert.Throws<InvalidOperationException>(() => Engine.Apply(next, dryRun: false)).Message);
+        _windows.IgnoreRegistryWrites = false;
+        Assert.Single(Engine.RevertAll(dryRun: false));
+        Assert.Contains("Reversão concluída: tudo.", _log.Messages);
+        Assert.Null(Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void ApplyBatchReportsProgressAndRejectsAnUnreviewedEntry()
+    {
+        var ready = Tweak("ok", RegistrySet("ready"));
+        var notReviewed = Tweak("pending", RegistrySet("pending"));
+        var called = new List<string>();
+        var engine = Engine;
+        var results = engine.ApplyBatch([ready, notReviewed],
+            new Dictionary<string, IReadOnlyList<SettingChange>> { [ready.Id] = engine.Detect(ready) },
+            tweak => called.Add(tweak.Id));
+        Assert.Equal(["ok", "pending"], called);
+        Assert.Equal("Ajuste não revisado.", results[1].Error);
+        Assert.Contains("Lote: pending não aplicado: Ajuste não revisado.", _log.Messages);
+        Assert.Equal(1, _points.Requests);
+        engine.Apply(Tweak("outside-batch", RegistrySet("later")), dryRun: false);
+        Assert.Equal(2, _points.Requests);
+    }
+
     [Theory]
     [MemberData(nameof(RevertScenarios))]
     public void RevertAllResumesForEveryAction(string actionType, RevertInterruption point)

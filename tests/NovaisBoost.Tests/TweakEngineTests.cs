@@ -758,6 +758,7 @@ public sealed partial class TweakEngineTests : IDisposable
         public int Writes { get; private set; }
         public Action? BeforeWrite { get; set; }
         public Action<RegistryAction>? BeforeRegistryRead { get; set; }
+        public bool IgnoreRegistryWrites { get; set; }
 
         public RegistryState Read(RegistryAction action)
         {
@@ -773,7 +774,8 @@ public sealed partial class TweakEngineTests : IDisposable
         {
             OnWrite();
             LastRegistryWrite = state;
-            SetValue(action, state);
+            if (!IgnoreRegistryWrites)
+                SetValue(action, state);
         }
 
         private void SetValue(RegistryAction action, RegistryState state)
@@ -821,6 +823,7 @@ public sealed partial class TweakEngineTests : IDisposable
     private sealed class FakeRestorePoints : IRestorePointProvider
     {
         public int Requests { get; private set; }
+        public long SequenceNumber { get; set; } = 42;
         public Exception? Failure { get; set; }
         public Action? OnEnsure { get; set; }
 
@@ -830,7 +833,7 @@ public sealed partial class TweakEngineTests : IDisposable
             if (Failure is not null)
                 throw Failure;
             OnEnsure?.Invoke();
-            return new RestorePoint(42, Requests > 1);
+            return new RestorePoint(SequenceNumber, Requests > 1);
         }
     }
 
