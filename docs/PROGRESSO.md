@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 (Bahia) · Branch `parte4-f38` · F36 e F26 fechadas no histórico local; F38 em validação
+Atualizado em 03/12/2026 (Bahia) · Branch `parte4-f27` · F36, F26 e F38 fechadas no código; F27 fechada no código
 
-Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 (sistema: boot, serviços, tarefas, VBS, Hyper-V, firewall, reinício pendente, dispositivos com erro em DeepInfo), depois F36.14 teste rápido (escrita/4K, NVMe PCIe, driver), F36.17 pontes HWiNFO/LHM, F36.4 PMC, F36.9/10 ADLX/IGCL, F36.16 regras.
+Fase atual F27 — notebook de primeira classe · Próxima ação — F28 (hardware universal e anti-cheat); P-03 continua pendente para validar dois notebooks reais e os resultados A/B.
 
 ## Fases
 
@@ -13,7 +13,7 @@ Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 
 | F36 | ✅C | `parte4-f36` | `01c6ba8` | local verde | P-01..P-11; P-03 e CI Windows ainda pendentes |
 | F26 | ✅C | `parte4-f26` | `aba39e1` | local verde | P-01/P-03/P-09 e execução A/B real pendentes |
 | F38 | ✅C | `parte4-f38` | `afdd7e2` | build verde | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
-| F27 | 🛠 em andamento | `parte4-f27` | — | build verde; testes Core F27 verdes | P-03: dois notebooks reais; A/B ainda pendente |
+| F27 | ✅C | `parte4-f27` | `fb230a3` | build verde; 631 / 277 testes aprovados | P-03: dois notebooks reais; A/B ainda pendente |
 | F28 | ⏳ | — | — | — | — |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |
@@ -90,25 +90,36 @@ Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e compar
 
 Métricas native: 99 de 136 (eram 73 no fim da F35).
 
-## F36 — retomada
+## F36 — fechamento
 
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
-| F36.15 | pendente | — | Boot, serviços, tarefas, VBS, Hyper-V, firewall, updates, reinício e dispositivos |
-| F36.14 | pendente | — | Teste rápido completo, PCIe de NVMe e driver do controlador |
-| F36.8 | pendente | — | Orçamento de VRAM por DXGI |
-| F36.2 | pendente | — | Threads do jogo |
-| F36.5 | pendente | — | Energy Meter/Power Meter |
-| F36.17 / F36.6 / F36.11 / F36.13 | pendente | — | Pontes HWiNFO/LHM, limites e sensores avançados |
-| F36.4 | pendente | — | PMC por ETW; sem suporte fica `declared` |
-| F36.9 | pendente | — | ADLX AMD, telemetria primeiro |
-| F36.10 | pendente | — | IGCL Intel Arc, somente leitura |
-| F36.16 | pendente | — | Pelo menos 15 regras com teste de disparo e não disparo |
+| F36.15 | ok | `01c6ba8` | Boot, serviços, tarefas, VBS, Hyper-V, firewall, updates, reinício e dispositivos |
+| F36.14 | ok | `01c6ba8` | Teste rápido completo, PCIe de NVMe e driver do controlador |
+| F36.8 | ok | `01c6ba8` | Orçamento de VRAM por DXGI |
+| F36.2 | ok | `01c6ba8` | Threads do jogo |
+| F36.5 | ok | `01c6ba8` | Energy Meter/Power Meter |
+| F36.17 / F36.6 / F36.11 / F36.13 | ok | `01c6ba8` | Pontes HWiNFO/LHM, limites e sensores avançados |
+| F36.4 | declarado | `01c6ba8` | PMC por ETW sem perfil seguro validado; CP-19/CP-20 continuam `declared` |
+| F36.9 | estrutura | `01c6ba8` | Fronteira e fakes ADLX; leitura real depende de P-03 |
+| F36.10 | estrutura | `01c6ba8` | Fronteira e fakes IGCL; leitura real depende de P-03 |
+| F36.16 | ok | `01c6ba8` | 15 regras novas com disparo e não disparo cobertos |
+
+## F27 — fechamento do código
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F27.1–F27.9 | ok | histórico da `parte4-f27` | Fonte de energia, regras de notebook, iGPU/dGPU/MUX, térmica, fabricante e relatório de bateria já estavam implementados |
+| F27.10 | ok | `fb230a3` | `--monitor` lê fonte, carga, descarga em watts, autonomia, status, desgaste e ciclos; o painel e o CSV identificam a fonte. A leitura nativa + `Win32_Battery` não grava relatório nem altera energia |
+| F27.11 | ok | `fb230a3` | Guardian troca AC/bateria, reverte o plano salvo, aplica EcoQoS pelo estado atual e não ativa plano de jogo quando a fonte é desconhecida |
+| F27.12 | ok | histórico + `fb230a3` | Recomendação de modo do fabricante é somente leitura, com API de escrita explicitamente indisponível |
+| F27.13 | ⛔ P-03 | — | Faltam dois notebooks reais (dGPU/MUX e iGPU) e A/B de energia/preset |
 
 ## Números
 
 | Data | Fase | Avisos | Testes Core/App | Cobertura Core/App (local/CI) | Mutação | Métricas native | `--doctor` |
 |---|---|---:|---|---|---:|---:|---:|
+| 03/12/2026 | F27 | 0 | 631 / 277 | não medido nesta sessão | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
 
 \* No ambiente Linux desta retomada, os testes de App que usam WinRT/PackageManager e a fixture legada continuam dependentes da CI Windows; a confirmação final é feita em Windows.

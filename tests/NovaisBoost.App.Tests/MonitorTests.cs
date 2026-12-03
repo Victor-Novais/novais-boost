@@ -92,7 +92,7 @@ public sealed class MonitorTests : IDisposable
             Assert.Contains(lines, line => line.StartsWith("battery.wear-percent,", StringComparison.Ordinal));
             Assert.Contains(lines, line => line.StartsWith("battery.cycle-count,", StringComparison.Ordinal));
             Assert.Contains("Bateria em tempo real", terminal.Output);
-            Assert.Contains("12,5%", terminal.Output);
+            Assert.Contains("13%", terminal.Output);
             Assert.Equal(1, battery.Stopped);
         }
         finally

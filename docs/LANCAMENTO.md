@@ -93,6 +93,15 @@
 - [ ] No teste de mouse, confira o `bInterval` do teclado e do mouse contra o USBView (Windows SDK).
 - [ ] No teste de DPC/ISR (administrador), confira a linha de agendamento e a do controlador USB.
 
+### Portão V da F27
+
+- [ ] Em um notebook com dGPU/MUX, na tomada e na bateria, rode `--diagnostico --json` e `--monitor --segundos 60 --csv bateria.csv`;
+      confira fonte, carga, descarga, autonomia, status, desgaste e ciclos, com `source` preenchido e sem alteração de energia.
+- [ ] Repita em um notebook somente com iGPU e confirme que campos não expostos aparecem como indisponíveis, nunca como zero inventado.
+- [ ] Com um jogo fictício e `powerPlanDuringGame: true`, desconecte a tomada: o plano salvo volta, EcoQoS é aplicado ao trabalho
+      em segundo plano e, ao reconectar, o perfil de jogo volta. Se a fonte ficar desconhecida, nenhum plano agressivo é ativado.
+- [ ] Confira a recomendação ASUS/Lenovo/HP/Dell/MSI sem que o app escreva no utilitário do fabricante.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

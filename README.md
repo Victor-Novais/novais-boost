@@ -126,6 +126,10 @@ da GPU NVIDIA, orçamento de VRAM via DXGI, fila/latência do disco, saúde dos 
 somente leitura para HWiNFO e LibreHardwareMonitor. ADLX e IGCL ficam atrás de bindings validados e nunca instalam driver;
 CP-19/CP-20 aparecem como indisponíveis quando o Windows não expõe um perfil PMU seguro.
 
+Em notebooks, o `--monitor` também apresenta fonte AC/bateria, carga, descarga, autonomia estimada, status, desgaste e ciclos
+quando o Windows fornece esses campos. O Guardian retoma o perfil na tomada, reverte para o comportamento econômico na bateria
+e não aplica um plano agressivo quando a fonte é desconhecida; modos do fabricante são recomendações somente leitura.
+
 ## Configuração dentro dos jogos
 
 Em Jogos & Streaming, o NOVAIS boost aplica um preset competitivo direto no arquivo de configuração do jogo

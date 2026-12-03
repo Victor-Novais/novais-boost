@@ -26,6 +26,13 @@ A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal.
 `max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center
 (`root\SecurityCenter2`), com o Microsoft Defender incluído.
 
+## Leituras auxiliares do notebook no F27
+
+As leituras de bateria do painel `--monitor` não entram nas 136 métricas do catálogo: são linhas auxiliares no CSV, com IDs
+`battery.power-source`, `battery.charge-percent`, `battery.discharge-watts`, `battery.estimated-runtime-minutes`,
+`battery.status`, `battery.wear-percent` e `battery.cycle-count`. A fonte nativa é `CallNtPowerInformation(SystemBatteryState)`;
+status, desgaste e ciclos usam `Win32_Battery` quando expostos. Ausência vira `Unavailable`, sem estimar valores.
+
 ## Métricas acrescentadas na F36
 
 | Métrica | Fórmula / unidade | Fonte e ausência |

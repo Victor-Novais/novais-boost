@@ -196,6 +196,7 @@
   "monitor.no": "não",
   "monitor.battery.title": "Bateria em tempo real",
   "monitor.battery.source": "Fonte",
+  "monitor.battery.status": "Status (WMI)",
   "monitor.battery.charge": "Carga",
   "monitor.battery.discharge": "Descarga",
   "monitor.battery.runtime": "Autonomia estimada",

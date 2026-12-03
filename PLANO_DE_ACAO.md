@@ -883,7 +883,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ✅C | 117 `native`, 15 `bridge`, 4 `declared`; CP-19/20 ficam `declared` por falta de perfil PMU seguro. Validação AMD/Intel e portão V dependem de P-01/P-03. |
 | F26 | Portão V e laboratório (ampliada) | ✅C | Código do laboratório, cenários, executor A/B e scripts de VM entregues; execução real depende de P-01/P-02/P-03/P-09. |
 | F38 | Leveza do app | ✅C | Budgets, harness e microbenchmarks entregues; medição em três máquinas e CI Windows ainda dependem do portão de laboratório. |
-| F27 | Notebook | ⏳ | |
+| F27 | Notebook | ✅C | Telemetria de bateria no `--monitor`, perfis Guardian AC/bateria com reversão e recomendação de modo do fabricante; validação real P-03 pendente |
 | F28 | Hardware universal e anti-cheat | ⏳ | |
 | F29 | Windows 10, ARM64 e edições | ⏳ | Depende de P-08 |
 | F30 | Mais ganho real | ⏳ | |

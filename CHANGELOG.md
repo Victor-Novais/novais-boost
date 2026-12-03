@@ -6,6 +6,9 @@
   teste rápido de disco, diagnóstico de serviços/VBS/Hyper-V/Firewall/Windows Update/dispositivos, pontes somente leitura
   HWiNFO/LHM e fakes ADLX/IGCL. CP-19/20 ficam `declared` até haver perfil PMU validado em Windows. BUG-17 corrige
   presets com contas em qualquer separador de caminho, testes App fora do Windows e markup da ajuda.
+- F27: `--monitor` mostra fonte, carga, descarga, autonomia, status, desgaste e ciclos da bateria; o CSV registra essas
+  leituras auxiliares. O Guardian reage a AC/bateria com reversão automática e fica fechado quando a fonte é desconhecida.
+  Modos de fabricante continuam somente recomendação. A validação em dois notebooks permanece pendente (P-03).
 - F35: colunas completas do PresentMon 2.6 (BUG-14), variância, distribuição, pacing, quadros perdidos e gerados, fila de
   render, latência decomposta, polling USB por `bInterval`, agendamento e migração por ETW, `--analisar-csv`,
   `compare-capframex.ps1` e relatório v2. 73 métricas `native`. BUG-15: uma amostra lenta não desliga mais a telemetria.

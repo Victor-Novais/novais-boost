@@ -196,6 +196,7 @@
   "monitor.no": "no",
   "monitor.battery.title": "Live battery",
   "monitor.battery.source": "Power source",
+  "monitor.battery.status": "Status (WMI)",
   "monitor.battery.charge": "Charge",
   "monitor.battery.discharge": "Discharge",
   "monitor.battery.runtime": "Estimated runtime",
