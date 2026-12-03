@@ -13,3 +13,23 @@
 | 03/12/2026 | F33.6 | CA1716 desativada em `SystemInterfaces.cs` | Preservar os nomes `Get`, `Set` e `Error` dos contratos C# existentes. |
 | 03/12/2026 | F33.6 | CA1720 desativada em `TweakDefinition.cs` | `RegistryValueType.String` reflete o tipo nativo e o nome gravado no catálogo e em backups. |
 | 03/12/2026 | F33.6 | CA1861 desativada nos testes | Arrays locais deixam o dado de cada cenário visível e independente. A regra continua ativa no código de produção. |
+| 03/12/2026 | F33.7 | Medir todas as linhas da App e do Core instrumentadas pelo Coverlet | A CI publica o relatório mesmo quando o mínimo falha. A cobertura da App inclui os caminhos de UI e integração com Windows. |
+| 03/12/2026 | F33.8 | Medir `BenchmarkSession` em `Performance.cs` | O arquivo reúne a análise de frames e as estatísticas da sessão. A seleção de arquivos é a mesma na linha de base e na medição final. |
+| 03/12/2026 | F33.9 | Recusar configurações ambíguas ou valores que alteram a estrutura | JSON com chaves repetidas, números não finitos e valores que introduzem outro comando falham antes da escrita. |
+
+## Verificação local da F33 em 03/12/2026
+
+Linha de base da `main` em `8fcaa5c`, com .NET SDK 10.0.404. A cobertura usa as mesmas inclusões de módulo do Coverlet nos dois pontos. O Stryker.NET 5.2.0 mede os arquivos configurados em `tests/NovaisBoost.Tests/stryker-config.json`.
+
+| Medida | Base | F33 | Meta |
+|---|---:|---:|---:|
+| Testes Core / App | 412 / 75 | 547 / 93 | Todos aprovados |
+| Avisos na compilação Release | 0 | 0 | 0 |
+| Linhas Core | 92,00% | 91,99% | ≥ 90% |
+| Linhas App | 7,51% | 40,79% | ≥ 70% |
+| Mutação do Core crítico | 58,05% | 83,61% | ≥ 75% |
+| Primeira execução de `--doctor --json` | 5,394 s | 1,658 s | < 3 s neste PC |
+
+Nas três repetições após a primeira execução, a mediana passou de 0,619 s para 1,561 s. A checagem final do executável registrou 1,319 s. A coleta passou a incluir os vestígios do Modo Reparar. Em ambos os relatórios finais, `SilvaBoostFps` aparece como vestígio de plano de energia. O diagnóstico repetido mostrou nota 54 e variação zero.
+
+Os arquivos locais de medição estão em `artifacts/f33-baseline` e `artifacts/f33-after`. O `actionlint` 1.7.12 validou os workflows. A execução hospedada, seu tempo total e a validação em VM ainda pendem. A cobertura da App mantém a F33 em andamento.
