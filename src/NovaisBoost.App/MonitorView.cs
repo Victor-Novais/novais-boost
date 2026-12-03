@@ -144,6 +144,7 @@ internal static class MonitorView
             _ => Strings.T("notebook.power.unknown")
         };
         grid.AddRow(Markup.Escape(Strings.T("monitor.battery.source")), Markup.Escape(source));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.status")), Markup.Escape(reading.BatteryStatus is { } status ? $"WMI {status}" : "—"));
         grid.AddRow(Markup.Escape(Strings.T("monitor.battery.charge")), Markup.Escape(reading.ChargePercent is { } charge ? $"{charge}%" : "—"));
         grid.AddRow(Markup.Escape(Strings.T("monitor.battery.discharge")), Markup.Escape(reading.DischargeWatts is { } watts ? $"{watts:0.0} W" : "—"));
         grid.AddRow(Markup.Escape(Strings.T("monitor.battery.runtime")), Markup.Escape(reading.EstimatedRuntimeMinutes is { } minutes ? $"{minutes} min" : "—"));
