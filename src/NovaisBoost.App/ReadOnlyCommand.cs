@@ -3,7 +3,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor }
+internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv }
 
 internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel Level, string? ErrorKey);
 
@@ -12,7 +12,7 @@ internal static class ReadOnlyCommand
     private static readonly (string Flag, ReadOnlyMode Mode)[] Modes =
     [
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
-        ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor)
+        ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor), ("--analisar-csv", ReadOnlyMode.AnalyzeCsv)
     ];
 
     internal static ReadOnlyRequest Parse(string[] args)
@@ -23,6 +23,23 @@ internal static class ReadOnlyCommand
         var level = flags.Contains("--extremo") ? TweakLevel.Extreme : TweakLevel.Competitive;
         var error = json && matches.Length != 1 ? "cli.jsonUsage" : matches.Length > 1 ? "cli.readOnlyConflict" : null;
         return new(matches.Length == 1 ? matches[0].Mode : null, json, level, error);
+    }
+
+    /// <summary>F35.10: the file after --analisar-csv, or null when it is missing.</summary>
+    internal static string? CsvPath(string[] args)
+    {
+        var index = Array.FindIndex(args, arg => arg.Equals("--analisar-csv", StringComparison.OrdinalIgnoreCase));
+        return index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith("--", StringComparison.Ordinal) ? args[index + 1] : null;
+    }
+
+    /// <summary>Statistics of a PresentMon CSV, with the same formulas as the benchmark (no warm-up is skipped).</summary>
+    internal static object CsvReport(string path, double stutterMinimumMs)
+    {
+        IReadOnlyList<FrameSample> frames;
+        using (var reader = new StreamReader(path))
+            frames = FrameAnalysis.ReadPresentMonFrames(reader);
+        var stats = FrameAnalysis.Compute(frames, stutterMinimumMs);
+        return new { file = Path.GetFileName(path), stats, insights = FrameInsightAnalysis.Compute(frames) };
     }
 
     internal static void WriteJson<T>(TextWriter stdout, T report) => stdout.WriteLine(JsonSerializer.Serialize(report, ReportStore.Json));

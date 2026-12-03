@@ -55,6 +55,23 @@ internal static class Program
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog());
             }
+            if (readOnly.Mode == ReadOnlyMode.AnalyzeCsv)
+            {
+                if (ReadOnlyCommand.CsvPath(args) is not { } csvPath || !File.Exists(csvPath))
+                    return CommandError(Strings.T("analyze.missingFile"), readOnly.Json, 2);
+                var analysis = ReadOnlyCommand.CsvReport(csvPath, FrameAnalysis.DefaultStutterMinimumMs);
+                if (readOnly.Json)
+                    ReadOnlyCommand.WriteJson(Console.Out, analysis);
+                else
+                {
+                    using var reader = new StreamReader(csvPath);
+                    var frames = FrameAnalysis.ReadPresentMonFrames(reader);
+                    Views.DrawRun(new BenchmarkRun("CSV", Path.GetFileName(csvPath), DateTimeOffset.Now, FrameAnalysis.Compute(frames), null,
+                        FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600), null,
+                        FrameInsightAnalysis.Compute(frames)));
+                }
+                return 0;
+            }
             if (readOnly.Mode == ReadOnlyMode.Metrics)
             {
                 var catalog = Core.Telemetry.MetricCatalog.LoadEmbedded();
@@ -216,6 +233,7 @@ internal static class Program
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
+        table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");

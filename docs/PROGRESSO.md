@@ -63,7 +63,7 @@ Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10
 | F35.7 | ok | `F35.7` | Polling do teclado por bInterval |
 | F35.8 | ok | `7f8dedb` | Latência de agendamento e migração |
 | F35.9 | ok | `7f8dedb` (por driver; controlador individual não separável) | Latência de interrupção USB |
-| F35.10 | pendente | — | Comparação com CapFrameX |
+| F35.10 | ok (comparação real ⛔ P-03) | `F35.10` | Comparação com CapFrameX |
 | F35.11 | pendente | — | Relatório v2 |
 
 ## Números

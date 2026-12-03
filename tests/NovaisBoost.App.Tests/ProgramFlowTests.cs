@@ -86,6 +86,29 @@ public sealed class ProgramFlowTests
     }
 
     [Fact]
+    public void AnalyzeCsvReportsStatsAndInsightsAndRejectsMissingFiles()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+        var csv = Path.Combine(fixture.Directory, "captura.csv");
+        File.WriteAllLines(csv, ["Application,MsBetweenPresents,MsCPUBusy,MsGPULatency,MsGPUTime,MsUntilDisplayed",
+            .. Enumerable.Range(0, 60).Select(index => $"game.exe,{(index % 20 == 19 ? 25 : 8)},3,4,5,{(index % 30 == 0 ? "NA" : "6")}")]);
+        var json = Invoke(host, "--analisar-csv", csv, "--json");
+        Assert.Equal(0, json.Code);
+        using (var document = JsonDocument.Parse(json.Json))
+        {
+            Assert.Equal(60, document.RootElement.GetProperty("stats").GetProperty("frames").GetInt32());
+            Assert.Equal(2, document.RootElement.GetProperty("insights").GetProperty("droppedFrames").GetInt32());
+            Assert.Equal("captura.csv", document.RootElement.GetProperty("file").GetString());
+        }
+        Assert.Contains("captura.csv", Invoke(host, "--analisar-csv", csv).Screen);
+        var missing = Invoke(host, "--analisar-csv", Path.Combine(fixture.Directory, "nao-existe.csv"), "--json");
+        Assert.Equal(2, missing.Code);
+        Assert.Equal(2, Invoke(host, "--analisar-csv", "--json").Code);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void CliReturnsStructuredErrorsForUnsupportedWindowsAndFailedReaders()
     {
         using var fixture = new MenuFixture();
