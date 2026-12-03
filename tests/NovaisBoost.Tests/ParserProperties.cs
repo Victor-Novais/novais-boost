@@ -126,10 +126,30 @@ public sealed class ParserProperties
     [Fact]
     public void ConfigValuesCannotIntroduceUnrelatedSettingsOrReplaceAnObject()
     {
-        Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Ini, "fps=1\n", null, "fps", "2\nother=3"));
+        var newline = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Ini, "fps=1\n", null, "fps", "2\nother=3"));
+        Assert.Contains(newline.Message, ["A chave fps espera um valor em uma única linha.", "The fps key requires a single-line value."]);
         Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.KeyValue, "\"fps\" \"1\"\n", null, "fps", "2\" invalid"));
-        Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Cfg, "fps 1\n", null, "fps", "2; other 3"));
+        Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Cfg, "fps 1\n", null, "fps", "2;other"));
+        Assert.Equal("fps 2;other 3\n", ConfigText.Set(ConfigFormat.Cfg, "fps 1;other 3\n", null, "fps", "2"));
         Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"fps":{"limit":1}}""", null, "fps", "2"));
+    }
+
+    [Fact]
+    public void ConfigFailureExplainsTheCauseAndPlainUtf8RemainsWithoutBom()
+    {
+        byte[] valid = "fps=120"u8.ToArray();
+        var (text, encoding) = ConfigFiles.Decode(valid);
+        Assert.Equal("fps=120", text);
+        Assert.Empty(encoding.GetPreamble());
+        Assert.Throws<DecoderFallbackException>(() => ConfigFiles.Decode([0x80]));
+        var action = new ConfigFileAction("game", ConfigFormat.Ini, null, "fps", "240", []);
+        Assert.Contains("não tinha valor", Assert.Throws<InvalidDataException>(() =>
+            ConfigFiles.Compute(action, valid, new ConfigFileState(true, null))).Message);
+        var invalidJson = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"fps":1,"fps":2}""", null, "fps", "3"));
+        Assert.Contains(invalidJson.Message, ["JSON inválido ou com chaves duplicadas.", "JSON is invalid or contains duplicate keys."]);
+        var missing = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"other":1}""", null, "fps", "3"));
+        Assert.Contains("fps não existe", missing.Message);
+        Assert.Contains("\n", ConfigText.Set(ConfigFormat.Json, """{"fps":1}""", null, "fps", "3"));
     }
 
     private static string Example(ConfigFormat format, string value, string other) => format switch

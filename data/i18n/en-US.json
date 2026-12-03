@@ -1,4 +1,8 @@
 {
+  "config.singleLine": "The {0} key requires a single-line value.",
+  "config.invalidValue": "The {0} key does not accept this value in the current format.",
+  "config.jsonScalar": "The {0} key requires a simple JSON value.",
+  "config.invalidJson": "JSON is invalid or contains duplicate keys.",
   "history.saved": "Diagnostic history updated.",
   "history.unavailable": "Could not update diagnostic history. {0}",
   "history.summary": "Since the last diagnostic · score {0} → {1} ({2:+0;-0;0})",

@@ -30,13 +30,13 @@ public static partial class ConfigText
         if (format == ConfigFormat.Json)
             return SetJson(text, key, value);
         if (value.AsSpan().ContainsAny('\r', '\n', '\0'))
-            throw new InvalidDataException($"A chave {key} espera um valor em uma única linha.");
+            throw new InvalidDataException(Strings.T("config.singleLine", key));
         var match = Find(format, text, section, key)
             ?? throw new InvalidDataException($"A chave {key} não existe no arquivo; o formato do jogo pode ter mudado.");
         var group = match.Groups["value"];
         var edited = string.Concat(text.AsSpan(0, group.Index), value, text.AsSpan(group.Index + group.Length));
         if (!string.Equals(Get(format, edited, section, key), value, StringComparison.Ordinal))
-            throw new InvalidDataException($"O formato da chave {key} não aceita o valor informado.");
+            throw new InvalidDataException(Strings.T("config.invalidValue", key));
         return edited;
     }
 
@@ -52,7 +52,7 @@ public static partial class ConfigText
             // "key"   "value"
             ConfigFormat.KeyValue => $@"^[ \t]*""{Regex.Escape(key)}""[ \t]+""(?<value>[^""\r\n]*)""",
             // key value  |  key "value"   (a // comment may follow)
-            ConfigFormat.Cfg => $@"^[ \t]*{Regex.Escape(key)}[ \t]+(?:""(?<value>[^""\r\n]*)""|(?<value>[^\s""/]+))",
+            ConfigFormat.Cfg => $@"^[ \t]*{Regex.Escape(key)}[ \t]+(?:""(?<value>[^""\r\n]*)""|(?<value>[^\s""/;]+))",
             _ => throw new InvalidDataException("Formato de configuração desconhecido.")
         };
         var matches = new Regex(pattern, RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
@@ -105,7 +105,7 @@ public static partial class ConfigText
             JsonValueKind.True or JsonValueKind.False => bool.TryParse(value, out var flag)
                 ? JsonValue.Create(flag) : throw new InvalidDataException($"{key} espera true ou false."),
             JsonValueKind.String => JsonValue.Create(value),
-            _ => throw new InvalidDataException($"A chave {key} espera um valor JSON simples.")
+            _ => throw new InvalidDataException(Strings.T("config.jsonScalar", key))
         };
         parent[key.Split('.')[^1]] = replacement;
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -119,7 +119,7 @@ public static partial class ConfigText
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException("JSON inválido ou com chaves duplicadas.", error);
+            throw new InvalidDataException(Strings.T("config.invalidJson"), error);
         }
     }
 

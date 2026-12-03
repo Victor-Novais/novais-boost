@@ -1,4 +1,8 @@
 {
+  "config.singleLine": "A chave {0} espera um valor em uma única linha.",
+  "config.invalidValue": "O formato da chave {0} não aceita o valor informado.",
+  "config.jsonScalar": "A chave {0} espera um valor JSON simples.",
+  "config.invalidJson": "JSON inválido ou com chaves duplicadas.",
   "history.saved": "Histórico de diagnóstico atualizado.",
   "history.unavailable": "Não foi possível atualizar o histórico do diagnóstico. {0}",
   "history.summary": "Desde o último diagnóstico · nota {0} → {1} ({2:+0;-0;0})",
