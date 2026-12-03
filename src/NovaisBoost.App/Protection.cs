@@ -384,6 +384,36 @@ internal static class ErrorReporter
 }
 
 /// <summary>20.8: undoes everything and removes what NOVAIS boost left on the PC.</summary>
+internal interface IUninstallSystem
+{
+    void RemoveScheduleFolder();
+    int DeleteOwnProfiles();
+    bool OwnPlanInstalled();
+    Guid? ActivePlan();
+    void DeleteOwnPlan();
+    void ClearNotificationRegistration();
+    void DeleteDataAfterExit(string directory);
+}
+
+internal sealed class WindowsUninstallSystem : IUninstallSystem
+{
+    public static readonly WindowsUninstallSystem Instance = new();
+    private WindowsUninstallSystem() { }
+
+    public void RemoveScheduleFolder() => WindowsCommand.Run("schtasks.exe", "/delete", "/tn", Schedules.Folder.TrimEnd('\\'), "/f");
+    public int DeleteOwnProfiles() => NvidiaDrs.DeleteOwnProfiles();
+    public bool OwnPlanInstalled() => PowerPlans.NovaisPlanInstalled();
+    public Guid? ActivePlan() => PowerPlans.Active();
+    public void DeleteOwnPlan() => WindowsCommand.Run("powercfg.exe", "/delete", PowerPlans.Novais.ToString("D"));
+    public void ClearNotificationRegistration() =>
+        Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\AppUserModelId\NovaisBoost.App", throwOnMissingSubKey: false);
+    public void DeleteDataAfterExit(string directory)
+    {
+        var script = $"/c timeout /t 3 /nobreak >nul & rmdir /s /q \"{directory}\"";
+        Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), script) { CreateNoWindow = true, UseShellExecute = false });
+    }
+}
+
 internal static class Uninstaller
 {
     public static void Run(AppServices app, Func<string, bool> confirm)
@@ -391,12 +421,13 @@ internal static class Uninstaller
         if (app.Snapshots.GetActive() is not null && confirm("Desfazer todos os ajustes antes (Reverter tudo)? Recomendado."))
             app.Engine.RevertAll(dryRun: false);
 
+        var system = app.UninstallSystem;
         foreach (var schedule in Schedules.All.Append(Schedules.BootGuard).Append(Schedules.BootConfirm))
-            if (TaskSchedulerService.IsRegistered(schedule))
-                TaskSchedulerService.Remove(schedule);
+            if (app.BootSystem.IsRegistered(schedule))
+                app.BootSystem.Remove(schedule);
         try
         {
-            WindowsCommand.Run("schtasks.exe", "/delete", "/tn", Schedules.Folder.TrimEnd('\\'), "/f");
+            system.RemoveScheduleFolder();
         }
         catch (Win32Exception)
         {
@@ -404,7 +435,7 @@ internal static class Uninstaller
         }
         try
         {
-            var profiles = NvidiaDrs.DeleteOwnProfiles();
+            var profiles = system.DeleteOwnProfiles();
             if (profiles > 0)
                 AnsiConsole.MarkupLine($"[grey]{profiles} perfil(is) NVIDIA \"NOVAIS boost - ...\" removido(s).[/]");
         }
@@ -412,17 +443,16 @@ internal static class Uninstaller
         {
             app.Log.Warning($"Desinstalação: perfis NVIDIA não verificados: {error.Message}");
         }
-        if (PowerPlans.NovaisPlanInstalled() && PowerPlans.Active() != PowerPlans.Novais)
-            WindowsCommand.Run("powercfg.exe", "/delete", PowerPlans.Novais.ToString("D"));
-        Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\AppUserModelId\NovaisBoost.App", throwOnMissingSubKey: false);
+        if (system.OwnPlanInstalled() && system.ActivePlan() != PowerPlans.Novais)
+            system.DeleteOwnPlan();
+        system.ClearNotificationRegistration();
         BootGuard.Clear(app.DataDirectory);
         app.Log.Info("Desinstalação: tarefas, perfis próprios, plano de energia e registro de notificações removidos.");
 
         if (confirm($"Apagar também os backups, relatórios e logs em {app.DataDirectory}? (sem eles, não dá para reverter depois)"))
         {
             AnsiConsole.MarkupLine("[grey]A pasta será apagada quando o programa fechar.[/]");
-            var script = $"/c timeout /t 3 /nobreak >nul & rmdir /s /q \"{app.DataDirectory}\"";
-            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), script) { CreateNoWindow = true, UseShellExecute = false });
+            system.DeleteDataAfterExit(app.DataDirectory);
         }
         AnsiConsole.MarkupLine("[green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/]");
     }
