@@ -29,7 +29,7 @@ internal sealed class WindowsBootProtectionSystem : IBootProtectionSystem
     public bool IsRegistered(ScheduleDefinition schedule) => TaskSchedulerService.IsRegistered(schedule);
     public void Register(ScheduleDefinition schedule) => TaskSchedulerService.Register(schedule);
     public void Remove(ScheduleDefinition schedule) => TaskSchedulerService.Remove(schedule);
-    public IDisposable MountUser(string owner, IActionLog log) => UserHive.Mount(owner, log);
+    public IDisposable MountUser(string owner, IActionLog log) => UserHive.Mount(owner, log, WindowsUserHiveSystem.Instance);
     public AppServices ForUser(string directory, string owner, IActionLog log) => AppServices.Create(directory, log, owner, userSid: owner);
     public void Notify(string title, string message, IActionLog log) => Notifier.Show(title, message, log);
 }
@@ -113,44 +113,80 @@ internal static class BootProtection
     }
 }
 
-/// <summary>Loads the owner's NTUSER.DAT under HKEY_USERS\&lt;sid&gt; when nobody is logged on (SYSTEM at boot).</summary>
-internal sealed partial class UserHive : IDisposable
+internal interface IUserHiveSystem
 {
+    bool IsLoaded(string sid);
+    string? ProfileFolder(string sid);
+    void EnablePrivilege(string name);
+    int Load(string sid, string file);
+    void Unload(string sid);
+}
+
+/// <summary>Loads the owner's NTUSER.DAT under HKEY_USERS\&lt;sid&gt; when nobody is logged on (SYSTEM at boot).</summary>
+internal sealed class UserHive : IDisposable
+{
+    private readonly IUserHiveSystem _system;
     private readonly string? _mounted;
 
-    private UserHive(string? mounted) => _mounted = mounted;
-
-    public static UserHive Mount(string sid, IActionLog log)
+    private UserHive(IUserHiveSystem system, string? mounted)
     {
-        using (var loaded = Registry.Users.OpenSubKey(sid))
-            if (loaded is not null)
-                return new UserHive(null);
-        using var profile = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid}");
-        var folder = profile?.GetValue("ProfileImagePath") as string;
+        _system = system;
+        _mounted = mounted;
+    }
+
+    public static UserHive Mount(string sid, IActionLog log, IUserHiveSystem system)
+    {
+        if (system.IsLoaded(sid))
+            return new UserHive(system, null);
+        var folder = system.ProfileFolder(sid);
         if (folder is null)
-            return new UserHive(null);
-        EnablePrivilege("SeRestorePrivilege");
-        EnablePrivilege("SeBackupPrivilege");
-        var result = RegLoadKeyW(new IntPtr(unchecked((int)0x80000003)) /* HKEY_USERS */, sid, Path.Combine(Environment.ExpandEnvironmentVariables(folder), "NTUSER.DAT"));
+            return new UserHive(system, null);
+        system.EnablePrivilege("SeRestorePrivilege");
+        system.EnablePrivilege("SeBackupPrivilege");
+        var result = system.Load(sid, Path.Combine(Environment.ExpandEnvironmentVariables(folder), "NTUSER.DAT"));
         if (result != 0)
         {
             log.Warning($"Não foi possível carregar o perfil do usuário (erro {result}); valores do usuário ficam para o próximo logon.");
-            return new UserHive(null);
+            return new UserHive(system, null);
         }
-        return new UserHive(sid);
+        return new UserHive(system, sid);
     }
 
     public void Dispose()
     {
         if (_mounted is not null)
-        {
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            _ = RegUnLoadKeyW(new IntPtr(unchecked((int)0x80000003)), _mounted);
-        }
+            _system.Unload(_mounted);
+    }
+}
+
+internal sealed partial class WindowsUserHiveSystem : IUserHiveSystem
+{
+    public static readonly WindowsUserHiveSystem Instance = new();
+    private static readonly IntPtr Users = new(unchecked((int)0x80000003)); // HKEY_USERS
+    private WindowsUserHiveSystem() { }
+
+    public bool IsLoaded(string sid)
+    {
+        using var loaded = Registry.Users.OpenSubKey(sid);
+        return loaded is not null;
     }
 
-    private static void EnablePrivilege(string name)
+    public string? ProfileFolder(string sid)
+    {
+        using var profile = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid}");
+        return profile?.GetValue("ProfileImagePath") as string;
+    }
+
+    public int Load(string sid, string file) => RegLoadKeyW(Users, sid, file);
+
+    public void Unload(string sid)
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        _ = RegUnLoadKeyW(Users, sid);
+    }
+
+    public void EnablePrivilege(string name)
     {
         if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x0020 | 0x0008, out var token))
             return;
