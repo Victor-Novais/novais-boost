@@ -75,17 +75,34 @@ internal sealed partial class WindowsHardwareProbe
         var battery = Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
             item => WindowsBatteryTelemetryReader.MapHealth(name => item[name])).FirstOrDefault();
         var graphics = ReadHybridGraphics(gpus);
-        var thermal = Wmi.Query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature",
-            item => item["CurrentTemperature"] is null ? (double?)null : (Convert.ToDouble(item["CurrentTemperature"], CultureInfo.InvariantCulture) / 10) - 273.15,
-            @"root\wmi").Where(value => value is > 0 and < 150).DefaultIfEmpty().Max() is var temperature && temperature > 0
-                ? new ThermalStatus(temperature, null, "MSAcpi_ThermalZoneTemperature") : null;
+        var thermal = MaxThermalStatus(Wmi.Query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature",
+            item => AcpiTemperatureCelsius(item["CurrentTemperature"]), @"root\wmi"));
         var computer = Wmi.Query("SELECT Manufacturer, Model, Product FROM Win32_ComputerSystem",
             item => (Manufacturer: (item["Manufacturer"] as string)?.Trim(), Product: ((item["Model"] as string) ?? (item["Product"] as string))?.Trim())).FirstOrDefault();
         var mode = DataCatalog.NotebookModes().FirstOrDefault(entry => computer.Manufacturer?.Contains(entry.Manufacturer, StringComparison.OrdinalIgnoreCase) == true);
-        var advice = mode is null || computer.Manufacturer is null ? null : new ManufacturerModeAdvice(computer.Manufacturer, computer.Product,
-            mode.Recommendation + (processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase)) ? " O utilitário do fabricante está em execução." : " O estado exato do perfil não é exposto por API pública.") ,
-            mode.Source);
+        var advice = ManufacturerAdvice(mode, computer.Manufacturer, computer.Product, processes);
         return new NotebookDiagnostics(FormFactorProbe.ReadPowerSource(), battery, graphics, thermal, advice);
+    }
+
+    internal static double? AcpiTemperatureCelsius(object? value) => value is null
+        ? null
+        : Convert.ToDouble(value, CultureInfo.InvariantCulture) / 10 - 273.15;
+
+    internal static ThermalStatus? MaxThermalStatus(IEnumerable<double?> temperatures)
+    {
+        var maximum = temperatures.Where(value => value is > 0 and < 150).DefaultIfEmpty().Max();
+        return maximum > 0 ? new ThermalStatus(maximum, null, "MSAcpi_ThermalZoneTemperature") : null;
+    }
+
+    internal static ManufacturerModeAdvice? ManufacturerAdvice(NotebookModeDefinition? mode, string? manufacturer,
+        string? product, IReadOnlyList<string> processes)
+    {
+        if (mode is null || manufacturer is null)
+            return null;
+        var running = processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase));
+        return new ManufacturerModeAdvice(manufacturer, product,
+            mode.Recommendation + (running ? " O utilitário do fabricante está em execução." : " O estado exato do perfil não é exposto por API pública."),
+            mode.Source);
     }
 
     private static HybridGraphicsInfo ReadHybridGraphics(IReadOnlyList<GpuInfo> gpus)
@@ -93,7 +110,7 @@ internal sealed partial class WindowsHardwareProbe
         var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
         var hasDiscrete = gpus.Any(gpu => !gpu.IsIntegrated);
         if (!hasIntegrated || !hasDiscrete)
-            return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
+            return ClassifyHybridGraphics(gpus, []);
 
         var paths = ReadDisplayConnections();
         var internalAdapters = new List<string>();
@@ -108,6 +125,15 @@ internal sealed partial class WindowsHardwareProbe
             internalAdapters.Add(name);
         }
 
+        return ClassifyHybridGraphics(gpus, internalAdapters);
+    }
+
+    internal static HybridGraphicsInfo ClassifyHybridGraphics(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> internalAdapters)
+    {
+        var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => !gpu.IsIntegrated);
+        if (!hasIntegrated || !hasDiscrete)
+            return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
         if (internalAdapters.Count == 0)
             return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", "painel interno não associado a um adaptador");
         var discrete = gpus.Where(gpu => !gpu.IsIntegrated).Select(gpu => gpu.Name).ToArray();
