@@ -25,10 +25,22 @@ jobs:
         run: dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "${{ runner.temp }}/stryker"
       - name: Medir a mutação do Core crítico
         working-directory: tests/NovaisBoost.Tests
-        run: '"${{ runner.temp }}/stryker/dotnet-stryker"'
+        shell: bash
+        run: '"${{ runner.temp }}/stryker/dotnet-stryker" | tee mutation.log'
+      - name: Publicar o resultado da mutação
+        if: always()
+        working-directory: tests/NovaisBoost.Tests
+        shell: bash
+        run: |
+          if score=$(grep -oE 'The final mutation score is [0-9.]+ %' mutation.log | tail -1); then
+            echo "::notice::$score"
+            echo "**$score**" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Relatórios de mutação
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mutation-reports
-          path: tests/NovaisBoost.Tests/StrykerOutput/*/reports/
+          path: |
+            tests/NovaisBoost.Tests/StrykerOutput/*/reports/
+            tests/NovaisBoost.Tests/mutation.log
