@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NOVAIS boost telemetry catalog",
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pt-BR",
+        "en-US"
+      ],
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en-US": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "native",
+        "bridge",
+        "declared"
+      ]
+    }
+  },
+  "type": "array",
+  "minItems": 136,
+  "maxItems": 136,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "area",
+      "name",
+      "unit",
+      "higherIsBetter",
+      "state",
+      "targetStates",
+      "source",
+      "phase"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^(FR|LT|CP|GP|RM|DK|SY|NW)-[0-9]{2}$",
+        "type": "string"
+      },
+      "area": {
+        "enum": [
+          "frames",
+          "latency",
+          "cpu",
+          "gpu",
+          "memory",
+          "storage",
+          "system",
+          "network"
+        ]
+      },
+      "name": {
+        "$ref": "#/$defs/localizedText"
+      },
+      "unit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "higherIsBetter": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "state": {
+        "$ref": "#/$defs/state"
+      },
+      "targetStates": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/state"
+        }
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "phase": {
+        "type": "string",
+        "pattern": "^F[0-9]{2}$"
+      },
+      "declaredReason": {
+        "$ref": "#/$defs/localizedText"
+      },
+      "collector": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "if": {
+      "properties": {
+        "state": {
+          "const": "declared"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "declaredReason"
+      ]
+    },
+    "else": {
+      "required": [
+        "collector"
+      ]
+    }
+  }
+}
