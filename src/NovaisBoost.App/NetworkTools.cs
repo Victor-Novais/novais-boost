@@ -55,15 +55,17 @@ internal static class LatencyProbe
                     Convert.ToDouble(item["DPCsQueuedPersec"], CultureInfo.InvariantCulture), Convert.ToDouble(item["InterruptsPersec"], CultureInfo.InvariantCulture)), cancel));
             cancel.WaitHandle.WaitOne(500);
         }
+        return Summarize(samples, () => NtQueryTimerResolution(out _, out _, out var current) < 0 ? 0 : current);
+    }
+
+    internal static LatencySample Summarize(IReadOnlyList<(double Dpc, double Isr, double DpcRate, double IsrRate)> samples, Func<uint> timerResolution)
+    {
         // The first formatted sample has no previous value to diff against.
-        var valid = samples.Count > 1 ? samples.Skip(1).ToList() : samples;
+        var valid = samples.Count > 1 ? samples.Skip(1).ToArray() : samples;
         if (valid.Count == 0)
             throw new InvalidOperationException("Não foi possível ler os contadores de DPC/interrupções.");
-
-        if (NtQueryTimerResolution(out _, out _, out var current) < 0)
-            current = 0;
         return new LatencySample(valid.Average(s => s.Dpc), valid.Max(s => s.Dpc), valid.Average(s => s.Isr), valid.Max(s => s.Isr),
-            valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), current / 10_000d);
+            valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), timerResolution() / 10_000d);
     }
 
     [DllImport("ntdll.dll")]
@@ -129,35 +131,50 @@ internal static class NetworkTools
     }
 
     /// <summary>Pings 1.1.1.1 idle and while downloading from Cloudflare's speed test endpoint.</summary>
-    public static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat()
+    public static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat() =>
+        Bufferbloat(() => Ping("1.1.1.1", 20, 100), () => Ping("1.1.1.1", 30, 100), DownloadLoad,
+            token => token.WaitHandle.WaitOne(1500), TimeSpan.FromSeconds(20));
+
+    internal static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat(Func<PingStats> idleProbe,
+        Func<PingStats> loadedProbe, Func<Action<int>, CancellationToken, Task> load, Action<CancellationToken> ramp, TimeSpan duration)
     {
-        var idle = Ping("1.1.1.1", 20, 100);
-        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var idle = idleProbe();
+        using var cancel = new CancellationTokenSource(duration);
         long bytes = 0;
         var watch = Stopwatch.StartNew();
         var download = Task.Run(async () =>
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
             try
             {
-                await using var stream = await http.GetStreamAsync("https://speed.cloudflare.com/__down?bytes=500000000", cancel.Token);
-                var buffer = new byte[1 << 16];
-                int read;
-                while ((read = await stream.ReadAsync(buffer, cancel.Token)) > 0)
-                    Interlocked.Add(ref bytes, read);
+                await load(read => Interlocked.Add(ref bytes, read), cancel.Token);
             }
             catch (Exception error) when (error is OperationCanceledException or HttpRequestException or IOException)
             {
                 // The download is only load generation; stopping it early is expected.
             }
         });
-        cancel.Token.WaitHandle.WaitOne(1500); // let the download ramp up
-        var loaded = Ping("1.1.1.1", 30, 100);
+        ramp(cancel.Token);
+        var loaded = loadedProbe();
         var seconds = watch.Elapsed.TotalSeconds;
         cancel.Cancel();
         download.Wait(TimeSpan.FromSeconds(5));
         return (idle, loaded, Interlocked.Read(ref bytes) * 8 / 1_000_000d / Math.Max(seconds, 0.1));
+    }
+
+    private static async Task DownloadLoad(Action<int> count, CancellationToken token)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
+        await using var stream = await http.GetStreamAsync("https://speed.cloudflare.com/__down?bytes=500000000", token);
+        await ReadLoad(stream, count, token);
+    }
+
+    internal static async Task ReadLoad(Stream stream, Action<int> count, CancellationToken token)
+    {
+        var buffer = new byte[1 << 16];
+        int read;
+        while ((read = await stream.ReadAsync(buffer, token)) > 0)
+            count(read);
     }
 
     internal static string[] DnsAddresses(NetworkInterface adapter) => adapter.GetIPProperties().DnsAddresses
