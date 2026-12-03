@@ -757,10 +757,15 @@ public sealed partial class TweakEngineTests : IDisposable
         public Guid Scheme { get; private set; } = Guid.NewGuid();
         public int Writes { get; private set; }
         public Action? BeforeWrite { get; set; }
+        public Action<RegistryAction>? BeforeRegistryRead { get; set; }
 
-        public RegistryState Read(RegistryAction action) => _keys.TryGetValue((action.Hive, action.Path), out var key)
-            ? new RegistryState(true, key.GetValueOrDefault(action.ValueName))
-            : new RegistryState(false, null, null, MissingSegments);
+        public RegistryState Read(RegistryAction action)
+        {
+            BeforeRegistryRead?.Invoke(action);
+            return _keys.TryGetValue((action.Hive, action.Path), out var key)
+                ? new RegistryState(true, key.GetValueOrDefault(action.ValueName))
+                : new RegistryState(false, null, null, MissingSegments);
+        }
 
         public void Seed(RegistryAction action, RegistryValue value) => SetValue(action, new RegistryState(true, value));
 
