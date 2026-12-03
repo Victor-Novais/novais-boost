@@ -130,7 +130,7 @@ public sealed class RepairAndFileAdapterTests
             var next = pc with { CapturedAt = pc.CapturedAt.AddHours(1), Displays = [] };
             var second = Render(() => DiagnosticView.Run(() => next, log, directory.FullName));
             Assert.Contains("Nota de saúde", second);
-            Assert.Contains("Resolvido", second, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(Strings.T("history.removed", "").Trim(), second, StringComparison.Ordinal);
             Assert.Equal(2, File.ReadAllLines(Path.Combine(directory.FullName, "history.jsonl")).Length);
             Assert.NotEmpty(directory.GetFiles("diagnostico-*.json"));
         }

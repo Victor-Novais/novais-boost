@@ -23,7 +23,7 @@ Considere `N` quadros, `t[i]` em milissegundos e `S` a soma dos tempos. Para um 
 
 O limite absoluto padrão é 8 ms. Ele pode ser alterado em `benchmark.stutterMinimumMs` no `settings.json`. As classes são leve quando `T < t ≤ 1,5T`, média quando `1,5T < t ≤ 2T` e grave quando `t > 2T`. O total é a soma das classes.
 
-O gráfico conserva o maior tempo em cada bloco de quadros ao reduzir a série. Sua escala vertical usa P99 interpolado para limitar o efeito de picos extremos na visualização. A classificação de gargalo usa GPU ocupada em pelo menos 90% para indicar GPU, e GPU e CPU abaixo de 75% para indicar limite de quadros. Sem amostra de GPU suficiente, o gargalo fica desconhecido. Nos demais casos, a indicação é CPU ou sistema.
+O gráfico conserva o maior tempo em cada bloco de quadros ao reduzir a série. O teto da escala em milissegundos é `max(1, 1,2 × P99)`, calculado sobre os pontos exibidos dos dois lados. A classificação de gargalo usa GPU ocupada em pelo menos 90% para indicar GPU, e GPU e CPU abaixo de 75% para indicar limite de quadros. Sem amostra de GPU suficiente, o gargalo fica desconhecido. Nos demais casos, a indicação é CPU ou sistema.
 
 ## Exemplos dos testes
 
