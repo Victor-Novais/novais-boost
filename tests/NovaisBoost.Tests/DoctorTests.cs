@@ -6,7 +6,18 @@ public sealed class DoctorTests
 {
     private static DoctorInput Ready() => new(new DoctorWindows("Windows 11 Pro", "25H2", "Professional", 26200, 1),
         "X64", true, [new("Win32_PhysicalMemory", 8, true)], true, false, true, true, false, PresentMonTool.Sha256, true,
-        [new("C:", Doctor.MinimumFreeBytes)], [], false, false, []);
+        [new("C:", Doctor.MinimumFreeBytes)], [], false, false, [], new MemoryStats(4096, 8192));
+
+    [Fact]
+    public void LegacyPerformanceProviderAndUnavailableListsAreWarnings()
+    {
+        var input = Ready() with { Wmi = [new(Doctor.PerfMemoryClass, 5000, false, "timeout")], MemoryLists = null };
+        var report = Doctor.Evaluate(input, "test");
+        Assert.Equal(DoctorStatus.Yellow, report.Checks.Single(check => check.Id == "memoryLists").Status);
+        var wmi = report.Checks.Single(check => check.Id == "wmi." + Doctor.PerfMemoryClass);
+        Assert.Equal(DoctorStatus.Yellow, wmi.Status);
+        Assert.Contains("lodctr /R", wmi.Detail);
+    }
 
     [Fact]
     public void HealthyInstallationAndMissingNonApplicableGpuApiAreGreen()

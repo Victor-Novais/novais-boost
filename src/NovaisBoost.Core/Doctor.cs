@@ -7,13 +7,15 @@ public sealed record DoctorWmi(string Name, long ElapsedMilliseconds, bool Respo
 public sealed record DoctorDisk(string Drive, long? FreeBytes);
 public sealed record DoctorInput(DoctorWindows Windows, string Architecture, bool IsAdmin, IReadOnlyList<DoctorWmi> Wmi,
     bool? HasNvidia, bool? HasAmd, bool? Nvapi, bool? Nvml, bool? Adlx, string? PresentMonSha256, bool PresentMonExists,
-    IReadOnlyList<DoctorDisk> Disks, IReadOnlyList<string>? Antivirus, bool? Domain, bool? Mdm, IReadOnlyList<string>? Optimizers);
+    IReadOnlyList<DoctorDisk> Disks, IReadOnlyList<string>? Antivirus, bool? Domain, bool? Mdm, IReadOnlyList<string>? Optimizers,
+    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null);
 public sealed record DoctorCheck(string Id, DoctorStatus Status, string Detail);
 public sealed record DoctorReport(string AppVersion, DoctorInput System, IReadOnlyList<DoctorCheck> Checks);
 
 public static class Doctor
 {
     public const long MinimumFreeBytes = 3L << 30;
+    public const string PerfMemoryClass = "Win32_PerfFormattedData_PerfOS_Memory";
 
     public static DoctorReport Evaluate(DoctorInput input, string version)
     {
@@ -27,8 +29,16 @@ public static class Doctor
             input.Architecture);
         Add("admin", input.IsAdmin ? DoctorStatus.Green : DoctorStatus.Yellow, Strings.T(input.IsAdmin ? "doctor.adminYes" : "doctor.adminNo"));
         foreach (var wmi in input.Wmi)
-            Add("wmi." + wmi.Name, !wmi.Responded ? DoctorStatus.Red : wmi.ElapsedMilliseconds >= 2000 ? DoctorStatus.Yellow : DoctorStatus.Green,
-                Strings.T("doctor.wmiDetail", wmi.ElapsedMilliseconds, wmi.Responded ? Strings.T("doctor.responded") : wmi.Error ?? Strings.T("doctor.unavailable")));
+        {
+            var optionalFailure = !wmi.Responded && wmi.Name == PerfMemoryClass;
+            var detail = wmi.Responded ? Strings.T("doctor.responded") : wmi.Error ?? Strings.T("doctor.unavailable");
+            Add("wmi." + wmi.Name, !wmi.Responded && !optionalFailure ? DoctorStatus.Red :
+                optionalFailure || wmi.ElapsedMilliseconds >= 2000 ? DoctorStatus.Yellow : DoctorStatus.Green,
+                Strings.T("doctor.wmiDetail", wmi.ElapsedMilliseconds, optionalFailure ? $"{detail} · {Strings.T("doctor.perfMemoryUnused")}" : detail));
+        }
+        Add("memoryLists", input.MemoryLists is null ? DoctorStatus.Yellow : DoctorStatus.Green,
+            input.MemoryLists is { } lists ? Strings.T("doctor.memoryListsDetail", lists.FreeBytes / 1_048_576d, lists.StandbyBytes / 1_048_576d)
+                : Strings.T("doctor.unavailable"));
         AddLibrary("nvapi", input.Nvapi, input.HasNvidia);
         AddLibrary("nvml", input.Nvml, input.HasNvidia);
         AddLibrary("adlx", input.Adlx, input.HasAmd);

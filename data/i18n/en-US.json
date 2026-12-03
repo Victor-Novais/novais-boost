@@ -125,5 +125,11 @@
   "cli.doctorHelp": "Checks the installation and the PC environment without administrator rights.",
   "cli.jsonHelp": "Outputs only JSON with --doctor, --diagnostico, --simular or --reparar.",
   "cli.windowsRequired": "NOVAIS boost requires Windows 11.",
-  "cli.tcpUnreadable": "The current state of {0} could not be read."
+  "cli.tcpUnreadable": "The current state of {0} could not be read.",
+  "memory.listsError": "Could not read the memory lists ({0}).",
+  "memory.guardianListsError": "Guardian: memory lists unavailable. Standby cleanup is suspended when the read fails. {0}",
+  "memory.perfUnavailable": "Performance counters did not respond. Check --doctor and try again.",
+  "doctor.memoryLists": "Memory lists (standby)",
+  "doctor.memoryListsDetail": "Free {0:N0} MiB · Standby {1:N0} MiB",
+  "doctor.perfMemoryUnused": "The app does not use this query; performance counters may be slow or corrupted. If needed, look up lodctr /R or winmgmt /resyncperf."
 }

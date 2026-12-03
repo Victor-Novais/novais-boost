@@ -125,5 +125,11 @@
   "cli.doctorHelp": "Verifica a instalação e o ambiente do PC sem precisar de administrador.",
   "cli.jsonHelp": "Emite somente JSON em --doctor, --diagnostico, --simular ou --reparar.",
   "cli.windowsRequired": "O NOVAIS boost requer Windows 11.",
-  "cli.tcpUnreadable": "O estado atual de {0} não pôde ser lido."
+  "cli.tcpUnreadable": "O estado atual de {0} não pôde ser lido.",
+  "memory.listsError": "Não foi possível ler as listas de memória ({0}).",
+  "memory.guardianListsError": "Guardian: listas de memória indisponíveis. Limpeza de standby suspensa quando a leitura falhar. {0}",
+  "memory.perfUnavailable": "Os contadores de desempenho não responderam. Confira o --doctor e tente de novo.",
+  "doctor.memoryLists": "Listas de memória (standby)",
+  "doctor.memoryListsDetail": "Livre {0:N0} MiB · Standby {1:N0} MiB",
+  "doctor.perfMemoryUnused": "Não é usada pelo app; os contadores de desempenho podem estar lentos ou corrompidos. Se preciso, consulte lodctr /R ou winmgmt /resyncperf."
 }

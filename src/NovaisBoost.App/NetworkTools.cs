@@ -17,10 +17,10 @@ internal static class LatencyProbe
         var end = DateTime.UtcNow + duration;
         while (DateTime.UtcNow < end && !cancel.IsCancellationRequested)
         {
-            samples.AddRange(Wmi.Query(
+            samples.AddRange(Wmi.QueryPerformance(
                 "SELECT PercentDPCTime, PercentInterruptTime, DPCsQueuedPersec, InterruptsPersec FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
                 item => (Convert.ToDouble(item["PercentDPCTime"]), Convert.ToDouble(item["PercentInterruptTime"]),
-                    Convert.ToDouble(item["DPCsQueuedPersec"]), Convert.ToDouble(item["InterruptsPersec"]))));
+                    Convert.ToDouble(item["DPCsQueuedPersec"]), Convert.ToDouble(item["InterruptsPersec"])), cancel));
             cancel.WaitHandle.WaitOne(500);
         }
         // The first formatted sample has no previous value to diff against.

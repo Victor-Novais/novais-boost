@@ -23,8 +23,9 @@ internal static class DoctorProbe
         var computers = Query("Win32_ComputerSystem", () => Wmi.Query("SELECT PartOfDomain FROM Win32_ComputerSystem", item => item["PartOfDomain"] as bool?));
         var gpus = Query("Win32_VideoController", () => Wmi.Query("SELECT Name FROM Win32_VideoController", item => item["Name"] as string ?? ""));
         Query("Win32_PhysicalMemory", () => Wmi.Query(WindowsHardwareProbe.MemoryQuery, item => item["Capacity"], timeout: TimeSpan.FromSeconds(8)));
-        Query("Win32_PerfFormattedData_PerfOS_Memory", () => Wmi.Query("SELECT AvailableMBytes, PoolNonpagedBytes FROM Win32_PerfFormattedData_PerfOS_Memory",
-            item => (item["AvailableMBytes"], item["PoolNonpagedBytes"])));
+        var perfTimeout = TimeSpan.FromSeconds(5);
+        Query(Doctor.PerfMemoryClass, () => Wmi.Within(() => Wmi.Query("SELECT AvailableMBytes, PoolNonpagedBytes FROM " + Doctor.PerfMemoryClass,
+            item => (item["AvailableMBytes"], item["PoolNonpagedBytes"]), timeout: perfTimeout), perfTimeout));
         var antivirus = Query("AntivirusProduct", () => Wmi.Query("SELECT displayName FROM AntivirusProduct", item => item["displayName"] as string ?? "",
             @"root\SecurityCenter2"), allowEmpty: true);
 
@@ -42,12 +43,15 @@ internal static class DoctorProbe
             .Select(path => Path.GetPathRoot(path)!).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(root => new DoctorDisk(root.TrimEnd('\\'), Try<long?>(() => new DriveInfo(root).AvailableFreeSpace, null))).ToArray();
         var vendors = gpus.Where(name => !string.IsNullOrWhiteSpace(name)).Select(GpuClassifier.Vendor).ToArray();
+        var memoryTimer = Stopwatch.StartNew();
+        var lists = Try<MemoryStats?>(() => NativeMemory.ReadLists(), null);
+        memoryTimer.Stop();
         return new DoctorInput(windows, RuntimeInformation.OSArchitecture.ToString(), isAdmin, queries,
             vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Nvidia), vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Amd),
             Try<bool?>(() => NvidiaDrs.IsAvailable, null), Try<bool?>(() => Nvml.IsAvailable(), null), Try<bool?>(() => AmdAdlx.DriverHasAdlx, null),
             hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus) : null, computers.FirstOrDefault(),
             Try<bool?>(() => IsDeviceRegisteredWithManagement(out var managed, 0, IntPtr.Zero) == 0 ? managed : null, null),
-            Try(() => WindowsHardwareProbe.ReadOptimizers(), (IReadOnlyList<string>?)null));
+            Try(() => WindowsHardwareProbe.ReadOptimizers(), (IReadOnlyList<string>?)null), lists, memoryTimer.ElapsedMilliseconds);
     }
 
     internal static (DoctorWmi Check, T[] Results) Measure<T>(string name, Func<T[]> read, bool allowEmpty)

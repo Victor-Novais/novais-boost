@@ -31,25 +31,6 @@ internal sealed class GuardianEnvironment
     });
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
-    public (long FreeBytes, long StandbyBytes, double UsedPercent)? ReadMemory()
-    {
-        try
-        {
-            var row = Wmi.Query("SELECT FreeAndZeroPageListBytes, StandbyCacheNormalPriorityBytes, StandbyCacheReserveBytes, StandbyCacheCoreBytes, AvailableBytes " +
-                "FROM Win32_PerfFormattedData_PerfOS_Memory", item => (
-                    Free: Convert.ToInt64(item["FreeAndZeroPageListBytes"]),
-                    Standby: Convert.ToInt64(item["StandbyCacheNormalPriorityBytes"]) + Convert.ToInt64(item["StandbyCacheReserveBytes"]) +
-                        Convert.ToInt64(item["StandbyCacheCoreBytes"]),
-                    Available: Convert.ToInt64(item["AvailableBytes"]))).Single();
-            var total = Wmi.Query("SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem", item => Convert.ToInt64(item["TotalVisibleMemorySize"]) * 1024).Single();
-            return (row.Free, row.Standby, total <= 0 ? 0 : 100d * (total - row.Available) / total);
-        }
-        catch (Exception error) when (error is ManagementException or InvalidOperationException or COMException)
-        {
-            return null;
-        }
-    }
-
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>
     public double? ReadVramPercent() => Nvml.ReadMemory().Values.Select(memory => (double?)memory.UsedPercent).Max();
 }
@@ -129,7 +110,7 @@ internal static class ProcessControl
     /// <summary>17.6: NtSetSystemInformation(SystemMemoryListInformation, MemoryPurgeStandbyList).</summary>
     public static bool PurgeStandbyList()
     {
-        if (!Privileges.Enable("SeProfileSingleProcessPrivilege"))
+        if (!Privileges.Enable(NativeMemory.ProfilePrivilege))
             return false;
         var command = 4; // MemoryPurgeStandbyList
         return NtSetSystemInformation(80, ref command, sizeof(int)) == 0;
@@ -164,7 +145,8 @@ internal static class Privileges
 {
     public static bool Enable(string name)
     {
-        if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x28, out var token)) // ADJUST_PRIVILEGES | QUERY
+        using var process = Process.GetCurrentProcess();
+        if (!OpenProcessToken(process.Handle, 0x28, out var token)) // ADJUST_PRIVILEGES | QUERY
             return false;
         try
         {

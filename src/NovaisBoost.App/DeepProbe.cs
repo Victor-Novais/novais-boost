@@ -507,12 +507,12 @@ internal static class CpuLoadTest
         {
             while (DateTime.UtcNow < end && !stop.IsCancellationRequested)
             {
-                var row = Wmi.Query("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
+                var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
                         "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
                     item => (Convert.ToDouble(item["PercentProcessorPerformance"]), Convert.ToDouble(item["PercentPerformanceLimit"]),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"]))).FirstOrDefault();
+                        Convert.ToDouble(item["PercentofMaximumFrequency"])), stop.Token);
                 if (DateTime.UtcNow >= warmup)
-                    samples.Add(row);
+                    samples.AddRange(rows);
                 stop.Token.WaitHandle.WaitOne(1000);
             }
         }
