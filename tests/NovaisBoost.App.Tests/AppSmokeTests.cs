@@ -16,7 +16,7 @@ public sealed class WindowsFactAttribute : FactAttribute
 }
 
 [CollectionDefinition("Console", DisableParallelization = true)]
-public sealed class ConsoleCollection;
+public sealed class SharedConsole;
 
 [Collection("Console")]
 public sealed class AppSmokeTests

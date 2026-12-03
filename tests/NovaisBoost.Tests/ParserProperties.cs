@@ -127,7 +127,7 @@ public sealed class ParserProperties
     public void ConfigValuesCannotIntroduceUnrelatedSettingsOrReplaceAnObject()
     {
         var newline = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Ini, "fps=1\n", null, "fps", "2\nother=3"));
-        Assert.Contains(newline.Message, ["A chave fps espera um valor em uma única linha.", "The fps key requires a single-line value."]);
+        Assert.Contains(newline.Message, new[] { "A chave fps espera um valor em uma única linha.", "The fps key requires a single-line value." });
         Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.KeyValue, "\"fps\" \"1\"\n", null, "fps", "2\" invalid"));
         Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Cfg, "fps 1\n", null, "fps", "2;other"));
         Assert.Equal("fps 2;other 3\n", ConfigText.Set(ConfigFormat.Cfg, "fps 1;other 3\n", null, "fps", "2"));
@@ -146,7 +146,7 @@ public sealed class ParserProperties
         Assert.Contains("não tinha valor", Assert.Throws<InvalidDataException>(() =>
             ConfigFiles.Compute(action, valid, new ConfigFileState(true, null))).Message);
         var invalidJson = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"fps":1,"fps":2}""", null, "fps", "3"));
-        Assert.Contains(invalidJson.Message, ["JSON inválido ou com chaves duplicadas.", "JSON is invalid or contains duplicate keys."]);
+        Assert.Contains(invalidJson.Message, new[] { "JSON inválido ou com chaves duplicadas.", "JSON is invalid or contains duplicate keys." });
         var missing = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"other":1}""", null, "fps", "3"));
         Assert.Contains("fps não existe", missing.Message);
         Assert.Contains("\n", ConfigText.Set(ConfigFormat.Json, """{"fps":1}""", null, "fps", "3"));
