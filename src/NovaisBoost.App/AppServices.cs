@@ -36,9 +36,11 @@ internal sealed class AppServices
             () => RepairView.Scan(this, TimeSpan.FromMilliseconds(900)));
         var appx = new WindowsAppxPackages(Log);
         var nvidia = new NvidiaDrs();
+        var repairCommands = WindowsRepairCommandSystem.Instance;
         var engine = new TweakEngine(new WindowsRegistry(userSid), new WindowsServiceController(), new WindowsPowerConfig(), Snapshots, Log,
             new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
-            nvidia, new WindowsDnsSettings(), new WindowsBcdStore(), new WindowsPagefile(), new WindowsTcpSettings(), new WindowsConfigFiles(),
+            nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
+            new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(),
             new WindowsDirectXSettings(userSid), new WindowsDevices());
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
