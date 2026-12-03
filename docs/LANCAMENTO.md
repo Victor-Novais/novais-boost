@@ -72,6 +72,16 @@
 - [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 70%,
       mutação ≥ 75% e CI em menos de 15 min.
 
+### Portão V da F34
+
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 136 métricas, nenhuma sem estado, e a mesma
+      cobertura nas duas saídas.
+- [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
+      ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
+- [ ] Abra `monitor.csv` numa planilha: uma linha por leitura, com fonte e qualidade, sem fórmulas ativas.
+- [ ] Rode `--diagnostico --json` e confira a seção `telemetry`, com a fonte de cada valor e `SY-20` listando o antivírus.
+- [ ] Faça uma prova de ajustes curta e confira a tabela "Telemetria" no HTML do benchmark.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

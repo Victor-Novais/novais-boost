@@ -1,3 +1,31 @@
+# Métricas do NOVAIS boost
+
+O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um estado:
+
+- `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
+  `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
+- `bridge`: leitura de uma ferramenta que o usuário já usa (HWiNFO ou LibreHardwareMonitor).
+- `declared`: ainda sem fonte segura. O motivo aparece em pt-BR e en-US.
+
+A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
+`Unavailable` e valor nulo.
+
+| Coletor | Métricas | Quando lê |
+|---|---|---|
+| `hardware` | GPU (NVML, cfgmgr32), RAM (GetPerformanceInfo, SMBIOS), disco (MSFT_StorageReliabilityCounter, fsutil), sistema, rede | A cada diagnóstico |
+| `presentmon` | FR-01 a FR-06, FR-08, FR-11, LT-01, LT-02, GP-17 | A cada rodada de benchmark |
+| `etw-kernel` | LT-10, LT-11 | No teste de DPC/ISR por driver |
+| `guardian` | SY-05, SY-06, SY-10, SY-11, RM-21 | A cada amostra do Guardian |
+| `network` | NW-01 a NW-06 | Nos testes de ping, DNS e servidores |
+| `input` | LT-07 | No teste do mouse |
+| `quick-bench` | DK-05 | No teste rápido |
+| `startup` | SY-08 | Na tela de inicialização |
+| `pdh` | CP-01, CP-15, CP-16, RM-17 | No `--monitor` e no teste de latência |
+
+`FR-11` (travadas por minuto) é `60 × travadas ÷ duração analisada em segundos`. `NW-04` (bufferbloat) é
+`max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center
+(`root\SecurityCenter2`), com o Microsoft Defender incluído.
+
 # Métricas de frame
 
 ## Janela da captura
