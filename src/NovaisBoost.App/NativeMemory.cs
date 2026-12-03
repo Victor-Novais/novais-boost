@@ -7,6 +7,9 @@ namespace NovaisBoost.App;
 
 internal sealed record MemoryUsage(long Total, long Available, long NonPaged)
 {
+    public long? CommitTotal { get; init; }
+    public long? CommitLimit { get; init; }
+
     public double? UsedPercent => Total > 0 ? 100d * (Total - Available) / Total : null;
 }
 
@@ -21,7 +24,10 @@ internal static class NativeMemory
         if (!K32GetPerformanceInfo(out var data, (uint)Marshal.SizeOf<PerformanceInformation>()))
             throw new Win32Exception(Marshal.GetLastWin32Error());
         long Bytes(nuint pages) => checked((long)((ulong)pages * data.PageSize));
-        return new MemoryUsage(Bytes(data.PhysicalTotal), Bytes(data.PhysicalAvailable), Bytes(data.KernelNonPaged));
+        return new MemoryUsage(Bytes(data.PhysicalTotal), Bytes(data.PhysicalAvailable), Bytes(data.KernelNonPaged))
+        {
+            CommitTotal = Bytes(data.CommitTotal), CommitLimit = Bytes(data.CommitLimit)
+        };
     }
 
     public static MemoryStats ReadLists()

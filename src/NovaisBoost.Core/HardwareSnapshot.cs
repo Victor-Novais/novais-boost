@@ -168,6 +168,9 @@ public sealed record MemoryModule(
     string? Bank = null)
 {
     public bool CanCheckProfile() => ConfiguredMts > 0 && (Kind != MemoryKind.Unknown || RatedMts > 0);
+
+    /// <summary>SMBIOS type 17 Attributes bits 3:0 (SMBIOS 2.6+); null when the BIOS does not report it.</summary>
+    public int? Ranks { get; init; }
 }
 
 public sealed record BoardInfo(string Manufacturer, string Product, string BiosVersion, DateOnly? BiosDate);

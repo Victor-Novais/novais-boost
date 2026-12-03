@@ -34,8 +34,17 @@ public static class ExistingMetrics
             yield return Number("RM-01", timestamp, memory.TotalBytes, memory.UsageKnown ? "GetPerformanceInfo" : moduleSource);
             yield return Number("RM-02", timestamp, memory.UsageKnown ? memory.AvailableBytes : null, "GetPerformanceInfo");
             yield return Number("RM-05", timestamp, memory.UsedPercent, "GetPerformanceInfo");
-            foreach (var module in memory.Modules.Where(module => module.ConfiguredMts > 0))
-                yield return Number("RM-06", timestamp, module.ConfiguredMts, moduleSource, module.Slot);
+            foreach (var module in memory.Modules)
+            {
+                // BUG-16: boards name the slot of each channel "DIMM 1"; the bank keeps the modules apart.
+                var name = module.Bank is { Length: > 0 } bank ? $"{bank} / {module.Slot}" : module.Slot;
+                if (module.ConfiguredMts > 0)
+                    yield return Number("RM-06", timestamp, module.ConfiguredMts, moduleSource, name);
+                yield return Number("RM-14", timestamp, module.Ranks, "SMBIOS type 17 Attributes", name);
+                var cl = MemoryPartNumbers.NominalCasLatency(module.Manufacturer, module.PartNumber);
+                yield return new MetricSample("RM-08", timestamp, cl, "Part number (XMP/EXPO nominal)",
+                    cl.HasValue ? MetricQuality.Estimated : MetricQuality.Unavailable, name);
+            }
             var slots = DataCatalog.MemorySlots();
             var channels = memory.Modules.Select(module => KnownSoftware.ChannelOf(module, pc.Board?.Manufacturer, slots)).ToArray();
             if (channels.Length > 0 && channels.All(channel => channel is not null))
