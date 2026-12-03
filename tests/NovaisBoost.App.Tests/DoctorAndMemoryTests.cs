@@ -6,6 +6,18 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class DoctorAndMemoryTests
 {
+    [Fact]
+    public void DoctorDoesNotWaitForUnusedCounters()
+    {
+        var queries = DoctorProbe.CollectWmi((name, query, _, _, _) =>
+        {
+            Assert.DoesNotContain("PerfFormattedData", query, StringComparison.OrdinalIgnoreCase);
+            return (new DoctorWmi(name, 0, true), []);
+        });
+        Assert.Contains(queries, query => query.Check.Name == "Win32_PhysicalMemory");
+        Assert.Contains(queries, query => query.Check.Name == "AntivirusProduct");
+    }
+
     [Theory]
     [InlineData("Microsoft Defender Antivirus")]
     [InlineData("Windows Defender")]

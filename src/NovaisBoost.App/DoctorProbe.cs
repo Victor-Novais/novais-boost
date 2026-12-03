@@ -9,25 +9,31 @@ namespace NovaisBoost.App;
 
 internal static class DoctorProbe
 {
+    internal static (DoctorWmi Check, string?[] Results)[] CollectWmi(
+        Func<string, string, Func<System.Management.ManagementBaseObject, string?>, string, bool, (DoctorWmi, string?[])> read)
+    {
+        (DoctorWmi, string?[]) Query(string name, string field, string scope = @"root\cimv2", bool allowEmpty = false) =>
+            read(name, $"SELECT {field} FROM {name}", item => Convert.ToString(item[field], System.Globalization.CultureInfo.InvariantCulture), scope, allowEmpty);
+        return
+        [
+            Query("Win32_OperatingSystem", "Caption"),
+            Query("Win32_ComputerSystem", "PartOfDomain"),
+            Query("Win32_VideoController", "Name"),
+            Query("Win32_PhysicalMemory", "Capacity"),
+            Query("AntivirusProduct", "displayName", @"root\SecurityCenter2", allowEmpty: true)
+        ];
+    }
+
     internal static DoctorInput Capture(bool isAdmin)
     {
-        var queries = new List<DoctorWmi>();
-        T[] Query<T>(string name, Func<T[]> read, bool allowEmpty = false)
-        {
-            var (check, values) = Measure(name, read, allowEmpty);
-            queries.Add(check);
-            return values;
-        }
-
-        var os = Query("Win32_OperatingSystem", () => Wmi.Query("SELECT Caption FROM Win32_OperatingSystem", item => (string?)item["Caption"]));
-        var computers = Query("Win32_ComputerSystem", () => Wmi.Query("SELECT PartOfDomain FROM Win32_ComputerSystem", item => item["PartOfDomain"] as bool?));
-        var gpus = Query("Win32_VideoController", () => Wmi.Query("SELECT Name FROM Win32_VideoController", item => item["Name"] as string ?? ""));
-        Query("Win32_PhysicalMemory", () => Wmi.Query(WindowsHardwareProbe.MemoryQuery, item => item["Capacity"], timeout: TimeSpan.FromSeconds(8)));
-        var perfTimeout = TimeSpan.FromSeconds(5);
-        Query(Doctor.PerfMemoryClass, () => Wmi.Within(() => Wmi.Query("SELECT AvailableMBytes, PoolNonpagedBytes FROM " + Doctor.PerfMemoryClass,
-            item => (item["AvailableMBytes"], item["PoolNonpagedBytes"]), timeout: perfTimeout), perfTimeout));
-        var antivirus = Query("AntivirusProduct", () => Wmi.Query("SELECT displayName FROM AntivirusProduct", item => item["displayName"] as string ?? "",
-            @"root\SecurityCenter2"), allowEmpty: true);
+        var timeout = TimeSpan.FromMilliseconds(500);
+        var reads = CollectWmi((name, query, select, scope, allowEmpty) =>
+            Measure(name, () => Wmi.Within(() => Wmi.Query(query, select, scope, timeout), timeout), allowEmpty));
+        var queries = reads.Select(read => read.Check).ToArray();
+        var os = reads[0].Results;
+        var domain = bool.TryParse(reads[1].Results.FirstOrDefault(), out var joined) ? joined : (bool?)null;
+        var gpus = reads[2].Results.OfType<string>();
+        var antivirus = reads[4].Results;
 
         using var windowsKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
         var windows = new DoctorWindows(os.FirstOrDefault() ?? Environment.OSVersion.Version.ToString(), windowsKey?.GetValue("DisplayVersion") as string,
@@ -49,7 +55,7 @@ internal static class DoctorProbe
         return new DoctorInput(windows, RuntimeInformation.OSArchitecture.ToString(), isAdmin, queries,
             vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Nvidia), vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Amd),
             Try<bool?>(() => NvidiaDrs.IsAvailable, null), Try<bool?>(() => Nvml.IsAvailable(), null), Try<bool?>(() => AmdAdlx.DriverHasAdlx, null),
-            hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus) : null, computers.FirstOrDefault(),
+            hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus.OfType<string>()) : null, domain,
             Try<bool?>(() => IsDeviceRegisteredWithManagement(out var managed, 0, IntPtr.Zero) == 0 ? managed : null, null),
             Try(() => WindowsHardwareProbe.ReadOptimizers(), (IReadOnlyList<string>?)null), lists, memoryTimer.ElapsedMilliseconds);
     }
