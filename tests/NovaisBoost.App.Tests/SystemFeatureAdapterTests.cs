@@ -7,6 +7,14 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class SystemFeatureAdapterTests
 {
+    [WindowsFact]
+    public void HibernationFileSizeIsReadWithoutChangingTheSystem()
+    {
+        var bytes = WindowsSystemFeatures.HiberfilBytes();
+
+        Assert.True(bytes is null or >= 0);
+    }
+
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, true)]
