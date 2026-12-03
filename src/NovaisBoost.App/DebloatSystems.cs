@@ -93,14 +93,38 @@ internal sealed class WindowsAppxPackages(IActionLog log, IStorePackageSystem sy
     }
 }
 
-/// <summary>18.7 hibernation (powercfg) and 18.9 memory compression (MMAgent, needs the SysMain service running).</summary>
-internal sealed class WindowsSystemFeatures : ISystemFeatures
+internal interface ISystemFeatureCommands
 {
-    private const string PowerKey = @"SYSTEM\CurrentControlSet\Control\Power";
+    object? ReadHibernation();
+    void SetHibernation(bool enabled);
+    string PowerShell(string command);
+}
 
+internal sealed class WindowsSystemFeatureCommands : ISystemFeatureCommands
+{
+    public static readonly WindowsSystemFeatureCommands Instance = new();
+    private const string PowerKey = @"SYSTEM\CurrentControlSet\Control\Power";
+    private WindowsSystemFeatureCommands() { }
+
+    public object? ReadHibernation()
+    {
+        using var key = Registry.LocalMachine.OpenSubKey(PowerKey);
+        return key?.GetValue("HibernateEnabled") ?? key?.GetValue("HibernateEnabledDefault");
+    }
+
+    public void SetHibernation(bool enabled) => WindowsCommand.Run("powercfg.exe", "/hibernate", enabled ? "on" : "off");
+
+    public string PowerShell(string command) =>
+        WindowsCommand.Run(TimeSpan.FromSeconds(30), Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+            "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command);
+}
+
+/// <summary>18.7 hibernation (powercfg) and 18.9 memory compression (MMAgent, needs the SysMain service running).</summary>
+internal sealed class WindowsSystemFeatures(ISystemFeatureCommands system) : ISystemFeatures
+{
     public bool? IsEnabled(SystemFeature feature) => feature switch
     {
-        SystemFeature.Hibernation => ReadHibernation(),
+        SystemFeature.Hibernation => system.ReadHibernation() is int value ? value != 0 : null,
         SystemFeature.MemoryCompression => ReadMemoryCompression(),
         _ => null
     };
@@ -110,12 +134,12 @@ internal sealed class WindowsSystemFeatures : ISystemFeatures
         switch (feature)
         {
             case SystemFeature.Hibernation:
-                WindowsCommand.Run("powercfg.exe", "/hibernate", enabled ? "on" : "off");
+                system.SetHibernation(enabled);
                 break;
             case SystemFeature.MemoryCompression:
                 try
                 {
-                    PowerShell($"{(enabled ? "Enable" : "Disable")}-MMAgent -MemoryCompression -ErrorAction Stop");
+                    system.PowerShell($"{(enabled ? "Enable" : "Disable")}-MMAgent -MemoryCompression -ErrorAction Stop");
                 }
                 catch (System.ComponentModel.Win32Exception error)
                 {
@@ -142,17 +166,11 @@ internal sealed class WindowsSystemFeatures : ISystemFeatures
         }
     }
 
-    private static bool? ReadHibernation()
-    {
-        using var key = Registry.LocalMachine.OpenSubKey(PowerKey);
-        return (key?.GetValue("HibernateEnabled") ?? key?.GetValue("HibernateEnabledDefault")) is int value ? value != 0 : null;
-    }
-
-    private static bool? ReadMemoryCompression()
+    private bool? ReadMemoryCompression()
     {
         try
         {
-            return PowerShell("(Get-MMAgent -ErrorAction Stop).MemoryCompression").Trim() switch
+            return system.PowerShell("(Get-MMAgent -ErrorAction Stop).MemoryCompression").Trim() switch
             {
                 "True" => true,
                 "False" => false,
@@ -165,9 +183,6 @@ internal sealed class WindowsSystemFeatures : ISystemFeatures
         }
     }
 
-    private static string PowerShell(string command) =>
-        WindowsCommand.Run(TimeSpan.FromSeconds(30), Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-            "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command);
 }
 
 /// <summary>F18 tweaks that depend on what is installed on this PC.</summary>
