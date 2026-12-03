@@ -27,14 +27,14 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             var grid = new Grid().AddColumn();
             foreach (var profile in group)
             {
-                grid.AddRow($"[bold #C084FC]{Markup.Escape(profile.Name)}[/]");
+                grid.AddRow($"[bold #C084FC]{Markup.Escape(Strings.T(profile.Name))}[/]");
                 foreach (var advice in profile.Recommendations)
-                    grid.AddRow($"  • [bold]{Markup.Escape(advice.Title)}[/] [grey]— {Markup.Escape(advice.Detail)}[/]");
+                    grid.AddRow($"  • [bold]{Markup.Escape(Strings.T(advice.Title))}[/] [grey]— {Markup.Escape(Strings.T(advice.Detail))}[/]");
             }
             AnsiConsole.Write(new Panel(grid).Header($"[bold] {Markup.Escape(group.Key)} [/]").Border(BoxBorder.Rounded).BorderColor(Purple));
         }
 
-        var bios = profiles.SelectMany(profile => profile.Bios).Distinct().ToArray();
+        var bios = profiles.SelectMany(profile => profile.Bios).Select(Strings.T).Distinct().ToArray();
         if (bios.Length > 0)
         {
             AnsiConsole.MarkupLine("[bold]Checklist de BIOS[/] [grey](o NOVAIS boost não altera a BIOS; confira manualmente)[/]");

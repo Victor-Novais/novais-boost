@@ -474,5 +474,141 @@
     "bios": [],
     "tweaks": [],
     "avoid": []
+  },
+  {
+    "id": "cpu-zen1-3",
+    "name": "profile.cpu.zen1_3.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "Ryzen\\s+[3579]\\s+[123]\\d{3}(?!X3D)"
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.zen1_3.advice.title",
+        "detail": "profile.cpu.zen1_3.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.amd.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-intel-6-11",
+    "name": "profile.cpu.intel6_11.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "\\bi[3579]-(?:[6-9]\\d{3}|10\\d{3}|11\\d{3})[A-Z0-9]*\\b"
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.intel6_11.advice.title",
+        "detail": "profile.cpu.intel6_11.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.intel.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-amd-mobile",
+    "name": "profile.cpu.amd_mobile.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "\\bRyzen\\s+[3579]\\s+(?:[2-9]\\d{3})(?:HX|HS|H|U|C|V)\\b",
+      "laptop": true
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.amd_mobile.advice.title",
+        "detail": "profile.cpu.amd_mobile.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.amd.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-amd-apu",
+    "name": "profile.cpu.amd_apu.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "\\bRyzen\\s+[3579]\\s+\\d{4}G(?:E)?\\b",
+      "laptop": false
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.amd_apu.advice.title",
+        "detail": "profile.cpu.amd_apu.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.amd.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-amd-ai300",
+    "name": "profile.cpu.amd_ai300.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "\\bRyzen\\s+AI\\s+[3579]\\s+(?:HX\\s+)?\\d{3}\\b"
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.amd_ai300.advice.title",
+        "detail": "profile.cpu.amd_ai300.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.amd.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-intel-ultra-mobile",
+    "name": "profile.cpu.intel_ultra_mobile.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "\\bCore\\(TM\\) Ultra [3579] (?:1\\d{2}|2\\d{2})[A-Z]+\\b",
+      "laptop": true
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.intel_ultra_mobile.advice.title",
+        "detail": "profile.cpu.intel_ultra_mobile.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.intel.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
+  },
+  {
+    "id": "cpu-snapdragon-x",
+    "name": "profile.cpu.snapdragon_x.name",
+    "component": "CPU",
+    "match": {
+      "cpu": "(?:Snapdragon.{0,24}\\bX\\b|\\bX[12][EP]-\\d{2}-\\d{3}\\b)"
+    },
+    "recommendations": [
+      {
+        "title": "profile.cpu.snapdragon_x.advice.title",
+        "detail": "profile.cpu.snapdragon_x.advice.detail"
+      }
+    ],
+    "bios": [
+      "profile.cpu.arm.bios"
+    ],
+    "tweaks": [],
+    "avoid": []
   }
 ]

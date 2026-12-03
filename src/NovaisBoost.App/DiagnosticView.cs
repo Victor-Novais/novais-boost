@@ -15,7 +15,7 @@ internal static class DiagnosticView
             return app.Pc;
         }, app.Log, Path.Combine(app.DataDirectory, "reports"), app.Settings.PcOrDefault);
         if (app.Profiles.Count > 0)
-            AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => profile.Name)))} " +
+            AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))} " +
                 "[grey](veja o menu [[3]])[/]");
         if (!Console.IsInputRedirected &&
             ConsoleUi.Confirm("Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes)"))
