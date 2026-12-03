@@ -70,7 +70,7 @@ public static class FrameAnalysis
         return new FrameStats(
             valid.Length, total / 1000, 1000 * valid.Length / total,
             1000 / SlowestAverage(0.01), 1000 / SlowestAverage(0.001),
-            total / valid.Length, sorted[Math.Min(sorted.Length - 1, (int)Math.Ceiling(sorted.Length * 0.99) - 1)],
+            total / valid.Length, Percentile(sorted, 0.99),
             valid.Count(time => time > median * StutterFactor),
             bottleneck, gpuShare * 100, cpuShare * 100,
             AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs));
@@ -151,9 +151,15 @@ public static class FrameAnalysis
 
     public static double ChangePercent(double before, double after) => before == 0 ? 0 : (after - before) / before * 100;
 
-    internal static double Median(IReadOnlyList<double> sorted) => sorted.Count % 2 == 1
-        ? sorted[sorted.Count / 2]
-        : (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2;
+    internal static double Median(IReadOnlyList<double> sorted) => Percentile(sorted, 0.5);
+
+    internal static double Percentile(IReadOnlyList<double> sorted, double fraction)
+    {
+        var position = fraction * (sorted.Count - 1);
+        var lower = (int)Math.Floor(position);
+        var upper = Math.Min(sorted.Count - 1, lower + 1);
+        return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+    }
 
     private static double? Share(FrameSample[] frames, Func<FrameSample, double?> busy, double medianFrameTime)
     {
@@ -233,7 +239,7 @@ public static class BenchmarkSession
         for (var sample = 0; sample < Resamples; sample++)
             changes[sample] = FrameAnalysis.ChangePercent(ResampledMean(before, random), ResampledMean(after, random));
         Array.Sort(changes);
-        var (low, high) = (Percentile(changes, 0.025), Percentile(changes, 0.975));
+        var (low, high) = (FrameAnalysis.Percentile(changes, 0.025), FrameAnalysis.Percentile(changes, 0.975));
 
         var higherIsBetter = HigherIsBetter(metric);
         var better = higherIsBetter ? low > 0 : high < 0;
@@ -286,13 +292,6 @@ public static class BenchmarkSession
         return sum / values.Count;
     }
 
-    private static double Percentile(double[] sorted, double fraction)
-    {
-        var position = fraction * (sorted.Length - 1);
-        var lower = (int)Math.Floor(position);
-        var upper = Math.Min(sorted.Length - 1, lower + 1);
-        return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
-    }
 }
 
 // ---------------------------------------------------------------- DPC/ISR load (F3)

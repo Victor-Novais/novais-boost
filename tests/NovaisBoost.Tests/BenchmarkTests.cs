@@ -6,6 +6,13 @@ namespace NovaisBoost.Tests;
 
 public sealed class BenchmarkTests
 {
+    [Fact]
+    public void PercentilesUseLinearInterpolation()
+    {
+        double[] time = [.. Enumerable.Repeat(5.0, 9), 25];
+        Assert.Equal(23.2, FrameAnalysis.Compute(time).P99FrameTimeMs, 8);
+    }
+
     private const int Seed = 1234;
 
     // ------------------------------------------------------------------ PresentMon CSV and per-frame metrics

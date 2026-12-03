@@ -136,7 +136,9 @@ public static class BenchmarkReport
         const double width = 800, height = 220, pad = 24;
         var all = series.SelectMany(item => item.Values!).Where(double.IsFinite).Order().ToArray();
         // Scale to the 99th percentile so one huge hitch does not flatten the rest of the line.
-        var top = Math.Max(1, all[Math.Min(all.Length - 1, (int)(all.Length * 0.99))] * 1.2);
+        if (all.Length == 0)
+            return null;
+        var top = Math.Max(1, FrameAnalysis.Percentile(all, 0.99) * 1.2);
 
         var svg = new StringBuilder($"<svg viewBox=\"0 0 {width} {height}\" role=\"img\" aria-label=\"Tempo de quadro antes e depois\">\n");
         for (var step = 0; step <= 4; step++)
