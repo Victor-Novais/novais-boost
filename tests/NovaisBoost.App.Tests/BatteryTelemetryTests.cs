@@ -33,6 +33,29 @@ public sealed class BatteryTelemetryTests
     }
 
     [Fact]
+    public void WindowsReaderNativeQueryIsReadOnlyAndMayReportUnavailable()
+    {
+        var reader = new WindowsBatteryTelemetryReader();
+        var reading = reader.Read();
+
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Null(reading);
+            return;
+        }
+
+        if (reading is null)
+            return;
+
+        Assert.Contains("CallNtPowerInformation(SystemBatteryState)", reading.Source, StringComparison.Ordinal);
+        Assert.True(reading.PowerSource is PowerSource.Unknown or PowerSource.Ac or PowerSource.Battery);
+        if (reading.ChargePercent is { } charge)
+            Assert.InRange(charge, 0, 100);
+        if (reading.DischargeWatts is { } watts)
+            Assert.True(double.IsFinite(watts) && watts >= 0);
+    }
+
+    [Fact]
     public void BatteryReaderConvertsNativeAndHealthReadings()
     {
         var state = new NativeBatteryState(0, 1, 1, 50_000, 17_500, 38_500, 5_640);
