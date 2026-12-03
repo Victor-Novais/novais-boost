@@ -168,7 +168,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
     private ProofState? Apply(ProofState state)
     {
         AnsiConsole.MarkupLine($"[bold]Agora aplique só o grupo {Markup.Escape(state.Group)}.[/] Tire itens se quiser; o resultado vale para o que for aplicado.");
-        var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.CurrentCulture)).ToArray();
+        var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.Ordinal)).ToArray();
         var applied = ui.ReviewAndApply(candidates).Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
         if (applied.Length == 0)
         {
