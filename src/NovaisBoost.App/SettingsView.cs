@@ -6,12 +6,14 @@ namespace NovaisBoost.App;
 /// <summary>20.9 terms of use and 20.3 update offer, shown before the menu.</summary>
 internal static class FirstRun
 {
-    public static bool EnsureTermsAccepted(AppServices app)
+    public static bool EnsureTermsAccepted(AppServices app) => EnsureTermsAccepted(app, Console.IsInputRedirected);
+
+    internal static bool EnsureTermsAccepted(AppServices app, bool redirected)
     {
         var settings = app.Settings;
         if (Terms.Accepted(settings))
             return true;
-        if (Console.IsInputRedirected)
+        if (redirected)
         {
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("terms.interactive"))}[/]");
             return false;
@@ -31,10 +33,12 @@ internal static class FirstRun
     }
 
     /// <summary>F21: asked once, off by default, with the exact payload shown before any decision.</summary>
-    public static void OfferCommunity(AppServices app)
+    public static void OfferCommunity(AppServices app) => OfferCommunity(app, Console.IsInputRedirected);
+
+    internal static void OfferCommunity(AppServices app, bool redirected)
     {
         var settings = app.Settings;
-        if (settings.CommunityOrDefault.Prompted || Console.IsInputRedirected || CommunityClient.Configured(settings) is null)
+        if (settings.CommunityOrDefault.Prompted || redirected || CommunityClient.Configured(settings) is null)
             return;
         AnsiConsole.MarkupLine("[bold #C084FC]Base anônima de resultados (opcional)[/]");
         AnsiConsole.MarkupLine("Quando você usa \"Provar ajustes\", o resultado pode ser enviado de forma anônima. Em troca, cada ajuste mostra " +
@@ -50,9 +54,11 @@ internal static class FirstRun
         app.Log.Info($"Base anônima: {(enabled ? "ativada" : "recusada")} pelo usuário.");
     }
 
-    public static void OfferUpdate(AppServices app)
+    public static void OfferUpdate(AppServices app) => OfferUpdate(app, Console.IsInputRedirected);
+
+    internal static void OfferUpdate(AppServices app, bool redirected)
     {
-        if (!app.Settings.UpdatesOrDefault.Check || Console.IsInputRedirected || app.Updater.Check(app.Log) is not { } manifest)
+        if (!app.Settings.UpdatesOrDefault.Check || redirected || app.Updater.Check(app.Log) is not { } manifest)
             return;
         AnsiConsole.MarkupLine($"[bold #C084FC]Nova versão disponível: {Markup.Escape(manifest.Version)}[/] [grey](você usa {Program.Version})[/]");
         if (manifest.Notes is { Length: > 0 } notes)
