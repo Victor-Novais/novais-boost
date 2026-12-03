@@ -1,16 +1,16 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f35` · Último commit registrado pela tarefa F34.4
+Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f36` · Último commit registrado pela tarefa F34.4
 
-Fase atual F35 — Frames e latência a 100% · Próxima ação — fechar a CI da F35 e abrir a F36.
+Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 (sistema: boot, serviços, tarefas, VBS, Hyper-V, firewall, reinício pendente, dispositivos com erro em DeepInfo), depois F36.14 teste rápido (escrita/4K, NVMe PCIe, driver), F36.17 pontes HWiNFO/LHM, F36.4 PMC, F36.9/10 ADLX/IGCL, F36.16 regras.
 
 ## Fases
 
 | Fase | Estado | Branch | Commits | CI | Pendências ⛔ |
 |---|---|---|---|---|---|
 | F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
-| F35 | 🛠 em andamento | `parte4-f35` | — | — | — |
-| F36 | ⏳ | — | — | — | — |
+| F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
+| F36 | 🛠 em andamento | `parte4-f36` | 5 | — | — |
 | F26 | ⏳ | — | — | — | — |
 | F38 | ⏳ | — | — | — | — |
 | F27 | ⏳ | — | — | — | — |
@@ -77,6 +77,18 @@ Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10
 | Bugs | — | BUG-14 (opções do PresentMon), BUG-15 (telemetria desligada por amostra lenta), CSS com vírgula no HTML v2 |
 
 Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e comparação com CapFrameX em jogo real (P-03).
+
+## F36 — feito até agora
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F36.1 / F36.3 | ok | `da3da00` | PDH por núcleo, P×E, clocks, limite, C-states |
+| F36.8 (GP-18) | ok | `da3da00` | Motores da GPU por PDH; GP-14 (DXGI) pendente |
+| F36.14 (DK-07..09, SY-12) | parcial | `da3da00` | Teste rápido de escrita/4K, NVMe PCIe e driver pendentes |
+| F36.7 | ok | `c16d5d3` | NVML completo |
+| F36.12 / BUG-16 | parcial | `e7a19b0` | Commit, comprimida, rank, CL; timings ficam para a ponte |
+
+Métricas native: 99 de 136 (eram 73 no fim da F35).
 
 ## Números
 
