@@ -114,6 +114,54 @@ public sealed class DistributionFlowTests
         Assert.DoesNotContain("fixture@example.test", message);
     }
 
+    [Fact]
+    public void TermsArePersistedOnlyOnInteractiveAcceptance()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        Assert.False(FirstRun.EnsureTermsAccepted(app, redirected: true));
+        var rejected = ConsoleReviewTests.Draw(_ => Assert.False(FirstRun.EnsureTermsAccepted(app, redirected: false)), app, "N\n");
+        Assert.Contains(Strings.T("terms.declined"), rejected);
+        Assert.False(Terms.Accepted(app.Settings));
+        var accepted = ConsoleReviewTests.Draw(_ => Assert.True(FirstRun.EnsureTermsAccepted(app, redirected: false)), app, "S\n");
+        Assert.Contains(Strings.T("terms.title"), accepted);
+        Assert.True(Terms.Accepted(app.Settings));
+        Assert.True(FirstRun.EnsureTermsAccepted(app, redirected: true));
+    }
+
+    [Fact]
+    public void CommunityShowsTheActualPayloadAndRemembersDecliningConsent()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        new AppSettings(Community: new CommunitySettings(Endpoint: "https://example.org")).Save(fixture.Directory);
+
+        var text = ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, "S\nN\n");
+
+        Assert.Contains("exemplo do envio", text);
+        Assert.Contains("power-plan", text);
+        Assert.True(app.Settings.CommunityOrDefault.Prompted);
+        Assert.False(app.Settings.CommunityOrDefault.Enabled);
+        Assert.Empty(ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, ""));
+    }
+
+    [Fact]
+    public void UpdateOfferDeclinesThenShowsVerificationFailureWithoutRewritingTheFixture()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        source.Trusted = false;
+        var app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        var declined = ConsoleReviewTests.Draw(_ => FirstRun.OfferUpdate(app, redirected: false), app, "N\n");
+        Assert.Contains("99.0.0", declined);
+        Assert.Empty(source.Downloads);
+        var confirmed = ConsoleReviewTests.Draw(_ => FirstRun.OfferUpdate(app, redirected: false), app, "S\n");
+        Assert.Contains("Atualização não instalada", confirmed);
+        Assert.Contains("assinatura digital", confirmed);
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.Single(source.Downloads);
+    }
+
     private static UpdateDouble Package(MenuFixture fixture)
     {
         var current = Path.Combine(fixture.Directory, "NOVAIS boost.exe");
