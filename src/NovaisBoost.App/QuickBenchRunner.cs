@@ -10,12 +10,15 @@ internal static class QuickBenchRunner
 {
     private const FileOptions NoBuffering = (FileOptions)0x20000000; // FILE_FLAG_NO_BUFFERING: read from the disk, not the cache
 
-    public static QuickBenchResult Run(string temporaryFolder)
+    public static QuickBenchResult Run(string temporaryFolder) =>
+        Run(temporaryFolder, TimeSpan.FromSeconds(4), Environment.ProcessorCount, 512L << 20, 1L << 30, unbuffered: true);
+
+    internal static QuickBenchResult Run(string temporaryFolder, TimeSpan duration, int processors, long memorySize, long diskSize, bool unbuffered)
     {
-        var single = Cpu(1, TimeSpan.FromSeconds(4));
-        var multi = Cpu(Environment.ProcessorCount, TimeSpan.FromSeconds(4));
-        var memory = Memory(TimeSpan.FromSeconds(4));
-        var disk = Disk(temporaryFolder, 1L << 30);
+        var single = Cpu(1, duration);
+        var multi = Cpu(processors, duration);
+        var memory = Memory(duration, memorySize);
+        var disk = Disk(temporaryFolder, diskSize, unbuffered);
         return new QuickBenchResult(single, multi, memory, disk);
     }
 
@@ -39,9 +42,8 @@ internal static class QuickBenchRunner
     }
 
     /// <summary>Copy bandwidth (read + write) of a 512 MB buffer, in MB/s.</summary>
-    private static unsafe double Memory(TimeSpan duration)
+    private static unsafe double Memory(TimeSpan duration, long size)
     {
-        const long size = 512L << 20;
         var source = System.Runtime.InteropServices.NativeMemory.AlignedAlloc((nuint)size, 4096);
         var target = System.Runtime.InteropServices.NativeMemory.AlignedAlloc((nuint)size, 4096);
         try
@@ -65,7 +67,7 @@ internal static class QuickBenchRunner
     }
 
     /// <summary>Writes a temporary file, then reads it back bypassing the file cache. The file is always deleted.</summary>
-    private static double Disk(string folder, long size)
+    private static double Disk(string folder, long size, bool unbuffered)
     {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, $"quickbench-{Guid.NewGuid():N}.tmp");
@@ -80,7 +82,8 @@ internal static class QuickBenchRunner
 
             var watch = Stopwatch.StartNew();
             long read = 0;
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 0, NoBuffering | FileOptions.SequentialScan))
+            var options = unbuffered ? NoBuffering | FileOptions.SequentialScan : FileOptions.SequentialScan;
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 0, options))
             {
                 int count;
                 while ((count = stream.Read(data, 0, block)) > 0)
