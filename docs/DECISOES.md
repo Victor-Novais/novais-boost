@@ -21,6 +21,7 @@
 | 03/12/2026 | BUG-13 | Classificar mitigações da CPU desativadas na categoria Windows | A origem é uma política do Windows, como no achado sobre HVCI. A penalidade vem do aviso próprio. O resumo de vestígios só perde pontos quando também há outro vestígio. |
 | 03/12/2026 | F33.11 | Rodar o Stryker a cada push no branch de fechamento | O GitHub exige que `mutation.yml` esteja no branch padrão para aceitar `workflow_dispatch`. O push permite verificar o mesmo job no branch enquanto a execução manual aguarda a presença do workflow na `main`. |
 | 03/12/2026 | F34.1 | Registrar o estado atual e os estados previstos de cada métrica | A métrica fica `declared` até existir um coletor ligado ao motor. `targetStates` conserva as fontes condicionais e as alternativas previstas no Apêndice A. |
+| 03/12/2026 | F34.4 | Usar consultas PDH com nomes de contador em inglês | `PdhAddEnglishCounterW` é independente do idioma do Windows. A sessão coleta uma amostra inicial e aceita apenas valores formatados com estado válido. `PDH_FMT_NOCAP100` conserva uso da CPU acima de 100% em turbo. [Registro dos contadores](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhaddenglishcounterw) · [Formatação de amostras](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetformattedcountervalue) · [Contadores de CPU](https://learn.microsoft.com/en-us/windows/win32/perfctrs/using-the-perflib-functions-to-consume-counter-data). |
 
 ## Verificação local da F33 em 03/12/2026
 

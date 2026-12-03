@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Net;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
@@ -42,30 +43,34 @@ internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
 
 internal static class LatencyProbe
 {
+    private static readonly string[] Paths = [PerfCounterSource.DpcTime, PerfCounterSource.InterruptTime,
+        PerfCounterSource.DpcRate, PerfCounterSource.InterruptRate];
+
     /// <summary>Samples DPC/ISR load for the whole system (all processors) plus the current timer resolution.</summary>
     public static LatencySample Measure(TimeSpan duration, CancellationToken cancel = default)
     {
+        using var counters = PdhCounterQuery.Open(Paths)
+            ?? throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
         var samples = new List<(double Dpc, double Isr, double DpcRate, double IsrRate)>();
-        var end = DateTime.UtcNow + duration;
-        while (DateTime.UtcNow < end && !cancel.IsCancellationRequested)
+        var elapsed = Stopwatch.StartNew();
+        var interval = TimeSpan.FromMilliseconds(500);
+        while (elapsed.Elapsed + interval <= duration && !cancel.WaitHandle.WaitOne(interval))
         {
-            samples.AddRange(Wmi.QueryPerformance(
-                "SELECT PercentDPCTime, PercentInterruptTime, DPCsQueuedPersec, InterruptsPersec FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                item => (Convert.ToDouble(item["PercentDPCTime"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentInterruptTime"], CultureInfo.InvariantCulture),
-                    Convert.ToDouble(item["DPCsQueuedPersec"], CultureInfo.InvariantCulture), Convert.ToDouble(item["InterruptsPersec"], CultureInfo.InvariantCulture)), cancel));
-            cancel.WaitHandle.WaitOne(500);
+            if (counters.Collect() && counters.Read(PerfCounterSource.DpcTime) is double dpc &&
+                counters.Read(PerfCounterSource.InterruptTime) is double isr && counters.Read(PerfCounterSource.DpcRate) is double dpcRate &&
+                counters.Read(PerfCounterSource.InterruptRate) is double isrRate)
+                samples.Add((dpc, isr, dpcRate, isrRate));
         }
+        cancel.ThrowIfCancellationRequested();
         return Summarize(samples, () => NtQueryTimerResolution(out _, out _, out var current) < 0 ? 0 : current);
     }
 
     internal static LatencySample Summarize(IReadOnlyList<(double Dpc, double Isr, double DpcRate, double IsrRate)> samples, Func<uint> timerResolution)
     {
-        // The first formatted sample has no previous value to diff against.
-        var valid = samples.Count > 1 ? samples.Skip(1).ToArray() : samples;
-        if (valid.Count == 0)
-            throw new InvalidOperationException("Não foi possível ler os contadores de DPC/interrupções.");
-        return new LatencySample(valid.Average(s => s.Dpc), valid.Max(s => s.Dpc), valid.Average(s => s.Isr), valid.Max(s => s.Isr),
-            valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), timerResolution() / 10_000d);
+        if (samples.Count == 0)
+            throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
+        return new LatencySample(samples.Average(s => s.Dpc), samples.Max(s => s.Dpc), samples.Average(s => s.Isr), samples.Max(s => s.Isr),
+            samples.Average(s => s.DpcRate), samples.Average(s => s.IsrRate), timerResolution() / 10_000d);
     }
 
     [DllImport("ntdll.dll")]

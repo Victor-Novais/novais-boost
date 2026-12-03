@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
+using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
@@ -511,8 +512,13 @@ internal static class Nvml
 /// <summary>Optional 20 s all-core load (13.8) while sampling the processor performance counters. Changes nothing.</summary>
 internal static class CpuLoadTest
 {
+    private static readonly string[] Paths = [PerfCounterSource.Performance, PerfCounterSource.PerformanceLimit, PerfCounterSource.MaximumFrequency];
+
     public static CpuLoadSample Run(TimeSpan duration, CancellationToken cancel = default)
     {
+        cancel.ThrowIfCancellationRequested();
+        using var counters = PdhCounterQuery.Open(Paths)
+            ?? throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         var workers = Enumerable.Range(0, Environment.ProcessorCount).Select(_ => new Thread(() =>
         {
@@ -526,19 +532,16 @@ internal static class CpuLoadTest
             worker.Start();
 
         var samples = new List<(double Performance, double Limit, double Frequency)>();
-        var end = DateTime.UtcNow + duration;
-        var warmup = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+        var elapsed = Stopwatch.StartNew();
+        var warmup = TimeSpan.FromSeconds(3);
+        var interval = TimeSpan.FromSeconds(1);
         try
         {
-            while (DateTime.UtcNow < end && !stop.IsCancellationRequested)
+            while (elapsed.Elapsed + interval <= duration && !stop.Token.WaitHandle.WaitOne(interval))
             {
-                var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
-                        "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                    item => (Convert.ToDouble(item["PercentProcessorPerformance"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentPerformanceLimit"], CultureInfo.InvariantCulture),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"], CultureInfo.InvariantCulture)), stop.Token);
-                if (DateTime.UtcNow >= warmup)
-                    samples.AddRange(rows);
-                stop.Token.WaitHandle.WaitOne(1000);
+                if (counters.Collect() && elapsed.Elapsed >= warmup && counters.Read(PerfCounterSource.Performance) is double performance &&
+                    counters.Read(PerfCounterSource.PerformanceLimit) is double limit && counters.Read(PerfCounterSource.MaximumFrequency) is double frequency)
+                    samples.Add((performance, limit, frequency));
             }
         }
         finally
@@ -547,9 +550,10 @@ internal static class CpuLoadTest
             foreach (var worker in workers)
                 worker.Join();
         }
+        cancel.ThrowIfCancellationRequested();
         if (samples.Count == 0)
-            throw new InvalidOperationException("Não foi possível ler os contadores do processador.");
-        return new CpuLoadSample((duration - TimeSpan.FromSeconds(3)).TotalSeconds, samples.Average(sample => sample.Performance),
+            throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
+        return new CpuLoadSample((elapsed.Elapsed - warmup).TotalSeconds, samples.Average(sample => sample.Performance),
             samples.Min(sample => sample.Limit), samples.Average(sample => sample.Frequency));
     }
 }
