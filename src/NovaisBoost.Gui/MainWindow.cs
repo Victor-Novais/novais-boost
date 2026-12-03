@@ -13,6 +13,7 @@ namespace NovaisBoost.Gui;
 /// <summary>One-click flow (F22): Diagnose → Recommended for your PC → Review → Apply → Prove.</summary>
 internal sealed class MainWindow : Window
 {
+    private static readonly string[] TerminalExecutables = ["NOVAIS boost.exe", "NovaisBoost.App.exe"];
     private static readonly IBrush Purple = new SolidColorBrush(Color.Parse("#A855F7"));
     private static readonly IBrush Lilac = new SolidColorBrush(Color.Parse("#C084FC"));
     private static readonly IBrush Grey = new SolidColorBrush(Color.Parse("#9CA3AF"));
@@ -242,7 +243,7 @@ internal sealed class MainWindow : Window
     private static void OpenTerminal()
     {
         var folder = AppContext.BaseDirectory;
-        var terminal = new[] { "NOVAIS boost.exe", "NovaisBoost.App.exe" }.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
+        var terminal = TerminalExecutables.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
         if (terminal is not null)
             Process.Start(new ProcessStartInfo(terminal) { UseShellExecute = true });
     }

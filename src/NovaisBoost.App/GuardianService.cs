@@ -289,6 +289,8 @@ internal sealed record StartupEntry(string Name, string Command, string Source, 
 /// <summary>Programs started with Windows, read the same way Task Manager does (Run keys, Startup folders, StartupApproved).</summary>
 internal static class StartupApps
 {
+    private static readonly RegistryValue DisabledStartup = RegistryValue.From(RegistryValueType.Binary, new[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+
     private const string Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
 
     public static IReadOnlyList<StartupEntry> List()
@@ -329,7 +331,7 @@ internal static class StartupApps
         $"Impede que {string.Join(", ", entries.Select(entry => entry.Name))} abram junto com o Windows (igual ao Gerenciador de Tarefas).",
         "Inicialização", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum. Os programas continuam instalados.", false, new TweakCompatibility([], []),
         entries.Select(entry => (TweakAction)new RegistryAction(entry.Hive, entry.ApprovedKey, entry.Name, RegistryOperation.Set,
-            RegistryValue.From(RegistryValueType.Binary, new[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }))).ToArray());
+            DisabledStartup)).ToArray());
 
     private static bool IsEnabled(RegistryKey root, string path, string name)
     {
