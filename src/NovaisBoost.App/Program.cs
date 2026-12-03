@@ -46,6 +46,15 @@ internal static class Program
         {
             var (isAdmin, owner) = host.Account();
 
+            if (readOnly.Mode == ReadOnlyMode.Metrics)
+            {
+                var catalog = Core.Telemetry.MetricCatalog.LoadEmbedded();
+                if (readOnly.Json)
+                    ReadOnlyCommand.WriteJson(Console.Out, MetricsView.Report(catalog));
+                else
+                    MetricsView.Draw(catalog);
+                return 0;
+            }
             if (readOnly.Mode == ReadOnlyMode.Doctor)
             {
                 var doctor = host.CreateServices(host.PreviewDirectory, new NullLog(), owner);
@@ -196,6 +205,7 @@ internal static class Program
         table.AddRow("(sem argumentos)", "Abre o menu (pede administrador).");
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
+        table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));

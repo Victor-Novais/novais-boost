@@ -11,6 +11,7 @@ public sealed class CommandLineTests
     [InlineData("--DIAGNOSTICO", "Diagnostic")]
     [InlineData("--simular", "Simulate")]
     [InlineData("--reparar", "Repair")]
+    [InlineData("--METRICAS", "Metrics")]
     public void JsonModeAcceptsEitherArgumentOrder(string flag, string expected)
     {
         foreach (var args in new[] { new[] { flag, "--JSON" }, new[] { "--json", flag } })
