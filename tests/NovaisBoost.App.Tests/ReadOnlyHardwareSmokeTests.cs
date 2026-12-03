@@ -1,5 +1,6 @@
 using NovaisBoost.App;
 using NovaisBoost.Core;
+using System.ComponentModel;
 using Spectre.Console;
 using Spectre.Console.Testing;
 
@@ -8,6 +9,46 @@ namespace NovaisBoost.App.Tests;
 [Collection("Console")]
 public sealed class ReadOnlyHardwareSmokeTests
 {
+    [WindowsFact]
+    public void NativeCpuTopologyAndProcessReadersTolerateMissingHardware()
+    {
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        var runtime = new WindowsGuardianRuntime(new GuardianEnvironment(FormFactorPreference.Auto, new NullLog()));
+        using var self = runtime.OpenProcess(process.Id);
+        Assert.Equal(process.Id, self.Id);
+        Assert.Equal(process.ProcessName, self.Name);
+        Assert.True(self.CpuTime >= TimeSpan.Zero);
+        Assert.True(self.WorkingSetBytes > 0);
+        Assert.True(Enum.IsDefined(self.Priority));
+        var snapshot = runtime.Processes().ToArray();
+        try { Assert.Contains(snapshot, candidate => candidate.Id == process.Id); }
+        finally { foreach (var candidate in snapshot) candidate.Dispose(); }
+
+        var topology = CpuTopologyReader.TryRead();
+        if (topology is not null)
+        {
+            Assert.NotEmpty(topology.Sets);
+            Assert.Equal(topology.Sets.Count, topology.Sets.Select(set => set.Id).Distinct().Count());
+            var identifiers = topology.Sets.Select(set => set.Id).ToHashSet();
+            Assert.All(topology.BackgroundSets().Concat(topology.GameSets()), id => Assert.Contains(id, identifiers));
+        }
+        Assert.False(runtime.BackgroundSets().Intersect(runtime.GameSets()).Any());
+        if (runtime.ReadVramPercent() is { } supported)
+            Assert.InRange(supported, 0, 100);
+    }
+
+    [WindowsFact]
+    public void HardwareCardAndNativeCommandOutputWorkWithoutAnAdministrator()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(new NullLog(), FormFactorPreference.Auto), app, "");
+        Assert.Contains("Windows", output);
+        var command = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        Assert.Contains("f33-output-fixture", WindowsCommand.Run(command, "/d", "/c", "echo f33-output-fixture"));
+        Assert.Equal(17, Assert.Throws<Win32Exception>(() => WindowsCommand.Run(command, "/d", "/c", "exit 17")).NativeErrorCode);
+    }
+
     [WindowsFact]
     public void WindowsReadersProduceReportsWithoutCreatingABackup()
     {
