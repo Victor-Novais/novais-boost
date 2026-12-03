@@ -71,6 +71,7 @@ Na primeira vez, o menu mostra o **termo de uso**; sem aceite, só os modos some
 SHA256 do PresentMon, disco, antivírus de terceiros, domínio, MDM e otimizadores conhecidos.
 O diagnóstico e o `--doctor` procuram os mesmos vestígios de otimizadores. Quando há uma captura anterior,
 o diagnóstico informa quais achados apareceram, sumiram ou mudaram em `report.changes` e na tela.
+Se as mitigações do processador estiverem desativadas, o diagnóstico mostra o aviso `cpu-mitigations-off` e indica o Modo Reparar.
 O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou LocalAppData quando executado sem elevação.
 
 ## Segurança

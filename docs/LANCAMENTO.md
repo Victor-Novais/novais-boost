@@ -46,6 +46,9 @@
 
 ### Portão V da F33
 
+- [ ] Em um PowerShell elevado, consulte `Get-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM`.
+      Se precisar habilitar o Windows Sandbox, execute `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`
+      e reinicie antes de prosseguir. [Documentação do Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install).
 - [ ] Publique com `pwsh .\scripts\build.ps1`. Com o Windows Sandbox já disponível, rode
       `powershell -NoProfile -File .\scripts\vm-smoke.ps1 -LaunchSandbox`. O script prepara `f33-sandbox.wsb` com
       os caminhos desta máquina. Abra `artifacts\f33-vm\resumo.md` depois que o teste terminar.
