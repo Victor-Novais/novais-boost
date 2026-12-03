@@ -10,16 +10,29 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
+internal interface IRegistryKeyAccess : IDisposable
+{
+    int ValueCount { get; }
+    int SubKeyCount { get; }
+    IRegistryKeyAccess? Open(string path, bool writable = false);
+    IRegistryKeyAccess? Create(string path);
+    void DeleteChild(string path);
+    void DeleteValue(string name);
+    void SetValue(string name, object data, RegistryValueKind kind);
+    int SetNative(string name, NativeRegistryValue value);
+    int Query(string name, out uint type, byte[]? data, ref int length);
+}
+
 /// <param name="userSid">When set (boot protection running as SYSTEM), "HKCU" means HKEY_USERS\&lt;sid&gt; of the backup owner.</param>
-internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
+internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveName, IRegistryKeyAccess>? open = null) : IRegistry
 {
     public RegistryState Read(RegistryAction action)
     {
         using var root = OpenHive(action.Hive);
-        using var key = root.OpenSubKey(action.Path);
+        using var key = root.Open(action.Path);
         if (key is null)
             return new RegistryState(false, null, null, CountMissingSegments(root, action.Path));
-        var native = ReadValue(key.Handle, action.ValueName);
+        var native = ReadValue(key, action.ValueName);
         if (native is null)
             return new RegistryState(true, null);
 
@@ -31,28 +44,28 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
         using var root = OpenHive(action.Hive);
         if (action.OnlyIfValueMissing)
         {
-            using var key = root.OpenSubKey(action.Path, writable: true);
+            using var key = root.Open(action.Path, writable: true);
             if (key is null)
                 return;
-            var current = ReadValue(key.Handle, action.ValueName);
+            var current = ReadValue(key, action.ValueName);
             if (state.Value is { } value && current is null)
             {
                 var (data, kind) = ToNative(value);
                 key.SetValue(action.ValueName, data, kind);
             }
             else if (state.Value is null && current is not null && action.Expected?.Matches(DescribeValue(current, action)) == true)
-                key.DeleteValue(action.ValueName, throwOnMissingValue: false);
+                key.DeleteValue(action.ValueName);
             return;
         }
         if (state.KeyExists)
         {
             // Creates every missing key in the path (policy keys usually do not exist yet).
-            using var key = root.CreateSubKey(action.Path, writable: true)
+            using var key = root.Create(action.Path)
                 ?? throw new InvalidOperationException($"Não foi possível criar a chave {action.Path}.");
             if (state.Value is null)
-                key.DeleteValue(action.ValueName, throwOnMissingValue: false);
+                key.DeleteValue(action.ValueName);
             else if (state.Native is { } native)
-                CheckRegistryResult(RegSetValueEx(key.Handle, action.ValueName, 0, native.Type, native.Data, native.Data.Length));
+                CheckRegistryResult(key.SetNative(action.ValueName, native));
             else
             {
                 var (data, kind) = ToNative(state.Value);
@@ -61,11 +74,11 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
             return;
         }
 
-        using (var key = root.OpenSubKey(action.Path, writable: true))
+        using (var key = root.Open(action.Path, writable: true))
         {
             if (key is null)
                 return;
-            key.DeleteValue(action.ValueName, throwOnMissingValue: false);
+            key.DeleteValue(action.ValueName);
             if (key.ValueCount > 0 || key.SubKeyCount > 0)
                 return;
         }
@@ -75,24 +88,24 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
         for (var removed = 0; removed < Math.Max(1, state.MissingSegments) && parts.Length - removed > 1; removed++)
         {
             var path = string.Join('\\', parts[..(parts.Length - removed)]);
-            using (var key = root.OpenSubKey(path))
+            using (var key = root.Open(path))
             {
                 if (key is null)
                     continue;
                 if (key.ValueCount > 0 || key.SubKeyCount > 0)
                     break;
             }
-            root.DeleteSubKey(path, throwOnMissingSubKey: false);
+            root.DeleteChild(path);
         }
     }
 
-    private static int CountMissingSegments(RegistryKey root, string path)
+    private static int CountMissingSegments(IRegistryKeyAccess root, string path)
     {
         var parts = path.Split('\\');
         var missing = 1;
         while (missing < parts.Length)
         {
-            using var ancestor = root.OpenSubKey(string.Join('\\', parts[..(parts.Length - missing)]));
+            using var ancestor = root.Open(string.Join('\\', parts[..(parts.Length - missing)]));
             if (ancestor is not null)
                 break;
             missing++;
@@ -100,12 +113,12 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
         return missing;
     }
 
-    private static NativeRegistryValue? ReadValue(SafeRegistryHandle key, string name)
+    private static NativeRegistryValue? ReadValue(IRegistryKeyAccess key, string name)
     {
         const int fileNotFound = 2;
         const int moreData = 234;
         var length = 0;
-        var result = RegQueryValueEx(key, name, IntPtr.Zero, out _, null, ref length);
+        var result = key.Query(name, out _, null, ref length);
         if (result == fileNotFound)
             return null;
         CheckRegistryResult(result);
@@ -115,7 +128,7 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
             // Supply a nonempty buffer even for zero-length values to distinguish a read from a size query.
             var data = new byte[Math.Max(length, 1)];
             length = data.Length;
-            result = RegQueryValueEx(key, name, IntPtr.Zero, out var type, data, ref length);
+            result = key.Query(name, out var type, data, ref length);
             if (result == fileNotFound)
                 return null;
             if (result == moreData)
@@ -160,20 +173,40 @@ internal sealed class WindowsRegistry(string? userSid = null) : IRegistry
     private static extern int RegSetValueEx(
         SafeRegistryHandle key, string name, int reserved, uint type, byte[] data, int length);
 
-    private RegistryKey OpenHive(RegistryHiveName hive)
+    private IRegistryKeyAccess OpenHive(RegistryHiveName hive)
     {
+        if (open is not null)
+            return open(hive);
         if (hive == RegistryHiveName.CurrentUser && userSid is not null)
         {
             using var users = RegistryKey.OpenBaseKey(RegistryHive.Users, RegistryView.Registry64);
-            return users.OpenSubKey(userSid, writable: true)
+            var key = users.OpenSubKey(userSid, writable: true)
                 ?? throw new InvalidOperationException("O perfil do usuário não está carregado; a reversão termina no próximo logon.");
+            return new InteropKey(key);
         }
-        return RegistryKey.OpenBaseKey(hive switch
+        return new InteropKey(RegistryKey.OpenBaseKey(hive switch
         {
             RegistryHiveName.CurrentUser => RegistryHive.CurrentUser,
             RegistryHiveName.LocalMachine => RegistryHive.LocalMachine,
             _ => throw new InvalidDataException("Hive de registro desconhecido.")
-        }, RegistryView.Registry64);
+        }, RegistryView.Registry64));
+    }
+
+    private sealed class InteropKey(RegistryKey key) : IRegistryKeyAccess
+    {
+        public int ValueCount => key.ValueCount;
+        public int SubKeyCount => key.SubKeyCount;
+        public IRegistryKeyAccess? Open(string path, bool writable = false) =>
+            key.OpenSubKey(path, writable) is { } child ? new InteropKey(child) : null;
+        public IRegistryKeyAccess? Create(string path) => key.CreateSubKey(path, writable: true) is { } child ? new InteropKey(child) : null;
+        public void DeleteChild(string path) => key.DeleteSubKey(path, throwOnMissingSubKey: false);
+        public void DeleteValue(string name) => key.DeleteValue(name, throwOnMissingValue: false);
+        public void SetValue(string name, object data, RegistryValueKind kind) => key.SetValue(name, data, kind);
+        public int SetNative(string name, NativeRegistryValue value) =>
+            RegSetValueEx(key.Handle, name, 0, value.Type, value.Data, value.Data.Length);
+        public int Query(string name, out uint type, byte[]? data, ref int length) =>
+            RegQueryValueEx(key.Handle, name, IntPtr.Zero, out type, data, ref length);
+        public void Dispose() => key.Dispose();
     }
 
     private static (object Data, RegistryValueKind Kind) ToNative(RegistryValue value) => value.Kind switch
