@@ -96,6 +96,29 @@ public sealed class NetworkAndWifiTests
     }
 
     [Fact]
+    public void WeeklyNetworkChangesDnsOnlyAfterTheUserHasAppliedTheDnsTweak()
+    {
+        using var fixture = new MenuFixture();
+        var probe = new ReplayNetwork();
+        var maintenance = new MaintenanceDouble();
+        var dns = new DnsSystem();
+        var app = fixture.Create([], network: probe, dns: new WindowsDnsSettings(dns), maintenance: maintenance);
+        Assert.Equal(0, MaintenanceTasks.Run("rede", app));
+        Assert.Empty(dns.Commands);
+        Assert.Equal("1.1.1.1", Assert.Single(probe.Requests));
+
+        var adapter = probe.FindAdapter();
+        var applied = NetworkTools.DnsTweak(Guid.Parse(adapter.Id), adapter.Name, ("Teste anterior", "192.0.2.54", "192.0.2.55"));
+        app.Engine.Apply(applied, dryRun: false);
+        dns.Commands.Clear();
+        Assert.Equal(0, MaintenanceTasks.Run("rede", app));
+
+        Assert.Contains(dns.Commands, command => command.Contains("address=1.1.1.1", StringComparison.Ordinal));
+        Assert.Contains("Cloudflare", Assert.Single(maintenance.Notifications));
+        Assert.Equal(2, Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive()).TweakCount);
+    }
+
+    [Fact]
     public void DnsAdapterParsesStaticAddressesRestoresAutomaticAndRejectsAnAbsentAdapter()
     {
         var system = new DnsSystem { NameServers = "192.0.2.53 , 192.0.2.54  " };
