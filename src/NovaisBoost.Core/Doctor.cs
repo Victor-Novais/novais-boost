@@ -50,7 +50,7 @@ public static class Doctor
         foreach (var disk in input.Disks)
             Add("disk." + disk.Drive, disk.FreeBytes switch { null => DoctorStatus.Yellow, < MinimumFreeBytes => DoctorStatus.Red, _ => DoctorStatus.Green },
                 disk.FreeBytes is { } bytes ? Strings.T("doctor.diskDetail", bytes / (double)(1L << 30)) : Strings.T("doctor.unavailable"));
-        AddList("antivirus", input.Antivirus);
+        AddList("antivirus", input.Antivirus, "doctor.noThirdPartyAntivirus");
         AddFlag("domain", input.Domain);
         AddFlag("mdm", input.Mdm);
         if (input.OptimizerTraces is { Count: > 0 } traces)
@@ -69,7 +69,8 @@ public static class Doctor
         void AddFlag(string id, bool? value) => Add(id, value == false ? DoctorStatus.Green : DoctorStatus.Yellow,
             Strings.T(value switch { true => "doctor.found", false => "doctor.none", _ => "doctor.unavailable" }));
 
-        void AddList(string id, IReadOnlyList<string>? values) => Add(id, values?.Count == 0 ? DoctorStatus.Green : DoctorStatus.Yellow,
-            values is null ? Strings.T("doctor.unavailable") : values.Count == 0 ? Strings.T("doctor.none") : string.Join(", ", values));
+        void AddList(string id, IReadOnlyList<string>? values, string noneKey = "doctor.none") => Add(id,
+            values?.Count == 0 ? DoctorStatus.Green : DoctorStatus.Yellow,
+            values is null ? Strings.T("doctor.unavailable") : values.Count == 0 ? Strings.T(noneKey) : string.Join(", ", values));
     }
 }

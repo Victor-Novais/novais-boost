@@ -4,6 +4,7 @@
 
 - F33: diagnóstico e `--doctor` compartilham os vestígios de otimizadores, o diagnóstico guarda histórico e omite PCIe de GPUs integradas.
 - F33: benchmark mostra as duas definições de low FPS e classifica travadas. O build de desenvolvimento reutiliza o PresentMon em cache.
+- Validação da F33: o resumo de vestígios nomeia só otimizadores conhecidos e conta afinidades e reparos, o histórico ignora variações de leitura nos detalhes e o `--doctor` deixa claro que lista só antivírus de terceiros.
 - F33: proteção de acesso ao ajuste de áudio, testes de retomada de reversão e analisadores no build. A CI publica cobertura e mutação.
 - F19 entrada, áudio, rede, armazenamento e streaming
 - F23 manutenção v2 e notificações (B8)

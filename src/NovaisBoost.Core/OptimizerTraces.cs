@@ -31,8 +31,21 @@ public static class OptimizerTraces
         return traces.Distinct().ToArray();
     }
 
-    public static string Describe(IReadOnlyList<OptimizerTrace> traces) => string.Join(", ",
-        traces.Select(trace => trace.Optimizer ?? trace.Detail).Distinct(StringComparer.OrdinalIgnoreCase));
+    public static string Describe(IReadOnlyList<OptimizerTrace> traces)
+    {
+        var parts = traces.Where(trace => trace.Optimizer is not null).Select(trace => trace.Optimizer!)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var anonymous = traces.Where(trace => trace.Optimizer is null).ToArray();
+        var affinity = anonymous.Count(trace => trace.Kind == OptimizerTraceKind.InterruptAffinity);
+        if (affinity > 0)
+            parts.Add(Strings.T("optimizer.affinityCount", affinity));
+        var repairs = anonymous.Count(trace => trace.Kind == OptimizerTraceKind.Repair);
+        if (repairs > 0)
+            parts.Add(Strings.T("optimizer.repairCount", repairs));
+        parts.AddRange(anonymous.Where(trace => trace.Kind is not (OptimizerTraceKind.InterruptAffinity or OptimizerTraceKind.Repair))
+            .Select(trace => trace.Detail).Distinct(StringComparer.OrdinalIgnoreCase));
+        return string.Join(" · ", parts);
+    }
 
     private static bool Matches(string value, string[] patterns) => patterns.Any(pattern => Regex.IsMatch(value, pattern, RegexOptions.IgnoreCase));
 }

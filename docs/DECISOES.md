@@ -7,6 +7,8 @@
 | 03/12/2026 | F33 | Low Latency Mode fica fora do catálogo NVIDIA | A integração exige confirmação do identificador e dos valores aplicáveis. Os jogos compatíveis têm orientação para Reflex. |
 | 03/12/2026 | F33 | Overwatch 2 segue como guia | Preservar os arquivos controlados pelo jogo até existir um formato de configuração validado. |
 | 03/12/2026 | BUG-01 | Vestígios genéricos não atribuem marca | Uma afinidade forçada ou um reparo sugerido pode ter origem manual. A associação com um fabricante exige um nome listado. |
+| 03/12/2026 | BUG-01 | O resumo de vestígios lista nomes de otimizadores e só conta afinidades e reparos sem origem conhecida | Nomes de dispositivos e de reparos no título faziam parecer que eram programas otimizadores. O detalhe do achado continua listando cada vestígio com a origem. |
+| 03/12/2026 | BUG-07 | "O que mudou" compara título e gravidade, não o detalhe | O detalhe traz leituras ao vivo (GB livres, temperaturas) e marcava mudança a cada execução. |
 | 03/12/2026 | BUG-05 | As médias existentes continuam no veredito A/B e nas evidências antigas | Os percentis aparecem em métricas próprias. Arquivos antigos continuam legíveis, com percentis ausentes quando a captura não os contém. |
 | 03/12/2026 | BUG-06 | Classificar gravidade pela distância ao limiar efetivo | Isso aplica a mesma escala de gravidade com medianas e mínimos configurados diferentes. |
 | 03/12/2026 | BUG-07 | Histórico por contexto da conta | Diagnósticos sem elevação salvam só nota e achados em `%LOCALAPPDATA%`. Diagnósticos elevados e tarefas usam a pasta de relatórios protegida. |
