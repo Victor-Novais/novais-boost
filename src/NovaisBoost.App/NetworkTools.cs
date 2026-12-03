@@ -9,6 +9,37 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
+internal sealed record NetworkProbeAdapter(string Id, string Name, bool Wireless, IPAddress? Gateway, string[] DnsAddresses);
+
+internal interface INetworkDiagnostics
+{
+    NetworkProbeAdapter? FindAdapter();
+    PingStats Ping(string host, int count, int intervalMs);
+    (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat();
+    IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter);
+    IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId);
+    PingStats Tcp(string host, int port);
+}
+
+internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
+{
+    public static readonly WindowsNetworkDiagnostics Instance = new();
+    private WindowsNetworkDiagnostics() { }
+
+    public NetworkProbeAdapter? FindAdapter()
+    {
+        var adapter = NetworkTools.ActiveAdapter();
+        return adapter is null ? null : new NetworkProbeAdapter(adapter.Id, adapter.Name,
+            adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211, NetworkTools.Gateway(adapter), NetworkTools.DnsAddresses(adapter));
+    }
+
+    public PingStats Ping(string host, int count, int intervalMs) => NetworkTools.Ping(host, count, intervalMs);
+    public (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat() => NetworkTools.Bufferbloat();
+    public IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter) => NetworkTools.BenchmarkDns(adapter?.DnsAddresses ?? [], NetworkTools.Query);
+    public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) => GameNetwork.ValveRelays(appId);
+    public PingStats Tcp(string host, int port) => GameNetwork.Tcp(host, port);
+}
+
 internal static class LatencyProbe
 {
     /// <summary>Samples DPC/ISR load for the whole system (all processors) plus the current timer resolution.</summary>
@@ -72,19 +103,27 @@ internal static class NetworkTools
     public static PingStats Ping(string host, int count, int intervalMs = 200, CancellationToken cancel = default)
     {
         using var ping = new Ping();
+        return SamplePing(count, () =>
+        {
+            var reply = ping.Send(host, 1000);
+            return reply.Status == IPStatus.Success ? reply.RoundtripTime : null;
+        }, () => cancel.WaitHandle.WaitOne(intervalMs), cancel);
+    }
+
+    internal static PingStats SamplePing(int count, Func<double?> sample, Action wait, CancellationToken cancel)
+    {
         var results = new List<double?>();
         for (var index = 0; index < count && !cancel.IsCancellationRequested; index++)
         {
             try
             {
-                var reply = ping.Send(host, 1000);
-                results.Add(reply.Status == IPStatus.Success ? reply.RoundtripTime : null);
+                results.Add(sample());
             }
             catch (PingException)
             {
                 results.Add(null);
             }
-            cancel.WaitHandle.WaitOne(intervalMs);
+            wait();
         }
         return NetworkAnalysis.Ping(results);
     }
@@ -121,12 +160,15 @@ internal static class NetworkTools
         return (idle, loaded, Interlocked.Read(ref bytes) * 8 / 1_000_000d / Math.Max(seconds, 0.1));
     }
 
-    public static IReadOnlyList<DnsResult> BenchmarkDns(NetworkInterface? adapter)
+    internal static string[] DnsAddresses(NetworkInterface adapter) => adapter.GetIPProperties().DnsAddresses
+        .Where(address => address.AddressFamily == AddressFamily.InterNetwork).Select(address => address.ToString()).ToArray();
+
+    public static IReadOnlyList<DnsResult> BenchmarkDns(NetworkInterface? adapter) =>
+        BenchmarkDns(adapter is null ? [] : DnsAddresses(adapter), Query);
+
+    internal static IReadOnlyList<DnsResult> BenchmarkDns(IEnumerable<string> current, Func<string, string, double?> query)
     {
-        var servers = new List<(string Name, string Address)>();
-        if (adapter is not null)
-            servers.AddRange(adapter.GetIPProperties().DnsAddresses.Where(address => address.AddressFamily == AddressFamily.InterNetwork)
-                .Select(address => ("Atual", address.ToString())));
+        var servers = current.Select(address => (Name: "Atual", Address: address)).ToList();
         servers.AddRange(PublicResolvers.Where(resolver => servers.All(server => server.Address != resolver.Primary))
             .Select(resolver => (resolver.Name, resolver.Primary)));
 
@@ -137,7 +179,7 @@ internal static class NetworkTools
             var failures = 0;
             foreach (var domain in Domains)
             {
-                var elapsed = Query(address, domain);
+                var elapsed = query(address, domain);
                 if (elapsed is { } ms)
                     times.Add(ms);
                 else
@@ -149,7 +191,7 @@ internal static class NetworkTools
         return results.OrderBy(result => result.Failures).ThenBy(result => result.MedianMs).ToArray();
     }
 
-    private static double? Query(string server, string domain)
+    internal static double? Query(string server, string domain)
     {
         using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveTimeout = 1000 };
         var id = (ushort)Random.Shared.Next(1, ushort.MaxValue);
@@ -169,33 +211,53 @@ internal static class NetworkTools
     }
 }
 
-/// <summary>IPv4 DNS servers per adapter. Reads the registry; writes with netsh (by interface index).</summary>
-internal sealed class WindowsDnsSettings : IDnsSettings
+internal interface IWindowsDnsSystem
 {
+    string? ReadNameServers(Guid adapter);
+    int? GetIndex(Guid adapter);
+    void Run(string program, params string[] arguments);
+}
+
+internal sealed class WindowsDnsSystem : IWindowsDnsSystem
+{
+    public string? ReadNameServers(Guid adapter)
+    {
+        using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter:B}");
+        return key?.GetValue("NameServer") as string;
+    }
+
+    public int? GetIndex(Guid adapter) => NetworkInterface.GetAllNetworkInterfaces()
+        .FirstOrDefault(nic => Guid.TryParse(nic.Id, out var id) && id == adapter)?.GetIPProperties().GetIPv4Properties().Index;
+
+    public void Run(string program, params string[] arguments) => WindowsCommand.Run(program, arguments);
+}
+
+/// <summary>IPv4 DNS servers per adapter. Reads the registry; writes with netsh (by interface index).</summary>
+internal sealed class WindowsDnsSettings(IWindowsDnsSystem system) : IDnsSettings
+{
+    public WindowsDnsSettings() : this(new WindowsDnsSystem()) { }
+
     public DnsState Read(DnsAction action)
     {
-        using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{action.InterfaceId:B}");
-        var servers = (key?.GetValue("NameServer") as string ?? "")
+        var servers = (system.ReadNameServers(action.InterfaceId) ?? "")
             .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new DnsState(servers);
     }
 
     public void Write(DnsAction action, DnsState state)
     {
-        var adapter = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(nic => Guid.TryParse(nic.Id, out var id) && id == action.InterfaceId)
+        var index = system.GetIndex(action.InterfaceId)?.ToString(CultureInfo.InvariantCulture)
             ?? throw new InvalidOperationException($"Adaptador {action.Alias} não encontrado.");
-        var index = adapter.GetIPProperties().GetIPv4Properties().Index.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         if (state.Servers.Length == 0)
-            WindowsCommand.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=dhcp");
+            system.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=dhcp");
         else
         {
-            WindowsCommand.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=static", $"address={state.Servers[0]}", "register=primary", "validate=no");
+            system.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=static", $"address={state.Servers[0]}", "register=primary", "validate=no");
             for (var position = 1; position < state.Servers.Length; position++)
-                WindowsCommand.Run("netsh.exe", "interface", "ipv4", "add", "dnsservers", $"name={index}", $"address={state.Servers[position]}",
+                system.Run("netsh.exe", "interface", "ipv4", "add", "dnsservers", $"name={index}", $"address={state.Servers[position]}",
                     $"index={position + 1}", "validate=no");
         }
-        WindowsCommand.Run("ipconfig.exe", "/flushdns");
+        system.Run("ipconfig.exe", "/flushdns");
     }
 }

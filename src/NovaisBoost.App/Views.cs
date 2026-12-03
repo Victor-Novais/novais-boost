@@ -707,9 +707,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var entry = AnsiConsole.Prompt(new SelectionPrompt<GameServers>().Title("Qual jogo?")
             .UseConverter(item => Markup.Escape(names.GetValueOrDefault(item.Game, item.Game))).AddChoices(catalog.Games));
         var results = Spin("Medindo a latência até os servidores...", () => entry.ValveSdrAppId is { } appId
-            ? GameNetwork.ValveRelays(appId).Take(8).ToArray()
+            ? app.Network.ValveRelays(appId).Take(8).ToArray()
             : GameServerCatalog.Rank(entry.Regions.Select(id => catalog.Regions.First(region => region.Id == id))
-                .Select(region => (region.Name, GameNetwork.Tcp(region.Host, region.Port)))).ToArray());
+                .Select(region => (region.Name, app.Network.Tcp(region.Host, region.Port)))).ToArray());
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
         foreach (var (name, stats) in results)
@@ -719,12 +719,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         app.Log.Info($"Ping de servidores ({entry.Game}): {string.Join("; ", results.Select(item => $"{item.Name} {item.Stats.AverageMs:0} ms"))}.");
     }
 
-    private static void PingTest()
+    private void PingTest()
     {
-        var adapter = NetworkTools.ActiveAdapter();
-        var gateway = adapter is null ? null : NetworkTools.Gateway(adapter);
-        var router = gateway is null ? null : Spin("Medindo o roteador...", () => NetworkTools.Ping(gateway.ToString(), 20, 100));
-        var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", NetworkTools.Bufferbloat);
+        var adapter = app.Network.FindAdapter();
+        var gateway = adapter?.Gateway;
+        var router = gateway is null ? null : Spin("Medindo o roteador...", () => app.Network.Ping(gateway.ToString(), 20, 100));
+        var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", app.Network.Bufferbloat);
         var grade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Destino").AddColumn(new TableColumn("Ping").RightAligned())
@@ -735,7 +735,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         table.AddRow("Internet sob download", $"{loaded.AverageMs:0.0} ms", $"{loaded.JitterMs:0.0} ms", $"{loaded.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"Bufferbloat: [bold]{grade}[/] (+{Math.Max(0, loaded.AverageMs - idle.AverageMs):0} ms sob carga) · download medido: {mbps:0} Mbps");
-        if (adapter?.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211)
+        if (adapter?.Wireless == true)
             AnsiConsole.MarkupLine("[yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/]");
         foreach (var finding in NetworkAnalysis.Evaluate(idle, grade).Concat(router is null ? [] : NetworkAnalysis.Evaluate(router, null)))
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
@@ -743,8 +743,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
     private void Dns()
     {
-        var adapter = NetworkTools.ActiveAdapter();
-        var results = Spin("Testando servidores DNS...", () => NetworkTools.BenchmarkDns(adapter));
+        var adapter = app.Network.FindAdapter();
+        var results = Spin("Testando servidores DNS...", () => app.Network.BenchmarkDns(adapter));
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn("Endereço")
             .AddColumn(new TableColumn("Tempo (mediana)").RightAligned()).AddColumn(new TableColumn("Falhas").RightAligned());
         foreach (var result in results)
