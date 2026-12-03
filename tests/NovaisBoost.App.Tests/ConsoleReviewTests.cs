@@ -183,14 +183,15 @@ internal sealed class MenuFixture : IDisposable, IRegistry, IServiceController, 
     public AppServices Create(IReadOnlyList<TweakDefinition> catalog, IReadOnlyList<InstalledGame>? games = null,
         Action<Stream, Action<Stream>>? snapshotWriter = null, IBootProtectionSystem? bootSystem = null,
         INetworkDiagnostics? network = null, IDnsSettings? dns = null, IMaintenanceSystem? maintenance = null,
-        IViewTools? viewTools = null, IConfigFiles? configs = null)
+        IViewTools? viewTools = null, IConfigFiles? configs = null, Func<AppRuntime, AppRuntime>? configure = null)
     {
         var snapshots = snapshotWriter is null ? new SnapshotManager(Directory, Owner, this, this) :
             new SnapshotManager(Directory, Owner, this, this, snapshotWriter);
         var engine = new TweakEngine(this, this, this, snapshots, this, compatibility: compatibility => Compatibility.Check(compatibility, Hardware),
             dns: dns, configs: configs);
-        return new AppServices(Directory, this, Owner, snapshots, _ => new AppRuntime(this, engine, catalog, () => games ?? [], () => [],
-            bootSystem, network, MaintenanceSystem: maintenance, ViewTools: viewTools));
+        var runtime = new AppRuntime(this, engine, catalog, () => games ?? [], () => [],
+            bootSystem, network, MaintenanceSystem: maintenance, ViewTools: viewTools);
+        return new AppServices(Directory, this, Owner, snapshots, _ => configure?.Invoke(runtime) ?? runtime);
     }
 
     public static TweakDefinition Tweak(string id, string name) =>

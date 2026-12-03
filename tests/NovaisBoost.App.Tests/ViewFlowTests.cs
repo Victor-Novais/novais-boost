@@ -121,7 +121,7 @@ public sealed class ViewFlowTests
         File.WriteAllText(Path.Combine(tools.FullName, PresentMonTool.FileName), "Fixture never launched");
     }
 
-    private sealed class Scheduler : IBootProtectionSystem
+    internal sealed class Scheduler : IBootProtectionSystem
     {
         private readonly HashSet<string> _active = new(StringComparer.Ordinal);
         public List<string> Registered { get; } = [];
