@@ -10,27 +10,56 @@ internal interface IBatteryTelemetryReader
     void Stop();
 }
 
-/// <summary>Reads the Windows battery state without WMI or changing any power setting.</summary>
+internal readonly record struct NativeBatteryState(
+    byte AcOnLine,
+    byte BatteryPresent,
+    byte Discharging,
+    uint MaxCapacity,
+    uint RemainingCapacity,
+    uint Rate,
+    uint EstimatedTime);
+
+/// <summary>Reads Windows battery state and one WMI health snapshot without changing any power setting.</summary>
 internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
 {
     private const int SystemBatteryState = 5;
+    private readonly Func<NativeBatteryState?> _readNative;
+    private readonly Func<BatteryHealth?> _readHealth;
     private BatteryHealth? _health;
+
+    public WindowsBatteryTelemetryReader() : this(ReadNativeState, ReadHealth) { }
+
+    internal WindowsBatteryTelemetryReader(Func<NativeBatteryState?> readNative, Func<BatteryHealth?> readHealth)
+    {
+        _readNative = readNative ?? throw new ArgumentNullException(nameof(readNative));
+        _readHealth = readHealth ?? throw new ArgumentNullException(nameof(readHealth));
+    }
 
     public bool Start()
     {
-        if (!OperatingSystem.IsWindows() || ReadNativeState() is null)
+        try
+        {
+            var initial = _readNative();
+            if (initial is null || initial.Value.BatteryPresent == 0)
+                return false;
+            try { _health = _readHealth(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { _health = null; }
+            return true;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
             return false;
-        _health = ReadHealth();
-        return true;
+        }
     }
 
     public BatteryTelemetryReading? Read()
     {
-        var state = ReadNativeState();
-        if (state is null)
+        NativeBatteryState? state;
+        try { state = _readNative(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { return null; }
+        if (state is not { } value || value.BatteryPresent == 0)
             return null;
         var health = _health;
-        var value = state.Value;
         var source = health is null
             ? "CallNtPowerInformation(SystemBatteryState)"
             : "CallNtPowerInformation(SystemBatteryState) + Win32_Battery";
@@ -49,7 +78,7 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
         };
     }
 
-    private static SystemBatteryStateInfo? ReadNativeState()
+    private static NativeBatteryState? ReadNativeState()
     {
         if (!OperatingSystem.IsWindows())
             return null;
@@ -59,7 +88,8 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
                 (uint)Marshal.SizeOf<SystemBatteryStateInfo>());
             if (result != 0 || state.BatteryPresent == 0)
                 return null;
-            return state;
+            return new NativeBatteryState(state.AcOnLine, state.BatteryPresent, state.Discharging, state.MaxCapacity,
+                state.RemainingCapacity, state.Rate, state.EstimatedTime);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

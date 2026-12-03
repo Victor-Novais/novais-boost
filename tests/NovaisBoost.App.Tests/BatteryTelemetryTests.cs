@@ -32,6 +32,78 @@ public sealed class BatteryTelemetryTests
         }
     }
 
+    [Fact]
+    public void BatteryReaderConvertsNativeAndHealthReadings()
+    {
+        var state = new NativeBatteryState(0, 1, 1, 50_000, 17_500, 38_500, 5_640);
+        var health = new BatteryHealth(1, 35, 94, 60_000, 52_500, 321, 12.5);
+        var reader = new WindowsBatteryTelemetryReader(() => state, () => health);
+
+        Assert.True(reader.Start());
+        var reading = Assert.IsType<BatteryTelemetryReading>(reader.Read());
+
+        Assert.Equal(PowerSource.Battery, reading.PowerSource);
+        Assert.Equal(35, reading.ChargePercent);
+        Assert.Equal(38.5, reading.DischargeWatts);
+        Assert.Equal(94, reading.EstimatedRuntimeMinutes);
+        Assert.Equal(1, reading.BatteryStatus);
+        Assert.Equal(12.5, reading.WearPercent);
+        Assert.Equal(321, reading.CycleCount);
+        Assert.Contains("Win32_Battery", reading.Source, StringComparison.Ordinal);
+
+        reader.Stop();
+        Assert.Equal("CallNtPowerInformation(SystemBatteryState)", reader.Read()!.Source);
+    }
+
+    [Fact]
+    public void BatteryReaderKeepsMissingFieldsUnavailableAndHandlesMissingBattery()
+    {
+        var healthReads = 0;
+        var absent = new WindowsBatteryTelemetryReader(() => null, () => { healthReads++; return null; });
+
+        Assert.False(absent.Start());
+        Assert.Null(absent.Read());
+        Assert.Equal(0, healthReads);
+
+        var notPresent = new WindowsBatteryTelemetryReader(
+            () => new NativeBatteryState(0, 0, 0, 0, 0, 0, uint.MaxValue),
+            () => { healthReads++; return null; });
+        Assert.False(notPresent.Start());
+        Assert.Null(notPresent.Read());
+        Assert.Equal(0, healthReads);
+
+        var unknown = new WindowsBatteryTelemetryReader(
+            () => new NativeBatteryState(0, 1, 0, 0, 0, 0, uint.MaxValue),
+            () => null);
+        Assert.True(unknown.Start());
+        var reading = Assert.IsType<BatteryTelemetryReading>(unknown.Read());
+        Assert.Equal(PowerSource.Unknown, reading.PowerSource);
+        Assert.Null(reading.ChargePercent);
+        Assert.Null(reading.DischargeWatts);
+        Assert.Null(reading.EstimatedRuntimeMinutes);
+        Assert.Null(reading.WearPercent);
+        Assert.Null(reading.CycleCount);
+    }
+
+    [Fact]
+    public void BatteryReaderTreatsNativeAndHealthFailuresAsUnavailable()
+    {
+        var nativeFailure = new WindowsBatteryTelemetryReader(
+            () => throw new InvalidOperationException("native fixture failure"), () => null);
+        Assert.False(nativeFailure.Start());
+        Assert.Null(nativeFailure.Read());
+
+        var healthFailure = new WindowsBatteryTelemetryReader(
+            () => new NativeBatteryState(1, 1, 0, 100, 70, 0, uint.MaxValue),
+            () => throw new InvalidOperationException("WMI fixture failure"));
+        Assert.True(healthFailure.Start());
+        var reading = Assert.IsType<BatteryTelemetryReading>(healthFailure.Read());
+        Assert.Equal(PowerSource.Ac, reading.PowerSource);
+        Assert.Equal(70, reading.ChargePercent);
+        Assert.Null(reading.BatteryStatus);
+        Assert.Equal("CallNtPowerInformation(SystemBatteryState)", reading.Source);
+    }
+
     private sealed class FakeReader(BatteryTelemetryReading reading) : IBatteryTelemetryReader
     {
         public int Stopped { get; private set; }
