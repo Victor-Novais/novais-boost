@@ -12,8 +12,8 @@ Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 
 | F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
 | F36 | ✅C | `parte4-f36` | `01c6ba8` | local verde | P-01..P-11; P-03 e CI Windows ainda pendentes |
 | F26 | ✅C | `parte4-f26` | `aba39e1` | local verde | P-01/P-03/P-09 e execução A/B real pendentes |
-| F38 | 🛠 em andamento | `parte4-f38` | — | build verde | Medir monitor/Guardian em sessão Windows; fechar testes/documentação |
-| F27 | ⏳ | — | — | — | — |
+| F38 | ✅C | `parte4-f38` | `afdd7e2` | build verde | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
+| F27 | 🛠 em andamento | `parte4-f27` | — | build verde; testes Core F27 verdes | P-03: dois notebooks reais; A/B ainda pendente |
 | F28 | ⏳ | — | — | — | — |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |

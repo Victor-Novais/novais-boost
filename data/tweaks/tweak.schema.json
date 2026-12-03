@@ -64,6 +64,7 @@
           "items": {
             "enum": [
               "desktop",
+              "laptop-ac-only",
               "gpu-discrete",
               "gpu-hags",
               "gpu-nvidia",

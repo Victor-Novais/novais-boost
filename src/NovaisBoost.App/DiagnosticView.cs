@@ -136,6 +136,25 @@ internal static class DiagnosticView
         foreach (var network in pc.Networks.Where(network => network.Connected))
             Row("Rede", $"{network.Name} · {(network.Wired ? "cabo" : "Wi-Fi")} · {network.LinkBitsPerSecond / 1_000_000} Mbps");
         Row("Energia", pc.PowerPlan?.Name);
+        if (pc.Deep?.Notebook is { } notebook)
+        {
+            Row(Strings.T("notebook.power.label"), notebook.PowerSource switch
+            {
+                PowerSource.Ac => Strings.T("notebook.power.ac"), PowerSource.Battery => Strings.T("notebook.power.battery"), _ => Strings.T("notebook.power.unknown")
+            });
+            if (notebook.Battery is { } battery)
+                Row(Strings.T("notebook.battery.label"), string.Join(" · ", new[]
+                {
+                    battery.ChargePercent is { } charge ? $"{charge}%" : null,
+                    battery.WearPercent is { } wear ? $"desgaste {wear:0}%" : null,
+                    battery.CycleCount is { } cycles ? $"{cycles:N0} ciclos" : null,
+                    battery.EstimatedRuntimeMinutes is { } runtime ? $"~{runtime} min" : null
+                }.OfType<string>()));
+            if (notebook.Graphics is { } graphics && graphics.IsHybrid)
+                Row(Strings.T("notebook.graphics.label"), Strings.T("notebook.graphics.value", graphics.InternalDisplay, graphics.Source));
+            if (notebook.ManufacturerMode is { } mode)
+                Row(Strings.T("notebook.manufacturer.label"), mode.Recommendation);
+        }
 
         AnsiConsole.Write(new Panel(grid).Header("[bold] Hardware detectado [/]").Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
     }

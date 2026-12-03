@@ -67,13 +67,13 @@ public static class Diagnostics
     {
         "whea-fatal" or "whea-corrected" or "crashes" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
         "memory-unreadable" or "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
-        "hybrid-gpu" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
+        "hybrid-gpu" or "mux-integrated" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
         "ram-rank-mixed" or "page-faults-high" or "hard-faults-high" => FindingCategory.Memory,
         "nvme-link-reduced" or "storage-driver-missing" or "disk-queue-high" => FindingCategory.Storage,
         "e-core-bound" or "cstate-latency" => FindingCategory.Power,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
         "refresh-rate" or "display-hdmi" or "vrr-off" => FindingCategory.Display,
-        "on-battery" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
+        "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
         "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" => FindingCategory.Network,
         "overlays" or "other-optimizers" => FindingCategory.Software,
         _ when id.StartsWith("disk-", StringComparison.Ordinal) || id is "system-disk-space" or "system-hdd" or "game-on-hdd" or "trim-off"
@@ -216,6 +216,10 @@ public static class Diagnostics
                 $"GPU integrada ativa junto com a {discrete[0].Name}",
                 "Jogos, OBS e o navegador podem acabar rodando na GPU integrada.",
                 "Ao otimizar, vamos fixar jogos e OBS na GPU dedicada. Se não usa a integrada, desative-a na BIOS."));
+        if (pc.Deep?.Notebook?.Graphics is { IsHybrid: true } graphics && graphics.InternalDisplay == InternalDisplayPath.Integrated)
+            findings.Add(new Finding("mux-integrated", Severity.Warning, "Tela interna ligada à GPU integrada",
+                NotebookRules.GraphicsAdvice(graphics),
+                "Use um monitor externo ligado à GPU dedicada ou o modo MUX/Only dGPU do utilitário oficial do notebook, se existir.", graphics.Source));
 
         foreach (var gpu in discrete)
         {
@@ -295,6 +299,15 @@ public static class Diagnostics
         if (pc.Os.IsLaptop && pc.Os.OnBattery)
             findings.Add(new Finding("on-battery", Severity.Warning, "Notebook na bateria",
                 "Na bateria o processador e a GPU são limitados.", "Jogue com o carregador conectado."));
+
+        if (pc.Deep?.Notebook?.Battery is { WearPercent: >= 30 } battery)
+            findings.Add(new Finding("battery-wear", Severity.Warning, $"Bateria com {battery.WearPercent:0}% de desgaste",
+                $"A capacidade cheia é {battery.FullChargeCapacityMwh} mWh contra {battery.DesignCapacityMwh} mWh de projeto.",
+                "Faça backup e procure a assistência/fabricante se a autonomia ou o inchaço da bateria estiverem anormais.", "Win32_Battery"));
+        if (pc.Deep?.Notebook?.Thermal is { TemperatureC: >= 85 } thermal)
+            findings.Add(new Finding("thermal-throttling", Severity.Warning, $"Zona térmica do notebook em {thermal.TemperatureC:0} °C",
+                "Uma leitura térmica alta em repouso ou durante a coleta pode reduzir o clock sob carga.",
+                "Use uma base ventilada, limpe as saídas e confira o modo térmico oficial do fabricante; confirme com um teste sob carga.", thermal.Source));
 
         if (pc.PowerPlan is not { } plan)
             return;

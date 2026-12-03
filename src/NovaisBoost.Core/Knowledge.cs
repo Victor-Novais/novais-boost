@@ -15,6 +15,7 @@ public static partial class DataCatalog
     public static ServerCatalog Servers() => Load<ServerCatalog>("servers.json");
     public static IReadOnlyList<Baseline> Baselines() => Load<Baseline[]>("baselines.json");
     public static IReadOnlyList<CriticalService> CriticalServices() => Load<CriticalService[]>("critical-services.json");
+    public static IReadOnlyList<NotebookModeDefinition> NotebookModes() => Load<NotebookModeDefinition[]>("notebook-modes.json");
 
     /// <summary>Per-game presets for configuration files (data/games/*.json).</summary>
     public static IReadOnlyList<GamePreset> Presets() => typeof(DataCatalog).Assembly.GetManifestResourceNames()
@@ -44,6 +45,8 @@ public static partial class DataCatalog
         }
     }
 }
+
+public sealed record NotebookModeDefinition(string Manufacturer, string[] ProcessNames, string Recommendation, string Source);
 
 // ---------------------------------------------------------------- Hardware profiles (F4)
 

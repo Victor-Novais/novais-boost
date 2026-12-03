@@ -133,6 +133,7 @@ public sealed class GuardianTests
         Assert.True(GuardianRules.UseGamePowerPlan(on, gameRunning: true, dualCcdX3d: false, planInstalled: true));
         Assert.False(GuardianRules.UseGamePowerPlan(on, gameRunning: true, dualCcdX3d: true, planInstalled: true));
         Assert.False(GuardianRules.UseGamePowerPlan(on, gameRunning: true, dualCcdX3d: false, planInstalled: false));
+        Assert.False(GuardianRules.UseGamePowerPlan(on, gameRunning: true, dualCcdX3d: false, planInstalled: true, onBattery: true));
         Assert.False(GuardianRules.UseGamePowerPlan(new GuardianSettings(), gameRunning: true, dualCcdX3d: false, planInstalled: true));
     }
 

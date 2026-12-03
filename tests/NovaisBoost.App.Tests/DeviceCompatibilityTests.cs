@@ -34,10 +34,17 @@ public sealed class DeviceCompatibilityTests
 
         foreach (var tweak in hostile)
         {
-            Assert.Contains("desktop", tweak.Compat.Hardware);
+            Assert.True(tweak.Compat.Hardware.Contains("desktop") || tweak.Compat.Hardware.Contains("laptop-ac-only"));
             Assert.Null(Compatibility.Check(tweak.Compat, desktop));
             foreach (var onBattery in new[] { false, true })
-                Assert.NotNull(Compatibility.Check(tweak.Compat, desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = onBattery } }));
+            {
+                var laptop = desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = onBattery } };
+                if (tweak.Compat.Hardware.Contains("laptop-ac-only"))
+                    Assert.Equal(onBattery ? "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria" : null,
+                        Compatibility.Check(tweak.Compat, laptop));
+                else
+                    Assert.NotNull(Compatibility.Check(tweak.Compat, laptop));
+            }
         }
         Assert.Null(Compatibility.Check(catalog["game-mode"].Compat, desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = true } }));
     }

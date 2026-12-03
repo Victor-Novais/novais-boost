@@ -18,6 +18,7 @@ internal interface IGuardianProcess : IDisposable
 
 internal interface IGuardianRuntime
 {
+    bool OnBattery => false;
     IReadOnlyList<uint> BackgroundSets();
     IReadOnlyList<uint> GameSets();
     bool DualCcdX3d { get; }
@@ -40,6 +41,7 @@ internal interface IGuardianRuntime
 
 internal sealed class WindowsGuardianRuntime(GuardianEnvironment environment) : IGuardianRuntime
 {
+    public bool OnBattery => environment.OnBattery;
     public IReadOnlyList<uint> BackgroundSets() => environment.Topology?.BackgroundSets() ?? [];
     public IReadOnlyList<uint> GameSets() => environment.Topology?.GameSets() ?? [];
     public bool DualCcdX3d => environment.DualCcdX3d;
@@ -74,10 +76,12 @@ internal sealed class WindowsGuardianRuntime(GuardianEnvironment environment) : 
 internal sealed class GuardianEnvironment
 {
     private readonly Lazy<bool> _canUseDesktopPlan;
+    private readonly Func<PowerSource> _powerSource;
 
     public GuardianEnvironment(FormFactorPreference preference = FormFactorPreference.Auto, IActionLog? log = null)
     {
         Topology = CpuTopologyReader.TryRead();
+        _powerSource = FormFactorProbe.ReadPowerSource;
         using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
         DualCcdX3d = key?.GetValue("ProcessorNameString") is string cpu && Compatibility.IsDualCcdX3d(cpu);
         _canUseDesktopPlan = new(() => FormFactorProbe.Detect(preference, log ?? new NullLog()).Value == FormFactor.Desktop);
@@ -85,6 +89,7 @@ internal sealed class GuardianEnvironment
 
     public CpuTopology? Topology { get; }
     public bool DualCcdX3d { get; }
+    public bool OnBattery => _powerSource() == PowerSource.Battery;
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>

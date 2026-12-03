@@ -73,8 +73,8 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
     }
 
     /// <summary>17.2: background processes to put in Windows' efficiency mode (EcoQoS) while a game runs.</summary>
-    public IReadOnlyList<int> EfficiencyTargets(IReadOnlyList<ProcessSample> processes) =>
-        Settings.EfficiencyMode ? HeavyBackground(processes, includeEfficiencyList: true) : [];
+    public IReadOnlyList<int> EfficiencyTargets(IReadOnlyList<ProcessSample> processes, bool onBattery = false) =>
+        (Settings.EfficiencyMode || onBattery) ? HeavyBackground(processes, includeEfficiencyList: true) : [];
 
     /// <summary>17.3: heavy background processes to move to the background CPU set (E-cores, or the CCD without V-Cache).</summary>
     public IReadOnlyList<int> CpuSetTargets(IReadOnlyList<ProcessSample> processes) =>
@@ -168,8 +168,8 @@ public static class GuardianRules
     public const double VramAlertPercent = 95;
 
     /// <summary>17.5: switch to the NOVAIS boost plan only while a game runs; never on dual-CCD X3D (they need Balanced).</summary>
-    public static bool UseGamePowerPlan(GuardianSettings settings, bool gameRunning, bool dualCcdX3d, bool planInstalled) =>
-        settings.PowerPlanDuringGame && gameRunning && !dualCcdX3d && planInstalled;
+    public static bool UseGamePowerPlan(GuardianSettings settings, bool gameRunning, bool dualCcdX3d, bool planInstalled,
+        bool onBattery = false) => settings.PowerPlanDuringGame && gameRunning && !dualCcdX3d && planInstalled && !onBattery;
 
     /// <summary>17.6: purge the standby list only when free memory is really short and the standby list is big, at most every 5 min.</summary>
     public static bool ShouldPurgeStandby(GuardianSettings settings, long freeBytes, long standbyBytes, DateTimeOffset? lastPurge, DateTimeOffset now) =>

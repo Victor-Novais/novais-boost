@@ -146,11 +146,11 @@ public sealed class TweakCatalogTests
     }
 
     [Fact]
-    public void PowerPlanIsNeverOfferedToDualCcdX3dOrLaptops()
+    public void PowerPlanIsOnlyOfferedOnAcForLaptopsAndNeverOnDualCcdX3d()
     {
         var plan = TweakCatalog.LoadEmbedded().Single(tweak => tweak.Id == "power-plan");
         Assert.Contains("not-dual-ccd-x3d", plan.Compat.Hardware);
-        Assert.Contains("desktop", plan.Compat.Hardware);
+        Assert.Contains("laptop-ac-only", plan.Compat.Hardware);
     }
 
     [Fact]

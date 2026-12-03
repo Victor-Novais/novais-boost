@@ -275,5 +275,13 @@
   "diagnostic.f36.vram.title": "VRAM over budget",
   "diagnostic.f36.vram.advice": "Lower textures or close GPU consumers; the budget is dynamic and must not be forced.",
   "diagnostic.f36.disk-queue.title": "High disk queue",
-  "diagnostic.f36.disk-queue.advice": "Inspect per-process activity, disk health, and paging before moving or deleting files."
+  "diagnostic.f36.disk-queue.advice": "Inspect per-process activity, disk health, and paging before moving or deleting files.",
+  "notebook.power.label": "Power source",
+  "notebook.power.ac": "AC power",
+  "notebook.power.battery": "battery",
+  "notebook.power.unknown": "unavailable",
+  "notebook.battery.label": "Battery",
+  "notebook.graphics.label": "Hybrid GPU/MUX",
+  "notebook.graphics.value": "internal panel: {0} · source: {1}",
+  "notebook.manufacturer.label": "Manufacturer mode"
 }

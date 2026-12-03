@@ -126,7 +126,7 @@ internal sealed class DeviceTweaks(IActionLog log)
     internal static TweakDefinition BuildNicTweak(string id, string name, string description, TweakLevel level, TweakAction[] actions, IReadOnlyList<string> adapters) =>
         new(id, name, $"{description} Adaptadores: {string.Join(", ", adapters)}.",
             "Rede", level, TweakEvidence.Documented, "Baixo. O adaptador é reiniciado no próximo boot.", true,
-            new TweakCompatibility(["desktop"], []), actions);
+            new TweakCompatibility(["laptop-ac-only"], []), actions);
 
     internal static TweakDefinition? GpuPreference(IReadOnlyList<InstalledGame> games, HardwareSnapshot pc)
     {

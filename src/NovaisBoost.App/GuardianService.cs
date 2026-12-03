@@ -24,6 +24,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     private DateTimeOffset? _lastPurge;
     private DateTimeOffset _lastAlert = DateTimeOffset.MinValue;
     private Guid? _previousPlan;
+    private bool? _lastOnBattery;
     private bool _gameRunning;
     private bool _warnedMemoryLists;
     private TelemetrySession? _measurements;
@@ -73,6 +74,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         var samples = Sample();
         var gameRunning = samples.Any(sample => policy.IsGame(sample.Name));
+        var onBattery = runtime.OnBattery;
         if (!gameRunning)
         {
             if (_gameRunning)
@@ -81,6 +83,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                 Say("Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados.");
             }
             _gameRunning = false;
+            _lastOnBattery = null;
             return;
         }
         if (!_gameRunning)
@@ -92,7 +95,14 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             if (policy.Settings.WifiScanOff && runtime.PauseWifi(log) > 0)
                 Say("Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.");
         }
+        else if (_lastOnBattery != onBattery)
+        {
+            SwitchPowerPlan(gameStarted: !onBattery);
+            Say(onBattery ? "Tomada removida: plano de jogo restaurado e EcoQoS econômico aplicado." :
+                "Tomada conectada: perfil de jogo retomado.");
+        }
         _gameRunning = true;
+        _lastOnBattery = onBattery;
 
         foreach (var change in policy.Plan(samples))
             WithProcess(change.Id, process =>
@@ -103,7 +113,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             });
 
         var names = samples.ToDictionary(sample => sample.Id, sample => sample.Name);
-        foreach (var id in policy.EfficiencyTargets(samples).Where(id => !_efficiency.ContainsKey(id)))
+        foreach (var id in policy.EfficiencyTargets(samples, runtime.OnBattery).Where(id => !_efficiency.ContainsKey(id)))
             if (runtime.SetEfficiency(id, true))
                 _efficiency[id] = names[id];
 
@@ -191,7 +201,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (gameStarted)
         {
-            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, runtime.DualCcdX3d, runtime.HasNovaisPlan()) ||
+            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, runtime.DualCcdX3d, runtime.HasNovaisPlan(), runtime.OnBattery) ||
                 !runtime.CanUseDesktopPlan)
                 return;
             _previousPlan = runtime.ActivePlan();

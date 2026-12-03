@@ -275,5 +275,13 @@
   "diagnostic.f36.vram.title": "VRAM acima do orçamento",
   "diagnostic.f36.vram.advice": "Reduza texturas ou feche consumidores de GPU; o orçamento é dinâmico e não deve ser forçado.",
   "diagnostic.f36.disk-queue.title": "Fila do disco elevada",
-  "diagnostic.f36.disk-queue.advice": "Observe a atividade por processo, saúde do disco e paginação antes de mover ou limpar qualquer arquivo."
+  "diagnostic.f36.disk-queue.advice": "Observe a atividade por processo, saúde do disco e paginação antes de mover ou limpar qualquer arquivo.",
+  "notebook.power.label": "Fonte de energia",
+  "notebook.power.ac": "tomada",
+  "notebook.power.battery": "bateria",
+  "notebook.power.unknown": "indisponível",
+  "notebook.battery.label": "Bateria",
+  "notebook.graphics.label": "GPU híbrida/MUX",
+  "notebook.graphics.value": "painel interno: {0} · fonte: {1}",
+  "notebook.manufacturer.label": "Modo do fabricante"
 }

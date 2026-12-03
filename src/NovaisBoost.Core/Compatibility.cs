@@ -17,6 +17,7 @@ public static partial class Compatibility
                     FormFactor.Laptop => "requer um desktop (em notebook afeta bateria e temperatura)",
                     _ => Strings.T("formFactor.desktopBlocked")
                 },
+                "laptop-ac-only" => NotebookRules.BatteryHostileReason(pc),
                 "gpu-discrete" => pc.Gpus.Any(gpu => !gpu.IsIntegrated) ? null : "requer uma GPU dedicada",
                 "gpu-nvidia" => pc.Gpus.Any(gpu => !gpu.IsIntegrated && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
                 "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : "requer GPU com HAGS bem suportado (NVIDIA RTX 30 ou mais nova, Radeon RX 6000 ou mais nova, Intel Arc)",

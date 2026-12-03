@@ -5,6 +5,13 @@ namespace NovaisBoost.App;
 
 internal static class FormFactorProbe
 {
+    public static PowerSource ReadPowerSource()
+    {
+        if (!GetSystemPowerStatus(out var status))
+            return PowerSource.Unknown;
+        return status.ACLineStatus switch { 0 => PowerSource.Battery, 1 => PowerSource.Ac, _ => PowerSource.Unknown };
+    }
+
     public static FormFactorDecision Detect(FormFactorPreference preference, IActionLog log)
     {
         const uint platformRoleV2 = 2; // winnt.h: POWER_PLATFORM_ROLE_V2
@@ -53,4 +60,16 @@ internal static class FormFactorProbe
     // https://learn.microsoft.com/windows/win32/api/powerbase/nf-powerbase-callntpowerinformation
     [DllImport("powrprof.dll", ExactSpelling = true)]
     private static extern int CallNtPowerInformation(int level, IntPtr input, uint inputLength, out PowerCapabilities output, uint outputLength);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SystemPowerStatus
+    {
+        public byte ACLineStatus, BatteryFlag;
+        public byte BatteryPercent;
+        public byte Reserved;
+        public int BatteryLifeSeconds, BatteryFullLifeSeconds;
+    }
+
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
 }

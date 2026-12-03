@@ -53,7 +53,8 @@ public sealed record DeepInfo(
     string? BypassIo = null,
     IReadOnlyList<OptimizerTrace>? OptimizerTraces = null,
     SystemDiagnostics? System = null,
-    StorageDiagnostics? Storage = null);
+    StorageDiagnostics? Storage = null,
+    NotebookDiagnostics? Notebook = null);
 
 /// <summary>Read-only system health facts collected from documented Windows providers.</summary>
 public sealed record SystemDiagnostics(

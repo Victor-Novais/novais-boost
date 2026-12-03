@@ -17,7 +17,7 @@ internal sealed partial class WindowsHardwareProbe
     /// <summary>Where each area of the snapshot comes from; saved in the JSON report.</summary>
     private static readonly DataSource[] AreaSources =
     [
-        new("Windows", "Win32_OperatingSystem, Win32_SystemEnclosure, Win32_Battery"),
+        new("Windows", "Win32_OperatingSystem, Win32_SystemEnclosure, Win32_Battery, GetSystemPowerStatus"),
         new("CPU", "Win32_Processor"),
         new("GPU", "Win32_VideoController, registro da classe de vídeo, nvidia-smi (BAR1)"),
         new("PCIe da GPU", "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
@@ -43,9 +43,10 @@ internal sealed partial class WindowsHardwareProbe
         new("Afinidade de interrupções", @"HKLM\SYSTEM\CurrentControlSet\Enum\...\Interrupt Management\Affinity Policy"),
         new("Controladores USB", "Win32_PnPEntity + CM_Get_Parent até o controlador PCI"),
         new("BypassIO", "fsutil bypassio state")
+        ,new("Notebook", "Win32_Battery, Win32_ComputerSystem, MSAcpi_ThermalZoneTemperature, QueryDisplayConfig")
     ];
 
-    private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes)
+    private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes, IReadOnlyList<GpuInfo> gpus)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
         var affinity = Try("Afinidade de interrupções", ReadAffinity);
@@ -65,7 +66,60 @@ internal sealed partial class WindowsHardwareProbe
             Try("Controladores USB", ReadUsb),
             Try("BypassIO", ReadBypassIo), traces,
             Try("Saúde do sistema", ReadSystemDiagnostics),
-            Try("Controlador de armazenamento", ReadStorageDiagnostics));
+            Try("Controlador de armazenamento", ReadStorageDiagnostics),
+            Try("Notebook", () => ReadNotebook(gpus, processes)));
+    }
+
+    private static NotebookDiagnostics ReadNotebook(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> processes)
+    {
+        var battery = Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
+            item =>
+            {
+                int? Int(string name) => item[name] is null ? null : Convert.ToInt32(item[name], CultureInfo.InvariantCulture);
+                var design = Int("DesignCapacity");
+                var full = Int("FullChargeCapacity");
+                return new BatteryHealth(Int("BatteryStatus"), Int("EstimatedChargeRemaining"), Int("EstimatedRunTime"), design, full,
+                    Int("CycleCount"), BatteryHealth.Wear(design, full));
+            }).FirstOrDefault();
+        var graphics = ReadHybridGraphics(gpus);
+        var thermal = Wmi.Query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature",
+            item => item["CurrentTemperature"] is null ? (double?)null : (Convert.ToDouble(item["CurrentTemperature"], CultureInfo.InvariantCulture) / 10) - 273.15,
+            @"root\wmi").Where(value => value is > 0 and < 150).DefaultIfEmpty().Max() is var temperature && temperature > 0
+                ? new ThermalStatus(temperature, null, "MSAcpi_ThermalZoneTemperature") : null;
+        var computer = Wmi.Query("SELECT Manufacturer, Model, Product FROM Win32_ComputerSystem",
+            item => (Manufacturer: (item["Manufacturer"] as string)?.Trim(), Product: ((item["Model"] as string) ?? (item["Product"] as string))?.Trim())).FirstOrDefault();
+        var mode = DataCatalog.NotebookModes().FirstOrDefault(entry => computer.Manufacturer?.Contains(entry.Manufacturer, StringComparison.OrdinalIgnoreCase) == true);
+        var advice = mode is null || computer.Manufacturer is null ? null : new ManufacturerModeAdvice(computer.Manufacturer, computer.Product,
+            mode.Recommendation + (processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase)) ? " O utilitário do fabricante está em execução." : " O estado exato do perfil não é exposto por API pública.") ,
+            mode.Source);
+        return new NotebookDiagnostics(FormFactorProbe.ReadPowerSource(), battery, graphics, thermal, advice);
+    }
+
+    private static HybridGraphicsInfo ReadHybridGraphics(IReadOnlyList<GpuInfo> gpus)
+    {
+        var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => !gpu.IsIntegrated);
+        if (!hasIntegrated || !hasDiscrete)
+            return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
+
+        var paths = ReadDisplayConnections();
+        var internalAdapters = new List<string>();
+        for (uint index = 0; ; index++)
+        {
+            var adapter = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+            if (!EnumDisplayDevices(null, index, ref adapter, 0))
+                break;
+            if (adapter.DeviceName is not { Length: > 0 } device || adapter.DeviceString is not { Length: > 0 } name ||
+                !paths.TryGetValue(device, out var connection) || connection != DisplayConnection.Internal)
+                continue;
+            internalAdapters.Add(name);
+        }
+
+        if (internalAdapters.Count == 0)
+            return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", "painel interno não associado a um adaptador");
+        var discrete = gpus.Where(gpu => !gpu.IsIntegrated).Select(gpu => gpu.Name).ToArray();
+        var onDiscrete = internalAdapters.Any(adapter => discrete.Any(name => adapter.Contains(name, StringComparison.OrdinalIgnoreCase) || name.Contains(adapter, StringComparison.OrdinalIgnoreCase)));
+        return new HybridGraphicsInfo(true, true, onDiscrete ? InternalDisplayPath.Discrete : InternalDisplayPath.Integrated, "QueryDisplayConfig + EnumDisplayDevices");
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
