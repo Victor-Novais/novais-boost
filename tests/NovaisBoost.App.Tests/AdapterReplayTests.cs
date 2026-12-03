@@ -147,15 +147,22 @@ public sealed class AdapterReplayTests
             new("{steamUserdata}/video.txt", ConfigFormat.KeyValue, []),
             new(@"%USERPROFILE%\accounts\*\video.ini", ConfigFormat.Ini, []),
             new("%USERPROFILE%/plain.cfg", ConfigFormat.Cfg, []),
+            new("%USERPROFILE%/literal*.cfg", ConfigFormat.Cfg, []),
+            new("%USERPROFILE%/accounts/*/", ConfigFormat.Cfg, []),
+            new("%USERPROFILE%/accounts/*/nested/*.ini", ConfigFormat.Ini, []),
+            new("%USERPROFILE%/missing/*/video.ini", ConfigFormat.Ini, []),
             new("{unresolved}/absent", ConfigFormat.Cfg, [])
         ];
         var preset = new GamePreset(game.Id, game.Name, [], false, TweakEvidence.Documented, null, "2026-12-03", [], "", files);
         var found = GamePresetFiles.Find([new InstalledGame(game, "cs2.exe")], [preset, preset with { Id = "unknown" }],
             new Dictionary<string, string> { ["%USERPROFILE%"] = fixture.Directory }, [("10", steam.FullName), ("11", fixture.Directory)]);
         var entries = Assert.Single(found).Files;
-        Assert.Equal(["10", "profile1", null], entries.Select(item => item.Account));
+        Assert.Equal(["10", "profile1", null, null, null, null], entries.Select(item => item.Account));
         Assert.Equal("plain.cfg", Path.GetFileName(entries[2].Path));
         Assert.False(File.Exists(entries[2].Path));
+        Assert.EndsWith("literal*.cfg", entries[3].Path, StringComparison.Ordinal);
+        Assert.EndsWith("accounts/*/", entries[4].Path, StringComparison.Ordinal);
+        Assert.EndsWith("accounts/*/nested/*.ini", entries[5].Path, StringComparison.Ordinal);
     }
 
     private static byte[] RecycleHeader(DateTime deleted)
