@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -292,7 +293,7 @@ internal sealed class WindowsDefenderExclusions : IDefenderExclusions
         using var parameters = preference.GetMethodParameters(excluded ? "Add" : "Remove");
         parameters["ExclusionPath"] = new[] { path };
         using var result = preference.InvokeMethod(excluded ? "Add" : "Remove", parameters, null);
-        var code = Convert.ToUInt32(result?["ReturnValue"] ?? 0u);
+        var code = Convert.ToUInt32(result?["ReturnValue"] ?? 0u, CultureInfo.InvariantCulture);
         if (code != 0)
             throw new InvalidOperationException($"O Defender recusou a exclusão (código 0x{code:X8}). Se a Proteção contra Adulteração " +
                 "estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões.");

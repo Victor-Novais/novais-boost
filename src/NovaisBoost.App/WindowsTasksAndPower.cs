@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using NovaisBoost.Core;
@@ -84,8 +85,8 @@ internal sealed class WindowsPowerPlans : IPowerPlans
         foreach (var setting in state.Settings ?? [])
         {
             string[] target = [id, setting.Subgroup.ToString("D"), setting.Setting.ToString("D")];
-            WindowsCommand.Run("powercfg.exe", ["/setacvalueindex", .. target, setting.Ac.ToString()]);
-            WindowsCommand.Run("powercfg.exe", ["/setdcvalueindex", .. target, setting.Dc.ToString()]);
+            WindowsCommand.Run("powercfg.exe", ["/setacvalueindex", .. target, setting.Ac.ToString(CultureInfo.InvariantCulture)]);
+            WindowsCommand.Run("powercfg.exe", ["/setdcvalueindex", .. target, setting.Dc.ToString(CultureInfo.InvariantCulture)]);
         }
 
         // Values written to the active plan only take effect when it is re-applied.

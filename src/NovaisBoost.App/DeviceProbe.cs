@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -16,8 +17,8 @@ internal sealed partial class WindowsHardwareProbe
     private static IReadOnlyList<DiskReliability> ReadReliability()
     {
         var disks = Wmi.Query("SELECT DeviceId, FriendlyName, ObjectId FROM MSFT_PhysicalDisk",
-            item => (Id: Convert.ToString(item["DeviceId"]) ?? "", Name: (Convert.ToString(item["FriendlyName"]) ?? "?").Trim(),
-                ObjectId: Convert.ToString(item["ObjectId"]) ?? ""), StorageScope);
+            item => (Id: Convert.ToString(item["DeviceId"], CultureInfo.InvariantCulture) ?? "", Name: (Convert.ToString(item["FriendlyName"], CultureInfo.InvariantCulture) ?? "?").Trim(),
+                ObjectId: Convert.ToString(item["ObjectId"], CultureInfo.InvariantCulture) ?? ""), StorageScope);
         var counters = new List<DiskReliability>();
         foreach (var disk in disks.DistinctBy(disk => disk.Id))
         {
@@ -30,8 +31,8 @@ internal sealed partial class WindowsHardwareProbe
         }
         return counters;
 
-        static int? Int(object? value) => value is null ? null : Convert.ToInt32(value);
-        static long? Long(object? value) => value is null ? null : Convert.ToInt64(value);
+        static int? Int(object? value) => value is null ? null : Convert.ToInt32(value, CultureInfo.InvariantCulture);
+        static long? Long(object? value) => value is null ? null : Convert.ToInt64(value, CultureInfo.InvariantCulture);
         static int? Positive(int? value) => value is > 0 ? value : null;
     }
 
@@ -55,8 +56,8 @@ internal sealed partial class WindowsHardwareProbe
         {
             using var key = root!.OpenSubKey(name);
             // NCF_PHYSICAL (0x4) and Ethernet/Wi-Fi interface types only.
-            if (key is null || (Convert.ToInt32(key.GetValue("Characteristics") ?? 0) & 0x4) == 0 ||
-                key.GetValue("*IfType") is not (int or string) || Convert.ToInt32(key.GetValue("*IfType")) is not (6 or 71))
+            if (key is null || (Convert.ToInt32(key.GetValue("Characteristics") ?? 0, CultureInfo.InvariantCulture) & 0x4) == 0 ||
+                key.GetValue("*IfType") is not (int or string) || Convert.ToInt32(key.GetValue("*IfType"), CultureInfo.InvariantCulture) is not (6 or 71))
                 continue;
             var rss = key.GetValue("*RSS") as string;
             var buffers = key.GetValue("*ReceiveBuffers") as string;
@@ -76,7 +77,7 @@ internal sealed partial class WindowsHardwareProbe
             using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Enum\{id}\Device Parameters\Interrupt Management\Affinity Policy");
             if (key is null)
                 continue;
-            var policy = Convert.ToInt32(key.GetValue("DevicePolicy") ?? 0);
+            var policy = Convert.ToInt32(key.GetValue("DevicePolicy") ?? 0, CultureInfo.InvariantCulture);
             ulong? mask = key.GetValue("AssignmentSetOverride") switch
             {
                 byte[] bytes when bytes.Length > 0 => BitConverter.ToUInt64([.. bytes.Take(8), .. new byte[Math.Max(0, 8 - bytes.Length)]]),

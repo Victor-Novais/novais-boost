@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Management;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -64,7 +65,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
             return key?.GetValue("DisplayVersion") as string;
         });
-        var batteries = Try("Bateria", () => Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0)));
+        var batteries = Try("Bateria", () => Wmi.Query("SELECT BatteryStatus FROM Win32_Battery", item => Convert.ToInt32(item["BatteryStatus"] ?? 0, CultureInfo.InvariantCulture)));
         var form = FormFactorProbe.Detect(formFactorPreference?.Invoke() ?? FormFactorPreference.Auto, log);
         var onBattery = batteries?.Contains(1) == true;
         return new OsInfo(os?.Trim() ?? "Windows", Environment.OSVersion.Version.Build.ToString(System.Globalization.CultureInfo.InvariantCulture), release,
@@ -74,8 +75,8 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     private static CpuInfo ReadCpu()
     {
         var rows = Wmi.Query("SELECT Name, Manufacturer, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed FROM Win32_Processor",
-            item => new CpuInfo(((string)item["Name"]).Trim(), (string)item["Manufacturer"], Convert.ToInt32(item["NumberOfCores"]),
-                Convert.ToInt32(item["NumberOfLogicalProcessors"]), Convert.ToInt32(item["MaxClockSpeed"])));
+            item => new CpuInfo(((string)item["Name"]).Trim(), (string)item["Manufacturer"], Convert.ToInt32(item["NumberOfCores"], CultureInfo.InvariantCulture),
+                Convert.ToInt32(item["NumberOfLogicalProcessors"], CultureInfo.InvariantCulture), Convert.ToInt32(item["MaxClockSpeed"], CultureInfo.InvariantCulture)));
         return rows[0] with { Cores = rows.Sum(cpu => cpu.Cores), Threads = rows.Sum(cpu => cpu.Threads) };
     }
 
@@ -135,7 +136,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         if (!File.Exists(Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe")))
             return null;
         var match = Bar1Total().Match(WindowsCommand.Run("nvidia-smi.exe", "-q", "-d", "MEMORY"));
-        return match.Success ? new StrongBox<bool>(long.Parse(match.Groups[1].Value) > 256) : null;
+        return match.Success ? new StrongBox<bool>(long.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) > 256) : null;
     }
 
     private static BoardInfo ReadBoard()
@@ -153,15 +154,15 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         const string scope = @"root\Microsoft\Windows\Storage";
         var systemLetter = char.ToUpperInvariant((Environment.GetEnvironmentVariable("SystemDrive") ?? "C:")[0]);
         var systemDisks = Wmi.Query("SELECT DriveLetter, DiskNumber FROM MSFT_Partition",
-                item => (Letter: char.ToUpperInvariant(Convert.ToChar(item["DriveLetter"] ?? '\0')), Disk: Convert.ToString(item["DiskNumber"])), scope)
+                item => (Letter: char.ToUpperInvariant(Convert.ToChar(item["DriveLetter"] ?? '\0', CultureInfo.InvariantCulture)), Disk: Convert.ToString(item["DiskNumber"], CultureInfo.InvariantCulture)), scope)
             .Where(partition => partition.Letter == systemLetter).Select(partition => partition.Disk).ToHashSet();
         return Wmi.Query("SELECT DeviceId, FriendlyName, MediaType, BusType, HealthStatus, Size FROM MSFT_PhysicalDisk", item => new DiskInfo(
             ((string?)item["FriendlyName"] ?? "?").Trim(),
-            Convert.ToInt32(item["MediaType"] ?? 0) switch { 3 => DiskMedia.Hdd, 4 => DiskMedia.Ssd, _ => DiskMedia.Unknown },
-            Convert.ToInt32(item["BusType"] ?? 0) switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", _ => "Outro" },
-            Convert.ToInt32(item["HealthStatus"] ?? 99) switch { 0 => DiskHealth.Healthy, 1 => DiskHealth.Warning, 2 => DiskHealth.Unhealthy, _ => DiskHealth.Unknown },
-            Convert.ToInt64(item["Size"] ?? 0L),
-            systemDisks.Contains(Convert.ToString(item["DeviceId"]))), scope);
+            Convert.ToInt32(item["MediaType"] ?? 0, CultureInfo.InvariantCulture) switch { 3 => DiskMedia.Hdd, 4 => DiskMedia.Ssd, _ => DiskMedia.Unknown },
+            Convert.ToInt32(item["BusType"] ?? 0, CultureInfo.InvariantCulture) switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", _ => "Outro" },
+            Convert.ToInt32(item["HealthStatus"] ?? 99, CultureInfo.InvariantCulture) switch { 0 => DiskHealth.Healthy, 1 => DiskHealth.Warning, 2 => DiskHealth.Unhealthy, _ => DiskHealth.Unknown },
+            Convert.ToInt64(item["Size"] ?? 0L, CultureInfo.InvariantCulture),
+            systemDisks.Contains(Convert.ToString(item["DeviceId"], CultureInfo.InvariantCulture))), scope);
     }
 
     private IReadOnlyList<VolumeInfo> ReadVolumes()
@@ -180,12 +181,12 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     private static Dictionary<char, (DiskMedia Media, bool Nvme)> ReadVolumeMedia()
     {
         const string scope = @"root\Microsoft\Windows\Storage";
-        var disks = Wmi.Query("SELECT DeviceId, MediaType, BusType FROM MSFT_PhysicalDisk", item => (Id: Convert.ToString(item["DeviceId"]),
-                Media: Convert.ToInt32(item["MediaType"] ?? 0) switch { 3 => DiskMedia.Hdd, 4 => DiskMedia.Ssd, _ => DiskMedia.Unknown },
-                Nvme: Convert.ToInt32(item["BusType"] ?? 0) == 17), scope)
+        var disks = Wmi.Query("SELECT DeviceId, MediaType, BusType FROM MSFT_PhysicalDisk", item => (Id: Convert.ToString(item["DeviceId"], CultureInfo.InvariantCulture),
+                Media: Convert.ToInt32(item["MediaType"] ?? 0, CultureInfo.InvariantCulture) switch { 3 => DiskMedia.Hdd, 4 => DiskMedia.Ssd, _ => DiskMedia.Unknown },
+                Nvme: Convert.ToInt32(item["BusType"] ?? 0, CultureInfo.InvariantCulture) == 17), scope)
             .Where(disk => disk.Id is not null).DistinctBy(disk => disk.Id).ToDictionary(disk => disk.Id!, disk => (disk.Media, disk.Nvme));
         return Wmi.Query("SELECT DriveLetter, DiskNumber FROM MSFT_Partition",
-                item => (Letter: char.ToUpperInvariant(Convert.ToChar(item["DriveLetter"] ?? '\0')), Disk: Convert.ToString(item["DiskNumber"])), scope)
+                item => (Letter: char.ToUpperInvariant(Convert.ToChar(item["DriveLetter"] ?? '\0', CultureInfo.InvariantCulture)), Disk: Convert.ToString(item["DiskNumber"], CultureInfo.InvariantCulture)), scope)
             .Where(partition => partition.Letter != '\0' && partition.Disk is not null && disks.ContainsKey(partition.Disk))
             .DistinctBy(partition => partition.Letter)
             .ToDictionary(partition => partition.Letter, partition => disks[partition.Disk!]);
@@ -195,11 +196,11 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             "SELECT Name, InterfaceDescription, MediaConnectState, NdisPhysicalMedium, Speed, HardwareInterface, Virtual FROM MSFT_NetAdapter",
             item =>
             {
-                var medium = Convert.ToInt32(item["NdisPhysicalMedium"] ?? 0);
+                var medium = Convert.ToInt32(item["NdisPhysicalMedium"] ?? 0, CultureInfo.InvariantCulture);
                 if (item["HardwareInterface"] is not true || item["Virtual"] is true || medium is not (14 or 9))
                     return null;
                 return new NetworkInfo(((string?)item["InterfaceDescription"] ?? (string?)item["Name"] ?? "?").Trim(), medium == 14,
-                    Convert.ToInt32(item["MediaConnectState"] ?? 0) == 1, Convert.ToInt64(item["Speed"] ?? 0L));
+                    Convert.ToInt32(item["MediaConnectState"] ?? 0, CultureInfo.InvariantCulture) == 1, Convert.ToInt64(item["Speed"] ?? 0L, CultureInfo.InvariantCulture));
             }, @"root\StandardCimv2")
         .OfType<NetworkInfo>().ToArray();
 

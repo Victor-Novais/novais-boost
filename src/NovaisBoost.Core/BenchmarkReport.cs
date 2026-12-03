@@ -38,7 +38,7 @@ public static class BenchmarkReport
         var verdictClass = verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
 
         var html = new StringBuilder();
-        html.Append($$"""
+        html.Append(PtBr, $$"""
             <!doctype html>
             <html lang="pt-BR">
             <head>
@@ -89,7 +89,7 @@ public static class BenchmarkReport
         {
             var format = metric.Metric == BenchmarkMetric.P99FrameTimeMs ? "0.0" : "0";
             var css = metric.Verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
-            html.Append($"<tr><td>{E(BenchmarkSession.Name(metric.Metric))}</td>" +
+            html.Append(PtBr, $"<tr><td>{E(BenchmarkSession.Name(metric.Metric))}</td>" +
                 $"<td>{N(metric.Before.Mean, format)} ± {N(metric.Before.StdDev, format)}</td>" +
                 $"<td>{N(metric.After.Mean, format)} ± {N(metric.After.StdDev, format)}</td>" +
                 $"<td>{N(metric.ChangePercent, "+0.0;-0.0;0.0")}%</td>" +
@@ -115,12 +115,12 @@ public static class BenchmarkReport
         var bottleneck = input.After.Concat(input.Before).Select(stats => stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown);
         html.Append("<section class=\"card\">\n<div><b>Hardware</b></div>\n<ul>\n");
         foreach (var line in input.Hardware)
-            html.Append($"<li>{E(line)}</li>\n");
+            html.Append(PtBr, $"<li>{E(line)}</li>\n");
         if (bottleneck != Bottleneck.Unknown)
-            html.Append($"<li>Gargalo no jogo: {E(Describe(bottleneck))}</li>\n");
+            html.Append(PtBr, $"<li>Gargalo no jogo: {E(Describe(bottleneck))}</li>\n");
         html.Append("</ul>\n<div style=\"margin-top:12px\"><b>Ajustes aplicados entre as medições</b></div>\n<ul>\n");
         foreach (var tweak in input.Tweaks)
-            html.Append($"<li>{E(tweak)}</li>\n");
+            html.Append(PtBr, $"<li>{E(tweak)}</li>\n");
         if (input.Tweaks.Count == 0)
             html.Append("<li class=\"muted\">nenhum</li>\n");
         html.Append("</ul>\n</section>\n</main>\n</body>\n</html>\n");
@@ -166,7 +166,7 @@ public static class BenchmarkReport
                 var y = pad + (height - 2 * pad) * (1 - Math.Min(value, top) / top);
                 return string.Create(CultureInfo.InvariantCulture, $"{x:0.#},{y:0.#}");
             });
-            svg.Append($"<polyline fill=\"none\" stroke=\"{color}\" stroke-width=\"1.5\" points=\"{string.Join(' ', points)}\"/>\n");
+            svg.Append(CultureInfo.InvariantCulture, $"<polyline fill=\"none\" stroke=\"{color}\" stroke-width=\"1.5\" points=\"{string.Join(' ', points)}\"/>\n");
         }
         return svg.Append("</svg>\n").ToString();
     }

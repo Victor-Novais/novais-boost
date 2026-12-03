@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Management;
 using Microsoft.Win32;
 using NovaisBoost.Core;
@@ -59,7 +60,7 @@ internal sealed class WindowsRestorePoints : IRestorePointProvider
         parameters["RestorePointType"] = (uint)ModifySettings;
         parameters["EventType"] = (uint)BeginSystemChange;
         using var result = systemRestore.InvokeMethod("CreateRestorePoint", parameters, null);
-        var code = Convert.ToUInt32(result?["ReturnValue"] ?? uint.MaxValue);
+        var code = Convert.ToUInt32(result?["ReturnValue"] ?? uint.MaxValue, CultureInfo.InvariantCulture);
         if (code == ServiceDisabled || code == 0x80070422)
             throw new SystemProtectionDisabledException();
         if (code != 0)
@@ -90,7 +91,7 @@ internal sealed class WindowsRestorePoints : IRestorePointProvider
 
     private static WindowsPoint[] GetPoints() => Wmi.Query(
         "SELECT SequenceNumber, CreationTime, Description FROM SystemRestore",
-        item => new WindowsPoint(Convert.ToInt64(item["SequenceNumber"]),
+        item => new WindowsPoint(Convert.ToInt64(item["SequenceNumber"], CultureInfo.InvariantCulture),
             ManagementDateTimeConverter.ToDateTime((string)item["CreationTime"]),
             (string)item["Description"]), Scope);
 

@@ -1,7 +1,8 @@
 using System.Diagnostics;
-using System.Net;
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Net;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using NovaisBoost.Core;
@@ -19,8 +20,8 @@ internal static class LatencyProbe
         {
             samples.AddRange(Wmi.QueryPerformance(
                 "SELECT PercentDPCTime, PercentInterruptTime, DPCsQueuedPersec, InterruptsPersec FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                item => (Convert.ToDouble(item["PercentDPCTime"]), Convert.ToDouble(item["PercentInterruptTime"]),
-                    Convert.ToDouble(item["DPCsQueuedPersec"]), Convert.ToDouble(item["InterruptsPersec"])), cancel));
+                item => (Convert.ToDouble(item["PercentDPCTime"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentInterruptTime"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(item["DPCsQueuedPersec"], CultureInfo.InvariantCulture), Convert.ToDouble(item["InterruptsPersec"], CultureInfo.InvariantCulture)), cancel));
             cancel.WaitHandle.WaitOne(500);
         }
         // The first formatted sample has no previous value to diff against.

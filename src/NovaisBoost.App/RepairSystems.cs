@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -68,7 +69,7 @@ internal sealed class WindowsPagefile : IPagefile
     {
         var automatic = Wmi.Query("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem", item => item["AutomaticManagedPagefile"] is true).FirstOrDefault();
         var files = Wmi.Query("SELECT Name, InitialSize, MaximumSize FROM Win32_PageFileSetting", item => new PagefileSetting(
-            ((string?)item["Name"] ?? "?").Trim(), Convert.ToUInt32(item["InitialSize"] ?? 0u), Convert.ToUInt32(item["MaximumSize"] ?? 0u)));
+            ((string?)item["Name"] ?? "?").Trim(), Convert.ToUInt32(item["InitialSize"] ?? 0u, CultureInfo.InvariantCulture), Convert.ToUInt32(item["MaximumSize"] ?? 0u, CultureInfo.InvariantCulture)));
         return new PagefileState(automatic, automatic ? [] : files);
     }
 
@@ -128,10 +129,10 @@ internal sealed class WindowsTcpSettings : ITcpSettings
             value = key switch
             {
                 "autotuninglevel" => Wmi.Query("SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'",
-                        item => Convert.ToInt32(item["AutoTuningLevelLocal"] ?? -1), Scope)
+                        item => Convert.ToInt32(item["AutoTuningLevelLocal"] ?? -1, CultureInfo.InvariantCulture), Scope)
                     .Select(level => level >= 0 && level < AutoTuningLevels.Length ? AutoTuningLevels[level] : null).FirstOrDefault(),
                 "rss" => Wmi.Query("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting",
-                        item => Convert.ToInt32(item["ReceiveSideScaling"] ?? -1), Scope)
+                        item => Convert.ToInt32(item["ReceiveSideScaling"] ?? -1, CultureInfo.InvariantCulture), Scope)
                     .Select(level => level switch { 1 => "enabled", 0 => "disabled", _ => null }).FirstOrDefault(),
                 _ => throw new InvalidDataException($"Configuração TCP desconhecida: {setting}.")
             };

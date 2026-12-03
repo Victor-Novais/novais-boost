@@ -1,6 +1,7 @@
 using System.Diagnostics;
-using System.Text.Json;
+using System.Globalization;
 using System.Text.Json.Serialization;
+using System.Text.Json;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
@@ -55,7 +56,7 @@ internal static class Benchmark
     {
         var folder = Path.Combine(app.DataDirectory, "benchmarks");
         Directory.CreateDirectory(folder);
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         var csv = Path.Combine(folder, $"{stamp}-{label}.csv");
 
         using var cancel = new CancellationTokenSource();
@@ -64,7 +65,7 @@ internal static class Benchmark
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(),
+        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
                      "--terminate_after_timed", "--stop_existing_session", "--no_console_stats" })
             info.ArgumentList.Add(argument);
 

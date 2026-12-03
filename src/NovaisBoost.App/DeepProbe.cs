@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Diagnostics;
+using System.Globalization;
 using System.Diagnostics.Eventing.Reader;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -164,7 +166,7 @@ internal sealed partial class WindowsHardwareProbe
     {
         var automatic = Wmi.Query("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem", item => item["AutomaticManagedPagefile"] is true).FirstOrDefault();
         var files = Wmi.Query("SELECT Name, AllocatedBaseSize FROM Win32_PageFileUsage",
-            item => new PagefileUsage(((string?)item["Name"] ?? "?").Trim(), Convert.ToInt64(item["AllocatedBaseSize"] ?? 0L)));
+            item => new PagefileUsage(((string?)item["Name"] ?? "?").Trim(), Convert.ToInt64(item["AllocatedBaseSize"] ?? 0L, CultureInfo.InvariantCulture)));
         return new PagefileInfo(automatic, files);
     }
 
@@ -533,8 +535,8 @@ internal static class CpuLoadTest
             {
                 var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
                         "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                    item => (Convert.ToDouble(item["PercentProcessorPerformance"]), Convert.ToDouble(item["PercentPerformanceLimit"]),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"])), stop.Token);
+                    item => (Convert.ToDouble(item["PercentProcessorPerformance"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentPerformanceLimit"], CultureInfo.InvariantCulture),
+                        Convert.ToDouble(item["PercentofMaximumFrequency"], CultureInfo.InvariantCulture)), stop.Token);
                 if (DateTime.UtcNow >= warmup)
                     samples.AddRange(rows);
                 stop.Token.WaitHandle.WaitOne(1000);
