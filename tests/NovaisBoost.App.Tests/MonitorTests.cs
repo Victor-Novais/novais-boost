@@ -89,6 +89,26 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void LivePanelRedrawsUntilTheDurationEnds()
+    {
+        var terminal = new TestConsole().Width(160).Interactive();
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var waits = 0;
+            var memory = new MemorySource(() => new MemoryUsage(32L << 30, 16L << 30, 0), () => new MemoryStats(1, 1L << 30));
+            Assert.Equal(0, MonitorView.Run(new(TimeSpan.FromSeconds(3), null, null), MetricCatalog.LoadEmbedded(), [memory], new NullLog(),
+                clock, () => false, step => { waits++; clock.Advance(step); }, live: true));
+            Assert.Equal(3, waits);
+            Assert.Contains("50,0%", terminal.Output);
+            Assert.False(Console.IsInputRedirected && MonitorView.KeyPressed());
+        }
+        finally { AnsiConsole.Console = previous; }
+    }
+
+    [Fact]
     public void TenMinutesOfSamplingKeepEverySeriesBounded()
     {
         var clock = new StepClock();

@@ -65,6 +65,27 @@ public sealed class ProgramFlowTests
     }
 
     [Fact]
+    public void MetricsAndMonitorCommandsAreReadOnlyAndValidateTheirOptions()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+        var metrics = Invoke(host, "--metricas", "--json");
+        Assert.Equal(0, metrics.Code);
+        using (var json = JsonDocument.Parse(metrics.Json))
+            Assert.Equal(136, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+        Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
+
+        var monitorJson = Invoke(host, "--monitor", "--json");
+        Assert.Equal(2, monitorJson.Code);
+        using (var error = JsonDocument.Parse(monitorJson.Json))
+            Assert.Equal(Strings.T("monitor.noJson"), error.RootElement.GetProperty("error").GetString());
+        Assert.Equal(2, Invoke(host, "--monitor", "--segundos", "0").Code);
+        Assert.Equal(2, Invoke(host, "--monitor", "--csv").Code);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void CliReturnsStructuredErrorsForUnsupportedWindowsAndFailedReaders()
     {
         using var fixture = new MenuFixture();
