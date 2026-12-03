@@ -266,7 +266,8 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
             state.AppliedNames ?? [], result, state.Before.Select(run => run.Stats).ToArray(), state.After.Select(run => run.Stats).ToArray(),
             state.Before.LastOrDefault()?.Timeline, state.After.LastOrDefault()?.Timeline,
             Core.Telemetry.TelemetryReport.Rows(state.Before.LastOrDefault()?.Telemetry ?? []),
-            Core.Telemetry.TelemetryReport.Rows(state.After.LastOrDefault()?.Telemetry ?? [])));
+            Core.Telemetry.TelemetryReport.Rows(state.After.LastOrDefault()?.Telemetry ?? []),
+            state.Before.LastOrDefault()?.Insights, state.After.LastOrDefault()?.Insights));
         var folder = Path.Combine(app.DataDirectory, "reports");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, BenchmarkReport.FileName(now));
