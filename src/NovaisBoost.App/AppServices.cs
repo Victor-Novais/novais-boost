@@ -5,7 +5,8 @@ namespace NovaisBoost.App;
 internal sealed record AppRuntime(
     IHardwareProbe Probe, TweakEngine Engine, IReadOnlyList<TweakDefinition> Catalog,
     Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
-    IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null);
+    IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
+    IGuardianRuntime? GuardianRuntime = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -100,4 +101,7 @@ internal sealed class AppServices
         return new(new ProcessCatalog(DataCatalog.Processes()), games.SelectMany(game => game.Executables), settings.GamePriority, settings,
             games.Where(game => game.ProtectedByAntiCheat).SelectMany(game => game.Executables));
     }
+
+    public GuardianService Guardian(bool echo) => new(GuardianPolicy(), Log, echo,
+        _runtime.GuardianRuntime ?? new WindowsGuardianRuntime(new GuardianEnvironment(Settings.PcOrDefault.FormFactor, Log)));
 }

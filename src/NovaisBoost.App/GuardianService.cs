@@ -9,12 +9,11 @@ namespace NovaisBoost.App;
 /// Background loop (F17): waits for process start events (no polling while idle), applies GuardianPolicy while a game runs
 /// and restores everything it changed when the game closes or the Guardian stops.
 /// </summary>
-internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, bool echo, GuardianEnvironment? environment = null)
+internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, bool echo, IGuardianRuntime runtime)
 {
     private static readonly TimeSpan ActiveTick = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan IdleFallback = TimeSpan.FromSeconds(15);
 
-    private readonly GuardianEnvironment _environment = environment ?? new GuardianEnvironment();
     private readonly Dictionary<int, (string Name, ProcessPriorityClass Original)> _changed = [];
     private readonly Dictionary<int, string> _efficiency = [];
     private readonly Dictionary<int, string> _cpuSets = [];
@@ -36,19 +35,27 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             return;
         }
         using var starts = ProcessStartEvents.TryCreate(log);
+        using var idle = starts is null ? new ManualResetEvent(false) : null;
         Say(starts is null ? "Process Guardian ativo (verificação a cada 15 s). Aguardando um jogo abrir..."
             : "Process Guardian ativo. Aguardando um jogo abrir...");
+        RunWhile(() => !cancel.IsCancellationRequested, active =>
+        {
+            if (active)
+                cancel.WaitHandle.WaitOne(ActiveTick);
+            else
+                WaitHandle.WaitAny([cancel.WaitHandle, starts?.Signal ?? idle!], IdleFallback);
+            starts?.Signal.Reset();
+        });
+    }
+
+    internal void RunWhile(Func<bool> running, Action<bool> wait)
+    {
         try
         {
-            while (!cancel.IsCancellationRequested)
+            while (running())
             {
                 Tick();
-                if (_gameRunning)
-                    cancel.WaitHandle.WaitOne(ActiveTick);
-                else
-                    // Idle: sleep until a process starts (event), with a slow fallback when the WMI event is unavailable.
-                    WaitHandle.WaitAny([cancel.WaitHandle, starts?.Signal ?? new ManualResetEvent(false)], IdleFallback);
-                starts?.Signal.Reset();
+                wait(_gameRunning);
             }
         }
         finally
@@ -78,7 +85,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             Say(policy.MayTouchGame(game) ? $"Jogo detectado: {game}."
                 : $"Jogo detectado: {game} (anti-cheat protegido: o processo do jogo não é alterado).");
             SwitchPowerPlan(gameStarted: true);
-            if (policy.Settings.WifiScanOff && WifiScan.Windows.Pause(log) > 0)
+            if (policy.Settings.WifiScanOff && runtime.PauseWifi(log) > 0)
                 Say("Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.");
         }
         _gameRunning = true;
@@ -86,33 +93,33 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         foreach (var change in policy.Plan(samples))
             WithProcess(change.Id, process =>
             {
-                _changed.TryAdd(change.Id, (change.Name, process.PriorityClass));
-                process.PriorityClass = ToClass(change.To);
+                _changed.TryAdd(change.Id, (change.Name, process.Priority));
+                process.Priority = ToClass(change.To);
                 Say($"{change.Name}: {change.From} → {change.To} ({change.Reason}).");
             });
 
         var names = samples.ToDictionary(sample => sample.Id, sample => sample.Name);
         foreach (var id in policy.EfficiencyTargets(samples).Where(id => !_efficiency.ContainsKey(id)))
-            if (ProcessControl.SetEfficiencyMode(id, true))
+            if (runtime.SetEfficiency(id, true))
                 _efficiency[id] = names[id];
 
-        var background = _environment.Topology?.BackgroundSets() ?? [];
+        var background = runtime.BackgroundSets();
         if (background.Count > 0)
         {
             foreach (var id in policy.CpuSetTargets(samples).Where(id => !_cpuSets.ContainsKey(id)))
-                if (ProcessControl.SetCpuSets(id, background))
+                if (runtime.SetCpuSets(id, background))
                     _cpuSets[id] = names[id];
             foreach (var id in policy.StreamingCpuSetTargets(samples).Where(id => !_cpuSets.ContainsKey(id)))
-                if (ProcessControl.SetCpuSets(id, background))
+                if (runtime.SetCpuSets(id, background))
                 {
                     _cpuSets[id] = names[id];
                     Say($"{names[id]}: transmissão nos núcleos de segundo plano, separada do jogo.");
                 }
         }
-        var gameSets = _environment.Topology?.GameSets() ?? [];
+        var gameSets = runtime.GameSets();
         if (gameSets.Count > 0)
             foreach (var id in policy.GameCpuSetTargets(samples).Where(id => !_cpuSets.ContainsKey(id)))
-                if (ProcessControl.SetCpuSets(id, gameSets))
+                if (runtime.SetCpuSets(id, gameSets))
                 {
                     _cpuSets[id] = names[id];
                     Say($"{names[id]}: fixado nos núcleos do jogo (experimental).");
@@ -127,9 +134,9 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     private (double? UsedPercent, MemoryStats? Lists) Memory()
     {
         double? usedPercent = null;
-        try { usedPercent = NativeMemory.ReadUsage().UsedPercent; }
+        try { usedPercent = runtime.MemoryUsedPercent(); }
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or OverflowException) { }
-        try { return (usedPercent, NativeMemory.ReadLists()); }
+        try { return (usedPercent, runtime.ReadMemoryLists()); }
         catch (Exception error) when (error is InvalidOperationException or OverflowException)
         {
             if (!_warnedMemoryLists)
@@ -146,7 +153,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         if (lists is { } stats && GuardianRules.ShouldPurgeStandby(policy.Settings, stats.FreeBytes, stats.StandbyBytes, _lastPurge, now))
         {
             _lastPurge = now;
-            Say(ProcessControl.PurgeStandbyList()
+            Say(runtime.PurgeStandby()
                 ? $"Lista standby limpa (livre {Core.Diagnostics.Gb(stats.FreeBytes)}, standby {Core.Diagnostics.Gb(stats.StandbyBytes)})."
                 : "Não foi possível limpar a lista standby.");
         }
@@ -156,14 +163,14 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (now - _lastAlert < TimeSpan.FromMinutes(5))
             return;
-        var alerts = GuardianRules.Alerts(usedPercent, GuardianEnvironment.ReadVramPercent()).ToList();
+        var alerts = GuardianRules.Alerts(usedPercent, runtime.ReadVramPercent()).ToList();
         alerts.AddRange(_leaks.Record(now, Sample(includeCpu: false))
             .Select(name => $"{name} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa."));
         foreach (var alert in alerts)
         {
             _lastAlert = now;
             log.Warning($"Guardian: alerta: {alert}");
-            Notifier.Show("NOVAIS boost · Guardian", alert, log);
+            runtime.Notify(alert, log);
             if (echo)
                 AnsiConsole.MarkupLine($"[bold yellow]⚠ {Markup.Escape(alert)}[/]");
         }
@@ -173,18 +180,18 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (gameStarted)
         {
-            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, _environment.DualCcdX3d, PowerPlans.NovaisPlanInstalled()) ||
-                !_environment.CanUseDesktopPlan)
+            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, runtime.DualCcdX3d, runtime.HasNovaisPlan()) ||
+                !runtime.CanUseDesktopPlan)
                 return;
-            _previousPlan = PowerPlans.Active();
-            if (_previousPlan != PowerPlans.Novais && PowerPlans.Activate(PowerPlans.Novais))
+            _previousPlan = runtime.ActivePlan();
+            if (_previousPlan != PowerPlans.Novais && runtime.ActivatePlan(PowerPlans.Novais))
                 Say("Plano de energia NOVAIS boost ativado durante o jogo.");
             else
                 _previousPlan = null;
         }
         else if (_previousPlan is { } previous)
         {
-            PowerPlans.Activate(previous);
+            runtime.ActivatePlan(previous);
             _previousPlan = null;
             Say("Plano de energia anterior restaurado.");
         }
@@ -198,7 +205,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             _lastSample = now;
         var samples = new List<ProcessSample>();
         var seen = new HashSet<int>();
-        foreach (var process in Process.GetProcesses())
+        foreach (var process in runtime.Processes())
         {
             using (process)
             {
@@ -207,12 +214,12 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                     var percent = 0d;
                     if (includeCpu)
                     {
-                        var cpu = process.TotalProcessorTime;
+                        var cpu = process.CpuTime;
                         percent = _cpu.TryGetValue(process.Id, out var previous) ? (cpu - previous).TotalMilliseconds / elapsed * 100 : 0;
                         _cpu[process.Id] = cpu;
                         seen.Add(process.Id);
                     }
-                    samples.Add(new ProcessSample(process.Id, process.ProcessName, ToLevel(process.PriorityClass), percent, process.WorkingSet64));
+                    samples.Add(new ProcessSample(process.Id, process.Name, ToLevel(process.Priority), percent, process.WorkingSetBytes));
                 }
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
                 {
@@ -231,25 +238,25 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         foreach (var (id, (name, original)) in _changed)
             WithProcess(id, process =>
             {
-                if (string.Equals(process.ProcessName, name, StringComparison.OrdinalIgnoreCase))
-                    process.PriorityClass = original;
+                if (string.Equals(process.Name, name, StringComparison.OrdinalIgnoreCase))
+                    process.Priority = original;
             });
         foreach (var id in _efficiency.Keys)
-            ProcessControl.SetEfficiencyMode(id, false);
+            runtime.SetEfficiency(id, false);
         foreach (var id in _cpuSets.Keys)
-            ProcessControl.SetCpuSets(id, []);
+            runtime.SetCpuSets(id, []);
         _changed.Clear();
         _efficiency.Clear();
         _cpuSets.Clear();
         SwitchPowerPlan(gameStarted: false);
-        WifiScan.Windows.Resume(log);
+        runtime.ResumeWifi(log);
     }
 
-    private static void WithProcess(int id, Action<Process> action)
+    private void WithProcess(int id, Action<IGuardianProcess> action)
     {
         try
         {
-            using var process = Process.GetProcessById(id);
+            using var process = runtime.OpenProcess(id);
             action(process);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)

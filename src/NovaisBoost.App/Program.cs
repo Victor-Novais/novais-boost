@@ -134,8 +134,7 @@ internal static class Program
             {
                 using var stop = new CancellationTokenSource();
                 Console.CancelKeyPress += (_, eventArgs) => { eventArgs.Cancel = true; stop.Cancel(); };
-                new GuardianService(app.GuardianPolicy(), log, echo: !Console.IsOutputRedirected,
-                    environment: new GuardianEnvironment(app.Settings.PcOrDefault.FormFactor, log)).Run(stop.Token);
+                app.Guardian(echo: !Console.IsOutputRedirected).Run(stop.Token);
                 return 0;
             }
             var task = Array.FindIndex(args, arg => string.Equals(arg, "--tarefa", StringComparison.OrdinalIgnoreCase));
