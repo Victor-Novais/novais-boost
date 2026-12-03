@@ -170,6 +170,42 @@ public sealed class RepairAndFileAdapterTests
         finally { directory.Delete(recursive: true); }
     }
 
+    [WindowsFact]
+    public void CompletedProofWritesAReportAndEvidenceWithoutRecapturingOrReapplying()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var tools = directory.CreateSubdirectory("tools");
+            File.WriteAllText(Path.Combine(tools.FullName, PresentMonTool.FileName), "fixture, not an executable");
+            var folder = directory.CreateSubdirectory("benchmarks");
+            var statePath = Path.Combine(folder.FullName, "prova-em-andamento.json");
+            const string fixtureId = "test-benchmark";
+            var baseline = new BenchmarkRun("antes", "Jogo [teste]", DateTimeOffset.UnixEpoch,
+                FrameAnalysis.Compute(Enumerable.Repeat(10d, 20).ToArray()), null, [10, 10, 10]);
+            var improved = baseline with { Label = "depois", Stats = FrameAnalysis.Compute(Enumerable.Repeat(8d, 20).ToArray()),
+                Timeline = [8, 8, 8] };
+            var state = new ProofState(baseline.Game, "fixture.exe", "Categoria de teste", 3, 60, DateTimeOffset.UnixEpoch,
+                [baseline, baseline, baseline], [improved, improved, improved], [fixtureId], ["Ajuste de teste"]);
+            File.WriteAllText(statePath, JsonSerializer.Serialize(state, ReportStore.Json));
+            var app = AppServices.Create(directory.FullName, new NullLog(), "fixture");
+            var output = Render(new ProofView(app, new ConsoleUi(app)).Run, "C\nN\n");
+
+            Assert.Contains("Ganho real", output);
+            Assert.False(File.Exists(statePath));
+            var evidence = Assert.Single(app.LocalEvidence.Entries);
+            Assert.Equal(fixtureId, evidence.TweakId);
+            Assert.Equal(Verdict.RealGain, evidence.Verdict);
+            var path = Assert.IsType<string>(ProofView.LatestReport(directory.FullName));
+            var html = System.Net.WebUtility.HtmlDecode(File.ReadAllText(path));
+            Assert.Contains(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), html);
+            Assert.Contains("Ajuste de teste", html);
+            Assert.Contains("<svg", html);
+            Assert.Null(app.Snapshots.GetActive());
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
     [Fact]
     public void SettingsMenuWritesTheSelectedOptionOnlyToItsFixtureDirectory()
     {
