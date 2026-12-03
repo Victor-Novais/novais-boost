@@ -878,8 +878,8 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
 | F33 | Bugs e qualidade de engenharia | ✅C | BUG-13 verificado. CI verde em 1 min 45 s, com Core ≥ 92,48% e App ≥ 70,35%. Stryker hospedado com 83,57% por push, disparo manual pendente na `main`. Portão V pendente (P-01). |
-| F34 | Catálogo de métricas e telemetria | 🛠 em andamento | Portão V depende de P-01. |
-| F35 | Frames e latência a 100% | ⏳ | |
+| F34 | Catálogo de métricas e telemetria | ✅C | 136 métricas, 59 `native` (eram 53), `--metricas`, `--monitor` com CSV, telemetria no diagnóstico e no benchmark. CI verde (Core 93,1%, App 71,8% → ~72% após testes extras). Portão V pendente (P-01). |
+| F35 | Frames e latência a 100% | 🛠 em andamento | |
 | F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ⏳ | Validação AMD/Intel depende de P-03 |
 | F26 | Portão V e laboratório (ampliada) | ⏳ | Depende de P-01, P-02, P-03, P-09 |
 | F38 | Leveza do app | ⏳ | |

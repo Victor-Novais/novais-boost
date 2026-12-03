@@ -1,15 +1,15 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.4
+Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f35` · Último commit registrado pela tarefa F34.4
 
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — fechamento da F34 (cobertura, CI, documentação).
+Fase atual F35 — Frames e latência a 100% · Próxima ação — BUG-14 e F35.1 (colunas do PresentMon 2.6).
 
 ## Fases
 
 | Fase | Estado | Branch | Commits | CI | Pendências ⛔ |
 |---|---|---|---|---|---|
-| F34 | 🛠 em andamento | `parte4-f34` | — | — | Portão V (P-01) |
-| F35 | ⏳ | — | — | — | — |
+| F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
+| F35 | 🛠 em andamento | `parte4-f35` | — | — | — |
 | F36 | ⏳ | — | — | — | — |
 | F26 | ⏳ | — | — | — | — |
 | F38 | ⏳ | — | — | — | — |
@@ -36,6 +36,35 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 | F34.7 | ok | `F34.7` | `--monitor` ao vivo (PDH, memória, NVML), `--segundos`, `--csv` com cada leitura; 600 s simulados sem crescimento das séries. Corrigido: `Console.KeyAvailable` com entrada redirecionada. |
 | F34.8 | ok | `F34.5 F34.8` | `MetricCollectors` + `MetricCatalogIsComplete`: 59 `native`, cada uma com coletor registrado; paridade do PDH na App. 573 / 240 testes. |
 | F34.9 | ok | `F34.9` | Seção `telemetry` no JSON do diagnóstico (CLI e arquivo salvo) e tabela "Telemetria" no HTML do benchmark, com a fonte de cada valor. O diagnóstico não tem HTML: fica para a F39. |
+
+## F34 concluída (código)
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Testes Core / App | 555 / 232 | 575 / 265 |
+| Cobertura Core / App local | 92,48% / 75,24% | 93,06% / 76,65% |
+| Cobertura App na CI (windows-2022) | 70,35% | 71,81% (antes dos testes extras) |
+| Métricas native | 53 (inventário) | 59 (catálogo, verificado por teste) |
+| Avisos | 0 | 0 |
+
+Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). O teste de 10 min do `--monitor` real roda neste PC e o resultado entra abaixo.
+
+## F35 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| BUG-14 | pendente | — | `--track_pc_latency` e `--track_frame_type` não eram passados ao PresentMon 2.6 |
+| F35.1 | pendente | — | Colunas do PresentMon 2.6 (nomes confirmados no `CsvOutput.cpp` da v2.6.0) |
+| F35.2 | pendente | — | Desvio padrão, CV, histograma e curva de percentis |
+| F35.3 | pendente | — | Frame pacing |
+| F35.4 | pendente | — | Quadros perdidos e gerados |
+| F35.5 | pendente | — | Fila de render |
+| F35.6 | pendente | — | Decomposição da latência |
+| F35.7 | pendente | — | Polling do teclado por bInterval |
+| F35.8 | pendente | — | Latência de agendamento e migração |
+| F35.9 | pendente | — | Latência de interrupção USB |
+| F35.10 | pendente | — | Comparação com CapFrameX |
+| F35.11 | pendente | — | Relatório v2 |
 
 ## Números
 
