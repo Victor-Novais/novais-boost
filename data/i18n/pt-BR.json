@@ -1,4 +1,9 @@
 {
+  "benchmark.low1Average": "1% low (média)",
+  "benchmark.low01Average": "0,1% low (média)",
+  "benchmark.low1Percentile": "1% low (percentil)",
+  "benchmark.low01Percentile": "0,1% low (percentil)",
+  "benchmark.metricUnavailable": "A captura não contém essa métrica.",
   "optimizer.traces": "Vestígios de outros otimizadores: {0}",
   "optimizer.review": "Veja as origens listadas e revise as alterações no Modo Reparar.",
   "optimizer.readTimeout": "Tempo limite para leitura do reparo.",

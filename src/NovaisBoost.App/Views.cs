@@ -602,7 +602,16 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var stats = run.Stats;
         AnsiConsole.MarkupLine($"[bold #C084FC]{Markup.Escape(run.Game)}[/] ({Markup.Escape(run.Label)}): [bold]{stats.AverageFps:0} FPS[/] · " +
-            $"1% low {stats.OnePercentLowFps:0} · 0,1% low {stats.PointOnePercentLowFps:0} · frametime p99 {stats.P99FrameTimeMs:0.0} ms · {stats.Stutters} travada(s)");
+            $"frametime p99 {stats.P99FrameTimeMs:0.0} ms · {stats.Stutters} travada(s)");
+        foreach (var (metric, value) in new (BenchmarkMetric Metric, double? Value)[]
+        {
+            (BenchmarkMetric.OnePercentLowFps, stats.OnePercentLowFps),
+            (BenchmarkMetric.PointOnePercentLowFps, stats.PointOnePercentLowFps),
+            (BenchmarkMetric.OnePercentLowPercentileFps, stats.OnePercentLowPercentileFps),
+            (BenchmarkMetric.PointOnePercentLowPercentileFps, stats.PointOnePercentLowPercentileFps)
+        })
+            if (value is { } fps)
+                AnsiConsole.WriteLine($"  {BenchmarkSession.Name(metric)} {fps:0} FPS");
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
         var details = new List<string>();
@@ -641,8 +650,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                     $"[{(good ? "green" : "red")}]{change:+0.0;-0.0}%[/]");
             }
             Row("FPS médio", before.Stats.AverageFps, after!.Stats.AverageFps, true, "0");
-            Row("1% low", before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");
-            Row("0,1% low", before.Stats.PointOnePercentLowFps, after.Stats.PointOnePercentLowFps, true, "0");
+            Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps), before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");
+            Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowFps), before.Stats.PointOnePercentLowFps, after.Stats.PointOnePercentLowFps, true, "0");
+            if (before.Stats.OnePercentLowPercentileFps is { } oneBefore && after.Stats.OnePercentLowPercentileFps is { } oneAfter)
+                Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowPercentileFps), oneBefore, oneAfter, true, "0");
+            if (before.Stats.PointOnePercentLowPercentileFps is { } pointBefore && after.Stats.PointOnePercentLowPercentileFps is { } pointAfter)
+                Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), pointBefore, pointAfter, true, "0");
             Row("Frametime p99 (ms)", before.Stats.P99FrameTimeMs, after.Stats.P99FrameTimeMs, false, "0.0");
             Row("Travadas", before.Stats.Stutters, after.Stats.Stutters, false, "0");
             AnsiConsole.Write(table);

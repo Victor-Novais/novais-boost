@@ -7,6 +7,19 @@ namespace NovaisBoost.Tests;
 public sealed class BenchmarkTests
 {
     [Fact]
+    public void OnePercentLowBothDefinitions()
+    {
+        double[] frames = [.. Enumerable.Repeat(5.0, 990), .. Enumerable.Repeat(20.0, 9), 40];
+        var stats = FrameAnalysis.Compute(frames);
+        Assert.Equal(1000 / 22d, stats.OnePercentLowSlowestAverageFps, 6);
+        Assert.Equal(1000 / 5.15, stats.OnePercentLowPercentileFps!.Value, 6);
+        Assert.Equal(25, stats.PointOnePercentLowSlowestAverageFps);
+        Assert.Equal(1000 / 20.02, stats.PointOnePercentLowPercentileFps!.Value, 6);
+        var comparison = BenchmarkSession.Evaluate([stats, stats, stats], [stats, stats, stats], seed: 1);
+        Assert.Contains(comparison.Metrics, item => item.Metric == BenchmarkMetric.OnePercentLowPercentileFps);
+    }
+
+    [Fact]
     public void PercentilesUseLinearInterpolation()
     {
         double[] time = [.. Enumerable.Repeat(5.0, 9), 25];

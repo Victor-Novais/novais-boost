@@ -98,7 +98,7 @@ internal static class Benchmark
         var run = new BenchmarkRun(label, game, DateTimeOffset.Now, stats, sample,
             FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600));
         File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
-        app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, 1% low {stats.OnePercentLowFps:0}.");
+        app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
         return run;
     }
 

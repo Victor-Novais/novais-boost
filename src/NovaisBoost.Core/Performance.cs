@@ -18,7 +18,13 @@ public sealed record FrameSample(double FrameTimeMs, double? CpuBusyMs = null, d
 public sealed record FrameStats(int Frames, double DurationSeconds, double AverageFps, double OnePercentLowFps,
     double PointOnePercentLowFps, double AverageFrameTimeMs, double P99FrameTimeMs, int Stutters,
     Bottleneck Bottleneck = Bottleneck.Unknown, double? GpuBusyPercent = null, double? CpuBusyPercent = null,
-    double? AveragePcLatencyMs = null, double? AverageClickToPhotonMs = null);
+    double? AveragePcLatencyMs = null, double? AverageClickToPhotonMs = null,
+    double? OnePercentLowPercentileFps = null, double? PointOnePercentLowPercentileFps = null)
+{
+    // Retain the original properties for older JSON files and callers.
+    public double OnePercentLowSlowestAverageFps => OnePercentLowFps;
+    public double PointOnePercentLowSlowestAverageFps => PointOnePercentLowFps;
+}
 
 /// <param name="Timeline">Frame times downsampled for charts (slowest frame of each bucket, so spikes stay visible).</param>
 public sealed record BenchmarkRun(string Label, string Game, DateTimeOffset CapturedAt, FrameStats Stats, LatencySample? Latency,
@@ -73,7 +79,8 @@ public static class FrameAnalysis
             total / valid.Length, Percentile(sorted, 0.99),
             valid.Count(time => time > median * StutterFactor),
             bottleneck, gpuShare * 100, cpuShare * 100,
-            AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs));
+            AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs),
+            1000 / Percentile(sorted, 0.99), 1000 / Percentile(sorted, 0.999));
     }
 
     /// <summary>Drops the first seconds of a capture (loading, shader compilation, camera moving into place).</summary>
@@ -176,7 +183,7 @@ public static class FrameAnalysis
 
 // ---------------------------------------------------------------- Statistical session (F12)
 
-public enum BenchmarkMetric { AverageFps, OnePercentLowFps, PointOnePercentLowFps, P99FrameTimeMs }
+public enum BenchmarkMetric { AverageFps, OnePercentLowFps, PointOnePercentLowFps, P99FrameTimeMs, OnePercentLowPercentileFps, PointOnePercentLowPercentileFps }
 
 /// <summary>RealGain: the 95% interval is entirely on the "better" side. Worse: entirely on the "worse" side. Otherwise noise.</summary>
 public enum Verdict { RealGain, WithinNoise, Worse }
@@ -216,6 +223,7 @@ public static class BenchmarkSession
 
         var random = seed is { } value ? new Random(value) : new Random();
         var metrics = Enum.GetValues<BenchmarkMetric>()
+            .Where(metric => before.Concat(after).All(stats => ReadOptional(stats, metric).HasValue))
             .Select(metric => Compare(metric, before.Select(stats => Read(stats, metric)).ToArray(),
                 after.Select(stats => Read(stats, metric)).ToArray(), random))
             .ToArray();
@@ -257,8 +265,10 @@ public static class BenchmarkSession
     public static string Name(BenchmarkMetric metric) => metric switch
     {
         BenchmarkMetric.AverageFps => "FPS médio",
-        BenchmarkMetric.OnePercentLowFps => "1% low",
-        BenchmarkMetric.PointOnePercentLowFps => "0,1% low",
+        BenchmarkMetric.OnePercentLowFps => Strings.T("benchmark.low1Average"),
+        BenchmarkMetric.PointOnePercentLowFps => Strings.T("benchmark.low01Average"),
+        BenchmarkMetric.OnePercentLowPercentileFps => Strings.T("benchmark.low1Percentile"),
+        BenchmarkMetric.PointOnePercentLowPercentileFps => Strings.T("benchmark.low01Percentile"),
         _ => "Frametime p99 (ms)"
     };
 
@@ -269,11 +279,16 @@ public static class BenchmarkSession
         _ => "Dentro do ruído"
     };
 
-    public static double Read(FrameStats stats, BenchmarkMetric metric) => metric switch
+    public static double Read(FrameStats stats, BenchmarkMetric metric) => ReadOptional(stats, metric) ??
+        throw new InvalidOperationException(Strings.T("benchmark.metricUnavailable"));
+
+    private static double? ReadOptional(FrameStats stats, BenchmarkMetric metric) => metric switch
     {
         BenchmarkMetric.AverageFps => stats.AverageFps,
         BenchmarkMetric.OnePercentLowFps => stats.OnePercentLowFps,
         BenchmarkMetric.PointOnePercentLowFps => stats.PointOnePercentLowFps,
+        BenchmarkMetric.OnePercentLowPercentileFps => stats.OnePercentLowPercentileFps,
+        BenchmarkMetric.PointOnePercentLowPercentileFps => stats.PointOnePercentLowPercentileFps,
         _ => stats.P99FrameTimeMs
     };
 

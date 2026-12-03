@@ -1,4 +1,9 @@
 {
+  "benchmark.low1Average": "1% low (average)",
+  "benchmark.low01Average": "0.1% low (average)",
+  "benchmark.low1Percentile": "1% low (percentile)",
+  "benchmark.low01Percentile": "0.1% low (percentile)",
+  "benchmark.metricUnavailable": "The capture does not contain this metric.",
   "optimizer.traces": "Traces of other optimizers: {0}",
   "optimizer.review": "Check the listed sources and review the changes in Repair Mode.",
   "optimizer.readTimeout": "Repair check timed out.",
