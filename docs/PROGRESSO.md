@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 17:58 (Bahia) · Branch `parte4-f28` · Último commit de implementação `7b2df14`
+Atualizado em 03/12/2026 18:02 (Bahia) · Branch `parte4-f28` · Último commit de implementação `188d8e2`
 
-Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima ação — atualizar a matriz de anti-cheat, regras por versão, aviso e rotina mensal (F28.6/F28.10).
+Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima ação — medir cobertura e mutação, rodar o portão C na CI e confirmar o fechamento.
 
 `origin/main` contém três merges (`8646359`, `1516f4e`, `fb9553c`) ausentes do branch empilhado `parte4-f28`; não foram mesclados, conforme instrução.
 
@@ -16,7 +16,7 @@ Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima aç�
 | F26 | ✅C | `parte4-f26` | `6e74ceb` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179371001): App 70,10% / 70,03% | P-01/P-03/P-09 e execução A/B real pendentes |
 | F38 | ✅C | `parte4-f38` | `3f694e8` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179427371): App 70,02% / 70,18% | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
-| F28 | 🛠 em andamento | `parte4-f28` | `99da9ae`, `e8833cd`, `c5fa3de`, `d936eb8`, `1508a43`, `7b2df14` | 633 CPUs, 550 IDs PCI, nível 1 no caminho genérico e leitura AMD/Intel; falta matriz de anti-cheat e CI | P-01, P-03, P-09 |
+| F28 | 🛠 em andamento | `parte4-f28` | `99da9ae`…`188d8e2` | Código das tarefas implementado; portão C da fase em medição | P-01, P-03, P-09 |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
@@ -116,7 +116,7 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 | F28.3 | ok | `1508a43` | Terminal e GUI limitam recomendações, simulação indica nível efetivo e o motor bloqueia escrita acima do nível 1. |
 | F28.4 | ok | `d936eb8` | WMI extrai fabricante/dispositivo PCI. Integradas, dedicadas e desconhecidas são distintas e o PCIe só é lido nas dedicadas reconhecidas. |
 | F28.5 | ok (código) | `7b2df14` | ADLX 2.0 e IGCL 1.1 leem APIs oficiais dos drivers. As chamadas e liberação do SDK passam com fakes. Validação física ⛔ P-03. |
-| F28.6 / F28.10 | pendente | — | Anti-cheat por título/versão, requisitos e data de conferência; jogos reais dependem de P-09 |
+| F28.6 / F28.10 | ok (código) | `188d8e2` | 19 registros por título/edição, avisos de conflito, fontes oficiais e revisão mensal em workflow. Validação com jogo real ⛔ P-09. |
 | F28.7 | ok | `c5fa3de` | 633 modelos distintos: 510 Intel, 104 AMD, 19 Qualcomm. Todos passam com nomes no formato do Windows. Fonte e família registradas no diagnóstico; topologia nominal separada da leitura do Windows. |
 | F28.8 | ok | `d936eb8` | 550 pares PCI AMD, NVIDIA e Intel testados. HAGS, ReBAR e AV1 têm estados publicados ou indisponíveis. |
 | F28.9 | ok (código) | `7b2df14` | Quatro ações declaradas, aplicação/reversão com fakes, IGCL somente leitura. Escrita real ⛔ P-03. Controle agregado HYPR-RX permanece orientação por falta de API oficial. BUG-19 corrigido. |
@@ -144,6 +144,7 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 | 03/12/2026 | F28.4/F28.8 | 0 | 671 / 315 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F28.3/F28.11 | 0 | 671 / 317 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F28.5/F28.9 | 0 | 671 / 340 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.6/F28.10 | 0 | 675 / 341 (App: 11 pulados fora do Windows) | Portão C em medição | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F27 | 0 | 631 / 277 | não medido nesta sessão | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
 
