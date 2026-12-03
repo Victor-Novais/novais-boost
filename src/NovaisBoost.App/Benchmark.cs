@@ -95,8 +95,7 @@ internal static class Benchmark
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
-                     "--terminate_after_timed", "--stop_existing_session", "--no_console_stats" })
+        foreach (var argument in PresentMonTool.Arguments(processName, csv, seconds))
             info.ArgumentList.Add(argument);
 
         try

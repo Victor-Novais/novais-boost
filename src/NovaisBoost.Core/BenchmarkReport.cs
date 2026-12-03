@@ -14,6 +14,16 @@ public static class PresentMonTool
     public const string FileName = "PresentMon-" + Version + "-x64.exe";
     public const string Sha256 = "b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af";
     public const string Url = "https://github.com/GameTechDev/PresentMon/releases/download/v" + Version + "/" + FileName;
+
+    /// <summary>
+    /// Command line of one capture. PresentMon 2.6 writes MsPCLatency only with --track_pc_latency and FrameType only with
+    /// --track_frame_type (PresentMon/CsvOutput.cpp and CommandLine.cpp, tag v2.6.0). Both are harmless without game markers.
+    /// </summary>
+    public static IReadOnlyList<string> Arguments(string processName, string csvPath, int seconds) =>
+    [
+        "--process_name", processName, "--output_file", csvPath, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
+        "--terminate_after_timed", "--stop_existing_session", "--no_console_stats", "--track_pc_latency", "--track_frame_type"
+    ];
 }
 
 /// <param name="Hardware">Short lines such as "CPU: AMD Ryzen 5 7600X".</param>
