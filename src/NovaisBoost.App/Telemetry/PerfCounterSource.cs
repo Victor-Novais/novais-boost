@@ -10,6 +10,9 @@ internal interface IPdhApi
     bool Collect(nint query);
     double? Read(nint counter);
     void Close(nint query);
+
+    /// <summary>Every instance of a wildcard counter such as "\Processor Information(*)\% Processor Utility".</summary>
+    IReadOnlyList<(string Instance, double Value)>? ReadArray(nint counter) => null;
 }
 
 internal sealed class PdhCounterQuery : IDisposable
@@ -53,6 +56,11 @@ internal sealed class PdhCounterQuery : IDisposable
     public double? Read(string path) => _query != 0 && _counters.TryGetValue(path, out var counter) &&
         _api.Read(counter) is double value && double.IsFinite(value) ? value : null;
 
+    /// <summary>Instances with a finite value; empty when the counter was not added or not collected.</summary>
+    public IReadOnlyList<(string Instance, double Value)> ReadArray(string path) =>
+        _query != 0 && _counters.TryGetValue(path, out var counter) && _api.ReadArray(counter) is { } values
+            ? values.Where(item => double.IsFinite(item.Value)).ToArray() : [];
+
     public void Dispose()
     {
         var handle = Interlocked.Exchange(ref _query, 0);
@@ -76,7 +84,9 @@ internal sealed class PerfCounterSource(IPdhApi? api = null) : ITelemetrySource
         ("CP-01", @"\Processor Information(_Total)\% Processor Utility"),
         ("CP-15", @"\System\Context Switches/sec"),
         ("CP-16", InterruptRate),
-        ("RM-17", @"\Memory\Page Faults/sec")
+        ("RM-17", @"\Memory\Page Faults/sec"),
+        ("RM-18", @"\Memory\Pages Input/sec"),
+        ("RM-20", @"\Memory\Pages/sec")
     ];
 
     public static readonly TelemetrySourceDescriptor Description = new("pdh", Array.AsReadOnly(Counters.Select(counter => counter.Id).ToArray()),
@@ -120,6 +130,44 @@ internal sealed partial class WindowsPdhApi : IPdhApi
     public double? Read(nint counter) => PdhGetFormattedCounterValue(counter, 0x200 | 0x8000, 0, out var value) == 0 &&
         value.Status <= 1 ? value.Value : null; // PDH_FMT_DOUBLE | PDH_FMT_NOCAP100; VALID_DATA or NEW_DATA.
     public void Close(nint query) => _ = PdhCloseQuery(query);
+
+    public IReadOnlyList<(string Instance, double Value)>? ReadArray(nint counter)
+    {
+        uint size = 0;
+        const uint MoreData = 0x800007D2; // PDH_MORE_DATA
+        if (PdhGetFormattedCounterArrayW(counter, 0x200 | 0x8000, ref size, out _, IntPtr.Zero) != MoreData || size == 0)
+            return null;
+        var buffer = Marshal.AllocHGlobal((int)size);
+        try
+        {
+            if (PdhGetFormattedCounterArrayW(counter, 0x200 | 0x8000, ref size, out var count, buffer) != 0)
+                return null;
+            var items = new List<(string, double)>((int)count);
+            var stride = Marshal.SizeOf<FormattedItem>();
+            for (var index = 0; index < count; index++)
+            {
+                var item = Marshal.PtrToStructure<FormattedItem>(buffer + index * stride);
+                if (item.Value.Status <= 1 && Marshal.PtrToStringUni(item.Name) is { } name)
+                    items.Add((name, item.Value.Value));
+            }
+            return items;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FormattedItem
+    {
+        public IntPtr Name;
+        public FormattedCounter Value;
+    }
+
+    [LibraryImport("pdh.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial uint PdhGetFormattedCounterArrayW(nint counter, uint format, ref uint size, out uint count, IntPtr items);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct FormattedCounter

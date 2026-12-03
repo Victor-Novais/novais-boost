@@ -261,8 +261,10 @@ internal static class CpuTopologyReader
                 for (var offset = 0; offset < length;)
                 {
                     var size = Marshal.ReadInt32(buffer, offset);
-                    // SYSTEM_CPU_SET_INFORMATION.CpuSet: Id at +8, LastLevelCacheIndex at +16, EfficiencyClass at +18.
-                    sets.Add(new CpuSetInfo((uint)Marshal.ReadInt32(buffer, offset + 8), Marshal.ReadByte(buffer, offset + 18), Marshal.ReadByte(buffer, offset + 16)));
+                    // SYSTEM_CPU_SET_INFORMATION.CpuSet: Id at +8, Group at +12, LogicalProcessorIndex at +14,
+                    // LastLevelCacheIndex at +16, EfficiencyClass at +18.
+                    sets.Add(new CpuSetInfo((uint)Marshal.ReadInt32(buffer, offset + 8), Marshal.ReadByte(buffer, offset + 18), Marshal.ReadByte(buffer, offset + 16),
+                        (ushort)Marshal.ReadInt16(buffer, offset + 12), Marshal.ReadByte(buffer, offset + 14)));
                     offset += size;
                 }
                 return new CpuTopology(sets, L3Sizes(sets));
