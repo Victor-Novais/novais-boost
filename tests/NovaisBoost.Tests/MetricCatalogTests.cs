@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Json.Schema;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Tests;
 
@@ -17,6 +18,32 @@ public sealed class MetricCatalogTests
 
         Assert.True(result.IsValid);
         Assert.Equal(136, catalog.RootElement.GetArrayLength());
+    }
+
+    [Fact]
+    public void CatalogLoadsTheExactIdsAndCountsEveryState()
+    {
+        var catalog = MetricCatalog.LoadEmbedded();
+        Assert.Equal(136, catalog.Coverage.Total);
+        Assert.Equal("FPS médio", catalog.Find("FR-01")?.Name.Portuguese);
+        Assert.Equal("ms", catalog.Find("NW-01")?.Unit);
+        Assert.Null(catalog.Find("FR-14"));
+        Assert.Equal(new MetricCoverage(1, 2, 1), MetricCoverage.Count(
+            [MetricState.Bridge, MetricState.Native, MetricState.Bridge, MetricState.Declared]));
+    }
+
+    [Theory]
+    [InlineData("FR-02", "frames")]
+    [InlineData("FR-01", "latency")]
+    [InlineData("FR-99", "frames")]
+    public void CatalogRejectsDuplicateMisplacedAndOutOfRangeIds(string id, string area)
+    {
+        using var catalog = ReadResource("metrics.json");
+        var metrics = JsonNode.Parse(catalog.RootElement.GetRawText())!.AsArray();
+        metrics[0]!["id"] = id;
+        metrics[0]!["area"] = area;
+
+        Assert.Throws<InvalidDataException>(() => MetricCatalog.Parse(metrics.ToJsonString()));
     }
 
     [Theory]

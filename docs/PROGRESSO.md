@@ -1,7 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:31 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.1  
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — implementar as séries e sessões no Core.
+Atualizado em 03/12/2026 08:36 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.2
+
+Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — orquestrar fontes com orçamento e relógio compartilhado.
 
 ## Fases
 
@@ -26,8 +27,8 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
-| F34.1 | ok | `F34.1 Cadastrar as 136 métricas e validar o esquema` | 136 entradas bilíngues. Build com 0 avisos e 560 / 232 testes aprovados. |
-| F34.2 | pendente | — | Amostras, séries e sessões |
+| F34.1 | ok | `b606130` | 136 entradas bilíngues. Build com 0 avisos e 560 / 232 testes aprovados. |
+| F34.2 | ok | `F34.2 Implementar as séries e sessões de telemetria` | Validação dos IDs, ring buffer, percentis, origem e qualidade, dimensões e CSV. Build com 0 avisos e 567 / 232 testes aprovados. |
 | F34.3 | pendente | — | Orquestração e orçamento |
 | F34.4 | pendente | — | Contadores PDH |
 | F34.5 | pendente | — | Fontes existentes e publicação de amostras |
