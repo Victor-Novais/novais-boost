@@ -108,7 +108,7 @@ internal sealed partial class WindowsHardwareProbe
     private static HybridGraphicsInfo ReadHybridGraphics(IReadOnlyList<GpuInfo> gpus)
     {
         var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
-        var hasDiscrete = gpus.Any(gpu => !gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => gpu.IsDiscrete);
         if (!hasIntegrated || !hasDiscrete)
             return ClassifyHybridGraphics(gpus, []);
 
@@ -131,12 +131,12 @@ internal sealed partial class WindowsHardwareProbe
     internal static HybridGraphicsInfo ClassifyHybridGraphics(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> internalAdapters)
     {
         var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
-        var hasDiscrete = gpus.Any(gpu => !gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => gpu.IsDiscrete);
         if (!hasIntegrated || !hasDiscrete)
             return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
         if (internalAdapters.Count == 0)
             return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", "painel interno não associado a um adaptador");
-        var discrete = gpus.Where(gpu => !gpu.IsIntegrated).Select(gpu => gpu.Name).ToArray();
+        var discrete = gpus.Where(gpu => gpu.IsDiscrete).Select(gpu => gpu.Name).ToArray();
         var onDiscrete = internalAdapters.Any(adapter => discrete.Any(name => adapter.Contains(name, StringComparison.OrdinalIgnoreCase) || name.Contains(adapter, StringComparison.OrdinalIgnoreCase)));
         return new HybridGraphicsInfo(true, true, onDiscrete ? InternalDisplayPath.Discrete : InternalDisplayPath.Integrated, "QueryDisplayConfig + EnumDisplayDevices");
     }

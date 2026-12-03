@@ -108,6 +108,8 @@
       com o modelo, a família e a fonte. No menu de perfil, confira a orientação de firmware para cada equipamento.
 - [ ] Em um Ryzen X3D, confira separadamente o resultado da leitura de L3 do Windows pelos efeitos exibidos em `--simular`.
       Em um X3D com caches assimétricos, a simulação deve bloquear o plano personalizado.
+- [ ] Em um notebook com Radeon 780M e dGPU, confira os pares `pc.gpus[].pciId` com os IDs de hardware do Gerenciador
+      de Dispositivos. A classificação deve exibir a fonte, distinguir as duas GPUs e omitir o campo `pcie` na integrada.
 
 ## 2. Checklist de testes manuais (com administrador)
 

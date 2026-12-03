@@ -256,7 +256,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
         var hardware = new List<string>();
         if (pc.Cpu is { } cpu)
             hardware.Add($"CPU: {cpu.Name}");
-        hardware.AddRange(pc.Gpus.Where(gpu => !gpu.IsIntegrated).Select(gpu => $"GPU: {gpu.Name} (driver {gpu.DriverVersion ?? "?"})"));
+        hardware.AddRange(pc.Gpus.Where(gpu => gpu.IsDiscrete).Select(gpu => $"GPU: {gpu.Name} (driver {gpu.DriverVersion ?? "?"})"));
         if (pc.Memory is { } memory)
             hardware.Add($"RAM: {Math.Round(memory.TotalBytes / 1_073_741_824d)} GB");
         hardware.Add($"Windows: {pc.Os.Caption} {pc.Os.DisplayVersion} (build {pc.Os.Build})");

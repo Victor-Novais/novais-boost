@@ -10,10 +10,20 @@ public sealed class DoctorAndMemoryTests
     public void IntegratedGpuHasNoPcieLink()
     {
         const string name = "AMD Radeon(TM) Graphics";
-        Assert.Null(WindowsHardwareProbe.ReadGpuPcie(name, () => throw new InvalidOperationException("Unexpected PCIe read")));
-        var gpu = new GpuInfo(name, null, null, null, null, new PcieLink(4, 16, 1, 4));
+        var id = new GpuPciId(0x1002, 0x15BF);
+        Assert.Null(WindowsHardwareProbe.ReadGpuPcie(id, () => throw new InvalidOperationException("Unexpected PCIe read")));
+        var gpu = new GpuInfo(name, null, null, null, null, new PcieLink(4, 16, 1, 4), PciId: id);
         using var json = CommandLineTests.Serialize(gpu);
         Assert.False(json.RootElement.TryGetProperty("pcie", out _));
+    }
+
+    [Fact]
+    public void PcieReaderRunsOnlyForKnownDiscreteAdapters()
+    {
+        var expected = new PcieLink(8, 16, 4, 4);
+        Assert.Equal(expected, WindowsHardwareProbe.ReadGpuPcie(new(0x10DE, 0x2786), () => expected));
+        Assert.Null(WindowsHardwareProbe.ReadGpuPcie(new(0x10DE, 0xFFFF),
+            () => throw new InvalidOperationException("Unexpected PCIe read")));
     }
 
     [Fact]

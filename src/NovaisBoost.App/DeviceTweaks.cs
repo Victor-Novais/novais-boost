@@ -130,7 +130,7 @@ internal sealed class DeviceTweaks(IActionLog log)
 
     internal static TweakDefinition? GpuPreference(IReadOnlyList<InstalledGame> games, HardwareSnapshot pc)
     {
-        if (games.Count == 0 || !pc.Gpus.Any(gpu => !gpu.IsIntegrated))
+        if (games.Count == 0 || !pc.Gpus.Any(gpu => gpu.IsDiscrete))
             return null;
         var actions = games.Select(game => (TweakAction)new RegistryAction(RegistryHiveName.CurrentUser,
                 @"Software\Microsoft\DirectX\UserGpuPreferences", game.ExecutablePath, RegistryOperation.Set,

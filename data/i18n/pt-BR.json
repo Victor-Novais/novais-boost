@@ -323,5 +323,6 @@
   "profile.cpu.intel.bios": "Consulte a página de suporte do fabricante do computador ou da placa-mãe para BIOS, firmware e configurações compatíveis.",
   "profile.cpu.arm.bios": "Consulte o fabricante do dispositivo para firmware e drivers ARM64 específicos do modelo.",
   "profile.cpu.family": "Família da CPU",
-  "profile.cpu.oem.bios": "Consulte as atualizações de firmware do fabricante do notebook."
+  "profile.cpu.oem.bios": "Consulte as atualizações de firmware do fabricante do notebook.",
+  "compatibility.gpuHags": "requer uma GPU com suporte confirmado a HAGS"
 }

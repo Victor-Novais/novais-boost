@@ -169,19 +169,27 @@ public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Th
 }
 
 public sealed record GpuInfo(string Name, string? DriverVersion, DateOnly? DriverDate, long? VramBytes, bool? ResizableBar,
-    PcieLink? Pcie = null, GpuSensors? Sensors = null)
+    PcieLink? Pcie = null, GpuSensors? Sensors = null, GpuPciId? PciId = null)
 {
     private PcieLink? _pcie = Pcie;
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PcieLink? Pcie
     {
-        get => IsIntegrated ? null : _pcie;
+        get => IsDiscrete ? _pcie : null;
         init => _pcie = value;
     }
 
-    public GpuVendor Vendor => GpuClassifier.Vendor(Name);
-    public bool IsIntegrated => GpuClassifier.IsIntegrated(Name);
+    public GpuVendor Vendor => PciId?.Vendor() ?? GpuClassifier.Vendor(Name);
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GpuModelMatch? Classification => GpuCatalog.Embedded.Match(PciId);
+
+    public GpuKind Kind => PciId is not null ? Classification?.Kind ?? GpuKind.Unknown
+        : GpuClassifier.IsIntegrated(Name) ? GpuKind.Integrated
+        : Vendor != GpuVendor.Other ? GpuKind.Discrete
+        : GpuKind.Unknown;
+    public bool IsIntegrated => Kind == GpuKind.Integrated;
+    public bool IsDiscrete => Kind == GpuKind.Discrete;
 }
 
 public sealed record MemoryInfo(long TotalBytes, long AvailableBytes, IReadOnlyList<MemoryModule> Modules, long NonPagedPoolBytes = 0,

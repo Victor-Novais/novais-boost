@@ -96,10 +96,12 @@ internal static class DiagnosticView
             Row(gpu.IsIntegrated ? "GPU integrada" : "GPU", string.Join(" · ", new[]
             {
                 gpu.Name,
+                gpu.PciId is { } id ? $"PCI {id}" : null,
+                gpu.Classification is { } family ? $"{family.Family} ({family.Source.Host})" : null,
                 gpu.VramBytes is { } vram ? Core.Diagnostics.Gb(vram) : null,
                 gpu.DriverVersion is { } version ? $"driver {version}" : null,
                 gpu.ResizableBar switch { true => "ReBAR ligado", false => "ReBAR desligado", _ => null },
-                !gpu.IsIntegrated && gpu.Pcie is { } link ? $"PCIe Gen {link.CurrentGeneration} x{link.CurrentWidth} (máx. Gen {link.MaxGeneration} x{link.MaxWidth})" : null,
+                gpu.IsDiscrete && gpu.Pcie is { } link ? $"PCIe Gen {link.CurrentGeneration} x{link.CurrentWidth} (máx. Gen {link.MaxGeneration} x{link.MaxWidth})" : null,
                 gpu.Sensors is { } sensors ? $"{sensors.TemperatureC} °C" : null
             }.OfType<string>()));
         if (pc.Memory is { } memory)

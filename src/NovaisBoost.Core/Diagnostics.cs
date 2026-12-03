@@ -210,7 +210,7 @@ public static class Diagnostics
 
     private static void Graphics(HardwareSnapshot pc, DateOnly today, List<Finding> findings)
     {
-        var discrete = pc.Gpus.Where(gpu => !gpu.IsIntegrated).ToArray();
+        var discrete = pc.Gpus.Where(gpu => gpu.IsDiscrete).ToArray();
         if (discrete.Length > 0 && pc.Gpus.Any(gpu => gpu.IsIntegrated))
             findings.Add(new Finding("hybrid-gpu", Severity.Info,
                 $"GPU integrada ativa junto com a {discrete[0].Name}",
@@ -235,7 +235,7 @@ public static class Diagnostics
 
         foreach (var gpu in discrete)
         {
-            if (!gpu.IsIntegrated && gpu.Pcie is { } link && link.CurrentWidth > 0 && link.CurrentWidth < link.MaxWidth)
+            if (gpu.IsDiscrete && gpu.Pcie is { } link && link.CurrentWidth > 0 && link.CurrentWidth < link.MaxWidth)
                 findings.Add(new Finding("gpu-pcie-width", pc.Os.IsLaptop ? Severity.Info : Severity.Critical,
                     $"Placa de vídeo em PCIe x{link.CurrentWidth} (suporta x{link.MaxWidth})",
                     pc.Os.IsLaptop
@@ -244,7 +244,7 @@ public static class Diagnostics
                     pc.Os.IsLaptop ? "Nada a fazer se o modelo do notebook é assim de fábrica."
                         : "Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele.",
                     "Win32_PnPEntity DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth"));
-            else if (!gpu.IsIntegrated && gpu.Pcie is { } speed && speed.CurrentGeneration > 0 && speed.CurrentGeneration < speed.MaxGeneration)
+            else if (gpu.IsDiscrete && gpu.Pcie is { } speed && speed.CurrentGeneration > 0 && speed.CurrentGeneration < speed.MaxGeneration)
                 findings.Add(new Finding("gpu-pcie-gen", Severity.Info,
                     $"PCIe da placa de vídeo em Gen {speed.CurrentGeneration} agora (suporta Gen {speed.MaxGeneration})",
                     "Parada, a GPU reduz a geração do PCIe para economizar energia; isso é normal. Só importa se continuar baixa durante o jogo.",

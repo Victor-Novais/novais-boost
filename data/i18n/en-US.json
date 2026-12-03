@@ -323,5 +323,6 @@
   "profile.cpu.intel.bios": "Check the system or motherboard vendor support page for compatible BIOS, firmware, and settings.",
   "profile.cpu.arm.bios": "Check the device manufacturer for model-specific ARM64 firmware and drivers.",
   "profile.cpu.family": "CPU family",
-  "profile.cpu.oem.bios": "Check for firmware updates from the laptop manufacturer."
+  "profile.cpu.oem.bios": "Check for firmware updates from the laptop manufacturer.",
+  "compatibility.gpuHags": "requires a GPU with confirmed HAGS support"
 }

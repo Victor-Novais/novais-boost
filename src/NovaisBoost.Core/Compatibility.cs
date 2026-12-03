@@ -18,9 +18,9 @@ public static partial class Compatibility
                     _ => Strings.T("formFactor.desktopBlocked")
                 },
                 "laptop-ac-only" => NotebookRules.BatteryHostileReason(pc),
-                "gpu-discrete" => pc.Gpus.Any(gpu => !gpu.IsIntegrated) ? null : "requer uma GPU dedicada",
-                "gpu-nvidia" => pc.Gpus.Any(gpu => !gpu.IsIntegrated && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
-                "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : "requer GPU com HAGS bem suportado (NVIDIA RTX 30 ou mais nova, Radeon RX 6000 ou mais nova, Intel Arc)",
+                "gpu-discrete" => pc.Gpus.Any(gpu => gpu.IsDiscrete) ? null : "requer uma GPU dedicada",
+                "gpu-nvidia" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
+                "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : Strings.T("compatibility.gpuHags"),
                 "not-dual-ccd-x3d" => topology is { HasCacheSizeData: true } knownTopology
                     ? knownTopology.RequiresBalancedPowerPlan ? Strings.T("compatibility.cacheTopologyAsymmetric") : null
                     : Strings.T("compatibility.cacheTopologyUnknown"),
@@ -54,16 +54,17 @@ public static partial class Compatibility
     private const long MinBytesFor32Gb = 30L << 30;
 
     /// <summary>
-    /// GPUs where HAGS is recommended: RTX 30 and newer, Radeon RX 6000 and newer, Intel Arc. Older cards (GTX, RTX 20,
-    /// RX 5000) accept the setting, but it brings no Frame Generation there and gains are not proven.
+    /// Hardware eligibility for the adjustment. The installed driver and Windows build still determine availability.
     /// </summary>
-    public static bool SupportsHags(GpuInfo gpu) => !gpu.IsIntegrated && gpu.Vendor switch
+    public static bool SupportsHags(GpuInfo gpu) => gpu.IsDiscrete && (gpu.PciId is not null
+        ? gpu.Classification?.Hags is true
+        : gpu.Vendor switch
     {
         GpuVendor.Nvidia => NvidiaHags().IsMatch(gpu.Name),
         GpuVendor.Amd => AmdHags().IsMatch(gpu.Name),
         GpuVendor.Intel => gpu.Name.Contains("Arc", StringComparison.OrdinalIgnoreCase),
         _ => false
-    };
+    });
 
     [GeneratedRegex(@"\bRTX\s?[3-9]0[5-9]0\b", RegexOptions.IgnoreCase)]
     private static partial Regex NvidiaHags();

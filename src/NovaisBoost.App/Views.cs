@@ -101,7 +101,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         GamePresetsOffer(games);
         GpuProfilesOffer(games);
 
-        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
+        var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
         if (gpu is not null)
             AnsiConsole.MarkupLine($"[bold]Streaming com {Markup.Escape(gpu.Name)}:[/] {Markup.Escape(EncoderAdvice(gpu))}");
         if (games.Any(game => game.Game.Id == "obs"))
@@ -147,7 +147,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     /// <summary>16.1: per-game NVIDIA profiles; 16.2: Radeon settings when ADLX is available.</summary>
     private void GpuProfilesOffer(IReadOnlyList<InstalledGame> games)
     {
-        var discrete = app.Pc.Gpus.Where(gpu => !gpu.IsIntegrated).ToArray();
+        var discrete = app.Pc.Gpus.Where(gpu => gpu.IsDiscrete).ToArray();
         if (discrete.Any(gpu => gpu.Vendor == GpuVendor.Nvidia) && app.ViewTools.NvidiaProfilesAvailable && games.Any(game => game.Game.Id != "obs") &&
             ConsoleUi.Confirm("Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)?"))
         {

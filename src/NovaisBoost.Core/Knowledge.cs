@@ -8,6 +8,7 @@ public static partial class DataCatalog
 {
     public static IReadOnlyList<HardwareProfile> Profiles() => Load<HardwareProfile[]>("profiles.json");
     public static IReadOnlyList<CpuFamily> Cpus() => Load<CpuFamily[]>("cpus.json");
+    public static IReadOnlyList<GpuFamily> Gpus() => Load<GpuFamily[]>("gpus.json");
     public static IReadOnlyList<ProcessEntry> Processes() => Load<ProcessEntry[]>("processes.json");
     public static IReadOnlyList<GameDefinition> Games() => Load<GameDefinition[]>("games.json");
     public static IReadOnlyList<MicrocodeRequirement> Microcode() => Load<MicrocodeRequirement[]>("microcode.json");
@@ -75,7 +76,7 @@ public static class ProfileMatcher
         var ramGb = pc.Memory is { } memory ? (int)Math.Round(memory.TotalBytes / 1_073_741_824d) : 0;
 
         return (match.Cpu is null || Re(match.Cpu, pc.Cpu?.Name))
-            && (match.Gpu is null || pc.Gpus.Any(gpu => !gpu.IsIntegrated && Re(match.Gpu, gpu.Name)))
+            && (match.Gpu is null || pc.Gpus.Any(gpu => gpu.IsDiscrete && Re(match.Gpu, gpu.Name)))
             && (match.Board is null || Re(match.Board, pc.Board?.Manufacturer))
             && (match.Memory is null || pc.Memory?.Modules.Any(module => module.Kind == match.Memory) == true)
             && (match.MinRamGb is null || ramGb >= match.MinRamGb)
