@@ -204,13 +204,18 @@ internal static class DiagnosticView
         AnsiConsole.Write(table);
     }
 
+    /// <summary>F34.9: every native reading of the snapshot with its source, in catalog order.</summary>
+    internal static IReadOnlyList<Core.Telemetry.TelemetryRow> Telemetry(HardwareSnapshot pc) =>
+        Core.Telemetry.TelemetryReport.Rows(Core.Telemetry.ExistingMetrics.Hardware(pc,
+            System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString()));
+
     private static void Save(HardwareSnapshot pc, DiagnosticReport report, string directory, IActionLog log)
     {
         try
         {
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, ReportStore.Json));
+            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report, telemetry = Telemetry(pc) }, ReportStore.Json));
             log.Info($"Relatório de diagnóstico salvo em {path}.");
             AnsiConsole.MarkupLine($"[grey]Relatório salvo em {Markup.Escape(path)}[/]");
         }

@@ -264,7 +264,9 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
         var now = DateTimeOffset.Now;
         var html = BenchmarkReport.Html(new BenchmarkReportInput(Program.Version, now, state.Game, state.Group, hardware,
             state.AppliedNames ?? [], result, state.Before.Select(run => run.Stats).ToArray(), state.After.Select(run => run.Stats).ToArray(),
-            state.Before.LastOrDefault()?.Timeline, state.After.LastOrDefault()?.Timeline));
+            state.Before.LastOrDefault()?.Timeline, state.After.LastOrDefault()?.Timeline,
+            Core.Telemetry.TelemetryReport.Rows(state.Before.LastOrDefault()?.Telemetry ?? []),
+            Core.Telemetry.TelemetryReport.Rows(state.After.LastOrDefault()?.Telemetry ?? [])));
         var folder = Path.Combine(app.DataDirectory, "reports");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, BenchmarkReport.FileName(now));

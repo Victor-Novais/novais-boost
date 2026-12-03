@@ -2,7 +2,7 @@
 
 Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.4
 
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — F34.9 seção Telemetria no diagnóstico.
+Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — fechamento da F34 (cobertura, CI, documentação).
 
 ## Fases
 
@@ -35,7 +35,7 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 | F34.6 | ok | `F34.6` | `--metricas` com tabela por área e JSON (estado, coletor, fonte, motivo). Neste PC: 59 native, 0 bridge, 77 declared (43,4%). |
 | F34.7 | ok | `F34.7` | `--monitor` ao vivo (PDH, memória, NVML), `--segundos`, `--csv` com cada leitura; 600 s simulados sem crescimento das séries. Corrigido: `Console.KeyAvailable` com entrada redirecionada. |
 | F34.8 | ok | `F34.5 F34.8` | `MetricCollectors` + `MetricCatalogIsComplete`: 59 `native`, cada uma com coletor registrado; paridade do PDH na App. 573 / 240 testes. |
-| F34.9 | pendente | — | Telemetria nos relatórios |
+| F34.9 | ok | `F34.9` | Seção `telemetry` no JSON do diagnóstico (CLI e arquivo salvo) e tabela "Telemetria" no HTML do benchmark, com a fonte de cada valor. O diagnóstico não tem HTML: fica para a F39. |
 
 ## Números
 

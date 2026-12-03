@@ -6,8 +6,15 @@ using Spectre.Console.Testing;
 
 namespace NovaisBoost.App.Tests;
 
-public sealed class MonitorTests
+[Collection("Console")]
+public sealed class MonitorTests : IDisposable
 {
+    private readonly string _language = Strings.Language;
+
+    public MonitorTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_language);
+
     [Theory]
     [InlineData(new[] { "--monitor" }, null, null, null)]
     [InlineData(new[] { "--monitor", "--segundos", "600", "--csv", "out.csv" }, 600, "out.csv", null)]
@@ -121,7 +128,6 @@ public sealed class MonitorTests
     [InlineData(144.4, "fps", "144 fps")]
     public void ValuesUseTheUnitOfTheMetric(double? value, string unit, string expected)
     {
-        Strings.Use("pt-BR");
         Assert.Equal(expected, MonitorView.Format(value, unit));
     }
 

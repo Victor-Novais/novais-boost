@@ -327,6 +327,8 @@ public sealed class BenchmarkTests
 
     // ------------------------------------------------------------------ HTML report
 
+    internal static BenchmarkReportInput ReportInput() => Report();
+
     private static BenchmarkReportInput Report(string game = "Counter-Strike 2") => new("1.1.0",
         new DateTimeOffset(2026, 11, 27, 15, 30, 0, TimeSpan.Zero), game, "CPU",
         ["CPU: AMD Ryzen 5 7600X", "GPU: NVIDIA GeForce RTX 4070"], ["Prioridade para o programa em primeiro plano"],

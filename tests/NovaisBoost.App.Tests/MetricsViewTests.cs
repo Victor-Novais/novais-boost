@@ -5,8 +5,15 @@ using Spectre.Console.Testing;
 
 namespace NovaisBoost.App.Tests;
 
-public sealed class MetricsViewTests
+[Collection("Console")]
+public sealed class MetricsViewTests : IDisposable
 {
+    private readonly string _language = Strings.Language;
+
+    public MetricsViewTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_language);
+
     [Fact]
     public void JsonListsEveryMetricWithStateSourceAndCoverage()
     {

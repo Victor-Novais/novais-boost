@@ -85,7 +85,8 @@ internal static class Program
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
-                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history) });
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history),
+                        telemetry = DiagnosticView.Telemetry(pc) });
                 }
                 else
                     DiagnosticView.Run(probe.Capture, log, reports, settings, history);

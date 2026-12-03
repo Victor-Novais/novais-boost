@@ -20,7 +20,8 @@ public static class PresentMonTool
 /// <param name="Tweaks">Names of the tweaks applied between "before" and "after".</param>
 public sealed record BenchmarkReportInput(string AppVersion, DateTimeOffset CreatedAt, string Game, string Group,
     IReadOnlyList<string> Hardware, IReadOnlyList<string> Tweaks, SessionResult Result,
-    IReadOnlyList<FrameStats> Before, IReadOnlyList<FrameStats> After, double[]? TimelineBefore, double[]? TimelineAfter);
+    IReadOnlyList<FrameStats> Before, IReadOnlyList<FrameStats> After, double[]? TimelineBefore, double[]? TimelineAfter,
+    IReadOnlyList<Telemetry.TelemetryRow>? TelemetryBefore = null, IReadOnlyList<Telemetry.TelemetryRow>? TelemetryAfter = null);
 
 /// <summary>Self-contained HTML report (inline CSS and SVG, no scripts, no internet) to share a before × after test.</summary>
 public static class BenchmarkReport
@@ -112,6 +113,8 @@ public static class BenchmarkReport
                 "<span class=\"legend\"><span style=\"background:#a39cb8\"></span>antes<span style=\"background:#a855f7\"></span>depois</span></div>\n")
                 .Append(chart).Append("</section>\n");
 
+        AppendTelemetry(html, input.TelemetryBefore ?? [], input.TelemetryAfter ?? []);
+
         var bottleneck = input.After.Concat(input.Before).Select(stats => stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown);
         html.Append("<section class=\"card\">\n<div><b>Hardware</b></div>\n<ul>\n");
         foreach (var line in input.Hardware)
@@ -125,6 +128,35 @@ public static class BenchmarkReport
             html.Append("<li class=\"muted\">nenhum</li>\n");
         html.Append("</ul>\n</section>\n</main>\n</body>\n</html>\n");
         return html.ToString();
+    }
+
+    private static void AppendTelemetry(StringBuilder html, IReadOnlyList<Telemetry.TelemetryRow> before, IReadOnlyList<Telemetry.TelemetryRow> after)
+    {
+        if (before.Count == 0 && after.Count == 0)
+            return;
+        static string E(string text) => WebUtility.HtmlEncode(text);
+        static string Value(Telemetry.TelemetryRow? row) => row switch
+        {
+            null => "—",
+            { Text: { } text } => text,
+            { Value: double value } => value.ToString(Math.Abs(value) >= 100 ? "N0" : "0.##", PtBr) + " " + row.Unit,
+            _ => "—"
+        };
+        var keys = before.Concat(after).Select(row => (row.Id, row.Dimension)).Distinct().ToArray();
+        html.Append("<section class=\"card table\">\n<div><b>").Append(E(Strings.T("report.telemetry"))).Append("</b> <span class=\"muted\">")
+            .Append(E(Strings.T("report.telemetryHint"))).Append("</span></div>\n<table>\n<tr><th>")
+            .Append(E(Strings.T("metrics.name"))).Append("</th><th>").Append(E(Strings.T("report.before"))).Append("</th><th>")
+            .Append(E(Strings.T("report.after"))).Append("</th><th>").Append(E(Strings.T("metrics.source"))).Append("</th></tr>\n");
+        foreach (var (id, dimension) in keys)
+        {
+            var old = before.FirstOrDefault(row => row.Id == id && row.Dimension == dimension);
+            var current = after.FirstOrDefault(row => row.Id == id && row.Dimension == dimension);
+            var row = current ?? old!;
+            var name = row.Name + (dimension is null ? "" : $" · {dimension}");
+            html.Append("<tr><td>").Append(E($"{id} {name}")).Append("</td><td>").Append(E(Value(old))).Append("</td><td>")
+                .Append(E(Value(current))).Append("</td><td>").Append(E(row.Source)).Append("</td></tr>\n");
+        }
+        html.Append("</table>\n</section>\n");
     }
 
     public static string Describe(Bottleneck bottleneck) => bottleneck switch

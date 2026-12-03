@@ -30,6 +30,9 @@ public sealed class ProgramFlowTests
         using var initialDoc = JsonDocument.Parse(first.Json);
         using var repeatDoc = JsonDocument.Parse(second.Json);
         Assert.Equal(JsonValueKind.Null, initialDoc.RootElement.GetProperty("report").GetProperty("changes").ValueKind);
+        var telemetry = initialDoc.RootElement.GetProperty("telemetry").EnumerateArray().ToArray();
+        Assert.Contains(telemetry, row => row.GetProperty("id").GetString() == "SY-01" &&
+            !string.IsNullOrWhiteSpace(row.GetProperty("source").GetString()));
         Assert.Equal(0, repeatDoc.RootElement.GetProperty("report").GetProperty("changes").GetProperty("scoreDelta").GetInt32());
         var history = Path.Combine(admin ? Path.Combine(fixture.Directory, "reports") : host.UserReportsDirectory, "history.jsonl");
         Assert.Equal(2, File.ReadAllLines(history).Length);
