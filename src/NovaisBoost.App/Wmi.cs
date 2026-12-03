@@ -6,6 +6,10 @@ namespace NovaisBoost.App;
 
 internal static class Wmi
 {
+    // EnumerationOptions.Timeout does not bound connecting to the provider or the whole enumeration.
+    public static T Within<T>(Func<T> read, TimeSpan timeout, CancellationToken cancellation = default) =>
+        Task.Run(read, cancellation).WaitAsync(timeout, cancellation).GetAwaiter().GetResult();
+
     public static T[] Query<T>(string query, Func<ManagementBaseObject, T> select, string scope = @"root\cimv2", TimeSpan? timeout = null)
     {
         using var searcher = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(query), new System.Management.EnumerationOptions

@@ -43,6 +43,25 @@ public sealed class SmbiosMemoryTests
     }
 
     [Fact]
+    public void SmbiosDeviceAndBankLocatorsFeedTheMemoryChannelRule()
+    {
+        var dimm = new byte[0x22];
+        dimm[0] = 17;
+        dimm[1] = (byte)dimm.Length;
+        dimm[0x10] = 1;
+        dimm[0x11] = 2;
+        dimm[0x12] = 34;
+        BinaryPrimitives.WriteUInt16LittleEndian(dimm.AsSpan(0x0C), 16 * 1024);
+        BinaryPrimitives.WriteUInt16LittleEndian(dimm.AsSpan(0x20), 5200);
+        var modules = SmbiosMemory.Parse(Raw([.. dimm, .. "DIMM_A1\0BANK 0\0\0"u8,
+            .. dimm, .. "DIMM 2\0P0 CHANNEL A\0\0"u8]));
+        var pc = DiagnosticsTests.HealthyPc();
+        var report = Diagnostics.Evaluate(pc with { Memory = pc.Memory! with { Modules = modules, ModuleSource = "SMBIOS tipo 17" } }, DiagnosticsTests.Today);
+        var finding = Assert.Single(report.Findings, finding => finding.Id == "ram-same-channel");
+        Assert.Contains("SMBIOS tipo 17", finding.Source);
+    }
+
+    [Fact]
     public void TruncatedTablesCannotInventMemoryModules()
     {
         Assert.Empty(SmbiosMemory.Parse([0, 3, 6, 0]));

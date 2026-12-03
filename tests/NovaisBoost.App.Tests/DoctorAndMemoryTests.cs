@@ -38,29 +38,29 @@ public sealed class DoctorAndMemoryTests
     }
 
     [Theory]
-    [InlineData(0, WindowsHardwareProbe.WmiMemorySource, 1, false)]
-    [InlineData(1, WindowsHardwareProbe.WmiMemorySource, 2, false)]
-    [InlineData(2, WindowsHardwareProbe.FirmwareMemorySource, 2, true)]
-    public void ModuleProbeRetriesAndUsesFirmwareOnlyAfterWmiFails(int failures, string source, int expectedCalls, bool expectedFirmware)
+    [InlineData("usable", WindowsHardwareProbe.FirmwareMemorySource, 0)]
+    [InlineData("empty", WindowsHardwareProbe.WmiMemorySource, 1)]
+    [InlineData("truncated", WindowsHardwareProbe.WmiMemorySource, 1)]
+    [InlineData("throws", WindowsHardwareProbe.WmiMemorySource, 1)]
+    public void ModuleProbeUsesFirmwareBeforeOneBoundedWmiFallback(string firmware, string source, int expectedCalls)
     {
         var module = new MemoryModule("A2", 16L << 30, 6000, 5600, MemoryKind.Ddr5, null, null);
         var calls = new List<TimeSpan>();
-        var firmware = false;
         var read = WindowsHardwareProbe.ReadModules(timeout =>
         {
             calls.Add(timeout);
-            if (calls.Count <= failures)
-                throw new TimeoutException();
             return [module];
-        }, () =>
+        }, () => firmware switch
         {
-            firmware = true;
-            return [module];
+            "usable" => [module],
+            "truncated" => SmbiosMemory.Parse([0, 3, 6, 0, 30, 0, 0, 0, 17, 4, 0]),
+            "throws" => throw new InvalidOperationException(),
+            _ => []
         }, new NullLog());
         Assert.Equal(source, read.Source);
         Assert.Equal(module, Assert.Single(read.Modules));
-        Assert.Equal(new[] { TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(12) }.Take(expectedCalls), calls);
-        Assert.Equal(expectedFirmware, firmware);
+        Assert.Equal(expectedCalls, calls.Count);
+        Assert.All(calls, timeout => Assert.InRange(timeout, TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(5)));
     }
 
     [Fact]
@@ -69,6 +69,24 @@ public sealed class DoctorAndMemoryTests
         var result = WindowsHardwareProbe.ReadModules(_ => [], () => [], new NullLog());
         Assert.Null(result.Source);
         Assert.Empty(result.Modules);
+    }
+
+    [Fact]
+    public void WmiTimeoutKeepsPartialFirmwareData()
+    {
+        var module = new MemoryModule("A2", 16L << 30, 0, 0, MemoryKind.Ddr5, null, null);
+        var result = WindowsHardwareProbe.ReadModules(_ => throw new TimeoutException(), () => [module], new NullLog());
+        Assert.Equal(WindowsHardwareProbe.FirmwareMemorySource, result.Source);
+        Assert.Equal(module, Assert.Single(result.Modules));
+    }
+
+    [Fact]
+    public void PartialReadPrefersTheSourceWithMoreIdentifiableSlots()
+    {
+        var module = new MemoryModule("?", 16L << 30, 0, 0, MemoryKind.Ddr5, null, null);
+        var result = WindowsHardwareProbe.ReadModules(_ => [module with { Bank = "CHANNEL A" }], () => [module], new NullLog());
+        Assert.Equal(WindowsHardwareProbe.WmiMemorySource, result.Source);
+        Assert.Equal("CHANNEL A", Assert.Single(result.Modules).Bank);
     }
 
     [Theory]

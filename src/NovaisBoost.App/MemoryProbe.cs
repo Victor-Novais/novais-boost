@@ -1,4 +1,4 @@
-using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NovaisBoost.Core;
 
@@ -12,8 +12,8 @@ internal sealed partial class WindowsHardwareProbe
 
     private MemoryInfo? ReadMemory()
     {
-        var usage = Try("Uso da RAM (GetPerformanceInfo)", ReadMemoryUsage);
-        var (modules, source) = ReadModules(ReadWmiMemory, () => Try(FirmwareMemorySource, ReadFirmwareMemory) ?? [], log);
+        var usage = Try("Uso da RAM (GetPerformanceInfo)", NativeMemory.ReadUsage);
+        var (modules, source) = ReadModules(ReadWmiMemory, ReadFirmwareMemory, log);
         if (modules.Count == 0 && usage is null)
             return null;
         return new MemoryInfo(usage?.Total ?? modules.Sum(module => module.CapacityBytes), usage?.Available ?? 0,
@@ -23,27 +23,37 @@ internal sealed partial class WindowsHardwareProbe
     internal static (IReadOnlyList<MemoryModule> Modules, string? Source) ReadModules(
         Func<TimeSpan, MemoryModule[]> readWmi, Func<IReadOnlyList<MemoryModule>> readFirmware, IActionLog log)
     {
-        MemoryModule[] best = [];
-        foreach (var seconds in new[] { 8, 12 })
+        var timer = Stopwatch.StartNew();
+        IReadOnlyList<MemoryModule> firmware = [];
+        try
         {
-            try
+            firmware = Task.Run(readFirmware).WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult();
+            if (firmware.Any(module => module.CanCheckProfile()))
+                return (firmware, FirmwareMemorySource);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            log.Warning($"{FirmwareMemorySource}: {error.Message}");
+        }
+
+        var timeout = TimeSpan.FromSeconds(Math.Min(5, 6 - timer.Elapsed.TotalSeconds));
+        try
+        {
+            if (timeout > TimeSpan.Zero)
             {
-                var modules = readWmi(TimeSpan.FromSeconds(seconds));
-                if (modules.Any(module => module.CanCheckProfile()))
+                var modules = Wmi.Within(() => readWmi(timeout), timeout);
+                if (modules.Any(module => module.CanCheckProfile()) || modules.Length > firmware.Count ||
+                    modules.Length == firmware.Count && modules.Count(HasLocator) > firmware.Count(HasLocator))
                     return (modules, WmiMemorySource);
-                if (modules.Length > best.Length)
-                    best = modules;
-                log.Warning($"{WmiMemorySource} sem velocidades configuradas (limite de {seconds} s).");
-            }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                log.Warning($"{WmiMemorySource} falhou (limite de {seconds} s): {error.Message}");
             }
         }
-        var firmware = readFirmware();
-        if (firmware.Any(module => module.CanCheckProfile()) || firmware.Count > best.Length)
-            return (firmware, FirmwareMemorySource);
-        return (best, best.Length > 0 ? WmiMemorySource : null);
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            log.Warning($"{WmiMemorySource}: {error.Message}");
+        }
+        return (firmware, firmware.Count > 0 ? FirmwareMemorySource : null);
+
+        static bool HasLocator(MemoryModule module) => module.Slot is not ("" or "?") || !string.IsNullOrWhiteSpace(module.Bank);
     }
 
     private static MemoryModule[] ReadWmiMemory(TimeSpan timeout) => Wmi.Query(MemoryQuery,
@@ -69,29 +79,6 @@ internal sealed partial class WindowsHardwareProbe
             throw new InvalidOperationException(Strings.T("memory.firmwareUnavailable"));
         return SmbiosMemory.Parse(buffer.AsSpan(0, (int)size));
     }
-
-    private static MemoryUsage ReadMemoryUsage()
-    {
-        if (!K32GetPerformanceInfo(out var data, (uint)Marshal.SizeOf<PerformanceInformation>()))
-            throw new Win32Exception(Marshal.GetLastWin32Error());
-        long Bytes(nuint pages) => checked((long)((ulong)pages * data.PageSize));
-        return new MemoryUsage(Bytes(data.PhysicalTotal), Bytes(data.PhysicalAvailable), Bytes(data.KernelNonPaged));
-    }
-
-    private sealed record MemoryUsage(long Total, long Available, long NonPaged);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct PerformanceInformation
-    {
-        public uint Size;
-        public nuint CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache,
-            KernelTotal, KernelPaged, KernelNonPaged, PageSize;
-        public uint HandleCount, ProcessCount, ThreadCount;
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool K32GetPerformanceInfo(out PerformanceInformation information, uint size);
 
     [DllImport("kernel32.dll", ExactSpelling = true)]
     private static extern uint GetSystemFirmwareTable(uint provider, uint table, [Out] byte[]? data, uint size);

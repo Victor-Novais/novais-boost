@@ -42,12 +42,12 @@ internal static class QuickBenchRunner
     private static unsafe double Memory(TimeSpan duration)
     {
         const long size = 512L << 20;
-        var source = NativeMemory.AlignedAlloc((nuint)size, 4096);
-        var target = NativeMemory.AlignedAlloc((nuint)size, 4096);
+        var source = System.Runtime.InteropServices.NativeMemory.AlignedAlloc((nuint)size, 4096);
+        var target = System.Runtime.InteropServices.NativeMemory.AlignedAlloc((nuint)size, 4096);
         try
         {
-            NativeMemory.Fill(source, (nuint)size, 1);
-            NativeMemory.Fill(target, (nuint)size, 0);
+            System.Runtime.InteropServices.NativeMemory.Fill(source, (nuint)size, 1);
+            System.Runtime.InteropServices.NativeMemory.Fill(target, (nuint)size, 0);
             long copied = 0;
             var watch = Stopwatch.StartNew();
             while (watch.Elapsed < duration)
@@ -59,8 +59,8 @@ internal static class QuickBenchRunner
         }
         finally
         {
-            NativeMemory.AlignedFree(source);
-            NativeMemory.AlignedFree(target);
+            System.Runtime.InteropServices.NativeMemory.AlignedFree(source);
+            System.Runtime.InteropServices.NativeMemory.AlignedFree(target);
         }
     }
 
