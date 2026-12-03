@@ -1,6 +1,6 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 (Bahia) · Branch `parte4-f28` · Último commit `a3a0b9b`
+Atualizado em 03/12/2026 17:13 (Bahia) · Branch `parte4-f28` · Último commit `99da9ae`
 
 Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima ação — implementar F28.2: perfis de CPU para gerações desktop, mobile, APUs e Snapdragon X.
 
@@ -16,7 +16,7 @@ Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima aç�
 | F26 | ✅C | `parte4-f26` | `6e74ceb` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179371001): App 70,10% / 70,03% | P-01/P-03/P-09 e execução A/B real pendentes |
 | F38 | ✅C | `parte4-f38` | `3f694e8` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179427371): App 70,02% / 70,18% | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
-| F28 | 🛠 em andamento | `parte4-f28` | `a3a0b9b` + F28.1 | Gate herdado liberado; topologia de CPU implementada e coberta por fixtures | P-01, P-03, P-09 |
+| F28 | 🛠 em andamento | `parte4-f28` | `99da9ae` | Gate herdado liberado; F28.1 topologia por relação de afinidade, Core 92,16%, App local 54,53% | P-01, P-03, P-09 |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
@@ -111,7 +111,7 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
-| F28.1 | ok | após commit | CPU Sets preservados; núcleos/SMT e L3 mapeados por afinidade e grupo; X3D não depende do nome; desconhecido bloqueia ajustes dependentes de L3 |
+| F28.1 | ok | `99da9ae` | CPU Sets preservados; núcleos/SMT e L3 mapeados por afinidade e grupo; X3D não depende do nome; desconhecido bloqueia ajustes dependentes de L3 |
 | F28.2 | pendente | — | Perfis Zen 1–5, Intel 6ª–Core Ultra 200, mobile, APUs e Snapdragon X |
 | F28.3 | pendente | — | Caminho genérico e seguro para hardware não classificado |
 | F28.4 | pendente | — | Catálogo GPU por PCI vendor/device ID e fixture de cobertura |
