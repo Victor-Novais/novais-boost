@@ -98,7 +98,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         GamePresetsOffer(games);
         GpuProfilesOffer(games);
 
-        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? app.Pc.Gpus.FirstOrDefault();
+        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
         if (gpu is not null)
             AnsiConsole.MarkupLine($"[bold]Streaming com {Markup.Escape(gpu.Name)}:[/] {Markup.Escape(EncoderAdvice(gpu))}");
         if (games.Any(game => game.Game.Id == "obs"))
@@ -751,7 +751,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             table.AddRow(Markup.Escape(result.Name), result.Server, double.IsInfinity(result.MedianMs) ? "-" : $"{result.MedianMs:0.0} ms", result.Failures.ToString(CultureInfo.InvariantCulture));
         AnsiConsole.Write(table);
 
-        var best = results.FirstOrDefault();
+        var best = results.Count > 0 ? results[0] : null;
         var current = results.FirstOrDefault(result => result.Name == "Atual");
         var resolver = NetworkTools.PublicResolvers.FirstOrDefault(item => item.Primary == best?.Server);
         if (adapter is null || best is null || resolver.Primary is null || best.Failures > 0 ||
