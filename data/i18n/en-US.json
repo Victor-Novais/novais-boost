@@ -333,5 +333,19 @@
   "vendorGpu.adlxProfile": "AMD Radeon competitive settings",
   "vendorGpu.adlxDescription": "Disables Chill, Boost, and Enhanced Sync and enables Radeon Anti-Lag on supported cards.",
   "vendorGpu.adlxRisk": "Low. Previous settings are saved in the backup.",
-  "vendorGpu.requiresRadeon": "requires a discrete Radeon GPU"
+  "vendorGpu.requiresRadeon": "requires a discrete Radeon GPU",
+  "anticheat.requirements": "Published anti-cheat requirements",
+  "anticheat.unknown": "no security requirement confirmed for this release",
+  "anticheat.rule": "{0} · {1} · {2} · {3} · checked {4:d}",
+  "anticheat.review": "This entry is due for review. Check the source: {0}",
+  "anticheat.tweakWarning": "This tweak may conflict with the requirements for {0}. Keep the protections required by the game enabled.",
+  "anticheat.Required": "{0} required",
+  "anticheat.Conditional": "{0} depending on mode, account, or PC",
+  "anticheat.Tournament": "{0} in tournaments",
+  "anticheat.Capable": "{0} capability",
+  "anticheat.SecureBoot": "Secure Boot",
+  "anticheat.Tpm2": "TPM 2.0",
+  "anticheat.Hvci": "HVCI",
+  "anticheat.Vbs": "VBS",
+  "anticheat.Iommu": "IOMMU"
 }

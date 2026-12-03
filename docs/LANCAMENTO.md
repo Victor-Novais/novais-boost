@@ -104,6 +104,7 @@
 
 ### Portão V da F28
 
+- [ ] Execute `pwsh .\scripts\f28-smoke.ps1 -Exe 'C:\NOVAIS\NOVAIS boost.exe'`. O script valida os relatórios de leitura e a disponibilidade dos níveis.
 - [ ] Rode `--diagnostico --json` em um Ryzen, um Intel e, quando disponível, um Snapdragon X. Confira `pc.cpu.classification`
       com o modelo, a família e a fonte. No menu de perfil, confira a orientação de firmware para cada equipamento.
 - [ ] Em um Ryzen X3D, confira separadamente o resultado da leitura de L3 do Windows pelos efeitos exibidos em `--simular`.
@@ -115,6 +116,9 @@
 - [ ] Na Radeon e na Arc do P-03, rode `--monitor --segundos 60 --csv sensores.csv`. Confira origem ADLX ou IGCL nos sensores
       disponíveis e compare clocks, temperatura, potência e VRAM com o painel oficial. Valide os quatro controles ADLX e o
       backup numa sessão de laboratório antes de habilitar a escrita para usuários.
+- [ ] Rode `python3 scripts/check-anticheat.py` e confira os requisitos das entradas sinalizadas nas fontes listadas.
+      Na VM, simule ajustes com um jogo protegido na lista de jogos. Verifique os avisos da matriz e a disponibilidade do nível 1.
+      No laboratório, registre título, edição, modo, build do Windows, requisito informado pelo jogo e resultado em `docs/VALIDACAO.md` (P-09).
 
 ## 2. Checklist de testes manuais (com administrador)
 

@@ -6,6 +6,7 @@
 - F28: 550 IDs PCI distinguem GPUs integradas e dedicadas e registram suporte a HAGS, ReBAR e AV1 quando documentado.
 - F28: PCs fora do catálogo mantêm o diagnóstico completo e podem aplicar os ajustes do nível 1. O `--doctor --json` inclui os modelos de CPU e os IDs PCI de GPU para ajudar a completar o catálogo.
 - F28: o monitor pode ler sensores Radeon e Intel pelos drivers com ADLX 2.0 ou IGCL 1.1. A reversão dos ajustes Radeon foi testada com adaptadores simulados e a escrita aguarda a validação física do P-03.
+- F28: o menu de jogos mostra a matriz de anti-cheat por edição com fontes e data. A simulação inclui avisos de conflito, e a revisão mensal lista entradas que precisam ser conferidas.
 
 - F36: telemetria nativa de CPU, GPU, RAM, armazenamento e sistema (117/136 métricas `native`), orçamento DXGI de VRAM,
   teste rápido de disco, diagnóstico de serviços/VBS/Hyper-V/Firewall/Windows Update/dispositivos, pontes somente leitura

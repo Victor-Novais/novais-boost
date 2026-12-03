@@ -98,6 +98,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"  • {Markup.Escape(tip)}");
         }
 
+        DrawAntiCheat(games, DateOnly.FromDateTime(DateTime.Now));
         GamePresetsOffer(games);
         GpuProfilesOffer(games);
 
@@ -110,6 +111,24 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.DynamicTweaks.Where(tweak => tweak.Id is "games-gpu-preference" or "games-qos").ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawAntiCheat(IEnumerable<InstalledGame> games, DateOnly today)
+    {
+        var rules = games.SelectMany(game => AntiCheatCatalog.Embedded.ForGame(game.Game.Id, game.Release)).Distinct().ToArray();
+        if (rules.Length == 0)
+            return;
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(Strings.T("anticheat.requirements"))}[/]");
+        foreach (var rule in rules)
+        {
+            var requirements = rule.Requirements.Count == 0 ? Strings.T("anticheat.unknown")
+                : string.Join(", ", rule.Requirements.OrderBy(pair => pair.Key).Select(pair =>
+                    Strings.T("anticheat." + pair.Value, Strings.T("anticheat." + pair.Key))));
+            var entry = Strings.T("anticheat.rule", rule.Title, rule.Product, rule.Release, requirements, rule.CheckedOn);
+            AnsiConsole.MarkupLine(Markup.Escape(entry));
+            if (rule.NeedsReview(today))
+                AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("anticheat.review", rule.Sources[0]))}[/]");
+        }
     }
 
     /// <summary>15.1–15.3: competitive presets written into the game's own configuration file (game closed, full-file backup).</summary>

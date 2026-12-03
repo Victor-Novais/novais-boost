@@ -11,6 +11,7 @@ public static partial class DataCatalog
     public static IReadOnlyList<GpuFamily> Gpus() => Load<GpuFamily[]>("gpus.json");
     public static IReadOnlyList<ProcessEntry> Processes() => Load<ProcessEntry[]>("processes.json");
     public static IReadOnlyList<GameDefinition> Games() => Load<GameDefinition[]>("games.json");
+    public static IReadOnlyList<AntiCheatRule> AntiCheatRules() => Load<AntiCheatRule[]>("anticheat.json");
     public static IReadOnlyList<MicrocodeRequirement> Microcode() => Load<MicrocodeRequirement[]>("microcode.json");
     public static IReadOnlyList<MemorySlotPattern> MemorySlots() => Load<MemorySlotPattern[]>("memory-slots.json");
     public static IReadOnlyList<OptimizerDefinition> Optimizers() => Load<OptimizerDefinition[]>("optimizers.json");
@@ -123,7 +124,7 @@ public sealed record GameDefinition(
     /// (priority, CPU sets) without the user's opt-in.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool ProtectedByAntiCheat => AntiCheat is not ("VAC" or "nenhum");
+    public bool ProtectedByAntiCheat => AntiCheatCatalog.Embedded.ProtectsProcess(Id) ?? AntiCheat is not ("VAC" or "nenhum");
 }
 
-public sealed record InstalledGame(GameDefinition Game, string ExecutablePath);
+public sealed record InstalledGame(GameDefinition Game, string ExecutablePath, string? Release = null);

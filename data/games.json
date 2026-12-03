@@ -56,7 +56,7 @@
   },
   {
     "id": "cod",
-    "name": "Call of Duty (BO6 / Warzone / MW3)",
+    "name": "Call of Duty",
     "executables": [
       "cod.exe",
       "cod24-cod.exe",
@@ -69,7 +69,7 @@
       "Pré-carregue os shaders antes de jogar (menu Gráficos)",
       "NVIDIA Reflex: Ligado + Boost",
       "Streaming de texturas sob demanda: desligado",
-      "Ricochet exige TPM 2.0 e Secure Boot"
+      "Confira os requisitos de TPM 2.0 e Secure Boot para a edição e o modo de jogo no suporte da Activision."
     ],
     "folders": [
       "Call of Duty"
@@ -82,7 +82,7 @@
       "r5apex.exe",
       "r5apex_dx12.exe"
     ],
-    "antiCheat": "Easy Anti-Cheat",
+    "antiCheat": "EA Javelin",
     "launchOptions": "+fps_max 0 -dev",
     "tips": [
       "NVIDIA Reflex: Ligado + Boost",
@@ -100,7 +100,7 @@
       "RainbowSix_BE.exe",
       "RainbowSix_Vulkan.exe"
     ],
-    "antiCheat": "BattlEye",
+    "antiCheat": "BattlEye / R6 ShieldGuard",
     "launchOptions": null,
     "tips": [
       "Vulkan costuma ter 1% low melhor",
@@ -149,7 +149,7 @@
     "executables": [
       "TslGame.exe"
     ],
-    "antiCheat": "BattlEye",
+    "antiCheat": "BattlEye / Zakynthos",
     "launchOptions": null,
     "tips": [
       "Anti-aliasing: muito baixo",
@@ -204,6 +204,33 @@
     "folders": [
       "Marvel Rivals",
       "MarvelRivals"
+    ]
+  },
+  {
+    "id": "battlefield-6",
+    "name": "Battlefield 6",
+    "executables": [
+      "bf6.exe"
+    ],
+    "antiCheat": "EA Javelin",
+    "launchOptions": null,
+    "tips": [],
+    "folders": [
+      "Battlefield 6"
+    ]
+  },
+  {
+    "id": "genshin",
+    "name": "Genshin Impact",
+    "executables": [
+      "GenshinImpact.exe"
+    ],
+    "antiCheat": "HoYoverse (mhyprot)",
+    "launchOptions": null,
+    "tips": [],
+    "folders": [
+      "Genshin Impact game",
+      "Genshin Impact"
     ]
   },
   {

@@ -353,6 +353,7 @@ data/tweaks/*.json     catálogo de ajustes (validado por tweak.schema.json)
 data/profiles.json     perfis de hardware        data/processes.json  base de processos
 data/cpus.json         famílias e modelos de CPU com fonte oficial
 data/gpus.json         famílias de GPU por fabricante e dispositivo PCI
+data/anticheat.json    requisitos de segurança por jogo e edição, com fonte e data de conferência
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
 tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)

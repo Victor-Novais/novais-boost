@@ -340,11 +340,10 @@ internal sealed class ConsoleUi
     private Dictionary<string, string> AntiCheatWarnings(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
     {
         var warnings = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (!pending.Any(item => item.Tweak.Compat.AntiCheat.Length > 0))
+        if (!pending.Any(item => item.Tweak.Id == "vbs-off" || item.Tweak.Compat.AntiCheat.Length > 0))
             return warnings;
-        var installed = _app.Games.Select(game => game.Game).ToArray();
         foreach (var (tweak, _) in pending)
-            if (Compatibility.AntiCheatWarning(tweak.Compat, installed) is { } warning)
+            if (AntiCheatCatalog.Embedded.TweakWarning(tweak, _app.Games) is { } warning)
                 warnings[tweak.Id] = warning;
         return warnings;
     }

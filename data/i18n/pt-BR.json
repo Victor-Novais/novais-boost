@@ -333,5 +333,19 @@
   "vendorGpu.adlxProfile": "AMD Radeon: ajustes competitivos",
   "vendorGpu.adlxDescription": "Desliga Chill, Boost e Enhanced Sync e liga Radeon Anti-Lag nas placas compatíveis.",
   "vendorGpu.adlxRisk": "Baixo. Os valores anteriores são guardados no backup.",
-  "vendorGpu.requiresRadeon": "requer uma GPU Radeon dedicada"
+  "vendorGpu.requiresRadeon": "requer uma GPU Radeon dedicada",
+  "anticheat.requirements": "Requisitos publicados de anti-cheat",
+  "anticheat.unknown": "sem requisito de segurança confirmado para esta versão",
+  "anticheat.rule": "{0} · {1} · {2} · {3} · conferido em {4:d}",
+  "anticheat.review": "Esta entrada precisa de revisão. Consulte a fonte: {0}",
+  "anticheat.tweakWarning": "Este ajuste pode conflitar com os requisitos de {0}. Mantenha as proteções exigidas pelo jogo.",
+  "anticheat.Required": "{0} obrigatório",
+  "anticheat.Conditional": "{0} conforme o modo, a conta ou o PC",
+  "anticheat.Tournament": "{0} em torneios",
+  "anticheat.Capable": "compatibilidade com {0}",
+  "anticheat.SecureBoot": "Secure Boot",
+  "anticheat.Tpm2": "TPM 2.0",
+  "anticheat.Hvci": "HVCI",
+  "anticheat.Vbs": "VBS",
+  "anticheat.Iommu": "IOMMU"
 }

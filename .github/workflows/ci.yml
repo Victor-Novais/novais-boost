@@ -106,3 +106,7 @@ jobs:
         with:
           name: installer-log
           path: "Área de Trabalho/NOVAIS boost/artifacts/install.log"
+      - name: Smoke de hardware F28 e métricas
+        shell: pwsh
+        working-directory: Área de Trabalho/NOVAIS boost
+        run: ./scripts/f28-smoke.ps1 -Exe './artifacts/diagnostic-publish/NOVAIS boost.exe'

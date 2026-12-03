@@ -77,6 +77,25 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void AntiCheatReviewShowsTheRelevantReleaseAndStaleSource()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        var apex = DataCatalog.Games().Single(game => game.Id == "apex");
+        var oldRelease = new InstalledGame(apex, "r5apex.exe", "PC < 2026-09-29");
+        var result = ConsoleReviewTests.Draw(
+            _ => Views.DrawAntiCheat([oldRelease], new DateOnly(2027, 1, 4)), app, "");
+        Assert.Contains("Easy Anti-Cheat", result);
+        Assert.Contains("javelin-anticheat-announcement", result);
+        var current = oldRelease with { Release = null };
+        result = ConsoleReviewTests.Draw(
+            _ => Views.DrawAntiCheat([current], new DateOnly(2026, 12, 3)), app, "");
+        Assert.Contains("EA Javelin", result);
+        Assert.DoesNotContain("javelin-anticheat-announcement", result);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
     {
         using var fixture = new MenuFixture();
