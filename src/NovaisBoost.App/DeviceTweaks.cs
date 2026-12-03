@@ -84,7 +84,7 @@ internal sealed class DeviceTweaks(IActionLog log)
         }).ToArray();
     }
 
-    private TweakDefinition? NicKeywords(string id, string name, string description, TweakLevel level,
+    private static TweakDefinition? NicKeywords(string id, string name, string description, TweakLevel level,
         (string Keyword, string Off)[] keywords, bool includePnpCapabilities)
     {
         using var root = Registry.LocalMachine.OpenSubKey(NetClass);

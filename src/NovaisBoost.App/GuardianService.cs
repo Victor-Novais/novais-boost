@@ -156,7 +156,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (now - _lastAlert < TimeSpan.FromMinutes(5))
             return;
-        var alerts = GuardianRules.Alerts(usedPercent, _environment.ReadVramPercent()).ToList();
+        var alerts = GuardianRules.Alerts(usedPercent, GuardianEnvironment.ReadVramPercent()).ToList();
         alerts.AddRange(_leaks.Record(now, Sample(includeCpu: false))
             .Select(name => $"{name} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa."));
         foreach (var alert in alerts)

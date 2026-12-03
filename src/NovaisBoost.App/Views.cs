@@ -719,7 +719,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         app.Log.Info($"Ping de servidores ({entry.Game}): {string.Join("; ", results.Select(item => $"{item.Name} {item.Stats.AverageMs:0} ms"))}.");
     }
 
-    private void PingTest()
+    private static void PingTest()
     {
         var adapter = NetworkTools.ActiveAdapter();
         var gateway = adapter is null ? null : NetworkTools.Gateway(adapter);

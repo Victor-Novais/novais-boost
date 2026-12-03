@@ -25,7 +25,7 @@ internal sealed class GuardianEnvironment
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>
-    public double? ReadVramPercent() => Nvml.ReadMemory().Values.Select(memory => (double?)memory.UsedPercent).Max();
+    public static double? ReadVramPercent() => Nvml.ReadMemory().Values.Select(memory => (double?)memory.UsedPercent).Max();
 }
 
 /// <summary>Wakes the idle Guardian when any process starts (Win32_ProcessStartTrace, needs administrator).</summary>
