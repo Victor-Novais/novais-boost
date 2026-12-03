@@ -877,7 +877,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F33 | Bugs e qualidade de engenharia | 🛠 em andamento | BUG-01 a BUG-08 e BUG-10 com regressões. Core 91,99%; mutação 83,61%. Pendem cobertura da App (40,79% de 70%), CI hospedada e portão V. |
+| F33 | Bugs e qualidade de engenharia | ✅C | BUG-13 verificado. CI verde em 1 min 45 s, com Core ≥ 92,48% e App ≥ 70,35%. Stryker hospedado com 83,57% por push, disparo manual pendente na `main`. Portão V pendente (P-01). |
 | F34 | Catálogo de métricas e telemetria | ⏳ | |
 | F35 | Frames e latência a 100% | ⏳ | |
 | F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ⏳ | Validação AMD/Intel depende de P-03 |
