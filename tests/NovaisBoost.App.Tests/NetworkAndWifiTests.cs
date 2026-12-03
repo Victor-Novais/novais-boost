@@ -96,6 +96,20 @@ public sealed class NetworkAndWifiTests
     }
 
     [Fact]
+    public void GameServerMenuRanksTheRelayFixtureSelectedThroughSpectre()
+    {
+        using var fixture = new MenuFixture();
+        var probe = new ReplayNetwork();
+        var app = fixture.Create([], network: probe);
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "9\n4\n0\n", keys: [ConsoleKey.Enter]);
+
+        Assert.Contains("Sao Paulo (gru)", output);
+        Assert.Contains("Miami (mia)", output);
+        Assert.Contains(fixture.Messages, line => line.Contains("Ping de servidores (cs2)", StringComparison.Ordinal));
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void WeeklyNetworkChangesDnsOnlyAfterTheUserHasAppliedTheDnsTweak()
     {
         using var fixture = new MenuFixture();
@@ -197,7 +211,8 @@ public sealed class NetworkAndWifiTests
             Requests.Add("recorded-under-load");
             return (NetworkAnalysis.Ping([12, 13, 14]), NetworkAnalysis.Ping([55, 60, 65]), 25);
         }
-        public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) => [];
+        public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) =>
+            GameNetwork.RankRelays(File.ReadAllText(Fixture("valve-relays.json")), address => NetworkAnalysis.Ping(address == "192.0.2.15" ? [10] : [30]));
         public PingStats Tcp(string host, int port) => NetworkAnalysis.Ping([]);
     }
 

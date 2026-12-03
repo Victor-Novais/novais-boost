@@ -115,6 +115,72 @@ public sealed class ViewFlowTests
         Assert.NotNull(ProofView.LatestReport(fixture.Directory));
     }
 
+    [Fact]
+    public void BenchmarkProofResumesAndCanRevertItsOwnChangeAfterARegression()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tweak = MenuFixture.Tweak("proof", "Ajuste de teste");
+        var app = fixture.Create([tweak], viewTools: new Tools());
+        app.Engine.Apply(tweak, dryRun: false);
+        var folder = Directory.CreateDirectory(Path.Combine(fixture.Directory, "benchmarks"));
+        var statePath = Path.Combine(folder.FullName, "prova-em-andamento.json");
+        var good = new BenchmarkRun("antes", "Jogo", DateTimeOffset.UnixEpoch,
+            FrameAnalysis.Compute(Enumerable.Repeat(5d, 20).ToArray()), null);
+        var worse = good with { Label = "depois", Stats = FrameAnalysis.Compute(Enumerable.Repeat(10d, 20).ToArray()) };
+        var state = new ProofState("Jogo", "fixture.exe", tweak.Category, 3, 60, DateTimeOffset.UnixEpoch, [good, good, good],
+            [worse, worse, worse], [tweak.Id], [tweak.Name]);
+        File.WriteAllText(statePath, System.Text.Json.JsonSerializer.Serialize(state, ReportStore.Json));
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "7\n1\nC\nS\nS\nN\n0\n");
+
+        Assert.Contains("Teste em andamento", output);
+        Assert.Contains("Piorou", output);
+        Assert.Contains("Grupo revertido", output);
+        Assert.Equal(Verdict.Worse, Assert.Single(app.LocalEvidence.Entries).Verdict);
+        Assert.Null(app.Snapshots.GetActive());
+        Assert.False(File.Exists(statePath));
+        Assert.Empty(fixture.Values);
+    }
+
+    [Fact]
+    public void RepairMenuCanRejectAReviewThenBackUpAndApplyTheApprovedMitigationRepair()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
+        fixture.Values["Win32PrioritySeparation"] = RegistryValue.From(RegistryValueType.Dword, 2);
+        fixture.Values["SystemResponsiveness"] = RegistryValue.From(RegistryValueType.Dword, 20);
+        var scheduler = new Scheduler();
+        var app = fixture.Create([], bootSystem: scheduler, viewTools: new Tools());
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n0\n");
+
+        Assert.Contains("Proteções do processador", output);
+        Assert.DoesNotContain("FeatureSettingsOverride", fixture.Values.Keys);
+        Assert.Equal(["restore-point", "write:FeatureSettingsOverride"], fixture.Events);
+        Assert.Equal(["repair-cpu-mitigations"], Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive()).TweakIds);
+        Assert.Contains(Schedules.BootGuard.Id, scheduler.Registered);
+    }
+
+    [Fact]
+    public void GamesMenuDisplaysEncoderAndUploadAdviceUsingTheRecording()
+    {
+        using var fixture = new MenuFixture();
+        var obs = DataCatalog.Games().Single(game => game.Id == "obs");
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("Intel Core i9-14900K", "GenuineIntel", 24, 32, 3200),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)]
+        };
+        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools());
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "4\nS\n0\n");
+        Assert.Contains("NVENC AV1", output);
+        Assert.Contains("Twitch", output);
+        Assert.Contains("E-cores", output);
+        Assert.Contains("Dois PCs ou placa de captura", output);
+        Assert.Empty(fixture.Events);
+    }
+
     private static void InstallPresentMonFixture(string folder)
     {
         var tools = Directory.CreateDirectory(Path.Combine(folder, "tools"));

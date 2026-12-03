@@ -151,9 +151,15 @@ public sealed class ConsoleReviewTests
         Assert.Empty(System.IO.Directory.GetFiles(Path.Combine(fixture.Directory, "backups"), "*", SearchOption.AllDirectories));
     }
 
-    internal static string Draw(Action<ConsoleUi> action, AppServices app, string input, int width = 140)
+    internal static string Draw(Action<ConsoleUi> action, AppServices app, string input, int width = 140, ConsoleKey[]? keys = null)
     {
-        var display = new TestConsole().Width(width);
+        using var display = new TestConsole().Width(width);
+        if (keys is not null)
+        {
+            display.Interactive();
+            foreach (var key in keys)
+                display.Input.PushKey(key);
+        }
         var previous = AnsiConsole.Console;
         var previousIn = Console.In;
         using var reader = new StringReader(input);
