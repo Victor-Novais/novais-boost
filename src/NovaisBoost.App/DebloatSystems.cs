@@ -5,36 +5,72 @@ using Windows.Management.Deployment;
 
 namespace NovaisBoost.App;
 
-/// <summary>18.1: Store apps of the current user through PackageManager; reinstall through winget (msstore source).</summary>
-internal sealed class WindowsAppxPackages(IActionLog log) : IAppxPackages
+internal sealed record StorePackage(string Name, string FullName, Func<bool> IsSystemComponent);
+
+internal interface IStorePackageSystem
+{
+    IEnumerable<StorePackage> PackagesForCurrentUser();
+    (Exception? Error, string Text) Remove(string fullName);
+    string? WingetPath();
+    void RunWinget(string path, params string[] arguments);
+}
+
+internal sealed class WindowsStorePackageSystem : IStorePackageSystem
 {
     private readonly PackageManager _manager = new();
-    private Dictionary<string, global::Windows.ApplicationModel.Package>? _installed;
+
+    public IEnumerable<StorePackage> PackagesForCurrentUser()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        foreach (var package in _manager.FindPackagesForUser(identity.User?.Value ?? string.Empty))
+            yield return new StorePackage(package.Id.Name, package.Id.FullName,
+                () => package.IsFramework || package.SignatureKind == global::Windows.ApplicationModel.PackageSignatureKind.System);
+    }
+
+    public (Exception? Error, string Text) Remove(string fullName)
+    {
+        // Current user only: no RemovalOptions.RemoveForAllUsers, provisioned packages stay.
+        var result = _manager.RemovePackageAsync(fullName).AsTask().GetAwaiter().GetResult();
+        return result.ExtendedErrorCode is { } error ? (error, result.ErrorText) : (null, "");
+    }
+
+    public string? WingetPath()
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+        return File.Exists(path) ? path : null;
+    }
+
+    public void RunWinget(string path, params string[] arguments) => WindowsCommand.Run(TimeSpan.FromMinutes(10), path, arguments);
+}
+
+/// <summary>18.1: Store apps of the current user through PackageManager; reinstall through winget (msstore source).</summary>
+internal sealed class WindowsAppxPackages(IActionLog log, IStorePackageSystem system) : IAppxPackages
+{
+    private Dictionary<string, StorePackage>? _installed;
 
     public bool IsInstalled(string name) => Find(name) is not null;
 
     public void Remove(string name)
     {
         var package = Find(name) ?? throw new InvalidOperationException($"O app {name} não está instalado.");
-        if (package.IsFramework || package.SignatureKind == global::Windows.ApplicationModel.PackageSignatureKind.System)
+        if (package.IsSystemComponent())
             throw new InvalidOperationException($"{name} é um componente do Windows e não pode ser removido.");
-        // Current user only: no RemovalOptions.RemoveForAllUsers, provisioned packages stay.
-        var result = _manager.RemovePackageAsync(package.Id.FullName).AsTask().GetAwaiter().GetResult();
-        if (result.ExtendedErrorCode is { } error)
-            throw new InvalidOperationException($"O Windows recusou remover {name}: {result.ErrorText} (0x{error.HResult:X8}).");
+        var (error, text) = system.Remove(package.FullName);
+        if (error is not null)
+            throw new InvalidOperationException($"O Windows recusou remover {name}: {text} (0x{error.HResult:X8}).");
         _installed = null;
-        log.Info($"App da Store removido para a conta atual: {package.Id.FullName}.");
+        log.Info($"App da Store removido para a conta atual: {package.FullName}.");
     }
 
     public void Install(string name, string storeId)
     {
-        var winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
-        if (!File.Exists(winget))
+        var winget = system.WingetPath();
+        if (winget is null)
             throw new InvalidOperationException(
                 $"O winget (Instalador de Aplicativo) não foi encontrado para reinstalar {name}. Instale-o pela Microsoft Store e use Reverter tudo de novo; o backup continua guardado.");
         try
         {
-            WindowsCommand.Run(TimeSpan.FromMinutes(10), winget, "install", "--id", storeId, "--source", "msstore", "--exact",
+            system.RunWinget(winget, "install", "--id", storeId, "--source", "msstore", "--exact",
                 "--accept-package-agreements", "--accept-source-agreements", "--silent", "--disable-interactivity");
         }
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or TimeoutException)
@@ -49,15 +85,10 @@ internal sealed class WindowsAppxPackages(IActionLog log) : IAppxPackages
     }
 
     /// <summary>The package list is read once and kept until something is removed or installed (it is slow to enumerate).</summary>
-    private global::Windows.ApplicationModel.Package? Find(string name)
+    private StorePackage? Find(string name)
     {
-        if (_installed is null)
-        {
-            using var identity = WindowsIdentity.GetCurrent();
-            _installed = _manager.FindPackagesForUser(identity.User?.Value ?? string.Empty)
-                .GroupBy(package => package.Id.Name, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
-        }
+        _installed ??= system.PackagesForCurrentUser().GroupBy(package => package.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
         return _installed.GetValueOrDefault(name);
     }
 }
