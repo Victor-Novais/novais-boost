@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- F35: colunas completas do PresentMon 2.6 (BUG-14), variância, distribuição, pacing, quadros perdidos e gerados, fila de
+  render, latência decomposta, polling USB por `bInterval`, agendamento e migração por ETW, `--analisar-csv`,
+  `compare-capframex.ps1` e relatório v2. 73 métricas `native`. BUG-15: uma amostra lenta não desliga mais a telemetria.
 - F34: catálogo de 136 métricas, motor de telemetria, `--metricas`, `--monitor` com CSV e seção Telemetria no diagnóstico
   e no benchmark. 59 métricas `native`.
 - Portão V: o `vm-smoke.ps1` para com mensagem clara (código 2) quando o executável é anterior à F33.

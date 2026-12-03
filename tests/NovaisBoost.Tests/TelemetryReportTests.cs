@@ -27,6 +27,29 @@ public sealed class TelemetryReportTests
     }
 
     [Fact]
+    public void BenchmarkHtmlV2ShowsDistributionPacingAndLatencyBreakdown()
+    {
+        using var reader = new StreamReader(Path.Combine(AppContext.BaseDirectory, "Fixtures", "presentmon-2.6.csv"));
+        var insights = FrameInsightAnalysis.Compute(FrameAnalysis.ReadPresentMonFrames(reader));
+        var input = BenchmarkTests.ReportInput();
+        var plain = BenchmarkReport.Html(input);
+        var html = BenchmarkReport.Html(input with { InsightsBefore = insights, InsightsAfter = insights with { DroppedPercent = 1 } });
+        Assert.DoesNotContain(System.Net.WebUtility.HtmlEncode(Strings.T("report.distribution")), plain);
+        foreach (var key in new[] { "report.distribution", "report.pacing", "report.latency", "report.latencyQueue", "report.pcLatency" })
+            Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T(key)), html);
+        Assert.Contains("<td>2,0</td><td>1,0</td>", html);
+        Assert.Contains("<b>11,0 ms</b>", html);
+        Assert.Contains("width:27.27%", html);
+        Assert.DoesNotMatch(@"width:\d+,\d", html);
+        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("NaN", html);
+
+        var zero = insights with { Latency = insights.Latency! with { GameMs = 0, QueueMs = 0, RenderMs = 0, DisplayMs = 0, TotalMs = 0 } };
+        Assert.DoesNotContain("NaN", BenchmarkReport.Html(input with { InsightsAfter = zero }));
+        Assert.DoesNotContain("∞", BenchmarkReport.Html(input with { InsightsAfter = zero }));
+    }
+
+    [Fact]
     public void BenchmarkHtmlShowsTelemetryWithSourcesOnlyWhenPresent()
     {
         var input = BenchmarkTests.ReportInput();

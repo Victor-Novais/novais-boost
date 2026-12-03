@@ -10,8 +10,24 @@ namespace NovaisBoost.Core;
 public enum Bottleneck { Unknown, Gpu, CpuOrSystem, FrameLimit }
 
 /// <summary>One frame from PresentMon. Busy and latency values are null when the column is missing or "NA".</summary>
+/// <param name="Displayed">False when PresentMon tracked display and the frame never reached the screen; null without display data.</param>
+/// <param name="DisplayLatencyMs">Frame start to screen: DisplayLatency (--v2_metrics) or MsCPUBusy + MsUntilDisplayed.</param>
 public sealed record FrameSample(double FrameTimeMs, double? CpuBusyMs = null, double? GpuBusyMs = null,
-    double? PcLatencyMs = null, double? ClickToPhotonMs = null);
+    double? PcLatencyMs = null, double? ClickToPhotonMs = null)
+{
+    public double? CpuWaitMs { get; init; }
+    public double? GpuLatencyMs { get; init; }
+    public double? GpuTimeMs { get; init; }
+    public double? GpuWaitMs { get; init; }
+    public double? VideoBusyMs { get; init; }
+    public double? AnimationErrorMs { get; init; }
+    public double? DisplayLatencyMs { get; init; }
+    public double? AllInputToPhotonMs { get; init; }
+    public bool? Displayed { get; init; }
+    public string? FrameType { get; init; }
+    public string? PresentMode { get; init; }
+    public bool? AllowsTearing { get; init; }
+}
 
 public sealed record StutterCounts(int Mild, int Moderate, int Severe, double ThresholdMs)
 {
@@ -33,7 +49,7 @@ public sealed record FrameStats(int Frames, double DurationSeconds, double Avera
 
 /// <param name="Timeline">Frame times downsampled for charts (slowest frame of each bucket, so spikes stay visible).</param>
 public sealed record BenchmarkRun(string Label, string Game, DateTimeOffset CapturedAt, FrameStats Stats, LatencySample? Latency,
-    double[]? Timeline = null, IReadOnlyList<Telemetry.MetricSample>? Telemetry = null);
+    double[]? Timeline = null, IReadOnlyList<Telemetry.MetricSample>? Telemetry = null, FrameInsights? Insights = null);
 
 public static class FrameAnalysis
 {
@@ -52,6 +68,16 @@ public static class FrameAnalysis
     private static readonly string[] GpuBusyColumns = ["MsGPUBusy", "GPUBusy", "msGPUActive"];
     private static readonly string[] PcLatencyColumns = ["MsPCLatency", "PCLatency"];
     private static readonly string[] ClickToPhotonColumns = ["MsClickToPhotonLatency", "ClickToPhotonLatency"];
+    private static readonly string[] CpuWaitColumns = ["MsCPUWait", "CPUWait"];
+    private static readonly string[] GpuLatencyColumns = ["MsGPULatency", "GPULatency"];
+    private static readonly string[] GpuTimeColumns = ["MsGPUTime", "GPUTime"];
+    private static readonly string[] GpuWaitColumns = ["MsGPUWait", "GPUWait"];
+    private static readonly string[] VideoBusyColumns = ["MsVideoBusy", "VideoBusy"];
+    private static readonly string[] AnimationErrorColumns = ["MsAnimationError", "AnimationError"];
+    private static readonly string[] AllInputColumns = ["MsAllInputToPhotonLatency", "AllInputToPhotonLatency"];
+    private static readonly string[] UntilDisplayedColumns = ["MsUntilDisplayed"];
+    private static readonly string[] DisplayLatencyColumns = ["DisplayLatency", "MsDisplayLatency"];
+    private static readonly string[] DisplayedTimeColumns = ["DisplayedTime", "MsDisplayedTime", "MsBetweenDisplayChange"];
 
     /// <summary>"1% low" is the average FPS of the slowest 1% of frames.</summary>
     public static FrameStats Compute(IReadOnlyList<double> frameTimesMs, double stutterMinimumMs = DefaultStutterMinimumMs) =>
@@ -121,6 +147,11 @@ public static class FrameAnalysis
         if (frameColumn < 0)
             throw new InvalidDataException("O CSV do PresentMon não tem a coluna de tempo de quadro.");
         var (cpu, gpu, pcLatency, click) = (Find(CpuBusyColumns), Find(GpuBusyColumns), Find(PcLatencyColumns), Find(ClickToPhotonColumns));
+        var (cpuWait, gpuLatency, gpuTime, gpuWait) = (Find(CpuWaitColumns), Find(GpuLatencyColumns), Find(GpuTimeColumns), Find(GpuWaitColumns));
+        var (video, animation, allInput) = (Find(VideoBusyColumns), Find(AnimationErrorColumns), Find(AllInputColumns));
+        var (untilDisplayed, displayLatency, displayedTime) = (Find(UntilDisplayedColumns), Find(DisplayLatencyColumns), Find(DisplayedTimeColumns));
+        var (frameType, presentMode, tearing) = (Find(["FrameType"]), Find(["PresentMode"]), Find(["AllowsTearing"]));
+        var displayColumn = untilDisplayed >= 0 ? untilDisplayed : displayedTime;
 
         var frames = new List<FrameSample>();
         while (reader.ReadLine() is { } line)
@@ -129,8 +160,20 @@ public static class FrameAnalysis
             double? Value(int column) => column >= 0 && column < fields.Length &&
                 double.TryParse(fields[column], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
                     ? value : null;
-            if (Value(frameColumn) is { } frameTime)
-                frames.Add(new FrameSample(frameTime, Value(cpu), Value(gpu), Value(pcLatency), Value(click)));
+            string? Text(int column) => column >= 0 && column < fields.Length && fields[column].Trim() is { Length: > 0 } text &&
+                text != "NA" ? text : null;
+            if (Value(frameColumn) is not { } frameTime)
+                continue;
+            var cpuBusy = Value(cpu);
+            frames.Add(new FrameSample(frameTime, cpuBusy, Value(gpu), Value(pcLatency), Value(click))
+            {
+                CpuWaitMs = Value(cpuWait), GpuLatencyMs = Value(gpuLatency), GpuTimeMs = Value(gpuTime), GpuWaitMs = Value(gpuWait),
+                VideoBusyMs = Value(video), AnimationErrorMs = Value(animation), AllInputToPhotonMs = Value(allInput),
+                DisplayLatencyMs = Value(displayLatency) ?? (Value(untilDisplayed) is { } until && cpuBusy is { } busy ? busy + until : null),
+                Displayed = displayColumn < 0 ? null : Value(displayColumn) is not null,
+                FrameType = Text(frameType), PresentMode = Text(presentMode),
+                AllowsTearing = Text(tearing) switch { "1" => true, "0" => false, _ => null }
+            });
         }
         return frames;
     }

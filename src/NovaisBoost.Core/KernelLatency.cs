@@ -2,13 +2,15 @@ namespace NovaisBoost.Core;
 
 // ---------------------------------------------------------------- DPC/ISR latency per driver (F12)
 
-public enum KernelEventKind { ImageLoad, Dpc, Isr }
+public enum KernelEventKind { ImageLoad, Dpc, Isr, ReadyThread, ContextSwitch }
 
 /// <summary>
 /// One event of a kernel trace. ImageLoad: a driver mapped at [Address, Address + Size). Dpc/Isr: a routine at
 /// Address that ran for DurationMicroseconds.
 /// </summary>
-public sealed record KernelEvent(KernelEventKind Kind, ulong Address, double DurationMicroseconds = 0, ulong Size = 0, string? FileName = null);
+/// ReadyThread/ContextSwitch: ThreadId became ready, or started running on Processor, at TimestampMicroseconds.
+public sealed record KernelEvent(KernelEventKind Kind, ulong Address, double DurationMicroseconds = 0, ulong Size = 0, string? FileName = null,
+    int ThreadId = 0, int Processor = 0, double TimestampMicroseconds = 0);
 
 /// <summary>Records DPC, ISR and image load events from the Windows kernel (ETW). The fake in the tests replays a recording.</summary>
 public interface IKernelTrace
@@ -26,9 +28,12 @@ public sealed record DriverLatency(string Module, string? Hint, long DpcCount, l
 /// <param name="ByMax">Top drivers by their longest single DPC/ISR.</param>
 /// <param name="ByTotal">Top drivers by total time spent in DPC/ISR.</param>
 public sealed record KernelLatencyReport(TimeSpan Duration, long Events, IReadOnlyList<DriverLatency> ByMax,
-    IReadOnlyList<DriverLatency> ByTotal, IReadOnlyList<Finding> Findings)
+    IReadOnlyList<DriverLatency> ByTotal, IReadOnlyList<Finding> Findings, SchedulingReport? Scheduling = null)
 {
     public double MaxMicroseconds => ByMax.Count == 0 ? 0 : ByMax[0].MaxMicroseconds;
+
+    /// <summary>F35.9: the USB 3 host controller driver (USBXHCI.SYS), even when it is not in the top 10.</summary>
+    public DriverLatency? UsbController { get; init; }
 }
 
 /// <summary>
@@ -39,6 +44,7 @@ public sealed class KernelLatencyAccumulator
 {
     private readonly List<(ulong Base, ulong End, string Name)> _images = [];
     private readonly Dictionary<ulong, Routine> _routines = [];
+    private readonly SchedulingAccumulator _scheduling = new();
     private long _events;
 
     public void Add(KernelEvent item)
@@ -53,6 +59,12 @@ public sealed class KernelLatencyAccumulator
                 if (!_routines.TryGetValue(item.Address, out var routine))
                     _routines[item.Address] = routine = new Routine();
                 routine.Add(item.Kind, item.DurationMicroseconds);
+                break;
+            case KernelEventKind.ReadyThread:
+                _scheduling.Ready(item.ThreadId, item.TimestampMicroseconds);
+                break;
+            case KernelEventKind.ContextSwitch:
+                _scheduling.Switch(item.ThreadId, item.Processor, item.TimestampMicroseconds);
                 break;
         }
     }
@@ -80,7 +92,11 @@ public sealed class KernelLatencyAccumulator
             .ToArray();
         var byMax = drivers.OrderByDescending(driver => driver.MaxMicroseconds).Take(KernelLatencyAnalysis.Top).ToArray();
         var byTotal = drivers.OrderByDescending(driver => driver.TotalMicroseconds).Take(KernelLatencyAnalysis.Top).ToArray();
-        return new KernelLatencyReport(duration, _events, byMax, byTotal, KernelLatencyAnalysis.Evaluate(drivers));
+        return new KernelLatencyReport(duration, _events, byMax, byTotal, KernelLatencyAnalysis.Evaluate(drivers), _scheduling.Build(duration))
+        {
+            UsbController = drivers.Where(driver => driver.Module.StartsWith("usbxhci", StringComparison.OrdinalIgnoreCase))
+                .MaxBy(driver => driver.MaxMicroseconds)
+        };
     }
 
     private sealed class Routine

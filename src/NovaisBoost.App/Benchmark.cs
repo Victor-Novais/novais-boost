@@ -95,8 +95,7 @@ internal static class Benchmark
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
-                     "--terminate_after_timed", "--stop_existing_session", "--no_console_stats" })
+        foreach (var argument in PresentMonTool.Arguments(processName, csv, seconds))
             info.ArgumentList.Add(argument);
 
         try
@@ -120,9 +119,10 @@ internal static class Benchmark
             }
 
             var timestamp = DateTimeOffset.Now;
+            var insights = FrameInsightAnalysis.Compute(frames);
             var run = new BenchmarkRun(label, game, timestamp, stats, sample,
                 FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600),
-                ExistingMetrics.Frames(stats, frames, timestamp).ToArray());
+                ExistingMetrics.Frames(stats, frames, timestamp, insights).ToArray(), insights);
             File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
             app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
             return run;

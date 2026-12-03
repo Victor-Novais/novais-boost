@@ -14,7 +14,7 @@ public sealed class MetricCollectorTests
         Assert.Empty(MetricCollectors.Problems(catalog));
         Assert.Equal(136, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
-        Assert.True(catalog.Coverage.Native >= 59);
+        Assert.True(catalog.Coverage.Native >= 68);
     }
 
     [Fact]
@@ -96,6 +96,32 @@ public sealed class MetricCollectorTests
         var perMinute = samples.Single(sample => sample.MetricId == "FR-11").Value!.Value;
         Assert.Equal(60 * stats.Stutters / stats.DurationSeconds, perMinute, 6);
         Assert.Equal(2, samples.Count(sample => sample.MetricId == "FR-02"));
+        Assert.DoesNotContain(samples, sample => sample.MetricId is "FR-07" or "LT-03");
+    }
+
+    [Fact]
+    public void FrameInsightsPublishVariancePacingDistributionDropsQueueAndLatency()
+    {
+        var frames = Enumerable.Range(0, 120).Select(index => new FrameSample(index % 30 == 29 ? 20 : 7, 3, 4.5, 18, 24)
+        {
+            GpuLatencyMs = 4, GpuTimeMs = 5, DisplayLatencyMs = 11, Displayed = index % 40 != 0, AnimationErrorMs = 0.5,
+            AllInputToPhotonMs = 22
+        }).ToArray();
+        var stats = FrameAnalysis.Compute(frames);
+        var insights = FrameInsightAnalysis.Compute(frames);
+        var samples = ExistingMetrics.Frames(stats, frames, At, insights).ToArray();
+        AssertOwned("presentmon", samples);
+        double Value(string id, string? dimension = null) => samples.Single(sample => sample.MetricId == id && sample.Dimension == dimension).Value!.Value;
+        Assert.Equal(insights.FrameTimeStdDevMs, Value("FR-07", "stddev"));
+        Assert.Equal(0.5, Value("FR-09", "animation-error"));
+        Assert.Equal(["p50", "p90", "p95", "p99"], samples.Where(sample => sample.MetricId == "FR-10").Select(sample => sample.Dimension));
+        Assert.Equal(3, Value("FR-12"));
+        Assert.Equal(4, Value("FR-13"));
+        Assert.Equal(3, Value("LT-03"), 9);
+        Assert.Equal(5, Value("LT-04"), 9);
+        Assert.Equal(1, Value("LT-05"), 9);
+        Assert.Equal(11, Value("LT-06"), 9);
+        Assert.Equal(22, Value("LT-02", "all-input"), 9);
     }
 
     private static void AssertOwned(string collector, IReadOnlyCollection<MetricSample> samples)

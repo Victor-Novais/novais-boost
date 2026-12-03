@@ -14,6 +14,16 @@ public static class PresentMonTool
     public const string FileName = "PresentMon-" + Version + "-x64.exe";
     public const string Sha256 = "b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af";
     public const string Url = "https://github.com/GameTechDev/PresentMon/releases/download/v" + Version + "/" + FileName;
+
+    /// <summary>
+    /// Command line of one capture. PresentMon 2.6 writes MsPCLatency only with --track_pc_latency and FrameType only with
+    /// --track_frame_type (PresentMon/CsvOutput.cpp and CommandLine.cpp, tag v2.6.0). Both are harmless without game markers.
+    /// </summary>
+    public static IReadOnlyList<string> Arguments(string processName, string csvPath, int seconds) =>
+    [
+        "--process_name", processName, "--output_file", csvPath, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
+        "--terminate_after_timed", "--stop_existing_session", "--no_console_stats", "--track_pc_latency", "--track_frame_type"
+    ];
 }
 
 /// <param name="Hardware">Short lines such as "CPU: AMD Ryzen 5 7600X".</param>
@@ -21,7 +31,8 @@ public static class PresentMonTool
 public sealed record BenchmarkReportInput(string AppVersion, DateTimeOffset CreatedAt, string Game, string Group,
     IReadOnlyList<string> Hardware, IReadOnlyList<string> Tweaks, SessionResult Result,
     IReadOnlyList<FrameStats> Before, IReadOnlyList<FrameStats> After, double[]? TimelineBefore, double[]? TimelineAfter,
-    IReadOnlyList<Telemetry.TelemetryRow>? TelemetryBefore = null, IReadOnlyList<Telemetry.TelemetryRow>? TelemetryAfter = null);
+    IReadOnlyList<Telemetry.TelemetryRow>? TelemetryBefore = null, IReadOnlyList<Telemetry.TelemetryRow>? TelemetryAfter = null,
+    FrameInsights? InsightsBefore = null, FrameInsights? InsightsAfter = null);
 
 /// <summary>Self-contained HTML report (inline CSS and SVG, no scripts, no internet) to share a before × after test.</summary>
 public static class BenchmarkReport
@@ -113,6 +124,7 @@ public static class BenchmarkReport
                 "<span class=\"legend\"><span style=\"background:#a39cb8\"></span>antes<span style=\"background:#a855f7\"></span>depois</span></div>\n")
                 .Append(chart).Append("</section>\n");
 
+        AppendInsights(html, input.InsightsBefore, input.InsightsAfter);
         AppendTelemetry(html, input.TelemetryBefore ?? [], input.TelemetryAfter ?? []);
 
         var bottleneck = input.After.Concat(input.Before).Select(stats => stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown);
@@ -129,6 +141,86 @@ public static class BenchmarkReport
         html.Append("</ul>\n</section>\n</main>\n</body>\n</html>\n");
         return html.ToString();
     }
+
+    /// <summary>F35.11: distribution, pacing, dropped frames, render queue and the latency breakdown of each side.</summary>
+    private static void AppendInsights(StringBuilder html, FrameInsights? before, FrameInsights? after)
+    {
+        if (before is null && after is null)
+            return;
+        static string E(string text) => WebUtility.HtmlEncode(text);
+        static string N(double? value, string format) => value is { } number ? number.ToString(format, PtBr) : "—";
+        var sides = new[] { (Strings.T("report.before"), before, "#a39cb8"), (Strings.T("report.after"), after, "#a855f7") };
+
+        html.Append("<section class=\"card\">\n<div><b>").Append(E(Strings.T("report.distribution"))).Append("</b> <span class=\"muted\">")
+            .Append(E(Strings.T("report.distributionHint"))).Append("</span></div>\n");
+        var buckets = (before ?? after)!.Histogram;
+        for (var index = 0; index < buckets.Count; index++)
+        {
+            var bucket = buckets[index];
+            var label = bucket.ToMs is { } to ? $"{N(bucket.FromMs, "0.#")}–{N(to, "0.#")} ms" : $"≥ {N(bucket.FromMs, "0.#")} ms";
+            html.Append("<div style=\"display:flex;gap:8px;align-items:center;margin-top:4px\"><span class=\"muted\" style=\"width:110px\">")
+                .Append(E(label)).Append("</span><div style=\"flex:1\">");
+            foreach (var (name, insights, color) in sides)
+            {
+                if (insights is null || index >= insights.Histogram.Count)
+                    continue;
+                var percent = insights.Histogram[index].Percent;
+                html.Append("<div title=\"").Append(E(name)).Append("\" style=\"height:7px;margin:2px 0;border-radius:3px;background:").Append(color)
+                    .Append(";width:").Append(Css(Math.Max(0.5, percent))).Append("%\"></div>");
+            }
+            html.Append("</div><span style=\"width:120px;text-align:right\">");
+            html.Append(E(string.Join(" · ", sides.Where(side => side.Item2 is not null && index < side.Item2.Histogram.Count)
+                .Select(side => N(side.Item2!.Histogram[index].Percent, "0.0") + "%"))));
+            html.Append("</span></div>\n");
+        }
+        html.Append("</section>\n");
+
+        html.Append("<section class=\"card table\">\n<div><b>").Append(E(Strings.T("report.pacing"))).Append("</b></div>\n<table>\n<tr><th></th><th>")
+            .Append(E(Strings.T("report.before"))).Append("</th><th>").Append(E(Strings.T("report.after"))).Append("</th></tr>\n");
+        foreach (var (label, select, format) in new (string, Func<FrameInsights, double?>, string)[]
+        {
+            (Strings.T("report.stdDev"), insights => insights.FrameTimeStdDevMs, "0.00"),
+            (Strings.T("report.cv"), insights => 100 * insights.FrameTimeCv, "0.0"),
+            (Strings.T("report.pacingValue"), insights => insights.PacingMs, "0.00"),
+            (Strings.T("report.dropped"), insights => insights.DroppedPercent, "0.0"),
+            (Strings.T("report.generated"), insights => insights.GeneratedFrames, "0"),
+            (Strings.T("report.queue"), insights => insights.RenderQueueFrames, "0.0")
+        })
+            html.Append("<tr><td>").Append(E(label)).Append("</td><td>").Append(E(N(before is null ? null : select(before), format)))
+                .Append("</td><td>").Append(E(N(after is null ? null : select(after), format))).Append("</td></tr>\n");
+        html.Append("</table>\n</section>\n");
+
+        if (sides.All(side => side.Item2?.Latency is null))
+            return;
+        var colors = new[] { "#7c3aed", "#eab308", "#22c55e", "#38bdf8" };
+        var names = new[] { Strings.T("report.latencyGame"), Strings.T("report.latencyQueue"), Strings.T("report.latencyRender"), Strings.T("report.latencyDisplay") };
+        var longest = sides.Select(side => side.Item2?.Latency?.TotalMs ?? 0).Max();
+        if (longest <= 0)
+            return;
+        html.Append("<section class=\"card\">\n<div><b>").Append(E(Strings.T("report.latency"))).Append("</b> <span class=\"muted\">")
+            .Append(E(Strings.T("report.latencyHint"))).Append("</span></div>\n");
+        foreach (var (name, insights, _) in sides)
+        {
+            if (insights?.Latency is not { } latency)
+                continue;
+            html.Append(PtBr, $"<div style=\"margin-top:10px\">{E(name)}: <b>{N(latency.TotalMs, "0.0")} ms</b>");
+            if (latency.PcLatencyMs is { } pc)
+                html.Append(PtBr, $" <span class=\"muted\">· {E(Strings.T("report.pcLatency"))} {N(pc, "0.0")} ms</span>");
+            html.Append("</div>\n<div style=\"display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line)\">");
+            var parts = new[] { latency.GameMs, latency.QueueMs, latency.RenderMs, latency.DisplayMs };
+            for (var index = 0; index < parts.Length; index++)
+                html.Append("<div title=\"").Append(E($"{names[index]} {N(parts[index], "0.0")} ms")).Append("\" style=\"background:")
+                    .Append(colors[index]).Append(";width:").Append(Css(100 * parts[index] / longest)).Append("%\"></div>");
+            html.Append("</div>\n");
+        }
+        html.Append("<div class=\"muted\" style=\"margin-top:8px\">");
+        for (var index = 0; index < names.Length; index++)
+            html.Append(PtBr, $"<span class=\"legend\"><span style=\"background:{colors[index]}\"></span>{E(names[index])}</span>");
+        html.Append("</div>\n</section>\n");
+    }
+
+    /// <summary>CSS numbers always use a dot, whatever the report language.</summary>
+    private static string Css(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
     private static void AppendTelemetry(StringBuilder html, IReadOnlyList<Telemetry.TelemetryRow> before, IReadOnlyList<Telemetry.TelemetryRow> after)
     {

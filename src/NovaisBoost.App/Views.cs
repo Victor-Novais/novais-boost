@@ -446,6 +446,18 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
     private void MouseTest()
     {
+        var usb = app.ViewTools.UsbPolling();
+        RecordAll(ExistingMetrics.UsbPolling(usb, DateTimeOffset.UtcNow));
+        if (usb.Count > 0)
+        {
+            var devices = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn(Strings.T("input.device"))
+                .AddColumn(Strings.T("input.speed")).AddColumn(new TableColumn(Strings.T("input.interval")).RightAligned());
+            foreach (var device in usb)
+                devices.AddRow(Markup.Escape(device.Name), device.Speed.ToString(),
+                    device.PollingHz is { } hz ? hz.ToString("N0", CultureInfo.GetCultureInfo(Strings.Language)) + " Hz" : "—");
+            AnsiConsole.Write(devices);
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("input.intervalHint"))}[/]");
+        }
         if (!ConsoleUi.Confirm("Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar?"))
             return;
         var timestamps = Spin("Mexa o mouse sem parar...", () => app.ViewTools.MouseTimestamps(TimeSpan.FromSeconds(5)));
@@ -516,6 +528,11 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var heaviest = report.ByTotal.Take(3).Select(driver => $"{driver.Module} ({driver.TotalMicroseconds / 1000:0.0} ms)");
         AnsiConsole.MarkupLine($"[grey]{report.Events:N0} chamadas em {report.Duration.TotalSeconds:0} s. Mais tempo no total: {Markup.Escape(string.Join(", ", heaviest))}. " +
             $"Alerta acima de {KernelLatencyAnalysis.WarningMicroseconds:0} µs, crítico acima de {KernelLatencyAnalysis.CriticalMicroseconds:0} µs.[/]");
+        if (report.Scheduling is { } scheduling)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.scheduling", scheduling.ReadyToRunP50Microseconds,
+                scheduling.ReadyToRunP99Microseconds, scheduling.MigrationsPerSecond))}[/]");
+        if (report.UsbController is { } usb)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.usb", usb.Module, usb.MaxMicroseconds))}[/]");
         if (report.Findings.Count == 0)
             AnsiConsole.MarkupLine("[green]Nenhum driver passou de 500 µs: latência de DPC/ISR saudável.[/]");
         foreach (var finding in report.Findings)
@@ -606,6 +623,17 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             details.Add($"clique até a tela {click:0.0} ms");
         if (details.Count > 0)
             AnsiConsole.MarkupLine($"  [grey]{Markup.Escape(string.Join(" · ", details))}[/]");
+        if (run.Insights is not { } insights)
+            return;
+        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("frames.insights", insights.FrameTimeStdDevMs, 100 * insights.FrameTimeCv,
+            insights.PacingMs, insights.DroppedFrames?.ToString(CultureInfo.InvariantCulture) ?? "—",
+            insights.RenderQueueFrames is { } queue ? queue.ToString("0.0", CultureInfo.GetCultureInfo(Strings.Language)) : "—"))}[/]");
+        if (insights.Latency is { } latency)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("frames.latency", latency.GameMs, latency.QueueMs, latency.RenderMs,
+                latency.DisplayMs, latency.TotalMs))}[/]");
+        var median = insights.Percentiles.FirstOrDefault(point => point.Percentile == 0.5)?.FrameTimeMs ?? stats.AverageFrameTimeMs;
+        foreach (var finding in FrameInsightAnalysis.Evaluate(insights, median))
+            AnsiConsole.MarkupLine($"  [yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
 
     private void Compare()

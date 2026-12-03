@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace NovaisBoost.Core.Telemetry;
 
 /// <summary>Converts existing measurements without replacing absent data with zero.</summary>
@@ -71,7 +72,8 @@ public static class ExistingMetrics
         }
     }
 
-    public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp)
+    public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp,
+        FrameInsights? insights = null)
     {
         const string source = "PresentMon CSV";
         yield return Number("FR-01", timestamp, stats.AverageFps, source);
@@ -88,6 +90,22 @@ public static class ExistingMetrics
         yield return Number("LT-02", timestamp, stats.AverageClickToPhotonMs, "PresentMon MsClickToPhotonLatency");
         var busy = frames.Select(frame => frame.GpuBusyMs).OfType<double>().Where(value => value >= 0 && double.IsFinite(value)).Order().ToArray();
         yield return Number("GP-17", timestamp, busy.Length < 10 ? null : FrameAnalysis.Median(busy), "PresentMon MsGPUBusy");
+        if (insights is null)
+            yield break;
+
+        yield return Number("FR-07", timestamp, insights.FrameTimeStdDevMs, source, "stddev");
+        yield return Number("FR-09", timestamp, insights.PacingMs, insights.AnimationErrorMs is null
+            ? "PresentMon CSV: mean |Δ frame time|" : "PresentMon MsAnimationError", insights.AnimationErrorMs is null ? "frame-delta" : "animation-error");
+        foreach (var point in insights.Percentiles.Where(point => point.Percentile is 0.5 or 0.9 or 0.95 or 0.99))
+            yield return Number("FR-10", timestamp, point.FrameTimeMs, source, "p" + (point.Percentile * 100).ToString("0", CultureInfo.InvariantCulture));
+        yield return Number("FR-12", timestamp, insights.DroppedFrames, "PresentMon MsUntilDisplayed / DisplayedTime = NA");
+        yield return Number("FR-13", timestamp, insights.RenderQueueMs, "PresentMon MsGPULatency");
+        var latency = insights.Latency;
+        yield return Number("LT-03", timestamp, latency?.GameMs, "PresentMon MsCPUBusy");
+        yield return Number("LT-04", timestamp, latency?.RenderMs, "PresentMon MsGPUTime");
+        yield return Number("LT-05", timestamp, latency?.QueueMs, "PresentMon MsGPULatency − MsCPUBusy");
+        yield return Number("LT-06", timestamp, latency?.TotalMs, "PresentMon MsCPUBusy + MsUntilDisplayed");
+        yield return Number("LT-02", timestamp, latency?.AllInputToPhotonMs, "PresentMon MsAllInputToPhotonLatency", "all-input");
     }
 
     public static IEnumerable<MetricSample> DriverLatency(KernelLatencyReport report, DateTimeOffset timestamp)
@@ -99,6 +117,13 @@ public static class ExistingMetrics
             if (driver.IsrCount > 0)
                 yield return Number("LT-11", timestamp, driver.MaxIsrMicroseconds, "Windows ETW ISR", driver.Module);
         }
+        yield return Number("LT-09", timestamp, report.UsbController is { } usb ? usb.MaxMicroseconds / 1000 : null,
+            "Windows ETW DPC/ISR of USBXHCI.SYS", report.UsbController?.Module);
+        var scheduling = report.Scheduling;
+        yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP99Microseconds, "Windows ETW ReadyThread to CSwitch", "p99");
+        yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP50Microseconds, "Windows ETW ReadyThread to CSwitch", "p50");
+        yield return Number("CP-18", timestamp, scheduling?.ReadyToRunMeanMicroseconds, "Windows ETW ReadyThread to CSwitch");
+        yield return Number("CP-17", timestamp, scheduling?.MigrationsPerSecond, "Windows ETW CSwitch (processor change)");
     }
 
     public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)
@@ -123,6 +148,11 @@ public static class ExistingMetrics
 
     public static MetricSample Polling(PollingResult result, DateTimeOffset timestamp) =>
         Number("LT-07", timestamp, result.AverageHz, "Raw Input WM_INPUT timestamps");
+
+    /// <summary>F35.7: the polling rate each USB keyboard (LT-08) and mouse (LT-07) asks the host for, from bInterval.</summary>
+    public static IEnumerable<MetricSample> UsbPolling(IEnumerable<UsbPollingResult> devices, DateTimeOffset timestamp) =>
+        devices.Select(device => Number(device.Kind == UsbDeviceKind.Keyboard ? "LT-08" : "LT-07", timestamp, device.PollingHz,
+            "USB hub IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX (bInterval)", device.Name));
 
     public static MetricSample QuickBench(QuickBenchResult result, DateTimeOffset timestamp) =>
         Number("DK-05", timestamp, result.DiskMbps > 0 && double.IsFinite(result.DiskMbps) ? result.DiskMbps : null,

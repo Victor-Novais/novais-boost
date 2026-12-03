@@ -1,15 +1,15 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.4
+Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f35` · Último commit registrado pela tarefa F34.4
 
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — fechamento da F34 (cobertura, CI, documentação).
+Fase atual F35 — Frames e latência a 100% · Próxima ação — fechar a CI da F35 e abrir a F36.
 
 ## Fases
 
 | Fase | Estado | Branch | Commits | CI | Pendências ⛔ |
 |---|---|---|---|---|---|
-| F34 | 🛠 em andamento | `parte4-f34` | — | — | Portão V (P-01) |
-| F35 | ⏳ | — | — | — | — |
+| F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
+| F35 | 🛠 em andamento | `parte4-f35` | — | — | — |
 | F36 | ⏳ | — | — | — | — |
 | F26 | ⏳ | — | — | — | — |
 | F38 | ⏳ | — | — | — | — |
@@ -36,6 +36,47 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 | F34.7 | ok | `F34.7` | `--monitor` ao vivo (PDH, memória, NVML), `--segundos`, `--csv` com cada leitura; 600 s simulados sem crescimento das séries. Corrigido: `Console.KeyAvailable` com entrada redirecionada. |
 | F34.8 | ok | `F34.5 F34.8` | `MetricCollectors` + `MetricCatalogIsComplete`: 59 `native`, cada uma com coletor registrado; paridade do PDH na App. 573 / 240 testes. |
 | F34.9 | ok | `F34.9` | Seção `telemetry` no JSON do diagnóstico (CLI e arquivo salvo) e tabela "Telemetria" no HTML do benchmark, com a fonte de cada valor. O diagnóstico não tem HTML: fica para a F39. |
+
+## F34 concluída (código)
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Testes Core / App | 555 / 232 | 575 / 265 |
+| Cobertura Core / App local | 92,48% / 75,24% | 93,06% / 76,65% |
+| Cobertura App na CI (windows-2022) | 70,35% | 71,81% (antes dos testes extras) |
+| Métricas native | 53 (inventário) | 59 (catálogo, verificado por teste) |
+| Avisos | 0 | 0 |
+
+Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10 min do `--monitor` real neste PC: 1ª rodada achou o BUG-15 (PDH parou aos 97 s); depois da correção, pdh/memory/nvml ativos até o fim (~570 leituras cada) e memória privada estável em 55,2 MB de 300 s a 590 s.
+
+## F35 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| BUG-14 | ok | `4e05b59` | `--track_pc_latency` e `--track_frame_type` não eram passados ao PresentMon 2.6 |
+| F35.1 | ok | `4e05b59` | Colunas do PresentMon 2.6 (nomes confirmados no `CsvOutput.cpp` da v2.6.0) |
+| F35.2 | ok | `0500018` `cd5ecad` | Desvio padrão, CV, histograma e curva de percentis |
+| F35.3 | ok | `cd5ecad` | Frame pacing |
+| F35.4 | ok | `cd5ecad` | Quadros perdidos e gerados |
+| F35.5 | ok | `cd5ecad` | Fila de render |
+| F35.6 | ok | `cd5ecad` (barra no HTML fica na F35.11) | Decomposição da latência |
+| F35.7 | ok | `F35.7` | Polling do teclado por bInterval |
+| F35.8 | ok | `7f8dedb` | Latência de agendamento e migração |
+| F35.9 | ok | `7f8dedb` (por driver; controlador individual não separável) | Latência de interrupção USB |
+| F35.10 | ok (comparação real ⛔ P-03) | `F35.10` | Comparação com CapFrameX |
+| F35.11 | ok | `F35.11` | Relatório v2 |
+
+## F35 concluída (código)
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Testes Core / App | 575 / 265 | 598 / 270 |
+| Cobertura Core / App local | 93,06% / 76,65% | 93,47% / 77,16% |
+| Métricas native | 59 | 73 (Frames 13/13, Latência 12/12) |
+| Regras novas | — | render-queue-deep, frames-dropped, frame-pacing-uneven |
+| Bugs | — | BUG-14 (opções do PresentMon), BUG-15 (telemetria desligada por amostra lenta), CSS com vírgula no HTML v2 |
+
+Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e comparação com CapFrameX em jogo real (P-03).
 
 ## Números
 

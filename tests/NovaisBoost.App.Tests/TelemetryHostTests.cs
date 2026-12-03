@@ -42,9 +42,14 @@ public sealed class TelemetryHostTests
         var last = new Source("last", "FR-03", Budget(10, 1));
         using var host = new TelemetryHost(MetricCatalog.LoadEmbedded(), [expensive, slow, last], Budget(100, 2), log, clock);
         host.Start();
-        host.Sample();
         Assert.Equal(TelemetrySourceState.OverBudget, host.States["expensive"]);
         Assert.Equal(0, expensive.Started);
+        for (var tick = 1; tick < TelemetryHost.MaxConsecutiveOverruns; tick++)
+        {
+            host.Sample();
+            Assert.Equal(TelemetrySourceState.Active, host.States["slow"]);
+        }
+        host.Sample();
         Assert.Equal(TelemetrySourceState.OverBudget, host.States["slow"]);
         Assert.Equal(1, slow.Stopped);
         Assert.Equal(0, last.Sampled);
@@ -52,6 +57,22 @@ public sealed class TelemetryHostTests
         host.Sample();
         Assert.Equal(1, last.Sampled);
         Assert.Contains(log.Messages, entry => entry.Contains("measured sampling budget", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OneSlowSampleDoesNotCloseASource()
+    {
+        using var log = new MenuFixture();
+        var clock = new ManualClock();
+        var slowOnce = 0;
+        var source = new Source("pdh-like", "CP-01", Budget(10, 1)) { DuringSample = () => clock.Advance(++slowOnce % 2 == 1 ? 150 : 5) };
+        using var host = new TelemetryHost(MetricCatalog.LoadEmbedded(), [source], Budget(100, 2), log, clock);
+        host.Start();
+        for (var tick = 0; tick < 20; tick++)
+            host.Sample();
+        Assert.Equal(TelemetrySourceState.Active, host.States["pdh-like"]);
+        Assert.Equal(20, source.Sampled);
+        Assert.DoesNotContain(log.Messages, entry => entry.Contains("measured sampling budget", StringComparison.Ordinal));
     }
 
     [Fact]
