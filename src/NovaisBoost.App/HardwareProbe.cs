@@ -23,7 +23,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         var memory = ReadMemory();
         var gpus = Try("GPU", ReadGpus) ?? [];
         var volumes = Try("Volumes", ReadVolumes) ?? [];
-        var deep = ReadDeep(volumes);
+        var deep = ReadDeep(volumes, gpus);
         return new HardwareSnapshot(
             DateTimeOffset.Now,
             ReadOs(),
