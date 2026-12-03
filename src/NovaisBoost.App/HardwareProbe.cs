@@ -93,10 +93,12 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
                     ? DateOnly.FromDateTime(ManagementDateTimeConverter.ToDateTime(text)) : null;
                 bool? bar = GpuClassifier.Vendor(name) == GpuVendor.Nvidia && rebar is not null ? rebar.Value : null;
                 return new GpuInfo(name, item["DriverVersion"] as string, date, vram.GetValueOrDefault(name), bar,
-                    Try("PCIe da GPU", () => ReadPcieLink(pnp)), sensors.GetValueOrDefault(name));
+                    ReadGpuPcie(name, () => Try("PCIe da GPU", () => ReadPcieLink(pnp))), sensors.GetValueOrDefault(name));
             })
             .OfType<GpuInfo>().ToArray();
     }
+
+    internal static PcieLink? ReadGpuPcie(string name, Func<PcieLink?> read) => GpuClassifier.IsIntegrated(name) ? null : read();
 
     private static Dictionary<string, long?> ReadVramByName()
     {

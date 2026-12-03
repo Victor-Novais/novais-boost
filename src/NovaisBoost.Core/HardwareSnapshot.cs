@@ -125,6 +125,15 @@ public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Th
 public sealed record GpuInfo(string Name, string? DriverVersion, DateOnly? DriverDate, long? VramBytes, bool? ResizableBar,
     PcieLink? Pcie = null, GpuSensors? Sensors = null)
 {
+    private PcieLink? _pcie = Pcie;
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PcieLink? Pcie
+    {
+        get => IsIntegrated ? null : _pcie;
+        init => _pcie = value;
+    }
+
     public GpuVendor Vendor => GpuClassifier.Vendor(Name);
     public bool IsIntegrated => GpuClassifier.IsIntegrated(Name);
 }
