@@ -1,8 +1,11 @@
 using NovaisBoost.App;
 using NovaisBoost.Core;
+using Spectre.Console;
+using Spectre.Console.Testing;
 
 namespace NovaisBoost.App.Tests;
 
+[Collection("Console")]
 public sealed class ReadOnlyHardwareSmokeTests
 {
     [WindowsFact]
@@ -23,9 +26,26 @@ public sealed class ReadOnlyHardwareSmokeTests
             Assert.NotEmpty(snapshot.RootElement.GetProperty("pc").GetProperty("os").GetProperty("build").GetString()!);
             Assert.InRange(diagnostic.Score, 0, 100);
 
-            using var preview = CommandLineTests.Serialize(new ConsoleUi(app).PreviewReport(TweakLevel.Competitive));
+            var ui = new ConsoleUi(app);
+            using var preview = CommandLineTests.Serialize(ui.PreviewReport(TweakLevel.Competitive));
             Assert.Equal("competitive", preview.RootElement.GetProperty("level").GetString());
             Assert.True(preview.RootElement.TryGetProperty("pending", out _));
+
+            var terminal = new TestConsole().Width(150);
+            var previous = AnsiConsole.Console;
+            AnsiConsole.Console = terminal;
+            try
+            {
+                DoctorView.Draw(doctor);
+                Assert.Contains(Strings.T("doctor.title"), terminal.Output);
+                Assert.Contains("Win32_OperatingSystem", terminal.Output);
+                ui.Preview(TweakLevel.Competitive);
+                Assert.Contains("ajuste(s) já aplicados", terminal.Output);
+                RepairView.Draw(RepairView.Scan(app));
+                Assert.Contains("alteração", terminal.Output);
+            }
+            finally { AnsiConsole.Console = previous; }
+
             Assert.Null(app.Snapshots.GetActive());
             Assert.Empty(directory.EnumerateFileSystemInfos());
         }
