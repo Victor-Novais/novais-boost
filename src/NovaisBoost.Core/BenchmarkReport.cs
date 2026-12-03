@@ -98,6 +98,15 @@ public static class BenchmarkReport
         }
         html.Append("</table>\n</section>\n");
 
+        foreach (var (rounds, side) in new[] { (input.Before, "benchmark.stuttersBefore"), (input.After, "benchmark.stuttersAfter") })
+        {
+            var counts = rounds.Select(round => round.StutterBreakdown).OfType<StutterCounts>().ToArray();
+            if (counts.Length > 0 && counts.Length == rounds.Count)
+                html.Append("<p>").Append(E(Strings.T(side))).Append(' ')
+                    .Append(E(Strings.T("benchmark.stutters", counts.Sum(c => c.Mild), counts.Sum(c => c.Moderate), counts.Sum(c => c.Severe))))
+                    .Append("</p>\n");
+        }
+
         if (Chart(input.TimelineBefore, input.TimelineAfter) is { } chart)
             html.Append("<section class=\"card\">\n<div>Tempo de quadro (ms), quanto mais baixo e mais reto, melhor" +
                 "<span class=\"legend\"><span style=\"background:#a39cb8\"></span>antes<span style=\"background:#a855f7\"></span>depois</span></div>\n")

@@ -612,6 +612,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         })
             if (value is { } fps)
                 AnsiConsole.WriteLine($"  {BenchmarkSession.Name(metric)} {fps:0} FPS");
+        if (stats.StutterBreakdown is { } stutters)
+            AnsiConsole.WriteLine(Strings.T("benchmark.stutters", stutters.Mild, stutters.Moderate, stutters.Severe));
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
         var details = new List<string>();
@@ -658,6 +660,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), pointBefore, pointAfter, true, "0");
             Row("Frametime p99 (ms)", before.Stats.P99FrameTimeMs, after.Stats.P99FrameTimeMs, false, "0.0");
             Row("Travadas", before.Stats.Stutters, after.Stats.Stutters, false, "0");
+            if (before.Stats.StutterBreakdown is { } beforeStutters && after.Stats.StutterBreakdown is { } afterStutters)
+            {
+                Row(Strings.T("benchmark.mild"), beforeStutters.Mild, afterStutters.Mild, false, "0");
+                Row(Strings.T("benchmark.moderate"), beforeStutters.Moderate, afterStutters.Moderate, false, "0");
+                Row(Strings.T("benchmark.severe"), beforeStutters.Severe, afterStutters.Severe, false, "0");
+            }
             AnsiConsole.Write(table);
         }
     }

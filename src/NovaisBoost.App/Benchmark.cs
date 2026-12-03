@@ -83,7 +83,7 @@ internal static class Benchmark
         IReadOnlyList<FrameSample> frames;
         using (var reader = new StreamReader(csv))
             frames = FrameAnalysis.SkipWarmup(FrameAnalysis.ReadPresentMonFrames(reader), warmupSeconds);
-        var stats = FrameAnalysis.Compute(frames);
+        var stats = FrameAnalysis.Compute(frames, app.Settings.BenchmarkOrDefault.StutterMinimumMs);
         LatencySample? sample = null;
         try
         {

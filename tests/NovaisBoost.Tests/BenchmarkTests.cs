@@ -7,6 +7,18 @@ namespace NovaisBoost.Tests;
 public sealed class BenchmarkTests
 {
     [Fact]
+    public void StutterUsesAbsoluteAndRelativeThresholds()
+    {
+        double[] fast = [.. Enumerable.Repeat(4.0, 12), 9, 12, 15, 20, 30];
+        double[] slow = [.. Enumerable.Repeat(30.0, 12), 40, 60, 70];
+        Assert.Equal(new StutterCounts(1, 1, 1, 12), FrameAnalysis.Compute(fast).StutterBreakdown);
+        Assert.Equal(new StutterCounts(1, 0, 0, 60), FrameAnalysis.Compute(slow).StutterBreakdown);
+        var settings = AppSettings.Parse("""{"benchmark":{"stutterMinimumMs":4}}""");
+        Assert.Equal(5, FrameAnalysis.Compute(fast, settings.BenchmarkOrDefault.StutterMinimumMs).Stutters);
+        Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{"benchmark":{"stutterMinimumMs":-1}}"""));
+    }
+
+    [Fact]
     public void OnePercentLowBothDefinitions()
     {
         double[] frames = [.. Enumerable.Repeat(5.0, 990), .. Enumerable.Repeat(20.0, 9), 40];
@@ -86,10 +98,10 @@ public sealed class BenchmarkTests
     }
 
     [Fact]
-    public void StutterIsAFrameOverTwiceTheMedian()
+    public void ZeroAbsoluteMinimumUsesTwiceTheMedian()
     {
         var frames = Enumerable.Repeat(5.0, 990).Concat(Enumerable.Repeat(10.5, 5)).Concat(Enumerable.Repeat(9.9, 5)).ToArray();
-        Assert.Equal(5, FrameAnalysis.Compute(frames).Stutters);
+        Assert.Equal(5, FrameAnalysis.Compute(frames, stutterMinimumMs: 0).Stutters);
     }
 
     [Fact]

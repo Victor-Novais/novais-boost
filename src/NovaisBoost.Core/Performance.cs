@@ -13,13 +13,18 @@ public enum Bottleneck { Unknown, Gpu, CpuOrSystem, FrameLimit }
 public sealed record FrameSample(double FrameTimeMs, double? CpuBusyMs = null, double? GpuBusyMs = null,
     double? PcLatencyMs = null, double? ClickToPhotonMs = null);
 
+public sealed record StutterCounts(int Mild, int Moderate, int Severe, double ThresholdMs)
+{
+    public int Total => Mild + Moderate + Severe;
+}
+
 /// <param name="GpuBusyPercent">Median GPU busy time as a share of the median frame time.</param>
 /// <param name="AveragePcLatencyMs">PC latency (input to display), only reported by games with NVIDIA Reflex or similar markers.</param>
 public sealed record FrameStats(int Frames, double DurationSeconds, double AverageFps, double OnePercentLowFps,
     double PointOnePercentLowFps, double AverageFrameTimeMs, double P99FrameTimeMs, int Stutters,
     Bottleneck Bottleneck = Bottleneck.Unknown, double? GpuBusyPercent = null, double? CpuBusyPercent = null,
     double? AveragePcLatencyMs = null, double? AverageClickToPhotonMs = null,
-    double? OnePercentLowPercentileFps = null, double? PointOnePercentLowPercentileFps = null)
+    double? OnePercentLowPercentileFps = null, double? PointOnePercentLowPercentileFps = null, StutterCounts? StutterBreakdown = null)
 {
     // Retain the original properties for older JSON files and callers.
     public double OnePercentLowSlowestAverageFps => OnePercentLowFps;
@@ -34,6 +39,7 @@ public static class FrameAnalysis
 {
     /// <summary>A stutter is a frame slower than this multiple of the median frame time.</summary>
     public const double StutterFactor = 2;
+    public const double DefaultStutterMinimumMs = 8;
 
     /// <summary>GPU busy for at least this share of the frame time means the game is limited by the GPU.</summary>
     public const double GpuBoundShare = 0.90;
@@ -48,11 +54,13 @@ public static class FrameAnalysis
     private static readonly string[] ClickToPhotonColumns = ["MsClickToPhotonLatency", "ClickToPhotonLatency"];
 
     /// <summary>"1% low" is the average FPS of the slowest 1% of frames.</summary>
-    public static FrameStats Compute(IReadOnlyList<double> frameTimesMs) =>
-        Compute(frameTimesMs.Select(time => new FrameSample(time)).ToArray());
+    public static FrameStats Compute(IReadOnlyList<double> frameTimesMs, double stutterMinimumMs = DefaultStutterMinimumMs) =>
+        Compute(frameTimesMs.Select(time => new FrameSample(time)).ToArray(), stutterMinimumMs);
 
-    public static FrameStats Compute(IReadOnlyList<FrameSample> frames)
+    public static FrameStats Compute(IReadOnlyList<FrameSample> frames, double stutterMinimumMs = DefaultStutterMinimumMs)
     {
+        if (stutterMinimumMs < 0 || !double.IsFinite(stutterMinimumMs))
+            throw new ArgumentOutOfRangeException(nameof(stutterMinimumMs));
         var validFrames = frames.Where(frame => frame.FrameTimeMs > 0 && double.IsFinite(frame.FrameTimeMs)).ToArray();
         if (validFrames.Length < 10)
             throw new InvalidDataException("Poucos quadros capturados. O jogo estava aberto e em foco?");
@@ -62,6 +70,9 @@ public static class FrameAnalysis
         double SlowestAverage(double fraction) => sorted.Skip(sorted.Length - Math.Max(1, (int)(sorted.Length * fraction))).Average();
         var median = Median(sorted);
         var total = valid.Sum();
+        var threshold = Math.Max(median * StutterFactor, median + stutterMinimumMs);
+        var stutters = new StutterCounts(valid.Count(time => time > threshold && time <= threshold * 1.5),
+            valid.Count(time => time > threshold * 1.5 && time <= threshold * 2), valid.Count(time => time > threshold * 2), threshold);
 
         var gpuShare = Share(validFrames, frame => frame.GpuBusyMs, median);
         var cpuShare = Share(validFrames, frame => frame.CpuBusyMs, median);
@@ -77,10 +88,10 @@ public static class FrameAnalysis
             valid.Length, total / 1000, 1000 * valid.Length / total,
             1000 / SlowestAverage(0.01), 1000 / SlowestAverage(0.001),
             total / valid.Length, Percentile(sorted, 0.99),
-            valid.Count(time => time > median * StutterFactor),
+            stutters.Total,
             bottleneck, gpuShare * 100, cpuShare * 100,
             AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs),
-            1000 / Percentile(sorted, 0.99), 1000 / Percentile(sorted, 0.999));
+            1000 / Percentile(sorted, 0.99), 1000 / Percentile(sorted, 0.999), stutters);
     }
 
     /// <summary>Drops the first seconds of a capture (loading, shader compilation, camera moving into place).</summary>
