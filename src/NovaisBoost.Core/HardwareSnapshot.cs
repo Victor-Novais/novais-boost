@@ -162,7 +162,11 @@ public sealed record OsInfo(string Caption, string Build, string? DisplayVersion
     public bool IsLaptopForJson => IsLaptop;
 }
 
-public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Threads, int MaxClockMhz);
+public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Threads, int MaxClockMhz)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CpuModelMatch? Classification => CpuCatalog.Embedded.Match(Name);
+}
 
 public sealed record GpuInfo(string Name, string? DriverVersion, DateOnly? DriverDate, long? VramBytes, bool? ResizableBar,
     PcieLink? Pcie = null, GpuSensors? Sensors = null)

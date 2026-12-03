@@ -321,5 +321,7 @@
   "profile.cpu.snapdragon_x.advice.detail": "Use drivers and firmware supplied by the device manufacturer. Features unavailable on ARM64 must remain explicitly unavailable.",
   "profile.cpu.amd.bios": "Check the motherboard vendor CPU list and validated BIOS; do not apply automatic overclocking.",
   "profile.cpu.intel.bios": "Check the system or motherboard vendor support page for compatible BIOS, firmware, and settings.",
-  "profile.cpu.arm.bios": "Check the device manufacturer for model-specific ARM64 firmware and drivers."
+  "profile.cpu.arm.bios": "Check the device manufacturer for model-specific ARM64 firmware and drivers.",
+  "profile.cpu.family": "CPU family",
+  "profile.cpu.oem.bios": "Check for firmware updates from the laptop manufacturer."
 }

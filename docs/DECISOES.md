@@ -1,5 +1,15 @@
 # Decisões de engenharia
 
+## Catálogo de CPUs da F28.7
+
+O catálogo contém 633 modelos distintos. Cada grupo registra a fonte, os gráficos integrados esperados e uma referência ao checklist de BIOS traduzido. As classes híbridas da Intel vêm das colunas de núcleos de desempenho e de eficiência. Na AMD, os modelos com núcleos compactos e as variantes X3D têm grupos próprios. A topologia nominal ajuda a interpretar o diagnóstico. Decisões de afinidade e energia continuam usando a topologia medida pelo Windows.
+
+- 510 Intel, a partir das tabelas oficiais de [desktop](https://www.intel.com/content/www/us/en/support/articles/000005505/processors.html) e [notebooks](https://www.intel.com/content/www/us/en/support/articles/000028083/processors.html). Os pacotes Intel Core com Optane foram omitidos porque repetem o processador. SHA256 das planilhas consultadas em 03/12/2026: desktop `a0ac9741766e453f7a90251a095dac35b506fe8fc3a92a5669b111d64d9720c9`, notebook `c720cde7155032f0b6d55a992c79d595ef770784e0d93a7ebb0811a147b741d2`.
+- 104 AMD, com os anúncios de cada família e os guias de [desktop](https://www.amd.com/en/products/processors/desktops/ryzen.html) e [notebook](https://www.amd.com/content/dam/amd/en/documents/partner-hub/ryzen/ryzen-consumer-master-quick-reference-competitive.pdf).
+- 19 Qualcomm, a partir do [comparativo de modelos Snapdragon X](https://www.qualcomm.com/laptops/products/snapdragon-x-elite). Os testes incluem números de peça com e sem hífens.
+
+## Registro
+
 | Data | Fase | Decisão | Motivo |
 |---|---|---|---|
 | 03/12/2026 | F33 | Manter o aplicativo sem driver de kernel próprio | APIs do Windows e dos fabricantes reduzem dependências de segurança e compatibilidade com anti-cheat. |

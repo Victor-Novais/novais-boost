@@ -349,6 +349,7 @@ src/NovaisBoost.Core   regras puras e testáveis: motor de ajustes, backups, dia
 src/NovaisBoost.App    acesso ao Windows (registro, serviços, WMI, NVAPI, powercfg, schtasks) e telas
 data/tweaks/*.json     catálogo de ajustes (validado por tweak.schema.json)
 data/profiles.json     perfis de hardware        data/processes.json  base de processos
+data/cpus.json         famílias e modelos de CPU com fonte oficial
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
 tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)

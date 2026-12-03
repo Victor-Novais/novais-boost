@@ -90,6 +90,8 @@ internal static class DiagnosticView
         Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}");
         Row(Strings.T("formFactor.label"), HardwareCard.FormatFormFactor(pc.Os.FormFactor, pc.Os.FormFactorSource));
         Row("CPU", pc.Cpu is { } cpu ? $"{cpu.Name} · {cpu.Cores} núcleos / {cpu.Threads} threads" : null);
+        if (pc.Cpu?.Classification is { } classification)
+            Row(Strings.T("profile.cpu.family"), $"{classification.Family} · {classification.Source.Host}");
         foreach (var gpu in pc.Gpus)
             Row(gpu.IsIntegrated ? "GPU integrada" : "GPU", string.Join(" · ", new[]
             {

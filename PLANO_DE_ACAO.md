@@ -884,7 +884,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F26 | Portão V e laboratório (ampliada) | ✅C | Código do laboratório, cenários, executor A/B e scripts de VM entregues; testes adicionais cobrem os planos read-only; execução real depende de P-01/P-02/P-03/P-09. |
 | F38 | Leveza do app | ✅C | Budgets, harness e microbenchmarks entregues; BUG-18 resolvido; CI App 70,02% / 70,18%. Medição em três máquinas depende do portão de laboratório. |
 | F27 | Notebook | ✅C | Código concluído; leitor nativo/WMI, mapeamento de formulário e diagnóstico cobertos com fakes; CI App 70,15% / 70,31% (47188116428). Validação real P-03 pendente |
-| F28 | Hardware universal e anti-cheat | 🛠 | Implementar F28.1–F28.11; validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
+| F28 | Hardware universal e anti-cheat | 🛠 | Topologia de CPU, perfis e 633 modelos classificados. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
 | F29 | Windows 10, ARM64 e edições | ⏳ | Depende de P-08 |
 | F30 | Mais ganho real | ⏳ | |
 | F37 | Rede e entrada | ⏳ | |

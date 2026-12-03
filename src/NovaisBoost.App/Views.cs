@@ -34,7 +34,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.Write(new Panel(grid).Header($"[bold] {Markup.Escape(group.Key)} [/]").Border(BoxBorder.Rounded).BorderColor(Purple));
         }
 
-        var bios = profiles.SelectMany(profile => profile.Bios).Select(Strings.T).Distinct().ToArray();
+        var bios = profiles.SelectMany(profile => profile.Bios)
+            .Concat(app.Pc.Cpu?.Classification is { } cpu ? [cpu.BiosNote] : [])
+            .Select(Strings.T).Distinct().ToArray();
         if (bios.Length > 0)
         {
             AnsiConsole.MarkupLine("[bold]Checklist de BIOS[/] [grey](o NOVAIS boost não altera a BIOS; confira manualmente)[/]");

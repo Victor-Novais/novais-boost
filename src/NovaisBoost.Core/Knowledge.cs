@@ -7,6 +7,7 @@ namespace NovaisBoost.Core;
 public static partial class DataCatalog
 {
     public static IReadOnlyList<HardwareProfile> Profiles() => Load<HardwareProfile[]>("profiles.json");
+    public static IReadOnlyList<CpuFamily> Cpus() => Load<CpuFamily[]>("cpus.json");
     public static IReadOnlyList<ProcessEntry> Processes() => Load<ProcessEntry[]>("processes.json");
     public static IReadOnlyList<GameDefinition> Games() => Load<GameDefinition[]>("games.json");
     public static IReadOnlyList<MicrocodeRequirement> Microcode() => Load<MicrocodeRequirement[]>("microcode.json");

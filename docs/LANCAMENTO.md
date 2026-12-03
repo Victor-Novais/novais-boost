@@ -102,6 +102,13 @@
       em segundo plano e, ao reconectar, o perfil de jogo volta. Se a fonte ficar desconhecida, nenhum plano agressivo é ativado.
 - [ ] Confira a recomendação ASUS/Lenovo/HP/Dell/MSI sem que o app escreva no utilitário do fabricante.
 
+### Portão V da F28
+
+- [ ] Rode `--diagnostico --json` em um Ryzen, um Intel e, quando disponível, um Snapdragon X. Confira `pc.cpu.classification`
+      com o modelo, a família e a fonte. No menu de perfil, confira a orientação de firmware para cada equipamento.
+- [ ] Em um Ryzen X3D, confira separadamente o resultado da leitura de L3 do Windows pelos efeitos exibidos em `--simular`.
+      Em um X3D com caches assimétricos, a simulação deve bloquear o plano personalizado.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
