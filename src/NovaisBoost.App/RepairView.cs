@@ -14,15 +14,18 @@ internal sealed record RepairScan(
 internal static class RepairView
 {
     /// <summary>Detection only: never writes. Works without administrator except for the boot configuration (BCD).</summary>
-    public static RepairScan Scan(AppServices app, TimeSpan? budget = null)
+    public static RepairScan Scan(AppServices app, TimeSpan? budget = null) =>
+        Scan(app.Repairs, app.Engine.Detect, app.Log, budget);
+
+    internal static RepairScan Scan(IReadOnlyList<TweakDefinition> definitions,
+        Func<TweakDefinition, IReadOnlyList<SettingChange>> detect, IActionLog log, TimeSpan? budget = null)
     {
         (TweakDefinition Repair, IReadOnlyList<SettingChange> Changes, string? Error) Detect(TweakDefinition repair)
         {
-            try { return (repair, app.Engine.Detect(repair), null); }
+            try { return (repair, detect(repair), null); }
             catch (Exception error) when (error is not OutOfMemoryException) { return (repair, [], error.Message); }
         }
 
-        var definitions = app.Repairs;
         if (budget is null)
             return Finish(definitions.Select(Detect));
 
@@ -42,7 +45,7 @@ internal static class RepairView
                 else if (changes.Count > 0)
                     found.Add((repair, changes));
             }
-            app.Log.Info($"Varredura de reparos: {found.Count} alteração(ões) suspeita(s), {unreadable.Count} item(ns) sem leitura.");
+            log.Info($"Varredura de reparos: {found.Count} alteração(ões) suspeita(s), {unreadable.Count} item(ns) sem leitura.");
             return new RepairScan(found, unreadable);
         }
     }
