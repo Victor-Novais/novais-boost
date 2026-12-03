@@ -68,14 +68,16 @@ public sealed class TelemetrySession
         MetricSample[] samples;
         lock (_gate)
             samples = _series.Values.SelectMany(series => series.Snapshot()).ToArray();
-        output.WriteLine("metricId,timestamp,value,text,source,quality,dimension");
+        output.WriteLine(CsvHeader);
         foreach (var sample in samples.OrderBy(sample => sample.Timestamp))
-        {
-            var value = sample.Value?.ToString("R", CultureInfo.InvariantCulture);
-            output.WriteLine(string.Join(',', sample.MetricId, sample.Timestamp.ToString("O", CultureInfo.InvariantCulture),
-                value, CsvText(sample.Text), CsvText(sample.Source), sample.Quality.ToString(), CsvText(sample.Dimension)));
-        }
+            output.WriteLine(CsvRow(sample));
     }
+
+    public const string CsvHeader = "metricId,timestamp,value,text,source,quality,dimension";
+
+    public static string CsvRow(MetricSample sample) => string.Join(',', sample.MetricId,
+        sample.Timestamp.ToString("O", CultureInfo.InvariantCulture), sample.Value?.ToString("R", CultureInfo.InvariantCulture),
+        CsvText(sample.Text), CsvText(sample.Source), sample.Quality.ToString(), CsvText(sample.Dimension));
 
     private static bool ValidReading(MetricSample sample) => sample.Quality == MetricQuality.Unavailable
         ? sample.Value is null && sample.Text is null

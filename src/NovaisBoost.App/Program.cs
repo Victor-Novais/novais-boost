@@ -46,6 +46,15 @@ internal static class Program
         {
             var (isAdmin, owner) = host.Account();
 
+            if (readOnly.Mode == ReadOnlyMode.Monitor)
+            {
+                if (readOnly.Json)
+                    return CommandError(Strings.T("monitor.noJson"), true, 2);
+                var options = MonitorOptions.Parse(args);
+                if (options.ErrorKey is { } monitorError)
+                    return CommandError(Strings.T(monitorError), false, 2);
+                return MonitorView.Run(options, new NullLog());
+            }
             if (readOnly.Mode == ReadOnlyMode.Metrics)
             {
                 var catalog = Core.Telemetry.MetricCatalog.LoadEmbedded();
@@ -206,6 +215,7 @@ internal static class Program
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
+        table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));

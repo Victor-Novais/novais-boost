@@ -1,0 +1,69 @@
+using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
+
+namespace NovaisBoost.App.Telemetry;
+
+/// <summary>Physical memory and the standby list, read on every tick of the live monitor.</summary>
+internal sealed class MemorySource(Func<MemoryUsage>? usage = null, Func<MemoryStats>? lists = null) : ITelemetrySource
+{
+    public static readonly TelemetrySourceDescriptor Description = new("memory", Array.AsReadOnly(new[] { "RM-02", "RM-05", "RM-21" }),
+        new(TimeSpan.FromMilliseconds(2), TimeSpan.FromMilliseconds(1)));
+    private readonly Func<MemoryUsage> _usage = usage ?? NativeMemory.ReadUsage;
+    private readonly Func<MemoryStats> _lists = lists ?? NativeMemory.ReadLists;
+
+    public TelemetrySourceDescriptor Descriptor => Description;
+
+    public bool Start() => Try(() => (MemoryUsage?)_usage()) is not null;
+
+    public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
+    {
+        var usage = Try(() => (MemoryUsage?)_usage());
+        yield return ExistingMetrics.Number("RM-02", timestamp, usage?.Available, "GetPerformanceInfo");
+        yield return ExistingMetrics.Number("RM-05", timestamp, usage?.UsedPercent, "GetPerformanceInfo");
+        yield return ExistingMetrics.Number("RM-21", timestamp, Try(() => (MemoryStats?)_lists())?.StandbyBytes,
+            "NtQuerySystemInformation SystemMemoryListInformation");
+    }
+
+    public void Stop() { }
+
+    private static T? Try<T>(Func<T?> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return default;
+        }
+    }
+}
+
+/// <summary>NVIDIA sensors through NVML. Inactive without an NVIDIA driver.</summary>
+internal sealed class NvmlSource(Func<IReadOnlyDictionary<string, GpuSensors>>? read = null) : ITelemetrySource
+{
+    public static readonly TelemetrySourceDescriptor Description = new("nvml", Array.AsReadOnly(new[] { "GP-01", "GP-05", "GP-11", "GP-12", "GP-13" }),
+        new(TimeSpan.FromMilliseconds(40), TimeSpan.FromMilliseconds(5)));
+    private readonly Func<IReadOnlyDictionary<string, GpuSensors>> _read = read ?? (() => Nvml.Read());
+
+    public TelemetrySourceDescriptor Descriptor => Description;
+
+    public bool Start() => _read().Count > 0;
+
+    public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
+    {
+        foreach (var (name, sensors) in _read())
+        {
+            const string source = "NVML";
+            yield return ExistingMetrics.Number("GP-01", timestamp, sensors.HasUtilization ? sensors.UtilizationPercent : null, source, name);
+            yield return ExistingMetrics.Number("GP-05", timestamp, sensors.HasTemperature ? sensors.TemperatureC : null, source, name);
+            yield return ExistingMetrics.Number("GP-11", timestamp, sensors.HasClockReasons ? Flag(sensors.ThermalLimited) : null, source, name);
+            yield return ExistingMetrics.Number("GP-12", timestamp, sensors.HasClockReasons ? Flag(sensors.PowerLimited) : null, source, name);
+            yield return ExistingMetrics.Number("GP-13", timestamp, sensors.VramUsedBytes, "NVML nvmlDeviceGetMemoryInfo", name);
+        }
+    }
+
+    public void Stop() { }
+
+    private static double Flag(bool value) => value ? 1 : 0;
+}
