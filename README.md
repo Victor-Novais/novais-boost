@@ -121,6 +121,11 @@ Em **[11] Configurações**, `pc.formFactor` aceita `auto`, `desktop` ou `laptop
 quando o tipo de PC fica não identificado. Um notebook identificado mantém essa classificação e avisa se Desktop estiver
 configurado. Modos sem elevação usam a detecção automática quando o arquivo está protegido pelo Windows.
 
+Na telemetria, a F36 acrescenta contadores por núcleo/tipo de CPU, threads do processo em primeiro plano, clocks e limites
+da GPU NVIDIA, orçamento de VRAM via DXGI, fila/latência do disco, saúde dos serviços e dispositivos, além de pontes
+somente leitura para HWiNFO e LibreHardwareMonitor. ADLX e IGCL ficam atrás de bindings validados e nunca instalam driver;
+CP-19/CP-20 aparecem como indisponíveis quando o Windows não expõe um perfil PMU seguro.
+
 ## Configuração dentro dos jogos
 
 Em Jogos & Streaming, o NOVAIS boost aplica um preset competitivo direto no arquivo de configuração do jogo

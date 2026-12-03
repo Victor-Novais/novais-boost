@@ -81,12 +81,11 @@ internal static class GamePresetFiles
                 else if (GamePresets.Resolve(file.Path, tokens) is { } path)
                 {
                     // A "*" folder means one folder per game account (e.g. Rainbow Six Siege): every one that has the file.
-                    if (path.Contains(@"\*\", StringComparison.Ordinal))
+                    if (TrySplitDirectoryWildcard(path, out var parent, out var suffix))
                     {
-                        var parts = path.Split(@"\*\", 2);
-                        if (Directory.Exists(parts[0]))
-                            foreach (var folder in Directory.EnumerateDirectories(parts[0]))
-                                if (Path.Combine(folder, parts[1]) is var candidate && File.Exists(candidate))
+                        if (Directory.Exists(parent))
+                            foreach (var folder in Directory.EnumerateDirectories(parent))
+                                if (Path.Combine(folder, suffix) is var candidate && File.Exists(candidate))
                                     files.Add(new ResolvedPresetFile(file, candidate, Path.GetFileName(folder)));
                     }
                     else
@@ -97,6 +96,21 @@ internal static class GamePresetFiles
                 result.Add((preset, files));
         }
         return result;
+    }
+
+    /// <summary>Splits a single directory wildcard without assuming the host's path separator.</summary>
+    private static bool TrySplitDirectoryWildcard(string path, out string parent, out string suffix)
+    {
+        parent = string.Empty;
+        suffix = string.Empty;
+        var normalized = path.Replace('\\', '/');
+        var marker = normalized.IndexOf("/*/", StringComparison.Ordinal);
+        if (marker <= 0 || normalized.IndexOf('*', marker + 3) >= 0)
+            return false;
+
+        parent = normalized[..marker];
+        suffix = normalized[(marker + 3)..];
+        return suffix.Length > 0 && !suffix.Contains('*');
     }
 
     private static (string Account, string Folder)[] SteamUserdata()
