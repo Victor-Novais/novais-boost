@@ -138,8 +138,7 @@ public static class FrameAnalysis
     /// <summary>Reduces frame times to at most <paramref name="points"/> values, keeping the slowest frame of each bucket.</summary>
     public static double[] Downsample(IReadOnlyList<double> frameTimesMs, int points)
     {
-        if (points <= 0)
-            throw new ArgumentOutOfRangeException(nameof(points));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(points);
         if (frameTimesMs.Count <= points)
             return frameTimesMs.ToArray();
         var result = new double[points];
