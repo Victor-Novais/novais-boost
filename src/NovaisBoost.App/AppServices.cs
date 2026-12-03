@@ -14,6 +14,7 @@ internal sealed record AppRuntime(
 internal sealed class AppServices
 {
     private HardwareSnapshot? _pc;
+    private HardwareCoverage? _hardwareCoverage;
     private IReadOnlyList<InstalledGame>? _games;
     private IReadOnlyList<TweakDefinition>? _dynamic;
     private IReadOnlyList<HardwareProfile>? _profiles;
@@ -53,7 +54,8 @@ internal sealed class AppServices
             nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
             new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
-            new WindowsDirectXSettings(userSid), new WindowsDevices());
+            new WindowsDirectXSettings(userSid), new WindowsDevices(),
+            tweak => tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level));
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
             [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)]);
     }
@@ -82,6 +84,7 @@ internal sealed class AppServices
     public string Owner { get; }
 
     public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
+    public HardwareCoverage HardwareCoverage => _hardwareCoverage ??= Pc.Coverage;
 
     public CpuTopology? CpuTopology
     {
@@ -126,6 +129,7 @@ internal sealed class AppServices
     public void Refresh()
     {
         _pc = null;
+        _hardwareCoverage = null;
         _games = null;
         _dynamic = null;
         _profiles = null;

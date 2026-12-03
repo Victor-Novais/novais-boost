@@ -110,6 +110,8 @@
       Em um X3D com caches assimétricos, a simulação deve bloquear o plano personalizado.
 - [ ] Em um notebook com Radeon 780M e dGPU, confira os pares `pc.gpus[].pciId` com os IDs de hardware do Gerenciador
       de Dispositivos. A classificação deve exibir a fonte, distinguir as duas GPUs e omitir o campo `pcie` na integrada.
+- [ ] Em VM com GPU fora do catálogo, confira `pc.coverage.safeOnly` em `--diagnostico --json` e `effectiveLevel: "safe"`
+      em `--simular --extremo --json`. Rode `--doctor --json` e confira os modelos em `system.cpuModels` e `system.gpuModels`.
 
 ## 2. Checklist de testes manuais (com administrador)
 

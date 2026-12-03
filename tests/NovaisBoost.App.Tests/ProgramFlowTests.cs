@@ -46,13 +46,16 @@ public sealed class ProgramFlowTests
     {
         using var fixture = new MenuFixture();
         fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
-        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste [teste]")]));
+        var high = MenuFixture.Tweak("high", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste [teste]"), high]));
 
         var simulation = Invoke(host, "--simular", "--extremo", "--json");
         Assert.Equal(0, simulation.Code);
         using var simulated = JsonDocument.Parse(simulation.Json);
         Assert.Equal("extreme", simulated.RootElement.GetProperty("level").GetString());
-        Assert.Equal("safe", simulated.RootElement.GetProperty("pending")[0].GetProperty("id").GetString());
+        Assert.Equal("safe", simulated.RootElement.GetProperty("effectiveLevel").GetString());
+        Assert.Equal("safe", Assert.Single(simulated.RootElement.GetProperty("pending").EnumerateArray()).GetProperty("id").GetString());
+        Assert.Contains("--doctor --json", simulated.RootElement.GetProperty("limitation").GetString(), StringComparison.Ordinal);
         Assert.Contains("Ajuste [teste]", Invoke(host, "--simular").Screen);
 
         var repair = Invoke(host, "--reparar", "--json");
@@ -62,6 +65,55 @@ public sealed class ProgramFlowTests
         Assert.Contains("Somente leitura", Invoke(host, "--reparar").Screen);
         Assert.Empty(fixture.Events);
         Assert.Equal(0, host.OpenCalls);
+    }
+
+    [Fact]
+    public void UnknownHardwareKeepsDiagnosisAndBlocksAdvancedDirectApplicationBeforeBackup()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("Intel(R) Core(TM) i7-12700K", "GenuineIntel", 12, 20, 4900),
+            Gpus = [new GpuInfo("Future Radeon", null, null, null, null, PciId: new(0x1002, 0xFFFF))]
+        };
+        var tweak = MenuFixture.Tweak("high", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var app = fixture.Create([tweak], optimizationPolicy: item => fixture.Hardware.Coverage.BlockReason(item.Level));
+        var host = new Host(app);
+        var result = Invoke(host, "--diagnostico", "--json");
+        Assert.Equal(0, result.Code);
+        using var diagnostic = JsonDocument.Parse(result.Json);
+        var pc = diagnostic.RootElement.GetProperty("pc");
+        var coverage = pc.GetProperty("coverage");
+        Assert.True(coverage.GetProperty("cpuClassified").GetBoolean());
+        Assert.False(coverage.GetProperty("graphicsClassified").GetBoolean());
+        Assert.Equal("--doctor --json", coverage.GetProperty("profileReportCommand").GetString());
+        Assert.Equal("Intel Core i7-12700K", pc.GetProperty("cpu").GetProperty("classification").GetProperty("model").GetString());
+        Assert.Contains("--doctor --json", ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n0\n0\n"));
+
+        Assert.Throws<InvalidOperationException>(() => app.Engine.Apply(tweak, dryRun: false));
+        Assert.Empty(fixture.Events);
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void KnownHardwareKeepsCompetitivePreviewAndShowsTheClassificationSource()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("AMD Ryzen 5 7600X", "AuthenticAMD", 6, 12, 4700),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null, PciId: new(0x10DE, 0x2786))]
+        };
+        var tweak = MenuFixture.Tweak("competitive", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var host = new Host(fixture.Create([tweak]));
+        using var simulation = JsonDocument.Parse(Invoke(host, "--simular", "--json").Json);
+        Assert.Equal("competitive", simulation.RootElement.GetProperty("effectiveLevel").GetString());
+        Assert.Equal("competitive", Assert.Single(simulation.RootElement.GetProperty("pending").EnumerateArray()).GetProperty("id").GetString());
+        var output = Invoke(host, "--diagnostico").Screen;
+        Assert.Contains("Ryzen 7000 / Zen 4", output, StringComparison.Ordinal);
+        Assert.Contains("2786", output, StringComparison.Ordinal);
+        Assert.Contains("download.nvidia.com", output, StringComparison.Ordinal);
+        Assert.Empty(fixture.Events);
     }
 
     [Fact]

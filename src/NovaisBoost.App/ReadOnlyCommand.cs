@@ -45,9 +45,12 @@ internal static class ReadOnlyCommand
 
     internal static void WriteJson<T>(TextWriter stdout, T report) => stdout.WriteLine(JsonSerializer.Serialize(report, ReportStore.Json));
 
-    internal static object SimulationReport(TweakLevel level, SimulationScan scan, IReadOnlyDictionary<string, string> warnings) => new
+    internal static object SimulationReport(TweakLevel level, SimulationScan scan, IReadOnlyDictionary<string, string> warnings,
+        HardwareCoverage? coverage = null) => new
     {
         level,
+        effectiveLevel = coverage?.Limit(level) ?? level,
+        limitation = coverage?.BlockReason(level),
         scan.AlreadyApplied,
         pending = scan.Pending.Select(item => new
         {

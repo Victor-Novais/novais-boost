@@ -5,10 +5,12 @@ public enum DoctorStatus { Green, Yellow, Red }
 public sealed record DoctorWindows(string Version, string? Release, string? Edition, int Build, int? Revision);
 public sealed record DoctorWmi(string Name, long ElapsedMilliseconds, bool Responded, string? Error = null);
 public sealed record DoctorDisk(string Drive, long? FreeBytes);
+public sealed record DoctorGpu(string Name, GpuPciId? PciId);
 public sealed record DoctorInput(DoctorWindows Windows, string Architecture, bool IsAdmin, IReadOnlyList<DoctorWmi> Wmi,
     bool? HasNvidia, bool? HasAmd, bool? Nvapi, bool? Nvml, bool? Adlx, string? PresentMonSha256, bool PresentMonExists,
     IReadOnlyList<DoctorDisk> Disks, IReadOnlyList<string>? Antivirus, bool? Domain, bool? Mdm, IReadOnlyList<string>? Optimizers,
-    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null, IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
+    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null, IReadOnlyList<OptimizerTrace>? OptimizerTraces = null,
+    IReadOnlyList<string>? CpuModels = null, IReadOnlyList<DoctorGpu>? GpuModels = null);
 public sealed record DoctorCheck(string Id, DoctorStatus Status, string Detail);
 public sealed record DoctorReport(string AppVersion, DoctorInput System, IReadOnlyList<DoctorCheck> Checks);
 

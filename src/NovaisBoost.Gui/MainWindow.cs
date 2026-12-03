@@ -103,6 +103,8 @@ internal sealed class MainWindow : Window
         _content.Children.Clear();
         _content.Children.Add(new TextBlock { Text = T("gui.score", _report.Score), FontSize = 28, FontWeight = FontWeight.Bold, Foreground = ScoreBrush(_report.Score) });
         _content.Children.Add(new TextBlock { Text = T("gui.findings", _report.Findings.Count), Foreground = Grey });
+        if (_app.HardwareCoverage.SafeOnly)
+            _content.Children.Add(new TextBlock { Text = T("hardware.safeOnly"), TextWrapping = TextWrapping.Wrap });
         if (_report.Findings.Count == 0)
             _content.Children.Add(new TextBlock { Text = T("gui.noFindings") });
         foreach (var finding in _report.Findings)
@@ -116,13 +118,15 @@ internal sealed class MainWindow : Window
         var found = await Task.Run(() =>
         {
             var avoided = _app.AvoidedTweaks;
-            return TweakLevels.Select(_app.AllTweaks, TweakLevel.Competitive, _app.LocalEvidence, _app.CommunityEvidence)
+            return TweakLevels.Select(_app.AllTweaks, _app.HardwareCoverage.Limit(TweakLevel.Competitive), _app.LocalEvidence, _app.CommunityEvidence)
                 .Where(tweak => !avoided.Contains(tweak.Id) && _app.Engine.CheckCompatibility(tweak) is null)
                 .Select(tweak => (Tweak: tweak, Changes: Safe(() => _app.Engine.Detect(tweak))))
                 .Where(item => item.Changes.Count > 0).ToArray();
         });
         _recommended.Clear();
         _content.Children.Clear();
+        if (_app.HardwareCoverage.SafeOnly)
+            _content.Children.Add(new TextBlock { Text = T("hardware.safeOnly"), TextWrapping = TextWrapping.Wrap });
         if (found.Length == 0)
             _content.Children.Add(new TextBlock { Text = T("gui.nothingToDo") });
         foreach (var (tweak, changes) in found.OrderBy(item => item.Tweak.Level).ThenBy(item => item.Tweak.Category, StringComparer.CurrentCulture))

@@ -4,6 +4,7 @@
 
 - F28: topologia real de CPU por grupos de afinidade, perfis adicionais e catálogo de 633 processadores AMD, Intel e Qualcomm. O diagnóstico mostra a família e a fonte da identificação.
 - F28: 550 IDs PCI distinguem GPUs integradas e dedicadas e registram suporte a HAGS, ReBAR e AV1 quando documentado.
+- F28: PCs fora do catálogo mantêm o diagnóstico completo e podem aplicar os ajustes do nível 1. O `--doctor --json` inclui os modelos de CPU e os IDs PCI de GPU para ajudar a completar o catálogo.
 
 - F36: telemetria nativa de CPU, GPU, RAM, armazenamento e sistema (117/136 métricas `native`), orçamento DXGI de VRAM,
   teste rápido de disco, diagnóstico de serviços/VBS/Hyper-V/Firewall/Windows Update/dispositivos, pontes somente leitura

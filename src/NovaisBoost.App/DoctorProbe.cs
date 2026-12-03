@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Win32;
@@ -7,19 +8,23 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
+internal sealed record DoctorWmiValue(string? Value, GpuPciId? PciId = null);
+
 internal static class DoctorProbe
 {
-    internal static (DoctorWmi Check, string?[] Results)[] CollectWmi(
-        Func<string, string, Func<System.Management.ManagementBaseObject, string?>, string, bool, (DoctorWmi, string?[])> read)
+    internal static (DoctorWmi Check, DoctorWmiValue[] Results)[] CollectWmi(
+        Func<string, string, Func<System.Management.ManagementBaseObject, DoctorWmiValue>, string, bool, (DoctorWmi, DoctorWmiValue[])> read)
     {
-        (DoctorWmi, string?[]) Query(string name, string field, string scope = @"root\cimv2", bool allowEmpty = false) =>
-            read(name, $"SELECT {field} FROM {name}", item => Convert.ToString(item[field], System.Globalization.CultureInfo.InvariantCulture), scope, allowEmpty);
+        (DoctorWmi, DoctorWmiValue[]) Query(string name, string field, string scope = @"root\cimv2", bool allowEmpty = false) =>
+            read(name, $"SELECT {field} FROM {name}", item => new(Convert.ToString(item[field], CultureInfo.InvariantCulture)), scope, allowEmpty);
         return
         [
             Query("Win32_OperatingSystem", "Caption"),
             Query("Win32_ComputerSystem", "PartOfDomain"),
-            Query("Win32_VideoController", "Name"),
+            read("Win32_VideoController", "SELECT Name, PNPDeviceID FROM Win32_VideoController", item =>
+                new(item["Name"] as string, GpuPciId.FromWindowsId(item["PNPDeviceID"] as string)), @"root\cimv2", false),
             Query("Win32_PhysicalMemory", "Capacity"),
+            Query("Win32_Processor", "Name"),
             Query("AntivirusProduct", "displayName", @"root\SecurityCenter2", allowEmpty: true)
         ];
     }
@@ -30,13 +35,16 @@ internal static class DoctorProbe
         var reads = CollectWmi((name, query, select, scope, allowEmpty) =>
             Measure(name, () => Wmi.Within(() => Wmi.Query(query, select, scope, timeout), timeout), allowEmpty));
         var queries = reads.Select(read => read.Check).ToArray();
-        var os = reads[0].Results;
-        var domain = bool.TryParse(reads[1].Results.FirstOrDefault(), out var joined) ? joined : (bool?)null;
-        var gpus = reads[2].Results.OfType<string>();
-        var antivirus = reads[4].Results;
+        var os = reads[0].Results.FirstOrDefault()?.Value;
+        var domain = bool.TryParse(reads[1].Results.FirstOrDefault()?.Value, out var joined) ? joined : (bool?)null;
+        var gpus = reads[2].Results.Where(item => !string.IsNullOrWhiteSpace(item.Value))
+            .Select(item => new DoctorGpu(item.Value!.Trim(), item.PciId)).ToArray();
+        var cpus = reads[4].Results.Select(item => item.Value).OfType<string>()
+            .Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()).Distinct(StringComparer.Ordinal).ToArray();
+        var antivirus = reads[^1].Results.Select(item => item.Value).OfType<string>();
 
         using var windowsKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-        var windows = new DoctorWindows(os.FirstOrDefault() ?? Environment.OSVersion.Version.ToString(), windowsKey?.GetValue("DisplayVersion") as string,
+        var windows = new DoctorWindows(os ?? Environment.OSVersion.Version.ToString(), windowsKey?.GetValue("DisplayVersion") as string,
             windowsKey?.GetValue("EditionID") as string, Environment.OSVersion.Version.Build, windowsKey?.GetValue("UBR") as int?);
         var presentMon = Path.Combine(AppContext.BaseDirectory, "tools", PresentMonTool.FileName);
         var exists = File.Exists(presentMon);
@@ -48,7 +56,7 @@ internal static class DoctorProbe
         var drives = new[] { Environment.SystemDirectory, AppContext.BaseDirectory }
             .Select(path => Path.GetPathRoot(path)!).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(root => new DoctorDisk(root.TrimEnd('\\'), Try<long?>(() => new DriveInfo(root).AvailableFreeSpace, null))).ToArray();
-        var vendors = gpus.Where(name => !string.IsNullOrWhiteSpace(name)).Select(GpuClassifier.Vendor).ToArray();
+        var vendors = gpus.Select(gpu => gpu.PciId?.Vendor() ?? GpuClassifier.Vendor(gpu.Name)).ToArray();
         var memoryTimer = Stopwatch.StartNew();
         var lists = Try<MemoryStats?>(() => NativeMemory.ReadLists(), null);
         memoryTimer.Stop();
@@ -56,9 +64,10 @@ internal static class DoctorProbe
         return new DoctorInput(windows, RuntimeInformation.OSArchitecture.ToString(), isAdmin, queries,
             vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Nvidia), vendors.Length == 0 ? null : vendors.Contains(GpuVendor.Amd),
             Try<bool?>(() => NvidiaDrs.IsAvailable, null), Try<bool?>(() => Nvml.IsAvailable(), null), Try<bool?>(() => AmdAdlx.DriverHasAdlx, null),
-            hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus.OfType<string>()) : null, domain,
+            hash, exists, drives, queries[^1].Responded ? ThirdPartyAntivirus(antivirus) : null, domain,
             Try<bool?>(() => IsDeviceRegisteredWithManagement(out var managed, 0, IntPtr.Zero) == 0 ? managed : null, null),
-            WindowsHardwareProbe.OptimizerNames(traces), lists, memoryTimer.ElapsedMilliseconds, traces);
+            WindowsHardwareProbe.OptimizerNames(traces), lists, memoryTimer.ElapsedMilliseconds, traces,
+            queries[4].Responded ? cpus : null, queries[2].Responded ? gpus : null);
     }
 
     internal static (DoctorWmi Check, T[] Results) Measure<T>(string name, Func<T[]> read, bool allowEmpty)

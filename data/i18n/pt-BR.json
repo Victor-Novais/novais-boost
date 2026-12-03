@@ -324,5 +324,6 @@
   "profile.cpu.arm.bios": "Consulte o fabricante do dispositivo para firmware e drivers ARM64 específicos do modelo.",
   "profile.cpu.family": "Família da CPU",
   "profile.cpu.oem.bios": "Consulte as atualizações de firmware do fabricante do notebook.",
-  "compatibility.gpuHags": "requer uma GPU com suporte confirmado a HAGS"
+  "compatibility.gpuHags": "requer uma GPU com suporte confirmado a HAGS",
+  "hardware.safeOnly": "CPU ou GPU sem identificação no catálogo. A otimização fica no nível 1. Se quiser ajudar a incluir o perfil, gere um relatório com --doctor --json, revise o conteúdo e compartilhe com o suporte."
 }

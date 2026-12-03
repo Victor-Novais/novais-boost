@@ -49,6 +49,8 @@ internal static class DiagnosticView
         var report = Evaluate(pc, log, user, historyDirectory ?? reportDirectory);
 
         DrawHardware(pc);
+        if (pc.Coverage.SafeOnly)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("hardware.safeOnly"))}[/]");
         if (pc.Os.FormFactorOverrideIgnored)
             HardwareCard.DrawOverrideWarning();
         DrawScore(report);

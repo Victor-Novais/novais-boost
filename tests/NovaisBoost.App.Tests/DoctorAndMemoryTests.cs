@@ -35,6 +35,7 @@ public sealed class DoctorAndMemoryTests
             return (new DoctorWmi(name, 0, true), []);
         });
         Assert.Contains(queries, query => query.Check.Name == "Win32_PhysicalMemory");
+        Assert.Contains(queries, query => query.Check.Name == "Win32_Processor");
         Assert.Contains(queries, query => query.Check.Name == "AntivirusProduct");
     }
 

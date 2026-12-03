@@ -116,6 +116,8 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 **Nota v2:** cada categoria (estabilidade, memória, vídeo, armazenamento, monitor, energia, Windows, rede, programas) tem
 um teto de pontos que pode tirar. Dez avisos de disco não zeram a nota, e a estabilidade é a que pesa mais. O relatório
 JSON (`reports\diagnostico-*.json`) traz a fonte de cada dado e de cada problema.
+
+Se o catálogo não identificar a CPU ou alguma GPU, o diagnóstico continua completo e a otimização fica no nível 1. Para ajudar a cadastrar o equipamento, gere `--doctor --json`, revise o conteúdo e compartilhe o relatório com o suporte.
 O diagnóstico destaca `memory-unreadable` quando as duas fontes de módulos não fornecem dados suficientes para verificar XMP/EXPO.
 Em **[11] Configurações**, `pc.formFactor` aceita `auto`, `desktop` ou `laptop` no `settings.json`. A escolha manual vale
 quando o tipo de PC fica não identificado. Um notebook identificado mantém essa classificação e avisa se Desktop estiver

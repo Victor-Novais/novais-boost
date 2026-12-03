@@ -20,6 +20,7 @@ O diagnóstico usa o prefixo PCI definido pela Microsoft, guarda somente o par f
 
 | Data | Fase | Decisão | Motivo |
 |---|---|---|---|
+| 03/12/2026 | F28.3/F28.11 | Limitar a otimização ao nível 1 quando não há identificação da CPU ou de alguma GPU | O diagnóstico registra as leituras disponíveis e informa qual identificação faltou em `pc.coverage`. A simulação informa o nível efetivo e o motor reaplica o limite antes de qualquer escrita. O relatório do doctor leva nomes e pares PCI sem a parte do ID de instância. |
 | 03/12/2026 | F33 | Manter o aplicativo sem driver de kernel próprio | APIs do Windows e dos fabricantes reduzem dependências de segurança e compatibilidade com anti-cheat. |
 | 03/12/2026 | F33 | Guardian usa AboveNormal por padrão | High é opcional. A prioridade padrão deixa espaço para áudio, streaming e tarefas do sistema. |
 | 03/12/2026 | F33 | Low Latency Mode fica fora do catálogo NVIDIA | A integração exige confirmação do identificador e dos valores aplicáveis. Os jogos compatíveis têm orientação para Reflex. |

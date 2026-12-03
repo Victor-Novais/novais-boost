@@ -27,7 +27,10 @@ public sealed record HardwareSnapshot(
     IReadOnlyList<ProcessUsage> TopProcesses,
     IReadOnlyList<string> ProbeErrors,
     DeepInfo? Deep = null,
-    IReadOnlyList<DataSource>? Sources = null);
+    IReadOnlyList<DataSource>? Sources = null)
+{
+    public HardwareCoverage Coverage => HardwareCoverage.For(this);
+}
 
 /// <summary>Where a piece of the snapshot came from (WMI class, registry key, event log...), saved in the JSON report.</summary>
 public sealed record DataSource(string Area, string Source);
