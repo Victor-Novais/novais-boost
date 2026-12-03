@@ -7,22 +7,21 @@ internal static class FormFactorProbe
 {
     public static PowerSource ReadPowerSource()
     {
-        if (!GetSystemPowerStatus(out var status))
+        var available = GetSystemPowerStatus(out var status);
+        return MapPowerSource(available, status.ACLineStatus);
+    }
+
+    internal static PowerSource MapPowerSource(bool available, byte acLineStatus)
+    {
+        if (!available)
             return PowerSource.Unknown;
-        return status.ACLineStatus switch { 0 => PowerSource.Battery, 1 => PowerSource.Ac, _ => PowerSource.Unknown };
+        return acLineStatus switch { 0 => PowerSource.Battery, 1 => PowerSource.Ac, _ => PowerSource.Unknown };
     }
 
     public static FormFactorDecision Detect(FormFactorPreference preference, IActionLog log)
     {
         const uint platformRoleV2 = 2; // winnt.h: POWER_PLATFORM_ROLE_V2
-        var role = PowerDeterminePlatformRoleEx(platformRoleV2) switch
-        {
-            1 => PlatformRole.Desktop,
-            2 => PlatformRole.Mobile,
-            3 => PlatformRole.Workstation,
-            8 => PlatformRole.Slate,
-            _ => PlatformRole.Unknown
-        };
+        var role = MapPlatformRole(PowerDeterminePlatformRoleEx(platformRoleV2));
         const int systemPowerCapabilities = 4;
         var available = CallNtPowerInformation(systemPowerCapabilities, IntPtr.Zero, 0, out var power, (uint)Marshal.SizeOf<PowerCapabilities>()) == 0;
         ushort[] chassis = [];
@@ -36,12 +35,25 @@ internal static class FormFactorProbe
         {
             log.Warning($"Win32_SystemEnclosure.ChassisTypes: {error.Message}");
         }
-        var decision = FormFactorClassifier.Classify(new(role, available && power.LidPresent != 0, available && power.SystemBatteriesPresent != 0,
-            available && power.BatteriesAreShortTerm != 0, chassis), preference);
+        var decision = Classify(role, available, power.LidPresent, power.SystemBatteriesPresent, power.BatteriesAreShortTerm, chassis, preference);
         if (decision.DesktopOverrideIgnored)
             log.Warning(Strings.T("formFactor.overrideIgnored"));
         return decision;
     }
+
+    internal static PlatformRole MapPlatformRole(int nativeRole) => nativeRole switch
+    {
+        1 => PlatformRole.Desktop,
+        2 => PlatformRole.Mobile,
+        3 => PlatformRole.Workstation,
+        8 => PlatformRole.Slate,
+        _ => PlatformRole.Unknown
+    };
+
+    internal static FormFactorDecision Classify(PlatformRole role, bool capabilitiesAvailable, byte lidPresent,
+        byte batteriesPresent, byte batteriesAreShortTerm, ushort[] chassis, FormFactorPreference preference) =>
+        FormFactorClassifier.Classify(new(role, capabilitiesAvailable && lidPresent != 0,
+            capabilitiesAvailable && batteriesPresent != 0, capabilitiesAvailable && batteriesAreShortTerm != 0, chassis), preference);
 
     // One-byte BOOLEAN fields, followed by BATTERY_REPORTING_SCALE[3] and five 32-bit SYSTEM_POWER_STATE values.
     // https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_power_capabilities
