@@ -5,6 +5,57 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class PdhTelemetryTests
 {
+    [Theory]
+    [InlineData("pdh-cpu")]
+    [InlineData("pdh-disk")]
+    [InlineData("pdh-gpu")]
+    public void ArraySourcesPublishExactlyTheirCatalogCollectorIds(string collector)
+    {
+        ITelemetrySource source = collector switch
+        {
+            "pdh-cpu" => new CpuCoresSource(new ArrayFixture(), new Core.CpuTopology([], new Dictionary<byte, long>())),
+            "pdh-disk" => new DiskCountersSource(new ArrayFixture()),
+            _ => new GpuEngineSource(new ArrayFixture())
+        };
+        Assert.Equal(collector, source.Descriptor.Id);
+        Assert.Equal(MetricCollectors.Published[collector].Order(StringComparer.Ordinal), source.Descriptor.MetricIds.Order(StringComparer.Ordinal));
+        Assert.True(source.Start());
+        var samples = source.Sample(DateTimeOffset.UnixEpoch).ToArray();
+        Assert.All(samples, sample => Assert.Contains(sample.MetricId, source.Descriptor.MetricIds));
+        Assert.Contains(samples, sample => sample.Quality == MetricQuality.Measured);
+        source.Stop();
+        Assert.All(source.Sample(DateTimeOffset.UnixEpoch), sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
+    }
+
+    private sealed class ArrayFixture : IPdhApi
+    {
+        private readonly Dictionary<nint, string> _paths = [];
+
+        public bool Open(out nint query)
+        {
+            query = 7;
+            return true;
+        }
+
+        public bool Add(nint query, string path, out nint counter)
+        {
+            counter = _paths.Count + 1;
+            _paths.Add(counter, path);
+            return true;
+        }
+
+        public bool Collect(nint query) => true;
+        public double? Read(nint counter) => _paths[counter].Contains("Limit", StringComparison.Ordinal) ? 100 : 0.002;
+        public void Close(nint query) { }
+
+        public IReadOnlyList<(string Instance, double Value)>? ReadArray(nint counter) => _paths[counter] switch
+        {
+            var path when path.Contains("GPU Engine", StringComparison.Ordinal) => [("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D", 55), ("bad", 1)],
+            var path when path.Contains("Process(", StringComparison.Ordinal) => [("_Total", 10), ("game", 10)],
+            _ => [("0,0", 50), ("0,1", double.NaN), ("_Total", 50)]
+        };
+    }
+
     [Fact]
     public void PdhSourcePublishesExactlyTheCatalogCollectorIds() =>
         Assert.Equal(MetricCollectors.Published["pdh"].Order(StringComparer.Ordinal), PerfCounterSource.Description.MetricIds.Order(StringComparer.Ordinal));

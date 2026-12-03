@@ -8,7 +8,7 @@ public static class MetricCollectors
 {
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Published { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
-        ["hardware"] = Ids("GP-01 GP-05 GP-11 GP-12 GP-13 GP-19 GP-20 RM-01 RM-02 RM-05 RM-06 RM-13 DK-10 DK-11 DK-12 DK-15 " +
+        ["hardware"] = Ids("GP-01 GP-02 GP-03 GP-04 GP-05 GP-08 GP-09 GP-11 GP-12 GP-13 GP-15 GP-16 GP-19 GP-20 RM-01 RM-02 RM-05 RM-06 RM-08 RM-13 RM-14 DK-10 DK-11 DK-12 DK-15 " +
             "SY-01 SY-02 SY-03 SY-13 SY-14 SY-15 SY-17 SY-19 SY-20 SY-24 NW-07 NW-08"),
         ["presentmon"] = Ids("FR-01 FR-02 FR-03 FR-04 FR-05 FR-06 FR-07 FR-08 FR-09 FR-10 FR-11 FR-12 FR-13 " +
             "LT-01 LT-02 LT-03 LT-04 LT-05 LT-06 GP-17"),
@@ -18,7 +18,11 @@ public static class MetricCollectors
         ["input"] = Ids("LT-07 LT-08"),
         ["quick-bench"] = Ids("DK-05"),
         ["startup"] = Ids("SY-08"),
-        ["pdh"] = Ids("CP-01 CP-15 CP-16 RM-17")
+        ["pdh"] = Ids("CP-01 CP-15 CP-16 RM-17 RM-18 RM-20"),
+        ["pdh-cpu"] = Ids("CP-02 CP-04 CP-05 CP-06 CP-07 CP-11 CP-14"),
+        ["pdh-disk"] = Ids("DK-07 DK-08 DK-09 SY-12"),
+        ["pdh-gpu"] = Ids("GP-18"),
+        ["memory"] = Ids("RM-03 RM-04 RM-19")
     };
 
     /// <summary>Returns the problems that keep the catalog from matching the collectors (empty when complete).</summary>

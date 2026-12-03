@@ -51,7 +51,7 @@ public sealed class MonitorTests : IDisposable
             Assert.Equal(0, exit);
             var lines = File.ReadAllLines(csv);
             Assert.Equal(TelemetrySession.CsvHeader, lines[0]);
-            Assert.Equal(5 * 8, lines.Length - 1);
+            Assert.Equal(5 * (MemorySource.Description.MetricIds.Count + NvmlSource.Description.MetricIds.Count), lines.Length - 1);
             Assert.Contains(lines, line => line.StartsWith("GP-01,", StringComparison.Ordinal) && line.EndsWith("\"RTX\"", StringComparison.Ordinal));
             Assert.Contains(Strings.T("metrics.area.gpu"), terminal.Output);
             Assert.Contains("75,0%", terminal.Output);
@@ -133,7 +133,7 @@ public sealed class MonitorTests : IDisposable
         }
         var after = host.Session.Report();
         Assert.Equal(before.Count, after.Count);
-        Assert.Equal(3 + 4 * 5, after.Count);
+        Assert.Equal(MemorySource.Description.MetricIds.Count + 4 * NvmlSource.Description.MetricIds.Count, after.Count);
         Assert.All(after, report => Assert.Equal(600, report.Statistics?.Count ?? 600));
     }
 

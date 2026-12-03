@@ -396,6 +396,9 @@ internal static class Nvml
     private delegate int GetTemperature(IntPtr device, int sensor, out uint celsius);
     private delegate int GetUtilization(IntPtr device, out Utilization rates);
     private delegate int GetReasons(IntPtr device, out ulong reasons);
+    private delegate int GetClock(IntPtr device, int clockType, out uint mhz);
+    private delegate int GetMilliwatts(IntPtr device, out uint milliwatts);
+    private delegate int GetBusWidth(IntPtr device, out uint bits);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Utilization
@@ -482,6 +485,12 @@ internal static class Nvml
                 var getReasons = Function<GetReasons>("nvmlDeviceGetCurrentClocksEventReasons", "nvmlDeviceGetCurrentClocksThrottleReasons");
                 var getMemory = NativeLibrary.TryGetExport(library, "nvmlDeviceGetMemoryInfo", out var memoryAddress)
                     ? Marshal.GetDelegateForFunctionPointer<GetMemory>(memoryAddress) : null;
+                T? Optional<T>(string name) where T : Delegate =>
+                    NativeLibrary.TryGetExport(library, name, out var address) ? Marshal.GetDelegateForFunctionPointer<T>(address) : null;
+                var getClock = Optional<GetClock>("nvmlDeviceGetClockInfo");
+                var getPower = Optional<GetMilliwatts>("nvmlDeviceGetPowerUsage");
+                var getPowerLimit = Optional<GetMilliwatts>("nvmlDeviceGetEnforcedPowerLimit");
+                var getBusWidth = Optional<GetBusWidth>("nvmlDeviceGetMemoryBusWidth");
                 if (Function<GetCount>("nvmlDeviceGetCount_v2")(out var count) != 0)
                     return result;
                 for (uint index = 0; index < count; index++)
@@ -496,8 +505,17 @@ internal static class Nvml
                     var hasUtilization = getUtilization(device, out var rates) == 0;
                     var hasReasons = getReasons(device, out var reasons) == 0;
                     var used = getMemory is not null && getMemory(device, out var memory) == 0 ? (ulong?)memory.Used : null;
+                    // nvmlClockType_t: 0 graphics, 1 SM, 2 memory. Power is reported in milliwatts.
+                    uint? Clock(int type) => getClock is not null && getClock(device, type, out var mhz) == 0 ? mhz : null;
+                    double? Watts(GetMilliwatts? read) => read is not null && read(device, out var milliwatts) == 0 ? milliwatts / 1000d : null;
                     result.TryAdd(name, new GpuSensors(hasTemperature ? (int)temperature : 0, hasUtilization ? (int)rates.Gpu : 0,
-                        hasReasons ? reasons : 0, used, hasTemperature, hasUtilization, hasReasons));
+                        hasReasons ? reasons : 0, used, hasTemperature, hasUtilization, hasReasons)
+                    {
+                        GraphicsClockMhz = Clock(0), SmClockMhz = Clock(1), MemoryClockMhz = Clock(2),
+                        PowerWatts = Watts(getPower), PowerLimitWatts = Watts(getPowerLimit),
+                        MemoryControllerPercent = hasUtilization ? (int)rates.Memory : null,
+                        MemoryBusWidthBits = getBusWidth is not null && getBusWidth(device, out var bits) == 0 ? bits : null
+                    });
                 }
             }
             finally

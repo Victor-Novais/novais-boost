@@ -25,7 +25,8 @@ internal enum TelemetrySourceState { Waiting, Active, Unavailable, OverBudget, F
 /// <summary>Runs the local readers on one caller loop. All samples in a tick share a monotonic timestamp.</summary>
 internal sealed class TelemetryHost : IDisposable
 {
-    internal static readonly TelemetryCost MonitorBudget = new(TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(10));
+    /// <summary>The monitor samples once per second; 250 ms of wall time and 25 ms of CPU per tick leave the PC free.</summary>
+    internal static readonly TelemetryCost MonitorBudget = new(TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(25));
 
     /// <summary>
     /// A source is closed only after this many slow samples in a row. One slow sample is usually the system being busy

@@ -51,7 +51,10 @@ public static class SmbiosMemory
         };
         return new MemoryModule(ReadString(strings, data, 0x10) ?? "?", capacity,
             ReadSpeed(data, 0x15, 0x54), ReadSpeed(data, 0x20, 0x58), KindOf(data[0x12]),
-            ReadString(strings, data, 0x17), ReadString(strings, data, 0x1A), ReadString(strings, data, 0x11));
+            ReadString(strings, data, 0x17), ReadString(strings, data, 0x1A), ReadString(strings, data, 0x11))
+        {
+            Ranks = data.Length > 0x1B && (data[0x1B] & 0x0F) is var ranks and > 0 ? ranks : null
+        };
     }
 
     private static int ReadSpeed(ReadOnlySpan<byte> data, int offset, int extendedOffset)

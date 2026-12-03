@@ -123,7 +123,8 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
 
 /// <param name="EfficiencyClass">0 = most efficient (E-core); higher = faster (P-core). All equal on non-hybrid CPUs.</param>
 /// <param name="LastLevelCacheIndex">Which L3 the core uses (one per CCD on Ryzen).</param>
-public sealed record CpuSetInfo(uint Id, byte EfficiencyClass, byte LastLevelCacheIndex);
+/// <param name="Group">Processor group; with LogicalProcessorIndex it names the PDH instance "group,index".</param>
+public sealed record CpuSetInfo(uint Id, byte EfficiencyClass, byte LastLevelCacheIndex, ushort Group = 0, byte LogicalProcessorIndex = 0);
 
 /// <param name="CacheBytesByLlc">L3 size of each LastLevelCacheIndex (the X3D CCD has the larger one).</param>
 public sealed record CpuTopology(IReadOnlyList<CpuSetInfo> Sets, IReadOnlyDictionary<byte, long> CacheBytesByLlc)
