@@ -7,6 +7,12 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class AdapterReplayTests
 {
+    [WindowsFact]
+    public void DefaultPresetDiscoveryReturnsNoEntriesWhenNoGamesAreInstalled()
+    {
+        Assert.Empty(GamePresetFiles.Find(Array.Empty<InstalledGame>()));
+    }
+
     [Fact]
     public void ScheduledTaskAdapterReadsXmlAndOnlyRequestsTheSelectedOperation()
     {
