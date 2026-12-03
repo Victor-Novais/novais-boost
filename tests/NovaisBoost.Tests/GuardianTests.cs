@@ -108,6 +108,7 @@ public sealed class GuardianTests
         var sets = Enumerable.Range(0, 16).Select(index => new CpuSetInfo((uint)(256 + index), 0, (byte)(index < 8 ? 0 : 8))).ToArray();
         var topology = new CpuTopology(sets, new Dictionary<byte, long> { [0] = 96 * Mb, [8] = 32 * Mb });
         Assert.True(topology.HasAsymmetricCache);
+        Assert.True(topology.RequiresBalancedPowerPlan);
         Assert.Equal(Enumerable.Range(264, 8).Select(id => (uint)id), topology.BackgroundSets());
         Assert.Equal(Enumerable.Range(256, 8).Select(id => (uint)id), topology.GameSets());
     }
@@ -119,9 +120,55 @@ public sealed class GuardianTests
             new Dictionary<byte, long> { [0] = 32 * Mb });
         Assert.Empty(topology.BackgroundSets());
         Assert.Empty(topology.GameSets());
+        Assert.False(topology.RequiresBalancedPowerPlan);
         var twoEqual = new CpuTopology(Enumerable.Range(0, 16).Select(index => new CpuSetInfo((uint)index, 0, (byte)(index / 8))).ToArray(),
             new Dictionary<byte, long> { [0] = 32 * Mb, [1] = 32 * Mb });
         Assert.Empty(twoEqual.BackgroundSets()); // 7950X: two equal CCDs, the Windows scheduler already handles it
+    }
+
+    [Fact]
+    public void TopologyReportsLogicalPhysicalAndSmtCountsWithoutInferringMissingCoreData()
+    {
+        var unknown = new CpuTopology([new CpuSetInfo(1, 0, 0)], new Dictionary<byte, long>());
+        Assert.Equal(1, unknown.LogicalProcessorCount);
+        Assert.Null(unknown.PhysicalCoreCount);
+        Assert.Null(unknown.SmtEnabled);
+        Assert.True(unknown.RequiresBalancedPowerPlan);
+
+        var topology = new CpuTopology(
+            [new CpuSetInfo(1, 0, 0), new CpuSetInfo(2, 0, 0), new CpuSetInfo(3, 0, 0)],
+            new Dictionary<byte, long>(),
+            CoreTopologies:
+            [
+                new CpuCoreTopology(0, 0, 0, 0b0011),
+                new CpuCoreTopology(0, 1, 1, 0b0100)
+            ]);
+
+        Assert.Equal(3, topology.LogicalProcessorCount);
+        Assert.Equal(2, topology.PhysicalCoreCount);
+        Assert.True(topology.SmtEnabled);
+        Assert.True(topology.IsHybrid);
+    }
+
+    [Fact]
+    public void GroupScopedCacheDifferencesDoNotMixProcessorGroups()
+    {
+        var sets = new[]
+        {
+            new CpuSetInfo(10, 0, 0, 0, 0), new CpuSetInfo(11, 0, 7, 0, 1),
+            new CpuSetInfo(12, 0, 0, 1, 0), new CpuSetInfo(13, 0, 7, 1, 1)
+        };
+        var caches = new Dictionary<(ushort Group, byte Llc), long>
+        {
+            [(0, 0)] = 32 * Mb, [(0, 7)] = 96 * Mb,
+            [(1, 0)] = 32 * Mb, [(1, 7)] = 96 * Mb
+        };
+        var topology = new CpuTopology(sets, new Dictionary<byte, long>(), caches);
+
+        Assert.True(topology.HasAsymmetricCache);
+        Assert.True(topology.RequiresBalancedPowerPlan);
+        Assert.Equal(new uint[] { 10, 12 }, topology.BackgroundSets());
+        Assert.Equal(new uint[] { 11, 13 }, topology.GameSets());
     }
 
     // ------------------------------------------------------------------ power plan, standby list, alerts

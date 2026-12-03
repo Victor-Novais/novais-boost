@@ -1,4 +1,6 @@
 {
+  "compatibility.cacheTopologyUnknown": "This CPU's L3 topology could not be confirmed. This tweak is blocked so Windows can keep scheduling work safely.",
+  "compatibility.cacheTopologyAsymmetric": "The CCDs have different L3 cache sizes. Keep the Balanced plan so Windows can schedule the game on the appropriate CCD.",
   "diagnostic.mitigationsTitle": "Processor protections are disabled",
   "diagnostic.mitigationsDetail": "The Windows configuration disables mitigations for Spectre v2 or Meltdown. These protections help prevent a program from reading data from other processes by exploiting processor flaws.",
   "diagnostic.mitigationsAdvice": "Review this item in Repair Mode to restore the Windows default protections. Restart the PC after applying the repair.",

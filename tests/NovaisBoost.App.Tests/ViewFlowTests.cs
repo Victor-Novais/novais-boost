@@ -173,7 +173,10 @@ public sealed class ViewFlowTests
             Cpu = new CpuInfo("Intel Core i9-14900K", "GenuineIntel", 24, 32, 3200),
             Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)]
         };
-        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools());
+        var hybridTopology = new CpuTopology([], new Dictionary<byte, long>(), CoreTopologies:
+        [new CpuCoreTopology(0, 0, 0, 1), new CpuCoreTopology(0, 1, 1, 2)]);
+        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools(),
+            cpuTopologyReader: () => hybridTopology);
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "4\nS\n0\n");
         Assert.Contains("NVENC AV1", output);

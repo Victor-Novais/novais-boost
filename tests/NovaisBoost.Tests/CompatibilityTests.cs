@@ -11,21 +11,21 @@ public sealed class CompatibilityTests
         (gpus.Length == 0 ? ["NVIDIA GeForce RTX 4070"] : gpus).Select(name => new GpuInfo(name, null, null, null, null)).ToArray(),
         null, null, [], [], [], [], null, new SystemFlags(null, null, null, null), [], []);
 
-    private static string? Check(HardwareSnapshot pc, params string[] tokens) => Compatibility.Check(new TweakCompatibility(tokens, []), pc);
-
-    [Theory]
-    [InlineData("AMD Ryzen 9 7950X3D 16-Core Processor", true)]
-    [InlineData("AMD Ryzen 9 9900X3D 12-Core Processor", true)]
-    [InlineData("AMD Ryzen 7 7800X3D 8-Core Processor", false)]
-    [InlineData("AMD Ryzen 7 9800X3D 8-Core Processor", false)]
-    [InlineData("AMD Ryzen 9 7950X 16-Core Processor", false)]
-    public void DetectsDualCcdX3d(string cpu, bool dual) => Assert.Equal(dual, Compatibility.IsDualCcdX3d(cpu));
+    private static CpuTopology HomogeneousTopology() => new([], new Dictionary<byte, long> { [0] = 32L << 20 });
+    private static CpuTopology DualCacheTopology() => new([], new Dictionary<byte, long>(), new Dictionary<(ushort Group, byte Llc), long>
+    {
+        [(0, 0)] = 32L << 20, [(0, 1)] = 96L << 20
+    });
+    private static string? Check(HardwareSnapshot pc, params string[] tokens) =>
+        Compatibility.Check(new TweakCompatibility(tokens, []), pc, HomogeneousTopology());
 
     [Fact]
-    public void DualCcdX3dBlocksThePowerPlan()
+    public void L3TopologyBlocksThePowerPlanWhenAsymmetricAndAllowsItWhenUniform()
     {
-        Assert.Null(Check(Pc(), "desktop", "not-dual-ccd-x3d"));
-        Assert.Contains("3D V-Cache", Check(Pc("AMD Ryzen 9 7950X3D 16-Core Processor"), "desktop", "not-dual-ccd-x3d"));
+        var compatibility = new TweakCompatibility(["desktop", "not-dual-ccd-x3d"], []);
+        Assert.Null(Compatibility.Check(compatibility, Pc("AMD Ryzen 9 7950X3D 16-Core Processor"), HomogeneousTopology()));
+        Assert.Contains("CCDs", Compatibility.Check(compatibility, Pc("AMD Ryzen 7 7800X3D 8-Core Processor"), DualCacheTopology()));
+        Assert.Contains("não pôde ser confirmada", Compatibility.Check(compatibility, Pc(), topology: null));
     }
 
     [Fact]
@@ -91,8 +91,8 @@ public sealed class CompatibilityTests
     {
         var xbox = TweakCatalog.LoadEmbedded().Single(tweak => tweak.Id == "xbox-services-manual");
         Assert.Equal(TweakLevel.Extreme, xbox.Level);
-        Assert.NotNull(Compatibility.Check(xbox.Compat, Pc("AMD Ryzen 9 7950X3D 16-Core Processor")));
-        Assert.Null(Compatibility.Check(xbox.Compat, Pc("AMD Ryzen 7 7800X3D 8-Core Processor")));
+        Assert.NotNull(Compatibility.Check(xbox.Compat, Pc("AMD Ryzen 9 7950X3D 16-Core Processor"), DualCacheTopology()));
+        Assert.Null(Compatibility.Check(xbox.Compat, Pc("AMD Ryzen 7 7800X3D 8-Core Processor"), HomogeneousTopology()));
     }
 
     [Theory]

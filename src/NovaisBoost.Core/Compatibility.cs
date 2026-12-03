@@ -5,7 +5,7 @@ namespace NovaisBoost.Core;
 /// <summary>Hardware requirement tokens used in the "compat.hardware" field of a tweak.</summary>
 public static partial class Compatibility
 {
-    public static string? Check(TweakCompatibility compat, HardwareSnapshot pc)
+    public static string? Check(TweakCompatibility compat, HardwareSnapshot pc, CpuTopology? topology = null)
     {
         foreach (var token in compat.Hardware)
         {
@@ -21,9 +21,9 @@ public static partial class Compatibility
                 "gpu-discrete" => pc.Gpus.Any(gpu => !gpu.IsIntegrated) ? null : "requer uma GPU dedicada",
                 "gpu-nvidia" => pc.Gpus.Any(gpu => !gpu.IsIntegrated && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
                 "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : "requer GPU com HAGS bem suportado (NVIDIA RTX 30 ou mais nova, Radeon RX 6000 ou mais nova, Intel Arc)",
-                "not-dual-ccd-x3d" => pc.Cpu is { } cpu && IsDualCcdX3d(cpu.Name)
-                    ? "Ryzen X3D com 2 CCDs depende do plano Equilibrado e da Game Bar para colocar o jogo nos núcleos com 3D V-Cache"
-                    : null,
+                "not-dual-ccd-x3d" => topology is { HasCacheSizeData: true } knownTopology
+                    ? knownTopology.RequiresBalancedPowerPlan ? Strings.T("compatibility.cacheTopologyAsymmetric") : null
+                    : Strings.T("compatibility.cacheTopologyUnknown"),
                 "ram-32gb" => pc.Memory is { TotalBytes: >= MinBytesFor32Gb } ? null : "requer 32 GB de RAM ou mais",
                 // Windows Update for Business policies (deferrals) are ignored by the Home edition.
                 "not-home" => pc.Os.Caption.Contains("Home", StringComparison.OrdinalIgnoreCase) ? "não funciona no Windows Home (só Pro, Education e Enterprise)" : null,
@@ -53,8 +53,6 @@ public static partial class Compatibility
     /// <summary>32 GB modules report a little less to Windows (reserved memory, integrated GPU), so 30 GiB counts as 32 GB.</summary>
     private const long MinBytesFor32Gb = 30L << 30;
 
-    public static bool IsDualCcdX3d(string cpuName) => DualCcdX3d().IsMatch(cpuName);
-
     /// <summary>
     /// GPUs where HAGS is recommended: RTX 30 and newer, Radeon RX 6000 and newer, Intel Arc. Older cards (GTX, RTX 20,
     /// RX 5000) accept the setting, but it brings no Frame Generation there and gains are not proven.
@@ -66,9 +64,6 @@ public static partial class Compatibility
         GpuVendor.Intel => gpu.Name.Contains("Arc", StringComparison.OrdinalIgnoreCase),
         _ => false
     };
-
-    [GeneratedRegex(@"\b(7900|7950|9900|9950)X3D\b", RegexOptions.IgnoreCase)]
-    private static partial Regex DualCcdX3d();
 
     [GeneratedRegex(@"\bRTX\s?[3-9]0[5-9]0\b", RegexOptions.IgnoreCase)]
     private static partial Regex NvidiaHags();

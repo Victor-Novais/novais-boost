@@ -5,6 +5,8 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class DeviceCompatibilityTests
 {
+    private static CpuTopology UniformTopology => new([], new Dictionary<byte, long> { [0] = 32L << 20 });
+
     [Fact]
     public void AudioTweakHiddenWithoutWriteAccess()
     {
@@ -35,17 +37,18 @@ public sealed class DeviceCompatibilityTests
         foreach (var tweak in hostile)
         {
             Assert.True(tweak.Compat.Hardware.Contains("desktop") || tweak.Compat.Hardware.Contains("laptop-ac-only"));
-            Assert.Null(Compatibility.Check(tweak.Compat, desktop));
+            Assert.Null(Compatibility.Check(tweak.Compat, desktop, UniformTopology));
             foreach (var onBattery in new[] { false, true })
             {
                 var laptop = desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = onBattery } };
                 if (tweak.Compat.Hardware.Contains("laptop-ac-only"))
                     Assert.Equal(onBattery ? "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria" : null,
-                        Compatibility.Check(tweak.Compat, laptop));
+                        Compatibility.Check(tweak.Compat, laptop, UniformTopology));
                 else
-                    Assert.NotNull(Compatibility.Check(tweak.Compat, laptop));
+                    Assert.NotNull(Compatibility.Check(tweak.Compat, laptop, UniformTopology));
             }
         }
-        Assert.Null(Compatibility.Check(catalog["game-mode"].Compat, desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = true } }));
+        Assert.Null(Compatibility.Check(catalog["game-mode"].Compat,
+            desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = true } }, UniformTopology));
     }
 }

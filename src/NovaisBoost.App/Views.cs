@@ -181,7 +181,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"[yellow]Não foi possível medir o upload: {Markup.Escape(error.Message)}[/]");
             }
         }
-        if (app.Pc.Cpu is { } cpu && (Compatibility.IsDualCcdX3d(cpu.Name) || cpu.Name.Contains("Core", StringComparison.OrdinalIgnoreCase)))
+        if (app.CpuTopology is { } topology && (topology.IsHybrid || topology.HasAsymmetricCache))
             AnsiConsole.MarkupLine("[grey]Dica: com `guardian.obsCpuSets: true` em settings.json, o Guardian põe o OBS nos E-cores / no CCD sem V-Cache " +
                 "durante o jogo, separado dos núcleos do jogo.[/]");
         AnsiConsole.MarkupLine("[bold]Dois PCs ou placa de captura:[/] [grey]PC do jogo sem OBS; placa de captura em porta USB de outro controlador " +

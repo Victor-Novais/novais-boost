@@ -84,8 +84,7 @@ internal sealed class GuardianEnvironment
     {
         Topology = CpuTopologyReader.TryRead();
         _powerSource = FormFactorProbe.ReadPowerSource;
-        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
-        DualCcdX3d = key?.GetValue("ProcessorNameString") is string cpu && Compatibility.IsDualCcdX3d(cpu);
+        DualCcdX3d = Topology is null || Topology.RequiresBalancedPowerPlan;
         _canUseDesktopPlan = new(() => FormFactorProbe.Detect(preference, log ?? new NullLog()).Value == FormFactor.Desktop);
     }
 
@@ -248,81 +247,6 @@ internal static class Privileges
     [DllImport("kernel32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern bool CloseHandle(IntPtr handle);
-}
-
-/// <summary>Reads CPU sets (efficiency class, L3 index) and the L3 size of each cache, for E-core / V-Cache CCD placement.</summary>
-internal static class CpuTopologyReader
-{
-    public static CpuTopology? TryRead()
-    {
-        try
-        {
-            GetSystemCpuSetInformation(IntPtr.Zero, 0, out var length, IntPtr.Zero, 0);
-            if (length == 0)
-                return null;
-            var buffer = Marshal.AllocHGlobal((int)length);
-            try
-            {
-                if (!GetSystemCpuSetInformation(buffer, length, out length, IntPtr.Zero, 0))
-                    return null;
-                var sets = new List<CpuSetInfo>();
-                for (var offset = 0; offset < length;)
-                {
-                    var size = Marshal.ReadInt32(buffer, offset);
-                    // SYSTEM_CPU_SET_INFORMATION.CpuSet: Id at +8, Group at +12, LogicalProcessorIndex at +14,
-                    // LastLevelCacheIndex at +16, EfficiencyClass at +18.
-                    sets.Add(new CpuSetInfo((uint)Marshal.ReadInt32(buffer, offset + 8), Marshal.ReadByte(buffer, offset + 18), Marshal.ReadByte(buffer, offset + 16),
-                        (ushort)Marshal.ReadInt16(buffer, offset + 12), Marshal.ReadByte(buffer, offset + 14)));
-                    offset += size;
-                }
-                return new CpuTopology(sets, L3Sizes(sets));
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(buffer);
-            }
-        }
-        catch (Exception error) when (error is EntryPointNotFoundException or DllNotFoundException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>L3 sizes in LLC order (GetLogicalProcessorInformationEx, RelationCache), matched to the LLC indices in use.</summary>
-    private static Dictionary<byte, long> L3Sizes(List<CpuSetInfo> sets)
-    {
-        const int relationCache = 2;
-        GetLogicalProcessorInformationEx(relationCache, IntPtr.Zero, out var length);
-        var buffer = Marshal.AllocHGlobal((int)length);
-        try
-        {
-            if (!GetLogicalProcessorInformationEx(relationCache, buffer, out length))
-                return [];
-            var sizes = new List<long>();
-            for (var offset = 0; offset < length;)
-            {
-                var size = Marshal.ReadInt32(buffer, offset + 4);
-                // CACHE_RELATIONSHIP at +8: Level (byte), Associativity (byte), LineSize (word), CacheSize (dword), Type (dword).
-                if (Marshal.ReadByte(buffer, offset + 8) == 3)
-                    sizes.Add((uint)Marshal.ReadInt32(buffer, offset + 12));
-                offset += size;
-            }
-            var indices = sets.Select(set => set.LastLevelCacheIndex).Distinct().Order().ToArray();
-            return indices.Length == sizes.Count ? indices.Zip(sizes).ToDictionary(pair => pair.First, pair => pair.Second) : [];
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(buffer);
-        }
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool GetSystemCpuSetInformation(IntPtr information, uint length, out uint returnedLength, IntPtr process, uint flags);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool GetLogicalProcessorInformationEx(int relationship, IntPtr buffer, out uint length);
 }
 
 /// <summary>Active power plan (powercfg) for the "plan only during the game" option.</summary>

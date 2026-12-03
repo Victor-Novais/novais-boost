@@ -203,15 +203,18 @@ internal sealed class MenuFixture : IDisposable, IRegistry, IServiceController, 
     public AppServices Create(IReadOnlyList<TweakDefinition> catalog, IReadOnlyList<InstalledGame>? games = null,
         Action<Stream, Action<Stream>>? snapshotWriter = null, IBootProtectionSystem? bootSystem = null,
         INetworkDiagnostics? network = null, IDnsSettings? dns = null, IMaintenanceSystem? maintenance = null,
-        IViewTools? viewTools = null, IConfigFiles? configs = null, Func<AppRuntime, AppRuntime>? configure = null)
+        IViewTools? viewTools = null, IConfigFiles? configs = null, Func<AppRuntime, AppRuntime>? configure = null,
+        Func<CpuTopology?>? cpuTopologyReader = null)
     {
+        var readTopology = cpuTopologyReader ?? (() => new CpuTopology([], new Dictionary<byte, long> { [0] = 32L << 20 }));
         var snapshots = snapshotWriter is null ? new SnapshotManager(Directory, Owner, this, this) :
             new SnapshotManager(Directory, Owner, this, this, snapshotWriter);
-        var engine = new TweakEngine(this, this, this, snapshots, this, compatibility: compatibility => Compatibility.Check(compatibility, Hardware),
+        var engine = new TweakEngine(this, this, this, snapshots, this,
+            compatibility: compatibility => Compatibility.Check(compatibility, Hardware, readTopology()),
             dns: dns, configs: configs);
         var runtime = new AppRuntime(this, engine, catalog, () => games ?? [], () => [],
             bootSystem, network, MaintenanceSystem: maintenance, ViewTools: viewTools);
-        return new AppServices(Directory, this, Owner, snapshots, _ => configure?.Invoke(runtime) ?? runtime);
+        return new AppServices(Directory, this, Owner, snapshots, _ => configure?.Invoke(runtime) ?? runtime, readTopology);
     }
 
     public static TweakDefinition Tweak(string id, string name) =>

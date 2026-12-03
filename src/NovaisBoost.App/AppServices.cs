@@ -19,15 +19,20 @@ internal sealed class AppServices
     private IReadOnlyList<HardwareProfile>? _profiles;
     private LocalEvidence? _evidence;
     private IReadOnlyList<TweakDefinition>? _repairs;
+    private bool _cpuTopologyLoaded;
+    private CpuTopology? _cpuTopology;
+    private readonly Func<CpuTopology?> _cpuTopologyReader;
     private readonly AppRuntime _runtime;
     private TelemetrySession? _measurements;
 
-    internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime)
+    internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime,
+        Func<CpuTopology?>? cpuTopologyReader = null)
     {
         DataDirectory = dataDirectory;
         Log = log;
         Owner = owner;
         Snapshots = snapshots;
+        _cpuTopologyReader = cpuTopologyReader ?? CpuTopologyReader.TryRead;
         _runtime = runtime(this);
     }
 
@@ -44,7 +49,7 @@ internal sealed class AppServices
         var repairCommands = WindowsRepairCommandSystem.Instance;
         var services = new WindowsServiceController(WindowsServiceStartupSystem.Instance);
         var engine = new TweakEngine(new WindowsRegistry(userSid), services, new WindowsPowerConfig(), Snapshots, Log,
-            new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
+            new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc, CpuTopology),
             nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
             new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
@@ -77,6 +82,19 @@ internal sealed class AppServices
     public string Owner { get; }
 
     public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
+
+    public CpuTopology? CpuTopology
+    {
+        get
+        {
+            if (!_cpuTopologyLoaded)
+            {
+                _cpuTopology = _cpuTopologyReader();
+                _cpuTopologyLoaded = true;
+            }
+            return _cpuTopology;
+        }
+    }
 
     private HardwareSnapshot CaptureAndRecord()
     {
