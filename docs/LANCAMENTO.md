@@ -27,6 +27,23 @@
 - [ ] Em um notebook na tomada e na bateria, a simulação bloqueia o plano de desktop, MSI, os ajustes de energia da placa
       de rede, a moderação de interrupções e o modo de desempenho máximo da GPU.
 
+### Validação do SDK e da detecção de hardware (F25b)
+
+- [ ] Em um checkout sem `.dotnet\`, rode `INSTALAR.cmd -SoDiagnostico -SemAtalhos -ForcarSdkLocal`. Mesmo com SDK
+      do sistema, o instalador instala o SDK local. Confira `.dotnet\dotnet.exe` e a linha `Instalando o SDK do .NET`
+      em `artifacts\install.log`. Com o SDK local presente, a segunda execução deve reutilizá-lo.
+- [ ] Com o Windows Sandbox já ativo, rode `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\sandbox-test.ps1`.
+      O teste arquiva o `HEAD` e verifica o diagnóstico, a instalação do SDK local e o CRLF do `INSTALAR.cmd`.
+      Confira `artifacts\sandbox-*\results\resultado.json`. Com o Sandbox indisponível, o script informa como
+      habilitá-lo em Recursos do Windows e retorna código 3.
+- [ ] Compare a standby de `--doctor --json` com **Monitor de Recursos → Memória**, com diferença de até 10% entre
+      amostras próximas. O Guardian usa o mesmo leitor e suspende a limpeza de standby se ela ficar indisponível.
+      Os testes de CPU sob carga e de DPC/ISR têm limite de 2 s por consulta WMI de contadores e encerram a medição
+      com aviso se o provedor falhar. Os comandos `lodctr /R` e `winmgmt /resyncperf` são apenas referências do `--doctor`.
+- [ ] Use `--diagnostico --json` e `--simular` em notebook, desktop montado e desktop com no-break. Confira a origem
+      em `pc.os.formFactorSource`, o motivo dos ajustes de desktop pulados quando o tipo for desconhecido e o aviso
+      ao selecionar Desktop em um notebook identificado na tela **[11] Configurações**.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

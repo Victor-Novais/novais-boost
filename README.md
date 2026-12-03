@@ -98,7 +98,9 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 | Verificação | De onde vem o dado |
 |---|---|
 | GPU em menos linhas PCIe do que suporta (slot errado, riser) | Propriedades PCI do dispositivo (`DEVPKEY_PciDevice_*`) |
-| Pentes de RAM no mesmo canal e velocidade XMP/EXPO | `Win32_PhysicalMemory` com nova tentativa e reserva SMBIOS tipo 17. Os canais usam `data/memory-slots.json` |
+| Pentes de RAM no mesmo canal e velocidade XMP/EXPO | SMBIOS tipo 17 primeiro. Uma tentativa de até 5 s em `Win32_PhysicalMemory` serve de reserva, dentro de um limite total de 6 s. Os canais usam `data/memory-slots.json` |
+| Uso de RAM e listas de memória | `GetPerformanceInfo` para uso. `--doctor` lê memória livre e standby pelas listas nativas do Windows |
+| Tipo de PC | Papel da plataforma, tampa, tipo de bateria e gabinete. O diagnóstico JSON mostra `pc.os.formFactor` e `pc.os.formFactorSource` |
 | Erros de hardware WHEA, telas azuis, desligamentos inesperados, driver de vídeo reiniciado (TDR) | Log do Sistema dos últimos 30 dias e `%SystemRoot%\Minidump` |
 | Microcódigo desatualizado nos Intel 13ª/14ª geração (mínimo 0x12B, recomendado 0x12F) | Registro do processador + `data/microcode.json` |
 | GPU limitada por temperatura ou energia | NVML (driver NVIDIA) |
@@ -111,6 +113,9 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 um teto de pontos que pode tirar. Dez avisos de disco não zeram a nota, e a estabilidade é a que pesa mais. O relatório
 JSON (`reports\diagnostico-*.json`) traz a fonte de cada dado e de cada problema.
 O diagnóstico destaca `memory-unreadable` quando as duas fontes de módulos não fornecem dados suficientes para verificar XMP/EXPO.
+Em **[11] Configurações**, `pc.formFactor` aceita `auto`, `desktop` ou `laptop` no `settings.json`. A escolha manual vale
+quando o tipo de PC fica não identificado. Um notebook identificado mantém essa classificação e avisa se Desktop estiver
+configurado. Modos sem elevação usam a detecção automática quando o arquivo está protegido pelo Windows.
 
 ## Configuração dentro dos jogos
 
