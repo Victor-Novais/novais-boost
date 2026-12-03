@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
+using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
@@ -479,6 +480,8 @@ internal static class Nvml
                 var getTemperature = Function<GetTemperature>("nvmlDeviceGetTemperature");
                 var getUtilization = Function<GetUtilization>("nvmlDeviceGetUtilizationRates");
                 var getReasons = Function<GetReasons>("nvmlDeviceGetCurrentClocksEventReasons", "nvmlDeviceGetCurrentClocksThrottleReasons");
+                var getMemory = NativeLibrary.TryGetExport(library, "nvmlDeviceGetMemoryInfo", out var memoryAddress)
+                    ? Marshal.GetDelegateForFunctionPointer<GetMemory>(memoryAddress) : null;
                 if (Function<GetCount>("nvmlDeviceGetCount_v2")(out var count) != 0)
                     return result;
                 for (uint index = 0; index < count; index++)
@@ -489,10 +492,12 @@ internal static class Nvml
                     if (getName(device, buffer, (uint)buffer.Length) != 0)
                         continue;
                     var name = System.Text.Encoding.UTF8.GetString(buffer).TrimEnd('\0').Trim();
-                    var temperature = getTemperature(device, 0, out var celsius) == 0 ? (int)celsius : 0;
-                    var utilization = getUtilization(device, out var rates) == 0 ? (int)rates.Gpu : 0;
-                    var reasons = getReasons(device, out var mask) == 0 ? mask : 0;
-                    result.TryAdd(name, new GpuSensors(temperature, utilization, reasons));
+                    var hasTemperature = getTemperature(device, 0, out var temperature) == 0;
+                    var hasUtilization = getUtilization(device, out var rates) == 0;
+                    var hasReasons = getReasons(device, out var reasons) == 0;
+                    var used = getMemory is not null && getMemory(device, out var memory) == 0 ? (ulong?)memory.Used : null;
+                    result.TryAdd(name, new GpuSensors(hasTemperature ? (int)temperature : 0, hasUtilization ? (int)rates.Gpu : 0,
+                        hasReasons ? reasons : 0, used, hasTemperature, hasUtilization, hasReasons));
                 }
             }
             finally
@@ -511,8 +516,13 @@ internal static class Nvml
 /// <summary>Optional 20 s all-core load (13.8) while sampling the processor performance counters. Changes nothing.</summary>
 internal static class CpuLoadTest
 {
+    private static readonly string[] Paths = [PerfCounterSource.Performance, PerfCounterSource.PerformanceLimit, PerfCounterSource.MaximumFrequency];
+
     public static CpuLoadSample Run(TimeSpan duration, CancellationToken cancel = default)
     {
+        cancel.ThrowIfCancellationRequested();
+        using var counters = PdhCounterQuery.Open(Paths)
+            ?? throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         var workers = Enumerable.Range(0, Environment.ProcessorCount).Select(_ => new Thread(() =>
         {
@@ -526,19 +536,16 @@ internal static class CpuLoadTest
             worker.Start();
 
         var samples = new List<(double Performance, double Limit, double Frequency)>();
-        var end = DateTime.UtcNow + duration;
-        var warmup = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+        var elapsed = Stopwatch.StartNew();
+        var warmup = TimeSpan.FromSeconds(3);
+        var interval = TimeSpan.FromSeconds(1);
         try
         {
-            while (DateTime.UtcNow < end && !stop.IsCancellationRequested)
+            while (elapsed.Elapsed + interval <= duration && !stop.Token.WaitHandle.WaitOne(interval))
             {
-                var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
-                        "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                    item => (Convert.ToDouble(item["PercentProcessorPerformance"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentPerformanceLimit"], CultureInfo.InvariantCulture),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"], CultureInfo.InvariantCulture)), stop.Token);
-                if (DateTime.UtcNow >= warmup)
-                    samples.AddRange(rows);
-                stop.Token.WaitHandle.WaitOne(1000);
+                if (counters.Collect() && elapsed.Elapsed >= warmup && counters.Read(PerfCounterSource.Performance) is double performance &&
+                    counters.Read(PerfCounterSource.PerformanceLimit) is double limit && counters.Read(PerfCounterSource.MaximumFrequency) is double frequency)
+                    samples.Add((performance, limit, frequency));
             }
         }
         finally
@@ -547,9 +554,10 @@ internal static class CpuLoadTest
             foreach (var worker in workers)
                 worker.Join();
         }
+        cancel.ThrowIfCancellationRequested();
         if (samples.Count == 0)
-            throw new InvalidOperationException("Não foi possível ler os contadores do processador.");
-        return new CpuLoadSample((duration - TimeSpan.FromSeconds(3)).TotalSeconds, samples.Average(sample => sample.Performance),
+            throw new InvalidOperationException(Strings.T("memory.perfUnavailable"));
+        return new CpuLoadSample((elapsed.Elapsed - warmup).TotalSeconds, samples.Average(sample => sample.Performance),
             samples.Min(sample => sample.Limit), samples.Average(sample => sample.Frequency));
     }
 }

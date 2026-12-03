@@ -30,6 +30,9 @@ public sealed class ProgramFlowTests
         using var initialDoc = JsonDocument.Parse(first.Json);
         using var repeatDoc = JsonDocument.Parse(second.Json);
         Assert.Equal(JsonValueKind.Null, initialDoc.RootElement.GetProperty("report").GetProperty("changes").ValueKind);
+        var telemetry = initialDoc.RootElement.GetProperty("telemetry").EnumerateArray().ToArray();
+        Assert.Contains(telemetry, row => row.GetProperty("id").GetString() == "SY-01" &&
+            !string.IsNullOrWhiteSpace(row.GetProperty("source").GetString()));
         Assert.Equal(0, repeatDoc.RootElement.GetProperty("report").GetProperty("changes").GetProperty("scoreDelta").GetInt32());
         var history = Path.Combine(admin ? Path.Combine(fixture.Directory, "reports") : host.UserReportsDirectory, "history.jsonl");
         Assert.Equal(2, File.ReadAllLines(history).Length);
@@ -59,6 +62,27 @@ public sealed class ProgramFlowTests
         Assert.Contains("Somente leitura", Invoke(host, "--reparar").Screen);
         Assert.Empty(fixture.Events);
         Assert.Equal(0, host.OpenCalls);
+    }
+
+    [Fact]
+    public void MetricsAndMonitorCommandsAreReadOnlyAndValidateTheirOptions()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+        var metrics = Invoke(host, "--metricas", "--json");
+        Assert.Equal(0, metrics.Code);
+        using (var json = JsonDocument.Parse(metrics.Json))
+            Assert.Equal(136, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+        Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
+
+        var monitorJson = Invoke(host, "--monitor", "--json");
+        Assert.Equal(2, monitorJson.Code);
+        using (var error = JsonDocument.Parse(monitorJson.Json))
+            Assert.Equal(Strings.T("monitor.noJson"), error.RootElement.GetProperty("error").GetString());
+        Assert.Equal(2, Invoke(host, "--monitor", "--segundos", "0").Code);
+        Assert.Equal(2, Invoke(host, "--monitor", "--csv").Code);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Empty(fixture.Events);
     }
 
     [Fact]

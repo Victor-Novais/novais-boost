@@ -1,8 +1,6 @@
 name: Mutação do Core
 
 on:
-  push:
-    branches: [parte4-f33]
   schedule:
     - cron: '27 6 * * 1'
   workflow_dispatch:

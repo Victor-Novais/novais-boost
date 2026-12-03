@@ -9,6 +9,20 @@ namespace NovaisBoost.App.Tests;
 public sealed class ConsoleReviewTests
 {
     [Fact]
+    public void FirstSnapshotPublishesHardwareReadingsToTheSessionOnce()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        Assert.Empty(app.Measurements.Report());
+        var pc = app.Pc;
+        var reports = app.Measurements.Report();
+        Assert.Same(pc, app.Pc);
+        Assert.Contains(reports, report => report.MetricId == "SY-01" && report.Latest?.Text is { Length: > 0 });
+        Assert.Equal(reports.Count, app.Measurements.Report().Count);
+        Assert.All(reports, report => Assert.Equal(1, report.Statistics?.Count ?? 1));
+    }
+
+    [Fact]
     public void MenuCanReviewExcludeApplyAndRevertWithABackup()
     {
         using var fixture = new MenuFixture();

@@ -33,7 +33,7 @@ public sealed record FrameStats(int Frames, double DurationSeconds, double Avera
 
 /// <param name="Timeline">Frame times downsampled for charts (slowest frame of each bucket, so spikes stay visible).</param>
 public sealed record BenchmarkRun(string Label, string Game, DateTimeOffset CapturedAt, FrameStats Stats, LatencySample? Latency,
-    double[]? Timeline = null);
+    double[]? Timeline = null, IReadOnlyList<Telemetry.MetricSample>? Telemetry = null);
 
 public static class FrameAnalysis
 {

@@ -46,6 +46,24 @@ internal static class Program
         {
             var (isAdmin, owner) = host.Account();
 
+            if (readOnly.Mode == ReadOnlyMode.Monitor)
+            {
+                if (readOnly.Json)
+                    return CommandError(Strings.T("monitor.noJson"), true, 2);
+                var options = MonitorOptions.Parse(args);
+                if (options.ErrorKey is { } monitorError)
+                    return CommandError(Strings.T(monitorError), false, 2);
+                return MonitorView.Run(options, new NullLog());
+            }
+            if (readOnly.Mode == ReadOnlyMode.Metrics)
+            {
+                var catalog = Core.Telemetry.MetricCatalog.LoadEmbedded();
+                if (readOnly.Json)
+                    ReadOnlyCommand.WriteJson(Console.Out, MetricsView.Report(catalog));
+                else
+                    MetricsView.Draw(catalog);
+                return 0;
+            }
             if (readOnly.Mode == ReadOnlyMode.Doctor)
             {
                 var doctor = host.CreateServices(host.PreviewDirectory, new NullLog(), owner);
@@ -67,7 +85,8 @@ internal static class Program
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
-                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history) });
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history),
+                        telemetry = DiagnosticView.Telemetry(pc) });
                 }
                 else
                     DiagnosticView.Run(probe.Capture, log, reports, settings, history);
@@ -196,6 +215,8 @@ internal static class Program
         table.AddRow("(sem argumentos)", "Abre o menu (pede administrador).");
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
+        table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
+        table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));

@@ -31,6 +31,8 @@ public static class Strings
 
     public static string T(string key, params object[] args) => string.Format(CultureInfo.GetCultureInfo(Language), T(key), args);
 
+    public static string T(Telemetry.LocalizedMetricText text) => Language == English ? text.English : text.Portuguese;
+
     public static IReadOnlyCollection<string> Keys(string language) => Tables.Value[language].Keys.ToArray();
 
     private static IReadOnlyDictionary<string, string> Load(string language)

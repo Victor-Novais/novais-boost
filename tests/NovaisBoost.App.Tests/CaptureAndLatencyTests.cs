@@ -50,9 +50,9 @@ public sealed class CaptureAndLatencyTests
     }
 
     [Fact]
-    public void LatencyIgnoresInitialWarmupButReportsAValidSingleSample()
+    public void LatencySummarizesAllReadingsAfterTheQueryWarmup()
     {
-        var stats = LatencyProbe.Summarize([(99, 99, 99, 99), (1, 2, 3, 4), (2, 4, 6, 8)], () => 5_000);
+        var stats = LatencyProbe.Summarize([(1, 2, 3, 4), (2, 4, 6, 8)], () => 5_000);
         Assert.Equal(new LatencySample(1.5, 2, 3, 4, 4.5, 6, 0.5), stats);
         Assert.Equal(5, LatencyProbe.Summarize([(5, 0, 0, 0)], () => 0).DpcPeakPercent);
         Assert.Throws<InvalidOperationException>(() => LatencyProbe.Summarize([], () => throw new InvalidDataException()));

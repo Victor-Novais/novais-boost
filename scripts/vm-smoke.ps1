@@ -87,10 +87,16 @@ function Invoke-Report([string] $Name, [string] $Arguments, [bool] $Json) {
     [pscustomobject] @{ Json = $data; Text = $output; ElapsedMs = $watch.ElapsedMilliseconds }
 }
 
+$help = Invoke-Report 'help' '--help' $false
+if (-not ($help.Text.Contains('--doctor') -and $help.Text.Contains('--diagnostico'))) {
+    $stale = 'Executavel sem os modos de leitura da F33 (pacote antigo ou incompleto). Gere o pacote com scripts\build.ps1 e rode de novo.'
+    Set-Content -LiteralPath (Join-Path $results 'resumo.md') -Value @('# Portao V da F33', '', "FALHOU: $stale", '', "Executavel: $exe") -Encoding UTF8
+    Write-Error $stale -ErrorAction Continue
+    exit 2
+}
 $doctor = Invoke-Report 'doctor' '--doctor --json' $true
 $first = Invoke-Report 'diagnostico-1' '--diagnostico --json' $true
 $second = Invoke-Report 'diagnostico-2' '--diagnostico --json' $true
-$help = Invoke-Report 'help' '--help' $false
 
 Add-Check 'Doctor em menos de 3 s' ($null -ne $doctor.Json -and $doctor.ElapsedMs -lt 3000) "$($doctor.ElapsedMs) ms"
 $presentMon = @($doctor.Json.checks | Where-Object { $_.id -eq 'presentmon' -and $_.status -eq 'green' })

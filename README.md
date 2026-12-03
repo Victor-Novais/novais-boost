@@ -244,6 +244,16 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 - O **PresentMon 2.6.0** (Intel, MIT) vem na pasta `tools\` do pacote. O app confere o SHA256 antes de executá-lo.
   Licenças em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Métricas e telemetria
+
+- **`--metricas`**: lista as 136 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
+  sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
+  com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
+- **`--monitor [--segundos N] [--csv arquivo.csv]`**: painel ao vivo, atualizado a cada segundo, com CPU (PDH), memória e
+  GPU NVIDIA (NVML): valor atual, média, mínimo e máximo. `--csv` grava cada leitura com a fonte. Não pede administrador.
+- O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura
+  ausente aparece como indisponível, nunca como zero.
+
 ## Manutenção
 
 | Tarefa | Quando | O que faz |

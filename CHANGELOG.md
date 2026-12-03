@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- F34: catálogo de 136 métricas, motor de telemetria, `--metricas`, `--monitor` com CSV e seção Telemetria no diagnóstico
+  e no benchmark. 59 métricas `native`.
+- Portão V: o `vm-smoke.ps1` para com mensagem clara (código 2) quando o executável é anterior à F33.
 - F33: diagnóstico e `--doctor` compartilham os vestígios de otimizadores, o diagnóstico guarda histórico e omite PCIe de GPUs integradas.
 - F33: benchmark mostra as duas definições de low FPS e classifica travadas. O build de desenvolvimento reutiliza o PresentMon em cache.
 - Validação da F33: o resumo de vestígios nomeia só otimizadores conhecidos e conta afinidades e reparos, o histórico ignora variações de leitura nos detalhes e o `--doctor` deixa claro que lista só antivírus de terceiros.

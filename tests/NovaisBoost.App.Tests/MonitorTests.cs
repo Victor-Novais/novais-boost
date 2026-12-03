@@ -1,0 +1,162 @@
+using NovaisBoost.App.Telemetry;
+using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
+using Spectre.Console;
+using Spectre.Console.Testing;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class MonitorTests : IDisposable
+{
+    private readonly string _language = Strings.Language;
+
+    public MonitorTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_language);
+
+    [Theory]
+    [InlineData(new[] { "--monitor" }, null, null, null)]
+    [InlineData(new[] { "--monitor", "--segundos", "600", "--csv", "out.csv" }, 600, "out.csv", null)]
+    [InlineData(new[] { "--monitor", "--segundos", "0" }, null, null, "monitor.badDuration")]
+    [InlineData(new[] { "--monitor", "--segundos", "-5" }, null, null, "monitor.badDuration")]
+    [InlineData(new[] { "--monitor", "--segundos" }, null, null, "monitor.badDuration")]
+    [InlineData(new[] { "--monitor", "--csv" }, null, null, "monitor.badCsv")]
+    [InlineData(new[] { "--monitor", "--csv", "--segundos" }, null, null, "monitor.badCsv")]
+    public void OptionsAcceptDurationAndCsvAndRejectMalformedValues(string[] args, int? seconds, string? csv, string? error)
+    {
+        var options = MonitorOptions.Parse(args);
+        Assert.Equal(seconds is null ? null : TimeSpan.FromSeconds(seconds.Value), options.Duration);
+        Assert.Equal(csv, options.CsvPath);
+        Assert.Equal(error, options.ErrorKey);
+        Assert.Equal(ReadOnlyMode.Monitor, ReadOnlyCommand.Parse(args).Mode);
+    }
+
+    [Fact]
+    public void MonitorRunsForTheDurationWritesEveryReadingAndShowsTheTable()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        var terminal = new TestConsole().Width(180);
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var csv = Path.Combine(directory.FullName, "logs", "monitor.csv");
+            var memory = new MemorySource(() => new MemoryUsage(32L << 30, 8L << 30, 0), () => new MemoryStats(1L << 30, 2L << 30));
+            var nvml = new NvmlSource(() => new Dictionary<string, GpuSensors> { ["RTX"] = new(60, 95, GpuSensors.SwPowerCap, 4L << 30) });
+            var exit = MonitorView.Run(new(TimeSpan.FromSeconds(5), csv, null), MetricCatalog.LoadEmbedded(), [memory, nvml],
+                new NullLog(), clock, () => false, clock.Advance, live: false);
+
+            Assert.Equal(0, exit);
+            var lines = File.ReadAllLines(csv);
+            Assert.Equal(TelemetrySession.CsvHeader, lines[0]);
+            Assert.Equal(5 * 8, lines.Length - 1);
+            Assert.Contains(lines, line => line.StartsWith("GP-01,", StringComparison.Ordinal) && line.EndsWith("\"RTX\"", StringComparison.Ordinal));
+            Assert.Contains(Strings.T("metrics.area.gpu"), terminal.Output);
+            Assert.Contains("75,0%", terminal.Output);
+            Assert.Contains(Strings.T("monitor.yes"), terminal.Output);
+            Assert.Contains("memory: Active", terminal.Output);
+        }
+        finally
+        {
+            AnsiConsole.Console = previous;
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void MonitorStopsOnKeyAndReportsWhenNoSourceIsAvailable()
+    {
+        var terminal = new TestConsole();
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var noGpu = new NvmlSource(() => new Dictionary<string, GpuSensors>());
+            Assert.Equal(1, MonitorView.Run(new(null, null, null), MetricCatalog.LoadEmbedded(), [noGpu], new NullLog(), clock,
+                () => false, clock.Advance, live: false));
+            Assert.Contains(Strings.T("monitor.noSources"), terminal.Output);
+
+            var presses = 0;
+            var memory = new MemorySource(() => new MemoryUsage(16L << 30, 4L << 30, 0), () => throw new InvalidOperationException("no lists"));
+            Assert.Equal(0, MonitorView.Run(new(null, null, null), MetricCatalog.LoadEmbedded(), [memory], new NullLog(), clock,
+                () => ++presses > 3, clock.Advance, live: false));
+            Assert.Contains("—", terminal.Output);
+        }
+        finally { AnsiConsole.Console = previous; }
+    }
+
+    [Fact]
+    public void LivePanelRedrawsUntilTheDurationEnds()
+    {
+        var terminal = new TestConsole().Width(160).Interactive();
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var waits = 0;
+            var memory = new MemorySource(() => new MemoryUsage(32L << 30, 16L << 30, 0), () => new MemoryStats(1, 1L << 30));
+            Assert.Equal(0, MonitorView.Run(new(TimeSpan.FromSeconds(3), null, null), MetricCatalog.LoadEmbedded(), [memory], new NullLog(),
+                clock, () => false, step => { waits++; clock.Advance(step); }, live: true));
+            Assert.Equal(3, waits);
+            Assert.Contains("50,0%", terminal.Output);
+            Assert.False(Console.IsInputRedirected && MonitorView.KeyPressed());
+        }
+        finally { AnsiConsole.Console = previous; }
+    }
+
+    [Fact]
+    public void TenMinutesOfSamplingKeepEverySeriesBounded()
+    {
+        var clock = new StepClock();
+        var gpus = Enumerable.Range(0, 4).ToDictionary(index => $"GPU {index}", index => new GpuSensors(50 + index, index, 0, 1L << 30));
+        var sources = new ITelemetrySource[]
+        {
+            new MemorySource(() => new MemoryUsage(32L << 30, 8L << 30, 0), () => new MemoryStats(1, 2)),
+            new NvmlSource(() => gpus)
+        };
+        using var host = new TelemetryHost(MetricCatalog.LoadEmbedded(), sources, TelemetryHost.MonitorBudget, new NullLog(), clock, capacity: 600);
+        host.Start();
+        for (var second = 0; second < 600; second++)
+        {
+            host.Sample();
+            clock.Advance(MonitorView.Interval);
+        }
+        var before = host.Session.Report();
+        for (var second = 0; second < 600; second++)
+        {
+            host.Sample();
+            clock.Advance(MonitorView.Interval);
+        }
+        var after = host.Session.Report();
+        Assert.Equal(before.Count, after.Count);
+        Assert.Equal(3 + 4 * 5, after.Count);
+        Assert.All(after, report => Assert.Equal(600, report.Statistics?.Count ?? 600));
+    }
+
+    [Theory]
+    [InlineData(null, "ms", "—")]
+    [InlineData(1073741824d, "bytes", "1,00 GiB")]
+    [InlineData(1048576d, "bytes/s", "1,0 MiB/s")]
+    [InlineData(2500000000d, "bits/s", "2.500 Mbit/s")]
+    [InlineData(1d, "state", "sim")]
+    [InlineData(0d, "state", "não")]
+    [InlineData(12.345, "ms", "12,35 ms")]
+    [InlineData(144.4, "fps", "144 fps")]
+    public void ValuesUseTheUnitOfTheMetric(double? value, string unit, string expected)
+    {
+        Assert.Equal(expected, MonitorView.Format(value, unit));
+    }
+
+    private sealed class StepClock : TimeProvider
+    {
+        private long _ticks;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => _ticks;
+        public override DateTimeOffset GetUtcNow() => DateTimeOffset.UnixEpoch.AddTicks(_ticks);
+        public void Advance(TimeSpan step) => _ticks += step.Ticks;
+    }
+}
