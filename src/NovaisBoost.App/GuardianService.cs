@@ -78,7 +78,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             Say(policy.MayTouchGame(game) ? $"Jogo detectado: {game}."
                 : $"Jogo detectado: {game} (anti-cheat protegido: o processo do jogo não é alterado).");
             SwitchPowerPlan(gameStarted: true);
-            if (policy.Settings.WifiScanOff && WifiScan.Pause(log) > 0)
+            if (policy.Settings.WifiScanOff && WifiScan.Windows.Pause(log) > 0)
                 Say("Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.");
         }
         _gameRunning = true;
@@ -242,7 +242,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         _efficiency.Clear();
         _cpuSets.Clear();
         SwitchPowerPlan(gameStarted: false);
-        WifiScan.Resume(log);
+        WifiScan.Windows.Resume(log);
     }
 
     private static void WithProcess(int id, Action<Process> action)
