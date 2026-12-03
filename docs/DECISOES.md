@@ -78,3 +78,16 @@ O `--doctor --json` e o diagnóstico publicado detectaram `SilvaBoostFps`. O dia
 O Stryker publicou **83,57%** no GitHub Actions. A execução foi disparada por push. O disparo manual fica pendente até o workflow estar na `main`. [Execução e artefato de mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47090584371) · [Regra do GitHub para `workflow_dispatch`](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 O portão V aguarda P-01. A consulta a `Win32_OptionalFeature` confirmou que o Windows Sandbox está desabilitado nesta máquina (`InstallState=2`). O roteiro de Sandbox e VM inclui o teste da conta padrão no BUG-10. [Checklist de lançamento](LANCAMENTO.md#portão-v-da-f33) · [Estados do recurso no Windows](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-optionalfeature).
+
+## Decisões da retomada da F36
+
+| Data | Fase | Decisão | Motivo |
+|---|---|---|---|
+| 03/12/2026 | F36.4 | CP-19/CP-20 continuam `declared` | PMC via ETW depende do perfil de PMU, do processador e do estado do VBS. Sem confirmar em Windows e sem um perfil seguro para cada CPU, o app não inventa IPC/cache misses. |
+| 03/12/2026 | F36.5 | Tentar o contador PDH `Power Meter\\Power`; manter ponte para CP-08 | O objeto é opcional no firmware. Uma fonte ausente vira `Unavailable`, sem estimar watts a partir de utilização. |
+| 03/12/2026 | F36.6/F36.13/F36.17 | HWiNFO e LibreHardwareMonitor são pontes somente leitura | O app não instala driver, não inicia serviço e não grava na memória compartilhada. O HWiNFO Shared Memory usa layout publicado por leitores da comunidade, portanto permanece experimental e com fallback LHM. |
+| 03/12/2026 | F36.17 | A edição gratuita do HWiNFO tem limite de 12 horas para Shared Memory; Pro remove o limite | A condição vem do [licenciamento oficial do HWiNFO](https://www.hwinfo.com/licenses/) e é mostrada na tela de métricas. O app não tenta contornar o limite nem redistribui o HWiNFO. |
+| 03/12/2026 | F36.9 | Não empacotar ADLX nem presumir uma ABI C# | O [SDK oficial ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) oferece headers e exemplos C/C++/C#, mas a ABI gerada deve ser fixada por versão. O código entrega uma fronteira injetável, detecção de DLL e fakes; a leitura real fica pendente de validação em Radeon (P-03). |
+| 03/12/2026 | F36.10 | IGCL é somente leitura e não é distribuído | A Intel informa que os binários são entregues pelo driver e que as APIs de telemetria são limitadas a processos 64-bit ([repositório oficial](https://github.com/intel/drivers.gpu.control-library), [introdução](https://intel.github.io/drivers.gpu.control-library/Control/INTRO.html)). A integração usa fronteira injetável e só ativa com binding validado. |
+| 03/12/2026 | F36.8 | GP-14 usa o orçamento local do DXGI, não VRAM total | `IDXGIAdapter3::QueryVideoMemoryInfo` é uma fonte oficial do WDDM para o orçamento por segmento ([Microsoft](https://learn.microsoft.com/ja-jp/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo)). |
+| 03/12/2026 | F36.15 | `PendingFileRenameOperations` é lido como valor da chave `Session Manager` | O marcador é um valor REG_MULTI_SZ, não uma subchave. O código agora verifica o valor e mantém os marcadores de Windows Update/CBS como chaves. |

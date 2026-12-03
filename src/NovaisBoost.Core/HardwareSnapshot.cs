@@ -51,7 +51,31 @@ public sealed record DeepInfo(
     IReadOnlyList<InterruptAffinity>? Affinity = null,
     IReadOnlyList<UsbDevice>? Usb = null,
     string? BypassIo = null,
-    IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
+    IReadOnlyList<OptimizerTrace>? OptimizerTraces = null,
+    SystemDiagnostics? System = null,
+    StorageDiagnostics? Storage = null);
+
+/// <summary>Read-only system health facts collected from documented Windows providers.</summary>
+public sealed record SystemDiagnostics(
+    double? BootDurationMs = null,
+    int? ServiceCount = null,
+    int? ServiceStartupMismatches = null,
+    int? ThirdPartyScheduledTaskCount = null,
+    int? EnabledThirdPartyScheduledTaskCount = null,
+    bool? VbsRunning = null,
+    bool? HypervisorPresent = null,
+    int? FirewallEnabledProfiles = null,
+    int? FirewallProfiles = null,
+    bool? UpdatesPending = null,
+    bool? RestartPending = null,
+    int? DevicesWithErrors = null,
+    IReadOnlyList<DeviceHealth>? DeviceHealth = null);
+
+public sealed record DeviceHealth(string Name, string? DeviceId, uint ErrorCode, string? ErrorDescription);
+
+public sealed record StorageDiagnostics(IReadOnlyList<StorageDeviceHealth> Devices);
+
+public sealed record StorageDeviceHealth(string Name, PcieLink? Pcie, string? Driver);
 
 /// <summary>MSFT_StorageReliabilityCounter of one physical disk (F19). Null fields: not reported by the drive.</summary>
 /// <param name="Wear">Percentage of the rated endurance already used (NVMe "Percentage Used").</param>

@@ -14,6 +14,9 @@ public sealed class MetricCollectorTests
         Assert.Empty(MetricCollectors.Problems(catalog));
         Assert.Equal(136, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
+        Assert.Equal(117, catalog.Coverage.Native);
+        Assert.Equal(15, catalog.Coverage.Bridge);
+        Assert.Equal(4, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
     }
 
@@ -48,7 +51,7 @@ public sealed class MetricCollectorTests
                 Nics: [new NicTuning("Realtek", true, 512)])
         };
         var samples = ExistingMetrics.Hardware(pc, "X64").ToArray();
-        AssertOwned("hardware", samples);
+        AssertOwned("hardware", samples.Where(sample => MetricCollectors.Published["hardware"].Contains(sample.MetricId, StringComparer.Ordinal)).ToArray());
         Assert.Contains(samples, sample => sample.MetricId == "SY-20" && sample.Text == "Windows Defender");
         Assert.Contains(samples, sample => sample.MetricId == "DK-12" && sample.Value == 0);
         Assert.Contains(samples, sample => sample.MetricId == "GP-13" && sample.Value == 6L << 30);
@@ -60,6 +63,32 @@ public sealed class MetricCollectorTests
         Assert.Equal(192 / 8d * 10_501e6 * 2 * 0.5, bandwidth.Value!.Value, 3);
         Assert.Null(new GpuSensors(1, 1, 0) { MemoryClockMhz = 1, MemoryBusWidthBits = 64 }.MemoryBandwidthBytesPerSecond);
         Assert.All(ExistingMetrics.NvmlExtras(new GpuSensors(1, 1, 0), At, "x"), sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
+    }
+
+    [Fact]
+    public void F36HardwareSnapshotPublishesSystemAndStorageMetrics()
+    {
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Deep = new DeepInfo(
+                System: new SystemDiagnostics(45_000, 210, 2, 18, 12, true, false, 2, 3, true, true, 1),
+                Storage: new StorageDiagnostics([new StorageDeviceHealth("NVMe", new PcieLink(4, 4, 3, 4), "stornvme")])),
+        };
+
+        var samples = ExistingMetrics.Hardware(pc, "X64").ToArray();
+
+        Assert.Equal(3, samples.Single(sample => sample.MetricId == "DK-13").Value);
+        Assert.Equal(4, samples.Single(sample => sample.MetricId == "DK-14").Value);
+        Assert.Equal("stornvme", samples.Single(sample => sample.MetricId == "DK-16").Text);
+        Assert.Equal(45_000, samples.Single(sample => sample.MetricId == "SY-04").Value);
+        Assert.Equal(2, samples.Single(sample => sample.MetricId == "SY-21").Value);
+        Assert.Equal(1, samples.Single(sample => sample.MetricId == "SY-22").Value);
+        Assert.Equal(1, samples.Single(sample => sample.MetricId == "SY-23").Value);
+        AssertOwned("cfgmgr-storage", samples.Where(sample => sample.MetricId is "DK-13" or "DK-14" or "DK-16").ToArray());
+        AssertOwned("system-health", samples.Where(sample => sample.MetricId.StartsWith("SY-", StringComparison.Ordinal) &&
+            sample.MetricId is not "SY-01" and not "SY-02" and not "SY-03" and not "SY-13" and not "SY-14" and not "SY-15" and
+            not "SY-17" and not "SY-19" and not "SY-20" and not "SY-24").ToArray());
     }
 
     [Fact]
@@ -90,6 +119,8 @@ public sealed class MetricCollectorTests
         Assert.Equal(10, ExistingMetrics.Ping(ping, "1.1.1.1", At).Single(sample => sample.MetricId == "NW-03").Value!.Value, 6);
         AssertOwned("input", [ExistingMetrics.Polling(new PollingResult(998, 97, 4000), At)]);
         AssertOwned("quick-bench", [ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, 3200), At)]);
+        AssertOwned("quick-bench-extended", ExistingMetrics.QuickBenchStorage(
+            new QuickBenchResult(1, 1, 1, 3200, 1800, 75_000, 60_000), At).ToArray());
         AssertOwned("startup", [ExistingMetrics.Startup(7, At)]);
         var report = new KernelLatencyReport(TimeSpan.FromSeconds(20), 100,
             [new DriverLatency("nvlddmkm.sys", null, 10, 2, 120, 15, 900)], [], []);

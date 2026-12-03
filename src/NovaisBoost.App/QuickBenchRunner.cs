@@ -18,8 +18,9 @@ internal static class QuickBenchRunner
         var single = Cpu(1, duration);
         var multi = Cpu(processors, duration);
         var memory = Memory(duration, memorySize);
-        var disk = Disk(temporaryFolder, diskSize, unbuffered);
-        return new QuickBenchResult(single, multi, memory, disk);
+        var disk = Disk(temporaryFolder, diskSize, unbuffered, duration);
+        return new QuickBenchResult(single, multi, memory, disk.SequentialReadMbps, disk.SequentialWriteMbps,
+            disk.RandomReadIops, disk.RandomWriteIops);
     }
 
     /// <summary>SHA-256 throughput in MB/s with this many threads.</summary>
@@ -67,18 +68,22 @@ internal static class QuickBenchRunner
     }
 
     /// <summary>Writes a temporary file, then reads it back bypassing the file cache. The file is always deleted.</summary>
-    private static double Disk(string folder, long size, bool unbuffered)
+    private static DiskMeasurements Disk(string folder, long size, bool unbuffered, TimeSpan duration)
     {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, $"quickbench-{Guid.NewGuid():N}.tmp");
         const int block = 4 << 20;
+        const int randomBlock = 4 << 10;
         try
         {
             var data = GC.AllocateUninitializedArray<byte>(block, pinned: true);
             Random.Shared.NextBytes(data);
-            using (var write = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 0, FileOptions.WriteThrough))
+            var writeOptions = FileOptions.WriteThrough | (unbuffered ? NoBuffering : FileOptions.None);
+            var writeWatch = Stopwatch.StartNew();
+            using (var write = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 0, writeOptions))
                 for (long written = 0; written < size; written += block)
                     write.Write(data);
+            var sequentialWrite = size / 1_000_000d / writeWatch.Elapsed.TotalSeconds;
 
             var watch = Stopwatch.StartNew();
             long read = 0;
@@ -89,11 +94,45 @@ internal static class QuickBenchRunner
                 while ((count = stream.Read(data, 0, block)) > 0)
                     read += count;
             }
-            return read / 1_000_000d / watch.Elapsed.TotalSeconds;
+            var sequentialRead = read / 1_000_000d / watch.Elapsed.TotalSeconds;
+
+            var random = RandomAccessMeasurements(path, size, randomBlock, unbuffered, duration);
+            return new DiskMeasurements(sequentialRead, sequentialWrite, random.ReadIops, random.WriteIops);
         }
         finally
         {
             File.Delete(path);
         }
     }
+
+    private static (double ReadIops, double WriteIops) RandomAccessMeasurements(string path, long size, int block, bool unbuffered,
+        TimeSpan duration)
+    {
+        if (size < block)
+            return (double.NaN, double.NaN);
+        var buffer = GC.AllocateUninitializedArray<byte>(block, pinned: true);
+        var options = FileOptions.RandomAccess | (unbuffered ? NoBuffering : FileOptions.None);
+        var window = duration < TimeSpan.FromSeconds(2) ? duration : TimeSpan.FromSeconds(2);
+        double Measure(FileAccess access, bool write)
+        {
+            using var stream = new FileStream(path, FileMode.Open, access, FileShare.ReadWrite, 0, options);
+            var operations = 0L;
+            var watch = Stopwatch.StartNew();
+            while (watch.Elapsed < window)
+            {
+                var offset = Random.Shared.NextInt64(0, size / block) * block;
+                stream.Position = offset;
+                if (write)
+                    stream.Write(buffer, 0, buffer.Length);
+                else
+                    _ = stream.Read(buffer, 0, buffer.Length);
+                operations++;
+            }
+            return operations / Math.Max(0.001, watch.Elapsed.TotalSeconds);
+        }
+
+        return (Measure(FileAccess.Read, false), Measure(FileAccess.ReadWrite, true));
+    }
+
+    private sealed record DiskMeasurements(double SequentialReadMbps, double SequentialWriteMbps, double RandomReadIops, double RandomWriteIops);
 }

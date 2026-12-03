@@ -1,6 +1,6 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f36` · Último commit registrado pela tarefa F34.4
+Atualizado em 03/12/2026 09:05 (Bahia) · Branch `parte4-f36` · Último commit: `c3f61ba` (F36 parcial)
 
 Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 (sistema: boot, serviços, tarefas, VBS, Hyper-V, firewall, reinício pendente, dispositivos com erro em DeepInfo), depois F36.14 teste rápido (escrita/4K, NVMe PCIe, driver), F36.17 pontes HWiNFO/LHM, F36.4 PMC, F36.9/10 ADLX/IGCL, F36.16 regras.
 
@@ -10,7 +10,7 @@ Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 
 |---|---|---|---|---|---|
 | F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
 | F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
-| F36 | 🛠 em andamento | `parte4-f36` | 5 | — | — |
+| F36 | 🛠 em andamento | `parte4-f36` | 5 | — | P-01..P-11; `main` contém o merge `fb9553c`, ausente no branch de trabalho; sem merge por orientação |
 | F26 | ⏳ | — | — | — | — |
 | F38 | ⏳ | — | — | — | — |
 | F27 | ⏳ | — | — | — | — |
@@ -90,10 +90,27 @@ Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e compar
 
 Métricas native: 99 de 136 (eram 73 no fim da F35).
 
+## F36 — retomada
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F36.15 | pendente | — | Boot, serviços, tarefas, VBS, Hyper-V, firewall, updates, reinício e dispositivos |
+| F36.14 | pendente | — | Teste rápido completo, PCIe de NVMe e driver do controlador |
+| F36.8 | pendente | — | Orçamento de VRAM por DXGI |
+| F36.2 | pendente | — | Threads do jogo |
+| F36.5 | pendente | — | Energy Meter/Power Meter |
+| F36.17 / F36.6 / F36.11 / F36.13 | pendente | — | Pontes HWiNFO/LHM, limites e sensores avançados |
+| F36.4 | pendente | — | PMC por ETW; sem suporte fica `declared` |
+| F36.9 | pendente | — | ADLX AMD, telemetria primeiro |
+| F36.10 | pendente | — | IGCL Intel Arc, somente leitura |
+| F36.16 | pendente | — | Pelo menos 15 regras com teste de disparo e não disparo |
+
 ## Números
 
 | Data | Fase | Avisos | Testes Core/App | Cobertura Core/App (local/CI) | Mutação | Métricas native | `--doctor` |
 |---|---|---:|---|---|---:|---:|---:|
-| 03/12/2026 | Partida F34 | 0 | 555 / 232 | 92,48% / 75,24% (local), ≥ 92,48% / ≥ 70,35% (CI F33) | 83,57% | 53 / 136 (inventário anterior) | 1,422 s (F33) |
+| 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
+
+\* No ambiente Linux desta retomada, 3 testes de App falharam por WinRT/PackageManager e um por fixture legado; a CI Windows é a referência para a confirmação final.
 
 O build e os testes foram repetidos no commit `5d8ee31`. As demais medidas na linha de partida vêm do fechamento da F33 e do inventário informado no roteiro.

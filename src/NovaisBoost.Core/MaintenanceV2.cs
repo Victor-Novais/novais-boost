@@ -109,7 +109,8 @@ public sealed record Baseline(BenchComponent Component, string Class, double Exp
 /// <param name="MemoryMbps">Large-buffer copy bandwidth.</param>
 /// <param name="DiskMbps">Sequential uncached read of the system drive.</param>
 /// <param name="CpuSingleScore">Hashing throughput of one thread (MB/s), shown for comparison between runs.</param>
-public sealed record QuickBenchResult(double CpuSingleScore, double CpuMultiScore, double MemoryMbps, double DiskMbps);
+public sealed record QuickBenchResult(double CpuSingleScore, double CpuMultiScore, double MemoryMbps, double DiskMbps,
+    double? DiskWriteMbps = null, double? RandomReadIops = null, double? RandomWriteIops = null);
 
 public static class QuickBench
 {
