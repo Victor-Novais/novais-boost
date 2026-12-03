@@ -27,6 +27,14 @@
 | 03/12/2026 | F34.8 | `MetricCollectors` no Core é a lista oficial de quem publica cada métrica `native` | O teste `MetricCatalogIsComplete` compara essa lista com `data/metrics.json` nos dois sentidos, e cada teste de coletor confere que ele só emite os IDs registrados. |
 | 03/12/2026 | F34.7 | `--monitor` sem saída JSON e com CSV gravado leitura a leitura | Um painel contínuo não tem um documento final. O CSV recebe cada leitura nova na hora, sem depender do tamanho do buffer em memória. |
 | 03/12/2026 | F34.9 | Telemetria no JSON do diagnóstico e no HTML do benchmark | O diagnóstico ainda não tem relatório HTML. Criar um é tarefa de interface da F39. |
+| 03/12/2026 | F35.1 | Nomes de coluna tirados do código do PresentMon v2.6.0, não do README | O README lista `DisplayLatency` e `DisplayedTime`, mas o `CsvOutput.cpp` só grava essas colunas com `--v2_metrics`. No modo padrão, a exibição vem de `MsUntilDisplayed`. [CsvOutput.cpp v2.6.0](https://github.com/GameTechDev/PresentMon/blob/v2.6.0/PresentMon/CsvOutput.cpp) |
+| 03/12/2026 | BUG-14 | Passar `--track_pc_latency` e `--track_frame_type` em toda captura | Sem as opções, a 2.6 não grava `MsPCLatency` nem `FrameType`. Em jogos sem marcadores, as colunas vêm com NA e a métrica fica indisponível. [CommandLine.cpp v2.6.0](https://github.com/GameTechDev/PresentMon/blob/v2.6.0/PresentMon/CommandLine.cpp) |
+| 03/12/2026 | F35.6 | Latência até a tela = `MsCPUBusy + MsUntilDisplayed` no modo padrão | É a mesma origem (início do quadro na CPU) da coluna `DisplayLatency` do modo v2, sem trocar o formato do CSV usado pelo benchmark. |
+| 03/12/2026 | F35.5 | Fila de render = `MsGPULatency`; alerta com 2 quadros ou mais | Mede quanto o quadro espera para a GPU começar. Com 2 quadros de fila, a entrada envelhece pelo menos dois tempos de quadro antes do render. |
+| 03/12/2026 | F35.7 | `bInterval` pelo hub, como o USBView | `IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX` lê o descritor sem driver próprio. É a taxa que o host pede ao aparelho; o Raw Input continua medindo o que o mouse entrega. [USBView](https://github.com/microsoft/Windows-driver-samples/tree/main/usb/usbview) |
+| 03/12/2026 | F35.8 | Agendamento por reservatório fixo de 200 mil atrasos | `CSwitch` gera dezenas de milhares de eventos por segundo. O reservatório (algoritmo R, semente fixa) mantém memória limitada e percentis estáveis. A média e o máximo são exatos. |
+| 03/12/2026 | F35.9 | LT-09 por driver (`USBXHCI.SYS`), não por controlador | O ETW atribui DPC/ISR pelo endereço da rotina, que é a mesma para todos os controladores do mesmo driver. |
+| 03/12/2026 | BUG-15 | Fechar uma fonte de telemetria só depois de 3 amostras lentas seguidas | No `--monitor` real de 10 min, uma amostra lenta isolada desligava o PDH aos 97 s. Com a regra, as 3 fontes ficaram ativas até o fim e a memória estabilizou em 55 MB. |
 
 ## Verificação local da F33 em 03/12/2026
 

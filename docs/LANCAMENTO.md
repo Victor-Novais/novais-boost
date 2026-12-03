@@ -82,6 +82,17 @@
 - [ ] Rode `--diagnostico --json` e confira a seção `telemetry`, com a fonte de cada valor e `SY-20` listando o antivírus.
 - [ ] Faça uma prova de ajustes curta e confira a tabela "Telemetria" no HTML do benchmark.
 
+### Portão V da F35
+
+- [ ] Grave uma captura de 60 s num jogo com Reflex (CS2 ou Fortnite) e confira a latência do PC, a barra de latência e a
+      fila de render na tela e no HTML.
+- [ ] Repita num jogo sem Reflex: LT-01 deve aparecer como indisponível, sem zero.
+- [ ] Com frame generation ligado (DLSS-FG, FSR-FG ou AFMF), confira a contagem de quadros gerados.
+- [ ] Abra o mesmo CSV no CapFrameX e rode `scripts\compare-capframex.ps1` com os valores "Average" e "P1".
+      Meta: diferença ≤ 0,5%.
+- [ ] No teste de mouse, confira o `bInterval` do teclado e do mouse contra o USBView (Windows SDK).
+- [ ] No teste de DPC/ISR (administrador), confira a linha de agendamento e a do controlador USB.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

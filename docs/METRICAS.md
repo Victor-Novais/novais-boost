@@ -26,6 +26,34 @@ A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal.
 `max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center
 (`root\SecurityCenter2`), com o Microsoft Defender incluído.
 
+## Frames e latência da F35
+
+Colunas confirmadas em `PresentMon/CsvOutput.cpp` da tag v2.6.0. No modo padrão (sem `--v2_metrics`), a 2.6 grava
+`MsBetweenPresents`, `MsCPUBusy`, `MsCPUWait`, `MsGPULatency`, `MsGPUTime`, `MsGPUBusy`, `MsGPUWait`, `MsUntilDisplayed`,
+`MsAnimationError`, `MsAllInputToPhotonLatency`, `MsClickToPhotonLatency`, `AllowsTearing` e `PresentMode`. `MsPCLatency`
+só aparece com `--track_pc_latency`, e `FrameType` só com `--track_frame_type`. No modo `--v2_metrics`, os nomes perdem o
+prefixo `Ms` e existem `DisplayLatency` e `DisplayedTime`; o leitor aceita os dois formatos.
+
+| Métrica | Fórmula | Unidade |
+|---|---|---|
+| FR-07 variância | desvio padrão amostral `√(Σ(t − média)² ÷ (N − 1))`; CV = desvio ÷ média | ms |
+| FR-09 pacing | média de `|MsAnimationError|` com pelo menos 10 valores; senão, média de `|t[i] − t[i−1]|` | ms |
+| FR-10 distribuição | quadros por faixa (limites de 240, 144, 120, 90, 60, 45, 30 e 20 FPS) e percentis 1 a 99,9 | ms |
+| FR-12 quadros perdidos | quadros com `MsUntilDisplayed` (ou `DisplayedTime`) = NA | quadros |
+| FR-13 fila de render | média de `MsGPULatency` (início do quadro na CPU até o início na GPU); em quadros = ÷ mediana do tempo de quadro | ms |
+| LT-03 jogo | média de `MsCPUBusy` | ms |
+| LT-04 render | média de `MsGPUTime` | ms |
+| LT-05 fila da GPU | média de `max(0, MsGPULatency − MsCPUBusy)` | ms |
+| LT-06 até a tela | média de `MsCPUBusy + MsUntilDisplayed` (ou `DisplayLatency`) nos quadros exibidos | ms |
+| LT-08 / LT-07 polling USB | baixa e full speed: `1000 ÷ bInterval`; high e super speed: `8000 ÷ 2^(bInterval − 1)`; o endpoint de interrupção IN mais rápido do aparelho | Hz |
+| LT-09 interrupção USB | maior DPC ou ISR do `USBXHCI.SYS` na gravação ETW | ms |
+| LT-12 agendamento | p50 e p99 do tempo entre `ReadyThread` e o `CSwitch` que põe a thread para rodar | µs |
+| CP-18 espera pronta | média do mesmo intervalo | µs |
+| CP-17 migração | `CSwitch` em processador lógico diferente do anterior da mesma thread, por segundo | eventos/s |
+
+A barra de latência soma jogo + fila + render + tela = total. O trecho "tela" é
+`total − max(MsGPULatency, MsCPUBusy) − MsGPUTime`, com mínimo zero.
+
 # Métricas de frame
 
 ## Janela da captura

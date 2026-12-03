@@ -254,6 +254,22 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 - O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura
   ausente aparece como indisponível, nunca como zero.
 
+## Frames e latência (F35)
+
+- Cada captura mostra, além de FPS e lows: desvio padrão e coeficiente de variação do tempo de quadro, pacing
+  (`MsAnimationError` do PresentMon ou a variação entre quadros), quadros que não chegaram à tela, quadros gerados
+  (frame generation), fila de render e a **latência decomposta** (jogo → fila da GPU → render → tela).
+- Alertas novos: fila de render com 2 quadros ou mais, mais de 5% de quadros perdidos e pacing irregular.
+- O PresentMon roda com `--track_pc_latency` e `--track_frame_type`, que a versão 2.6 exige para gravar a latência
+  do PC (Reflex) e o tipo de quadro.
+- O teste de mouse mostra também o **polling pedido pelo teclado e pelo mouse USB** (`bInterval`, lido do hub como o
+  USBView da Microsoft, sem driver).
+- O teste de DPC/ISR mede também a **latência de agendamento** (pronto → rodando, p50 e p99), as **trocas de núcleo por
+  segundo** e o controlador USB (`USBXHCI.SYS`).
+- **`--analisar-csv arquivo.csv [--json]`** calcula tudo isso a partir de um CSV do PresentMon. O script
+  `scripts\compare-capframex.ps1` compara o resultado com o CapFrameX (tolerância de 0,5%).
+- O relatório HTML do benchmark ganhou distribuição, ritmo, quadros perdidos e a barra de latência de cada lado.
+
 ## Manutenção
 
 | Tarefa | Quando | O que faz |

@@ -2,7 +2,7 @@
 
 Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f35` · Último commit registrado pela tarefa F34.4
 
-Fase atual F35 — Frames e latência a 100% · Próxima ação — F35.10 (`--analisar-csv` e comparação com CapFrameX) e F35.11 (relatório v2).
+Fase atual F35 — Frames e latência a 100% · Próxima ação — fechar a CI da F35 e abrir a F36.
 
 ## Fases
 
@@ -65,6 +65,18 @@ Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10
 | F35.9 | ok | `7f8dedb` (por driver; controlador individual não separável) | Latência de interrupção USB |
 | F35.10 | ok (comparação real ⛔ P-03) | `F35.10` | Comparação com CapFrameX |
 | F35.11 | ok | `F35.11` | Relatório v2 |
+
+## F35 concluída (código)
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Testes Core / App | 575 / 265 | 598 / 270 |
+| Cobertura Core / App local | 93,06% / 76,65% | 93,47% / 77,16% |
+| Métricas native | 59 | 73 (Frames 13/13, Latência 12/12) |
+| Regras novas | — | render-queue-deep, frames-dropped, frame-pacing-uneven |
+| Bugs | — | BUG-14 (opções do PresentMon), BUG-15 (telemetria desligada por amostra lenta), CSS com vírgula no HTML v2 |
+
+Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e comparação com CapFrameX em jogo real (P-03).
 
 ## Números
 
