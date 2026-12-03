@@ -14,6 +14,7 @@ internal interface IViewTools
     IReadOnlyList<StartupEntry> StartupEntries();
     IReadOnlyList<CleanupResult> Clean(IReadOnlyList<CleanupTarget> targets, bool dryRun, IActionLog log);
     IReadOnlyList<double> MouseTimestamps(TimeSpan duration);
+    IReadOnlyList<UsbPollingResult> UsbPolling();
     QuickBenchResult QuickBench(string temporaryFolder);
     KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log);
     LatencySample Latency(TimeSpan duration);
@@ -58,6 +59,7 @@ internal sealed class WindowsViewTools : IViewTools
     public IReadOnlyList<CleanupResult> Clean(IReadOnlyList<CleanupTarget> targets, bool dryRun, IActionLog log) =>
         [.. Cleaner.Run(targets, dryRun, log), Cleaner.CleanRecycleBin(dryRun, log)];
     public IReadOnlyList<double> MouseTimestamps(TimeSpan duration) => MousePolling.Record(duration);
+    public IReadOnlyList<UsbPollingResult> UsbPolling() => UsbPollingProbe.Read();
     public QuickBenchResult QuickBench(string temporaryFolder) => QuickBenchRunner.Run(temporaryFolder);
     public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log)
     {

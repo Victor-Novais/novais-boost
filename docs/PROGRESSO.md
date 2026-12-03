@@ -2,7 +2,7 @@
 
 Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f35` · Último commit registrado pela tarefa F34.4
 
-Fase atual F35 — Frames e latência a 100% · Próxima ação — BUG-14 e F35.1 (colunas do PresentMon 2.6).
+Fase atual F35 — Frames e latência a 100% · Próxima ação — F35.10 (`--analisar-csv` e comparação com CapFrameX) e F35.11 (relatório v2).
 
 ## Fases
 
@@ -47,22 +47,22 @@ Fase atual F35 — Frames e latência a 100% · Próxima ação — BUG-14 e F35
 | Métricas native | 53 (inventário) | 59 (catálogo, verificado por teste) |
 | Avisos | 0 | 0 |
 
-Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). O teste de 10 min do `--monitor` real roda neste PC e o resultado entra abaixo.
+Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10 min do `--monitor` real neste PC: 1ª rodada achou o BUG-15 (PDH parou aos 97 s); depois da correção, pdh/memory/nvml ativos até o fim (~570 leituras cada) e memória privada estável em 55,2 MB de 300 s a 590 s.
 
 ## F35 — tarefas
 
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
-| BUG-14 | pendente | — | `--track_pc_latency` e `--track_frame_type` não eram passados ao PresentMon 2.6 |
-| F35.1 | pendente | — | Colunas do PresentMon 2.6 (nomes confirmados no `CsvOutput.cpp` da v2.6.0) |
-| F35.2 | pendente | — | Desvio padrão, CV, histograma e curva de percentis |
-| F35.3 | pendente | — | Frame pacing |
-| F35.4 | pendente | — | Quadros perdidos e gerados |
-| F35.5 | pendente | — | Fila de render |
-| F35.6 | pendente | — | Decomposição da latência |
-| F35.7 | pendente | — | Polling do teclado por bInterval |
-| F35.8 | pendente | — | Latência de agendamento e migração |
-| F35.9 | pendente | — | Latência de interrupção USB |
+| BUG-14 | ok | `4e05b59` | `--track_pc_latency` e `--track_frame_type` não eram passados ao PresentMon 2.6 |
+| F35.1 | ok | `4e05b59` | Colunas do PresentMon 2.6 (nomes confirmados no `CsvOutput.cpp` da v2.6.0) |
+| F35.2 | ok | `0500018` `cd5ecad` | Desvio padrão, CV, histograma e curva de percentis |
+| F35.3 | ok | `cd5ecad` | Frame pacing |
+| F35.4 | ok | `cd5ecad` | Quadros perdidos e gerados |
+| F35.5 | ok | `cd5ecad` | Fila de render |
+| F35.6 | ok | `cd5ecad` (barra no HTML fica na F35.11) | Decomposição da latência |
+| F35.7 | ok | `F35.7` | Polling do teclado por bInterval |
+| F35.8 | ok | `7f8dedb` | Latência de agendamento e migração |
+| F35.9 | ok | `7f8dedb` (por driver; controlador individual não separável) | Latência de interrupção USB |
 | F35.10 | pendente | — | Comparação com CapFrameX |
 | F35.11 | pendente | — | Relatório v2 |
 

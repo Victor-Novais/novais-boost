@@ -446,6 +446,18 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
     private void MouseTest()
     {
+        var usb = app.ViewTools.UsbPolling();
+        RecordAll(ExistingMetrics.UsbPolling(usb, DateTimeOffset.UtcNow));
+        if (usb.Count > 0)
+        {
+            var devices = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn(Strings.T("input.device"))
+                .AddColumn(Strings.T("input.speed")).AddColumn(new TableColumn(Strings.T("input.interval")).RightAligned());
+            foreach (var device in usb)
+                devices.AddRow(Markup.Escape(device.Name), device.Speed.ToString(),
+                    device.PollingHz is { } hz ? hz.ToString("N0", CultureInfo.GetCultureInfo(Strings.Language)) + " Hz" : "—");
+            AnsiConsole.Write(devices);
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("input.intervalHint"))}[/]");
+        }
         if (!ConsoleUi.Confirm("Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar?"))
             return;
         var timestamps = Spin("Mexa o mouse sem parar...", () => app.ViewTools.MouseTimestamps(TimeSpan.FromSeconds(5)));

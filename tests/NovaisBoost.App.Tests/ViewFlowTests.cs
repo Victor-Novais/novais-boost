@@ -222,6 +222,8 @@ public sealed class ViewFlowTests
             return [new CleanupResult(new CleanupTarget("temporários de teste", "fixture", 2), 3, 1L << 30, dryRun ? 0 : 1)];
         }
         public IReadOnlyList<double> MouseTimestamps(TimeSpan duration) => Enumerable.Range(0, 100).Select(index => (double)index).ToArray();
+        public IReadOnlyList<UsbPollingResult> UsbPolling() =>
+            [new("Teclado fixture (1234:0001)", UsbDeviceKind.Keyboard, UsbSpeed.Full, 1000), new("Mouse fixture (1234:0002)", UsbDeviceKind.Mouse, UsbSpeed.High, 8000)];
         public QuickBenchResult QuickBench(string temporaryFolder) => new(100, 500, 20_000, 900);
         public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log)
         {

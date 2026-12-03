@@ -15,7 +15,7 @@ public static class MetricCollectors
         ["etw-kernel"] = Ids("LT-09 LT-10 LT-11 LT-12 CP-17 CP-18"),
         ["guardian"] = Ids("SY-05 SY-06 SY-10 SY-11 RM-21"),
         ["network"] = Ids("NW-01 NW-02 NW-03 NW-04 NW-05 NW-06"),
-        ["input"] = Ids("LT-07"),
+        ["input"] = Ids("LT-07 LT-08"),
         ["quick-bench"] = Ids("DK-05"),
         ["startup"] = Ids("SY-08"),
         ["pdh"] = Ids("CP-01 CP-15 CP-16 RM-17")

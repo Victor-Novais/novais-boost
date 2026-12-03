@@ -149,6 +149,11 @@ public static class ExistingMetrics
     public static MetricSample Polling(PollingResult result, DateTimeOffset timestamp) =>
         Number("LT-07", timestamp, result.AverageHz, "Raw Input WM_INPUT timestamps");
 
+    /// <summary>F35.7: the polling rate each USB keyboard (LT-08) and mouse (LT-07) asks the host for, from bInterval.</summary>
+    public static IEnumerable<MetricSample> UsbPolling(IEnumerable<UsbPollingResult> devices, DateTimeOffset timestamp) =>
+        devices.Select(device => Number(device.Kind == UsbDeviceKind.Keyboard ? "LT-08" : "LT-07", timestamp, device.PollingHz,
+            "USB hub IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX (bInterval)", device.Name));
+
     public static MetricSample QuickBench(QuickBenchResult result, DateTimeOffset timestamp) =>
         Number("DK-05", timestamp, result.DiskMbps > 0 && double.IsFinite(result.DiskMbps) ? result.DiskMbps : null,
             "Quick bench uncached sequential read (FILE_FLAG_NO_BUFFERING)", "C:");
