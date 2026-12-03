@@ -176,23 +176,27 @@ internal static class Cleaner
     public static CleanupResult CleanRecycleBin(bool dryRun, IActionLog log)
     {
         using var identity = WindowsIdentity.GetCurrent();
-        var sid = identity.User?.Value;
+        return CleanRecycleBin(DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)
+            .Select(drive => drive.RootDirectory.FullName), identity.User?.Value, dryRun, log, DateTime.UtcNow);
+    }
+
+    internal static CleanupResult CleanRecycleBin(IEnumerable<string> roots, string? sid, bool dryRun, IActionLog log, DateTime utcNow)
+    {
         var target = new CleanupTarget($"Lixeira (itens com mais de {CleanupTargets.RecycleBinDays} dias)", "$Recycle.Bin", CleanupTargets.RecycleBinDays);
         int files = 0, skipped = 0;
         long bytes = 0;
         if (sid is null)
             return new CleanupResult(target, 0, 0, 0);
-        var now = DateTime.UtcNow;
-        foreach (var drive in DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady))
+        foreach (var root in roots)
         {
-            var folder = Path.Combine(drive.RootDirectory.FullName, "$Recycle.Bin", sid);
+            var folder = Path.Combine(root, "$Recycle.Bin", sid);
             if (!Directory.Exists(folder))
                 continue;
             foreach (var info in Directory.EnumerateFiles(folder, "$I*"))
             {
                 try
                 {
-                    if (RecycleBin.DeletedAtUtc(File.ReadAllBytes(info)) is not { } deleted || !RecycleBin.IsExpired(deleted, now) ||
+                    if (RecycleBin.DeletedAtUtc(File.ReadAllBytes(info)) is not { } deleted || !RecycleBin.IsExpired(deleted, utcNow) ||
                         RecycleBin.ContentName(Path.GetFileName(info)) is not { } contentName)
                         continue;
                     var content = Path.Combine(folder, contentName);
