@@ -73,14 +73,7 @@ internal sealed partial class WindowsHardwareProbe
     private static NotebookDiagnostics ReadNotebook(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> processes)
     {
         var battery = Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
-            item =>
-            {
-                int? Int(string name) => item[name] is null ? null : Convert.ToInt32(item[name], CultureInfo.InvariantCulture);
-                var design = Int("DesignCapacity");
-                var full = Int("FullChargeCapacity");
-                return new BatteryHealth(Int("BatteryStatus"), Int("EstimatedChargeRemaining"), Int("EstimatedRunTime"), design, full,
-                    Int("CycleCount"), BatteryHealth.Wear(design, full));
-            }).FirstOrDefault();
+            item => WindowsBatteryTelemetryReader.MapHealth(name => item[name])).FirstOrDefault();
         var graphics = ReadHybridGraphics(gpus);
         var thermal = Wmi.Query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature",
             item => item["CurrentTemperature"] is null ? (double?)null : (Convert.ToDouble(item["CurrentTemperature"], CultureInfo.InvariantCulture) / 10) - 273.15,
