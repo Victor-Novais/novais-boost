@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Text.Json;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.App;
 
@@ -118,8 +119,10 @@ internal static class Benchmark
                 // Latency is a bonus; frame data is the result.
             }
 
-            var run = new BenchmarkRun(label, game, DateTimeOffset.Now, stats, sample,
-                FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600));
+            var timestamp = DateTimeOffset.Now;
+            var run = new BenchmarkRun(label, game, timestamp, stats, sample,
+                FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600),
+                ExistingMetrics.Frames(stats, frames, timestamp).ToArray());
             File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
             app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
             return run;

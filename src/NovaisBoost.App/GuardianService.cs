@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Win32;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 using Spectre.Console;
 
 namespace NovaisBoost.App;
@@ -25,6 +26,9 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     private Guid? _previousPlan;
     private bool _gameRunning;
     private bool _warnedMemoryLists;
+    private TelemetrySession? _measurements;
+
+    internal IReadOnlyList<MetricSeriesReport> TelemetryReport() => _measurements?.Report() ?? [];
 
     public void Run(CancellationToken cancel)
     {
@@ -127,6 +131,13 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
 
         var now = DateTimeOffset.Now;
         var memory = Memory();
+        _measurements ??= new TelemetrySession(MetricCatalog.LoadEmbedded(), now, capacity: 60);
+        var backgroundProcesses = samples.Where(sample => !policy.IsGame(sample.Name)).ToArray();
+        _measurements.Record(ExistingMetrics.Number("SY-05", now, samples.Count, "Guardian process inventory"));
+        _measurements.Record(ExistingMetrics.Number("SY-06", now, backgroundProcesses.Length, "Guardian process inventory (outside known games)"));
+        _measurements.Record(ExistingMetrics.Number("SY-10", now, backgroundProcesses.Sum(sample => sample.CpuPercent), "Guardian process CPU deltas"));
+        _measurements.Record(ExistingMetrics.Number("SY-11", now, backgroundProcesses.Sum(sample => sample.WorkingSetBytes), "Guardian process working sets"));
+        _measurements.Record(ExistingMetrics.Number("RM-21", now, memory.Lists?.StandbyBytes, "NtQuerySystemInformation SystemMemoryListInformation"));
         CheckStandby(memory.Lists, now);
         CheckAlerts(memory.UsedPercent, now);
     }

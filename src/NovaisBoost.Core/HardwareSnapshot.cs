@@ -95,7 +95,8 @@ public sealed record GameInstall(string Name, string Path, DiskMedia Media, bool
 public sealed record PcieLink(int CurrentWidth, int MaxWidth, int CurrentGeneration, int MaxGeneration);
 
 /// <summary>Instant reading from NVML (NVIDIA driver). ClocksEventReasons is the NVML bit mask.</summary>
-public sealed record GpuSensors(int TemperatureC, int UtilizationPercent, ulong ClocksEventReasons)
+public sealed record GpuSensors(int TemperatureC, int UtilizationPercent, ulong ClocksEventReasons,
+    ulong? VramUsedBytes = null, bool HasTemperature = true, bool HasUtilization = true, bool HasClockReasons = true)
 {
     public const ulong SwPowerCap = 0x4, HwSlowdown = 0x8, SwThermalSlowdown = 0x20, HwThermalSlowdown = 0x40, HwPowerBrakeSlowdown = 0x80;
 
@@ -179,7 +180,9 @@ public sealed record PowerPlanInfo(Guid Id, string Name)
 }
 
 /// <summary>Windows settings relevant to gaming. Null means the value could not be read.</summary>
-public sealed record SystemFlags(bool? GameMode, bool? HardwareGpuScheduling, bool? FastStartup, bool? MemoryIntegrity);
+/// <param name="Antivirus">Products registered in Windows Security Center (root\SecurityCenter2), Microsoft Defender included.</param>
+public sealed record SystemFlags(bool? GameMode, bool? HardwareGpuScheduling, bool? FastStartup, bool? MemoryIntegrity,
+    IReadOnlyList<string>? Antivirus = null);
 
 public sealed record ProcessUsage(string Name, int Instances, long WorkingSetBytes);
 

@@ -480,6 +480,8 @@ internal static class Nvml
                 var getTemperature = Function<GetTemperature>("nvmlDeviceGetTemperature");
                 var getUtilization = Function<GetUtilization>("nvmlDeviceGetUtilizationRates");
                 var getReasons = Function<GetReasons>("nvmlDeviceGetCurrentClocksEventReasons", "nvmlDeviceGetCurrentClocksThrottleReasons");
+                var getMemory = NativeLibrary.TryGetExport(library, "nvmlDeviceGetMemoryInfo", out var memoryAddress)
+                    ? Marshal.GetDelegateForFunctionPointer<GetMemory>(memoryAddress) : null;
                 if (Function<GetCount>("nvmlDeviceGetCount_v2")(out var count) != 0)
                     return result;
                 for (uint index = 0; index < count; index++)
@@ -490,10 +492,12 @@ internal static class Nvml
                     if (getName(device, buffer, (uint)buffer.Length) != 0)
                         continue;
                     var name = System.Text.Encoding.UTF8.GetString(buffer).TrimEnd('\0').Trim();
-                    var temperature = getTemperature(device, 0, out var celsius) == 0 ? (int)celsius : 0;
-                    var utilization = getUtilization(device, out var rates) == 0 ? (int)rates.Gpu : 0;
-                    var reasons = getReasons(device, out var mask) == 0 ? mask : 0;
-                    result.TryAdd(name, new GpuSensors(temperature, utilization, reasons));
+                    var hasTemperature = getTemperature(device, 0, out var temperature) == 0;
+                    var hasUtilization = getUtilization(device, out var rates) == 0;
+                    var hasReasons = getReasons(device, out var reasons) == 0;
+                    var used = getMemory is not null && getMemory(device, out var memory) == 0 ? (ulong?)memory.Used : null;
+                    result.TryAdd(name, new GpuSensors(hasTemperature ? (int)temperature : 0, hasUtilization ? (int)rates.Gpu : 0,
+                        hasReasons ? reasons : 0, used, hasTemperature, hasUtilization, hasReasons));
                 }
             }
             finally

@@ -1,0 +1,119 @@
+using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
+
+namespace NovaisBoost.Tests;
+
+public sealed class MetricCollectorTests
+{
+    private static readonly DateTimeOffset At = new(2026, 12, 3, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void MetricCatalogIsComplete()
+    {
+        var catalog = MetricCatalog.LoadEmbedded();
+        Assert.Empty(MetricCollectors.Problems(catalog));
+        Assert.Equal(136, catalog.Coverage.Total);
+        Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
+        Assert.True(catalog.Coverage.Native >= 59);
+    }
+
+    [Fact]
+    public void CatalogProblemsNameEveryMismatch()
+    {
+        var catalog = MetricCatalog.LoadEmbedded();
+        var metrics = System.Text.Json.Nodes.JsonNode.Parse(Resource())!.AsArray();
+        metrics.Single(node => node!["id"]!.GetValue<string>() == "FR-01")!["collector"] = "pdh";
+        var declared = metrics.Single(node => node!["id"]!.GetValue<string>() == "SY-05")!;
+        declared["state"] = "declared";
+        var problems = MetricCollectors.Problems(MetricCatalog.Parse(metrics.ToJsonString()));
+        Assert.Contains(problems, problem => problem.StartsWith("FR-01 is native", StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.StartsWith("SY-05 is published by guardian but declared", StringComparison.Ordinal));
+        Assert.Empty(MetricCollectors.Problems(catalog));
+    }
+
+    [Fact]
+    public void HardwareSnapshotPublishesOnlyItsRegisteredMetrics()
+    {
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", "32.0", null, 12L << 30, true, new PcieLink(16, 16, 4, 4),
+                new GpuSensors(60, 90, GpuSensors.SwPowerCap, 6L << 30))],
+            Flags = new SystemFlags(true, true, false, true, ["Windows Defender"]),
+            Deep = new DeepInfo(TrimEnabled: true, Reliability: [new DiskReliability("NVMe", 40, 70, 3, 0, 1000)],
+                Nics: [new NicTuning("Realtek", true, 512)])
+        };
+        var samples = ExistingMetrics.Hardware(pc, "X64").ToArray();
+        AssertOwned("hardware", samples);
+        Assert.Contains(samples, sample => sample.MetricId == "SY-20" && sample.Text == "Windows Defender");
+        Assert.Contains(samples, sample => sample.MetricId == "DK-12" && sample.Value == 0);
+        Assert.Contains(samples, sample => sample.MetricId == "GP-13" && sample.Value == 6L << 30);
+        Assert.Equal(1, samples.Single(sample => sample.MetricId == "SY-19").Value);
+    }
+
+    [Fact]
+    public void MissingReadingsStayUnavailableInsteadOfZero()
+    {
+        var pc = DiagnosticsTests.HealthyPc() with { CapturedAt = At, Flags = new SystemFlags(null, null, null, null) };
+        var samples = ExistingMetrics.Hardware(pc, "X64").ToArray();
+        Assert.All(samples.Where(sample => sample.MetricId is "SY-14" or "SY-15" or "SY-17" or "SY-19" or "SY-20" or "DK-15"),
+            sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
+        var lost = new PingStats(10, 0, 0, 0, 0, 0);
+        var ping = ExistingMetrics.Ping(lost, "1.1.1.1", At).ToArray();
+        Assert.Null(ping.Single(sample => sample.MetricId == "NW-01").Value);
+        Assert.Equal(100, ping.Single(sample => sample.MetricId == "NW-03").Value);
+        Assert.Null(ExistingMetrics.Bufferbloat(lost, lost, At).Value);
+        Assert.Null(ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, double.NaN), At).Value);
+        Assert.Null(ExistingMetrics.Dns([new DnsResult("Atual", "192.168.0.1", double.PositiveInfinity, 3)], At).Single().Value);
+    }
+
+    [Fact]
+    public void ToolResultsPublishTheirRegisteredMetrics()
+    {
+        var ping = new PingStats(10, 9, 20, 15, 30, 2.5);
+        var loaded = new PingStats(10, 10, 55, 40, 80, 6);
+        AssertOwned("network", [.. ExistingMetrics.Ping(ping, "1.1.1.1", At), ExistingMetrics.Bufferbloat(ping, loaded, At),
+            .. ExistingMetrics.Dns([new DnsResult("Cloudflare", "1.1.1.1", 12.5, 0)], At),
+            .. ExistingMetrics.GameServers([("São Paulo", ping)], At)]);
+        Assert.Equal(35, ExistingMetrics.Bufferbloat(ping, loaded, At).Value);
+        Assert.Equal(10, ExistingMetrics.Ping(ping, "1.1.1.1", At).Single(sample => sample.MetricId == "NW-03").Value!.Value, 6);
+        AssertOwned("input", [ExistingMetrics.Polling(new PollingResult(998, 97, 4000), At)]);
+        AssertOwned("quick-bench", [ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, 3200), At)]);
+        AssertOwned("startup", [ExistingMetrics.Startup(7, At)]);
+        var report = new KernelLatencyReport(TimeSpan.FromSeconds(20), 100,
+            [new DriverLatency("nvlddmkm.sys", null, 10, 2, 120, 15, 900)], [], []);
+        AssertOwned("etw-kernel", ExistingMetrics.DriverLatency(report, At).ToArray());
+    }
+
+    [Fact]
+    public void FramesPublishPresentMonMetricsIncludingStuttersPerMinute()
+    {
+        var frames = Enumerable.Repeat(new FrameSample(5, 4, 4.5, 20, 30), 1190)
+            .Concat(Enumerable.Repeat(new FrameSample(40, 4, 4.5), 10)).ToArray();
+        var stats = FrameAnalysis.Compute(frames);
+        var samples = ExistingMetrics.Frames(stats, frames, At).ToArray();
+        AssertOwned("presentmon", samples);
+        var perMinute = samples.Single(sample => sample.MetricId == "FR-11").Value!.Value;
+        Assert.Equal(60 * stats.Stutters / stats.DurationSeconds, perMinute, 6);
+        Assert.Equal(2, samples.Count(sample => sample.MetricId == "FR-02"));
+    }
+
+    private static void AssertOwned(string collector, IReadOnlyCollection<MetricSample> samples)
+    {
+        Assert.NotEmpty(samples);
+        var catalog = MetricCatalog.LoadEmbedded();
+        Assert.All(samples, sample =>
+        {
+            Assert.Contains(sample.MetricId, MetricCollectors.Published[collector]);
+            Assert.Equal(collector, catalog.Find(sample.MetricId)!.Collector);
+            Assert.False(string.IsNullOrWhiteSpace(sample.Source));
+        });
+    }
+
+    private static string Resource()
+    {
+        using var stream = typeof(MetricCatalog).Assembly.GetManifestResourceStream("Data.metrics.json")!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+}

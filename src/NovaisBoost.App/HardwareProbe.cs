@@ -243,7 +243,22 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             }),
             Flag("Inicialização rápida", () => Value(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled") is 1),
             Flag("Integridade de memória", () => Wmi.Query("SELECT SecurityServicesRunning FROM Win32_DeviceGuard",
-                item => item["SecurityServicesRunning"] as uint[] ?? [], @"root\Microsoft\Windows\DeviceGuard").Any(running => running.Contains(2u))));
+                item => item["SecurityServicesRunning"] as uint[] ?? [], @"root\Microsoft\Windows\DeviceGuard").Any(running => running.Contains(2u))),
+            ReadAntivirus());
+
+        IReadOnlyList<string>? ReadAntivirus()
+        {
+            try
+            {
+                return Wmi.Query("SELECT displayName FROM AntivirusProduct", item => item["displayName"]?.ToString() ?? "", @"root\SecurityCenter2",
+                    TimeSpan.FromSeconds(3)).Where(name => name.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                _errors.Add($"Antivírus: {error.Message}");
+                return null;
+            }
+        }
     }
 
     private static IReadOnlyList<ProcessUsage> ReadTopProcesses()

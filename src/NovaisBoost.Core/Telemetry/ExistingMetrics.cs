@@ -1,0 +1,142 @@
+namespace NovaisBoost.Core.Telemetry;
+
+/// <summary>Converts existing measurements without replacing absent data with zero.</summary>
+public static class ExistingMetrics
+{
+    public static IEnumerable<MetricSample> Hardware(HardwareSnapshot pc, string architecture)
+    {
+        var timestamp = pc.CapturedAt;
+        foreach (var gpu in pc.Gpus)
+        {
+            if (gpu.Sensors is { } sensors)
+            {
+                const string nvml = "NVML";
+                yield return Number("GP-01", timestamp, sensors.HasUtilization ? sensors.UtilizationPercent : null, nvml, gpu.Name);
+                yield return Number("GP-05", timestamp, sensors.HasTemperature ? sensors.TemperatureC : null, nvml, gpu.Name);
+                yield return Number("GP-11", timestamp, sensors.HasClockReasons ? Flag(sensors.ThermalLimited) : null, nvml, gpu.Name);
+                yield return Number("GP-12", timestamp, sensors.HasClockReasons ? Flag(sensors.PowerLimited) : null, nvml, gpu.Name);
+                yield return Number("GP-13", timestamp, sensors.VramUsedBytes, "NVML nvmlDeviceGetMemoryInfo", gpu.Name);
+            }
+            if (gpu.Pcie is { } pcie)
+            {
+                const string cfgmgr = "CfgMgr32 CM_Get_DevNode_PropertyW";
+                yield return Number("GP-19", timestamp, pcie.CurrentGeneration, cfgmgr, gpu.Name);
+                yield return Number("GP-20", timestamp, pcie.CurrentWidth, cfgmgr, gpu.Name);
+            }
+        }
+
+        if (pc.Memory is { } memory)
+        {
+            var moduleSource = memory.ModuleSource ?? "SMBIOS / Win32_PhysicalMemory";
+            yield return Number("RM-01", timestamp, memory.TotalBytes, memory.UsageKnown ? "GetPerformanceInfo" : moduleSource);
+            yield return Number("RM-02", timestamp, memory.UsageKnown ? memory.AvailableBytes : null, "GetPerformanceInfo");
+            yield return Number("RM-05", timestamp, memory.UsedPercent, "GetPerformanceInfo");
+            foreach (var module in memory.Modules.Where(module => module.ConfiguredMts > 0))
+                yield return Number("RM-06", timestamp, module.ConfiguredMts, moduleSource, module.Slot);
+            var slots = DataCatalog.MemorySlots();
+            var channels = memory.Modules.Select(module => KnownSoftware.ChannelOf(module, pc.Board?.Manufacturer, slots)).ToArray();
+            if (channels.Length > 0 && channels.All(channel => channel is not null))
+                yield return new("RM-13", timestamp, channels.Distinct().Count(), $"{moduleSource} + data/memory-slots.json", MetricQuality.Estimated);
+        }
+
+        foreach (var disk in pc.Deep?.Reliability ?? [])
+        {
+            yield return Number("DK-10", timestamp, disk.TemperatureC, "MSFT_StorageReliabilityCounter", disk.Name);
+            if (disk.Wear is >= 0)
+                yield return Number("DK-11", timestamp, Math.Max(0, 100 - disk.Wear.Value), "MSFT_StorageReliabilityCounter.Wear", disk.Name);
+            yield return Number("DK-12", timestamp, disk.ReadErrorsUncorrected, "MSFT_StorageReliabilityCounter.ReadErrorsUncorrected", disk.Name);
+        }
+        yield return Number("DK-15", timestamp, Flag(pc.Deep?.TrimEnabled), "fsutil behavior query DisableDeleteNotify");
+
+        yield return Text("SY-01", timestamp, pc.Os.DisplayVersion is { Length: > 0 } version ? $"{version} ({pc.Os.Build})" : pc.Os.Build,
+            "DisplayVersion + Environment.OSVersion");
+        yield return Text("SY-02", timestamp, pc.Os.Caption == "Windows" ? null : pc.Os.Caption, "Win32_OperatingSystem.Caption");
+        yield return Text("SY-03", timestamp, architecture, "RuntimeInformation.OSArchitecture");
+        yield return Text("SY-13", timestamp, pc.PowerPlan?.Name, "powercfg /getactivescheme");
+        yield return Number("SY-14", timestamp, Flag(pc.Flags.GameMode), "GameBar AutoGameModeEnabled");
+        yield return Number("SY-15", timestamp, Flag(pc.Flags.HardwareGpuScheduling), "GraphicsDrivers HwSchMode");
+        yield return Number("SY-17", timestamp, Flag(pc.Flags.MemoryIntegrity), "Win32_DeviceGuard.SecurityServicesRunning");
+        yield return Number("SY-19", timestamp, Flag(pc.Flags.MemoryIntegrity), "Win32_DeviceGuard.SecurityServicesRunning (HVCI)");
+        yield return Text("SY-20", timestamp, pc.Flags.Antivirus is { } products ? string.Join("; ", products) : null,
+            "SecurityCenter2 AntivirusProduct");
+        yield return Number("SY-24", timestamp, pc.Os.Uptime.TotalSeconds, "Environment.TickCount64");
+
+        foreach (var network in pc.Networks.Where(network => network.Connected && network.LinkBitsPerSecond > 0))
+            yield return Number("NW-07", timestamp, network.LinkBitsPerSecond, "MSFT_NetAdapter", network.Name);
+        foreach (var nic in pc.Deep?.Nics ?? [])
+        {
+            var rss = nic.RssEnabled is bool enabled ? $"RSS={enabled}" : null;
+            var buffers = nic.ReceiveBuffers is int count ? FormattableString.Invariant($"ReceiveBuffers={count}") : null;
+            yield return Text("NW-08", timestamp, string.Join("; ", new[] { rss, buffers }.OfType<string>()), "Network adapter class registry", nic.Name);
+        }
+    }
+
+    public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp)
+    {
+        const string source = "PresentMon CSV";
+        yield return Number("FR-01", timestamp, stats.AverageFps, source);
+        yield return Number("FR-02", timestamp, stats.OnePercentLowFps, source, "slowest-mean");
+        yield return Number("FR-02", timestamp, stats.OnePercentLowPercentileFps, source, "percentile");
+        yield return Number("FR-03", timestamp, stats.PointOnePercentLowFps, source, "slowest-mean");
+        yield return Number("FR-03", timestamp, stats.PointOnePercentLowPercentileFps, source, "percentile");
+        yield return Number("FR-04", timestamp, stats.AverageFrameTimeMs, source);
+        yield return Number("FR-05", timestamp, stats.P99FrameTimeMs, source);
+        yield return Number("FR-06", timestamp, stats.PointOnePercentLowPercentileFps is > 0 ? 1000 / stats.PointOnePercentLowPercentileFps : null, source);
+        yield return Number("FR-08", timestamp, stats.Stutters, source);
+        yield return Number("FR-11", timestamp, stats.DurationSeconds > 0 ? 60 * stats.Stutters / stats.DurationSeconds : null, source);
+        yield return Number("LT-01", timestamp, stats.AveragePcLatencyMs, "PresentMon MsPCLatency");
+        yield return Number("LT-02", timestamp, stats.AverageClickToPhotonMs, "PresentMon MsClickToPhotonLatency");
+        var busy = frames.Select(frame => frame.GpuBusyMs).OfType<double>().Where(value => value >= 0 && double.IsFinite(value)).Order().ToArray();
+        yield return Number("GP-17", timestamp, busy.Length < 10 ? null : FrameAnalysis.Median(busy), "PresentMon MsGPUBusy");
+    }
+
+    public static IEnumerable<MetricSample> DriverLatency(KernelLatencyReport report, DateTimeOffset timestamp)
+    {
+        foreach (var driver in report.ByMax.Concat(report.ByTotal).DistinctBy(driver => driver.Module, StringComparer.OrdinalIgnoreCase))
+        {
+            if (driver.DpcCount > 0)
+                yield return Number("LT-10", timestamp, driver.MaxDpcMicroseconds, "Windows ETW DPC", driver.Module);
+            if (driver.IsrCount > 0)
+                yield return Number("LT-11", timestamp, driver.MaxIsrMicroseconds, "Windows ETW ISR", driver.Module);
+        }
+    }
+
+    public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)
+    {
+        var received = stats.Received > 0;
+        yield return Number("NW-01", timestamp, received ? stats.AverageMs : null, "ICMP echo", target);
+        yield return Number("NW-02", timestamp, received ? stats.JitterMs : null, "ICMP echo", target);
+        yield return Number("NW-03", timestamp, stats.Sent > 0 ? stats.LossPercent : null, "ICMP echo", target);
+    }
+
+    public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp) =>
+        Number("NW-04", timestamp, idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null,
+            "ICMP echo idle vs. during download");
+
+    public static IEnumerable<MetricSample> Dns(IEnumerable<DnsResult> results, DateTimeOffset timestamp) =>
+        results.Select(result => Number("NW-05", timestamp, double.IsFinite(result.MedianMs) ? result.MedianMs : null,
+            "DNS query median", $"{result.Name} {result.Server}"));
+
+    public static IEnumerable<MetricSample> GameServers(IEnumerable<(string Name, PingStats Stats)> results, DateTimeOffset timestamp) =>
+        results.Select(result => Number("NW-06", timestamp, result.Stats.Received > 0 ? result.Stats.AverageMs : null,
+            "Valve SDR relays / TCP connect to game regions", result.Name));
+
+    public static MetricSample Polling(PollingResult result, DateTimeOffset timestamp) =>
+        Number("LT-07", timestamp, result.AverageHz, "Raw Input WM_INPUT timestamps");
+
+    public static MetricSample QuickBench(QuickBenchResult result, DateTimeOffset timestamp) =>
+        Number("DK-05", timestamp, result.DiskMbps > 0 && double.IsFinite(result.DiskMbps) ? result.DiskMbps : null,
+            "Quick bench uncached sequential read (FILE_FLAG_NO_BUFFERING)", "C:");
+
+    public static MetricSample Startup(int enabledEntries, DateTimeOffset timestamp) =>
+        Number("SY-08", timestamp, enabledEntries, "Run keys, Startup folders and StartupApproved");
+
+    public static MetricSample Number(string id, DateTimeOffset time, double? value, string source, string? dimension = null) =>
+        new(id, time, value, source, value.HasValue ? MetricQuality.Measured : MetricQuality.Unavailable, dimension);
+
+    private static MetricSample Text(string id, DateTimeOffset time, string? value, string source, string? dimension = null) =>
+        string.IsNullOrWhiteSpace(value) ? new(id, time, null, source, MetricQuality.Unavailable, dimension)
+            : new(id, time, null, source, Dimension: dimension, Text: value);
+
+    private static double? Flag(bool? value) => value switch { true => 1, false => 0, _ => null };
+}

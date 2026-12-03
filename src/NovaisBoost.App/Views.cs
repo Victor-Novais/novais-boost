@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 using Spectre.Console;
 
 namespace NovaisBoost.App;
@@ -293,6 +294,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var catalog = new ProcessCatalog(DataCatalog.Processes());
         var entries = app.ViewTools.StartupEntries().Where(entry => entry.Enabled).ToArray();
+        app.Measurements.Record(ExistingMetrics.Startup(entries.Length, DateTimeOffset.UtcNow));
         if (entries.Length == 0)
         {
             AnsiConsole.MarkupLine("[green]Nenhum programa ativo na inicialização.[/]");
@@ -436,6 +438,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         }
     }
 
+    private void RecordAll(IEnumerable<MetricSample> samples)
+    {
+        foreach (var sample in samples)
+            app.Measurements.Record(sample);
+    }
+
     private void MouseTest()
     {
         if (!ConsoleUi.Confirm("Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar?"))
@@ -446,6 +454,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.MarkupLine("[yellow]Poucos movimentos registrados. Repita mexendo o mouse o tempo todo.[/]");
             return;
         }
+        app.Measurements.Record(ExistingMetrics.Polling(result, DateTimeOffset.UtcNow));
         app.Log.Info($"Polling do mouse: {result.AverageHz:0} Hz médio, {result.StabilityPercent:0}% estável, {result.Samples} amostras.");
         AnsiConsole.MarkupLine($"Polling medido: [bold]{result.AverageHz:0} Hz[/] (configuração provável: {PollingRate.Nominal(result.AverageHz)} Hz) · " +
             $"estabilidade: [bold]{result.StabilityPercent:0}%[/]");
@@ -464,6 +473,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (!ConsoleUi.Confirm("Começar agora?"))
             return;
         var result = Spin("Medindo CPU, memória e disco (~30 s)...", () => app.ViewTools.QuickBench(Path.Combine(app.DataDirectory, "temp")));
+        app.Measurements.Record(ExistingMetrics.QuickBench(result, DateTimeOffset.UtcNow));
         app.Log.Info($"Teste rápido: CPU 1 núcleo {result.CpuSingleScore:0} MB/s, todos {result.CpuMultiScore:0} MB/s, memória {result.MemoryMbps:0} MB/s, disco {result.DiskMbps:0} MB/s.");
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Componente").AddColumn(new TableColumn("Resultado").RightAligned());
         table.AddRow("CPU · 1 núcleo (SHA-256)", $"{result.CpuSingleScore:0} MB/s");
@@ -486,6 +496,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             return;
         var duration = TimeSpan.FromSeconds(20);
         var report = Spin("Gravando DPC/ISR por driver (20 s)...", () => app.ViewTools.KernelLatency(duration, app.Log));
+        RecordAll(ExistingMetrics.DriverLatency(report, DateTimeOffset.UtcNow));
         DrawKernelLatency(report);
     }
 
@@ -678,6 +689,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             ? app.Network.ValveRelays(appId).Take(8).ToArray()
             : GameServerCatalog.Rank(entry.Regions.Select(id => catalog.Regions.First(region => region.Id == id))
                 .Select(region => (region.Name, app.Network.Tcp(region.Host, region.Port)))).ToArray());
+        RecordAll(ExistingMetrics.GameServers(results, DateTimeOffset.UtcNow));
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
         foreach (var (name, stats) in results)
@@ -694,6 +706,11 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var router = gateway is null ? null : Spin("Medindo o roteador...", () => app.Network.Ping(gateway.ToString(), 20, 100));
         var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", app.Network.Bufferbloat);
         var grade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
+        var measuredAt = DateTimeOffset.UtcNow;
+        if (router is not null)
+            RecordAll(ExistingMetrics.Ping(router, "gateway", measuredAt));
+        RecordAll(ExistingMetrics.Ping(idle, "1.1.1.1", measuredAt));
+        app.Measurements.Record(ExistingMetrics.Bufferbloat(idle, loaded, measuredAt));
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Destino").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
@@ -713,6 +730,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var adapter = app.Network.FindAdapter();
         var results = Spin("Testando servidores DNS...", () => app.Network.BenchmarkDns(adapter));
+        RecordAll(ExistingMetrics.Dns(results, DateTimeOffset.UtcNow));
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn("Endereço")
             .AddColumn(new TableColumn("Tempo (mediana)").RightAligned()).AddColumn(new TableColumn("Falhas").RightAligned());
         foreach (var result in results)

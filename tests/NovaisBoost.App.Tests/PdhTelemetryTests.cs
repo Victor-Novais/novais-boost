@@ -6,6 +6,10 @@ namespace NovaisBoost.App.Tests;
 public sealed class PdhTelemetryTests
 {
     [Fact]
+    public void PdhSourcePublishesExactlyTheCatalogCollectorIds() =>
+        Assert.Equal(MetricCollectors.Published["pdh"].Order(StringComparer.Ordinal), PerfCounterSource.Description.MetricIds.Order(StringComparer.Ordinal));
+
+    [Fact]
     public void SourcePrimesTheQueryKeepsUncappedValuesAndReportsMissingCounters()
     {
         var api = new PdhFixture();

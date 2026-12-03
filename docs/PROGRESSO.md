@@ -2,7 +2,7 @@
 
 Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.4
 
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — publicar amostras das fontes existentes.
+Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — F34.6 comando `--metricas`.
 
 ## Fases
 
@@ -31,10 +31,10 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 | F34.2 | ok | `ce7bec6` | Validação dos IDs, ring buffer, percentis, origem e qualidade, dimensões e CSV. Build com 0 avisos e 567 / 232 testes aprovados. |
 | F34.3 | ok | `cee60eb` | Isolamento de falhas, custo previsto de CPU e tempo, medição do tempo por amostra e relógio monotônico. Build com 0 avisos e 567 / 236 testes aprovados. |
 | F34.4 | ok | `F34.4 Ler os contadores de desempenho por PDH` | Migração do diagnóstico de latência e do teste de CPU. 4 métricas native. Build com 0 avisos e 567 / 239 testes aprovados. |
-| F34.5 | pendente | — | Fontes existentes e publicação de amostras |
+| F34.5 | ok | `F34.5 F34.8` | Hardware, PresentMon, ETW, Guardian, rede, DNS, servidores, polling, teste rápido, inicialização e Defender publicam `MetricSample`. Ausência vira `Unavailable`, nunca zero. |
 | F34.6 | pendente | — | Comando `--metricas` |
 | F34.7 | pendente | — | Painel `--monitor` e CSV |
-| F34.8 | pendente | — | Paridade entre catálogo e fontes |
+| F34.8 | ok | `F34.5 F34.8` | `MetricCollectors` + `MetricCatalogIsComplete`: 59 `native`, cada uma com coletor registrado; paridade do PDH na App. 573 / 240 testes. |
 | F34.9 | pendente | — | Telemetria nos relatórios |
 
 ## Números

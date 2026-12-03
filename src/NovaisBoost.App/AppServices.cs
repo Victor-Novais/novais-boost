@@ -1,4 +1,5 @@
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.App;
 
@@ -19,6 +20,7 @@ internal sealed class AppServices
     private LocalEvidence? _evidence;
     private IReadOnlyList<TweakDefinition>? _repairs;
     private readonly AppRuntime _runtime;
+    private TelemetrySession? _measurements;
 
     internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime)
     {
@@ -62,6 +64,7 @@ internal sealed class AppServices
     public IUninstallSystem UninstallSystem => _runtime.UninstallSystem ?? WindowsUninstallSystem.Instance;
     public IBenchmarkCaptureSystem BenchmarkCapture => _runtime.BenchmarkCapture ?? WindowsBenchmarkCapture.Instance;
     public IReadOnlyList<TweakDefinition> StaticTweaks => _runtime.Catalog;
+    public TelemetrySession Measurements => _measurements ??= new(MetricCatalog.LoadEmbedded(), DateTimeOffset.UnixEpoch, capacity: 60);
 
     /// <param name="userSid">Boot protection only: running as SYSTEM, map "HKCU" to this account's hive.</param>
     public static AppServices Create(string dataDirectory, IActionLog log, string owner, string? userSid = null, string? hardwareSettingsDirectory = null) =>
@@ -70,7 +73,15 @@ internal sealed class AppServices
 
     public string Owner { get; }
 
-    public HardwareSnapshot Pc => _pc ??= Probe.Capture();
+    public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
+
+    private HardwareSnapshot CaptureAndRecord()
+    {
+        var pc = Probe.Capture();
+        foreach (var sample in ExistingMetrics.Hardware(pc, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString()))
+            Measurements.Record(sample);
+        return pc;
+    }
     public IReadOnlyList<InstalledGame> Games => _games ??= _runtime.DetectGames();
     public IReadOnlyList<TweakDefinition> DynamicTweaks => _dynamic ??= _runtime.DetectDynamicTweaks();
     public IReadOnlyList<TweakDefinition> AllTweaks => [.. StaticTweaks, .. DynamicTweaks];
