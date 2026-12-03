@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:36 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.2
+Atualizado em 03/12/2026 08:36 (Bahia) · Branch `parte4-f34` · Último commit registrado pela tarefa F34.3
 
-Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — orquestrar fontes com orçamento e relógio compartilhado.
+Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima ação — migrar os contadores formatados para PDH.
 
 ## Fases
 
@@ -28,8 +28,8 @@ Fase atual F34 — Catálogo de métricas e motor de telemetria · Próxima aç�
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
 | F34.1 | ok | `b606130` | 136 entradas bilíngues. Build com 0 avisos e 560 / 232 testes aprovados. |
-| F34.2 | ok | `F34.2 Implementar as séries e sessões de telemetria` | Validação dos IDs, ring buffer, percentis, origem e qualidade, dimensões e CSV. Build com 0 avisos e 567 / 232 testes aprovados. |
-| F34.3 | pendente | — | Orquestração e orçamento |
+| F34.2 | ok | `ce7bec6` | Validação dos IDs, ring buffer, percentis, origem e qualidade, dimensões e CSV. Build com 0 avisos e 567 / 232 testes aprovados. |
+| F34.3 | ok | `F34.3 Orquestrar as fontes com relógio e orçamento comuns` | Isolamento de falhas, custo previsto de CPU e tempo, medição do tempo por amostra e relógio monotônico. Build com 0 avisos e 567 / 236 testes aprovados. |
 | F34.4 | pendente | — | Contadores PDH |
 | F34.5 | pendente | — | Fontes existentes e publicação de amostras |
 | F34.6 | pendente | — | Comando `--metricas` |
