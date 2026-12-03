@@ -15,6 +15,7 @@
 .EXAMPLE
     pwsh .\scripts\vm-damage.ps1 -IUnderstandThisIsAVm
 #>
+ [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [switch] $IUnderstandThisIsAVm
 )
@@ -36,6 +37,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host "VM detectada ($fingerprint). Estragando de propósito..." -ForegroundColor Yellow
+if (-not $PSCmdlet.ShouldProcess($computer.Manufacturer + " " + $computer.Model, "modify the VM for repair testing")) { return }
 
 bcdedit /set "{current}" useplatformclock yes | Out-Null
 bcdedit /set "{current}" disabledynamictick yes | Out-Null

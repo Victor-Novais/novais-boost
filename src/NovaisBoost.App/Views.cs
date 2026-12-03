@@ -486,6 +486,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             return;
         var result = Spin("Medindo CPU, memória e disco (~30 s)...", () => app.ViewTools.QuickBench(Path.Combine(app.DataDirectory, "temp")));
         app.Measurements.Record(ExistingMetrics.QuickBench(result, DateTimeOffset.UtcNow));
+        foreach (var sample in ExistingMetrics.QuickBenchStorage(result, DateTimeOffset.UtcNow))
+            app.Measurements.Record(sample);
         app.Log.Info($"Teste rápido: CPU 1 núcleo {result.CpuSingleScore:0} MB/s, todos {result.CpuMultiScore:0} MB/s, memória {result.MemoryMbps:0} MB/s, disco {result.DiskMbps:0} MB/s.");
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Componente").AddColumn(new TableColumn("Resultado").RightAligned());
         table.AddRow("CPU · 1 núcleo (SHA-256)", $"{result.CpuSingleScore:0} MB/s");

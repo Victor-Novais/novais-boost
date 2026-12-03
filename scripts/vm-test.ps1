@@ -12,6 +12,7 @@
 .EXAMPLE
     pwsh .\scripts\vm-test.ps1 -IUnderstandThisIsAVm -Exe "C:\NOVAIS\NOVAIS boost.exe"
 #>
+[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [switch] $IUnderstandThisIsAVm,
     [string] $Exe = (Join-Path $PSScriptRoot "..\artifacts\publish\NOVAIS boost.exe"),
@@ -61,11 +62,13 @@ function Compare-State {
 }
 
 if ($Phase -in "All", "Apply") {
+    if (-not $PSCmdlet.ShouldProcess($Exe, "apply level 3 in the VM")) { return }
     Export-State "before"
     & $Exe --aplicar 3 --confirmar
     if ($LASTEXITCODE -notin 0, 3) { throw "--aplicar falhou ($LASTEXITCODE)." }
     if ($Phase -eq "Apply") { Write-Host "Aplicado. Reinicie a VM e rode de novo com -Phase Revert."; return }
 }
+if (-not $PSCmdlet.ShouldProcess($Exe, "revert all changes in the VM")) { return }
 & $Exe --reverter-tudo --confirmar
 if ($LASTEXITCODE) { throw "--reverter-tudo falhou ($LASTEXITCODE)." }
 Export-State "after"
