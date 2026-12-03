@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 17:30 (Bahia) · Branch `parte4-f28` · Último commit `e8833cd`
+Atualizado em 03/12/2026 17:38 (Bahia) · Branch `parte4-f28` · Último commit de implementação `c5fa3de`
 
-Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima ação — concluir F28.7: catálogo auditável de CPUs e teste de classificação total.
+Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima ação — implementar classificação de GPUs por PCI (F28.4/F28.8) para alimentar a regra de hardware desconhecido (F28.3/F28.11).
 
 `origin/main` contém três merges (`8646359`, `1516f4e`, `fb9553c`) ausentes do branch empilhado `parte4-f28`; não foram mesclados, conforme instrução.
 
@@ -16,7 +16,7 @@ Fase atual F28 — cobertura universal de hardware e anti-cheat · Próxima aç�
 | F26 | ✅C | `parte4-f26` | `6e74ceb` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179371001): App 70,10% / 70,03% | P-01/P-03/P-09 e execução A/B real pendentes |
 | F38 | ✅C | `parte4-f38` | `3f694e8` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179427371): App 70,02% / 70,18% | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
-| F28 | 🛠 em andamento | `parte4-f28` | `99da9ae`, `a40b2e0`, `e8833cd` | Gate herdado liberado; F28.1 topologia e F28.2 perfis concluídos; F28.7 em andamento | P-01, P-03, P-09 |
+| F28 | 🛠 em andamento | `parte4-f28` | `99da9ae`, `e8833cd`, `c5fa3de` | Topologia e perfis concluídos; 633 CPUs classificadas; CI de fase pendente | P-01, P-03, P-09 |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
@@ -117,7 +117,7 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 | F28.4 | pendente | — | Catálogo GPU por PCI vendor/device ID e fixture de cobertura |
 | F28.5 | pendente | — | ADLX/IGCL atrás de interfaces, fakes e disponibilidade explícita; validação física P-03 |
 | F28.6 / F28.10 | pendente | — | Anti-cheat por título/versão, requisitos e data de conferência; jogos reais dependem de P-09 |
-| F28.7 | em andamento | — | Gerar catálogo com proveniência e classificação verificada de cada modelo |
+| F28.7 | ok | `c5fa3de` | 633 modelos distintos: 510 Intel, 104 AMD, 19 Qualcomm. Todos passam com nomes no formato do Windows. Fonte e família registradas no diagnóstico; topologia nominal separada da leitura do Windows. |
 | F28.8 | pendente | — | Base de pelo menos 200 IDs de GPU |
 | F28.9 | pendente | — | Aplicação/reversão ADLX e leitura IGCL; escrita real só após validação Radeon e presença das APIs oficiais |
 | F28.11 | pendente | — | Diagnóstico completo + nível 1 para hardware desconhecido |
@@ -140,6 +140,7 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 | 03/12/2026 | BUG-18 / F27 | 0 | 631 / 307 (App: 11 pulados fora do Windows) | Linux local: 91,79% / 54,17%; CI Windows App: 70,15% / 70,31% | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F28.1 | 0 | 628 / 314 (App: 11 pulados fora do Windows) | Linux local: 92,16% / 54,53%; CI pendente | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F28.2 | 0 | 638 / 314 (App: 11 pulados fora do Windows) | última medição local anterior: 92,16% / 54,53% (F28.1); cobertura desta tarefa pendente do fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.7 | 0 | 655 / 314 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | F27 | 0 | 631 / 277 | não medido nesta sessão | — | 117 / 136 (15 bridge, 4 declared) | — |
 | 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
 
