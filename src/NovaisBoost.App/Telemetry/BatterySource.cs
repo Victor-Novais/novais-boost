@@ -102,19 +102,23 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
         try
         {
             return Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
-                item =>
-                {
-                    int? Int(string name) => item[name] is null ? null : Convert.ToInt32(item[name], System.Globalization.CultureInfo.InvariantCulture);
-                    var design = Int("DesignCapacity");
-                    var full = Int("FullChargeCapacity");
-                    return new BatteryHealth(Int("BatteryStatus"), Int("EstimatedChargeRemaining"), Int("EstimatedRunTime"), design,
-                        full, Int("CycleCount"), BatteryHealth.Wear(design, full));
-                }).FirstOrDefault();
+                item => MapHealth(name => item[name])).FirstOrDefault();
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             return null;
         }
+    }
+
+    internal static BatteryHealth MapHealth(Func<string, object?> read)
+    {
+        int? Int(string name) => read(name) is { } value
+            ? Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture)
+            : null;
+        var design = Int("DesignCapacity");
+        var full = Int("FullChargeCapacity");
+        return new BatteryHealth(Int("BatteryStatus"), Int("EstimatedChargeRemaining"), Int("EstimatedRunTime"), design,
+            full, Int("CycleCount"), BatteryHealth.Wear(design, full));
     }
 
     public void Stop() => _health = null;

@@ -79,6 +79,26 @@ public sealed class BatteryTelemetryTests
     }
 
     [Fact]
+    public void BatteryReaderMapsWmiHealthValuesAndLeavesMissingFieldsUnknown()
+    {
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["BatteryStatus"] = (ushort)1,
+            ["EstimatedChargeRemaining"] = (ushort)35,
+            ["EstimatedRunTime"] = 94u,
+            ["DesignCapacity"] = 60_000u,
+            ["FullChargeCapacity"] = 52_500u,
+            ["CycleCount"] = 321u
+        };
+
+        var health = WindowsBatteryTelemetryReader.MapHealth(name => values.GetValueOrDefault(name));
+
+        Assert.Equal(new BatteryHealth(1, 35, 94, 60_000, 52_500, 321, 12.5), health);
+        var missing = WindowsBatteryTelemetryReader.MapHealth(_ => null);
+        Assert.Equal(new BatteryHealth(null, null, null, null, null, null, null), missing);
+    }
+
+    [Fact]
     public void BatteryReaderKeepsMissingFieldsUnavailableAndHandlesMissingBattery()
     {
         var healthReads = 0;
