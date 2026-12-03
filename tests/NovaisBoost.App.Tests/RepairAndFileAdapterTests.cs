@@ -137,19 +137,140 @@ public sealed class RepairAndFileAdapterTests
         finally { directory.Delete(recursive: true); }
     }
 
+    [Fact]
+    public void SingleCaptureAndComparisonShowBothLowDefinitionsAndTheStutterClasses()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var samples = Enumerable.Repeat(new FrameSample(5, 4, 4.8, 12, 20), 100)
+                .Append(new FrameSample(35, 4, 4, 17, 25)).ToArray();
+            var stats = FrameAnalysis.Compute(samples);
+            var before = new BenchmarkRun("antes", "Jogo [teste]", DateTimeOffset.UnixEpoch, stats, null, [5, 35, 5]);
+            var after = before with { Label = "depois", CapturedAt = DateTimeOffset.UnixEpoch.AddMinutes(5) };
+            var folder = directory.CreateSubdirectory("benchmarks");
+            File.WriteAllText(Path.Combine(folder.FullName, "before.json"), JsonSerializer.Serialize(before, ReportStore.Json));
+            File.WriteAllText(Path.Combine(folder.FullName, "after.json"), JsonSerializer.Serialize(after, ReportStore.Json));
+            var app = AppServices.Create(directory.FullName, new NullLog(), "fixture");
+            var view = new Views(app, new ConsoleUi(app));
+            var comparison = Render(view.Benchmark, "5\n");
+            var capture = Render(() => Views.DrawRun(before));
+            foreach (var metric in new[] { BenchmarkMetric.OnePercentLowFps, BenchmarkMetric.PointOnePercentLowFps,
+                         BenchmarkMetric.OnePercentLowPercentileFps, BenchmarkMetric.PointOnePercentLowPercentileFps })
+            {
+                Assert.Contains(BenchmarkSession.Name(metric), comparison);
+                Assert.Contains(BenchmarkSession.Name(metric), capture);
+            }
+            Assert.Contains(Strings.T("benchmark.severe"), comparison);
+            Assert.Contains(Strings.T("benchmark.stutters", 0, 0, 1), capture);
+            Assert.Contains("latência do PC", capture);
+            Assert.Contains("Jogo [teste]", comparison);
+            Assert.Null(app.Snapshots.GetActive());
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void SettingsMenuWritesTheSelectedOptionOnlyToItsFixtureDirectory()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        var language = Strings.Language;
+        try
+        {
+            var original = new AppSettings(new GuardianSettings(GameCpuSets: true, ObsCpuSets: true), Language: language);
+            original.Save(directory.FullName);
+            var app = AppServices.Create(directory.FullName, new NullLog(), "fixture");
+            var output = Render(new SettingsView(app).Run, "1\n0\n");
+            Assert.Contains(Strings.T("settings.saved"), output);
+            Assert.Equal(PriorityLevel.High, app.Settings.GuardianOrDefault.GamePriority);
+            Assert.True(app.Settings.GuardianOrDefault.GameCpuSets);
+            Assert.True(app.Settings.GuardianOrDefault.ObsCpuSets);
+            Assert.Equal(language, app.Settings.Language);
+            Assert.Single(directory.GetFiles());
+        }
+        finally
+        {
+            Strings.Use(language);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CliHelpVersionAndJsonErrorsExitBeforeAnySystemAction()
+    {
+        var previousOut = Console.Out;
+        var previousEncoding = Console.OutputEncoding;
+        var language = Strings.Language;
+        using var stdout = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+        Console.SetOut(stdout);
+        try
+        {
+            Assert.Equal(0, Program.Main(["--versao"]));
+            Assert.Contains(Program.Version, stdout.ToString());
+            stdout.GetStringBuilder().Clear();
+            var help = Render(() => Assert.Equal(0, Program.Main(["--ajuda"])));
+            Assert.Contains("--doctor", help + stdout);
+            Assert.Contains("--reparar", help + stdout);
+            stdout.GetStringBuilder().Clear();
+            Assert.Equal(2, Program.Main(["--json", "--diagnostico", "--doctor"]));
+            using var error = JsonDocument.Parse(stdout.ToString());
+            Assert.False(string.IsNullOrWhiteSpace(error.RootElement.GetProperty("error").GetString()));
+        }
+        finally
+        {
+            Console.OutputEncoding = previousEncoding;
+            Console.SetOut(previousOut);
+            Strings.Use(language);
+        }
+    }
+
+    [WindowsFact]
+    public void CleanupPreviewCountsOnlyEligibleFixtureFilesAndKeepsThemInPlace()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var old = Path.Combine(directory.FullName, "old.log");
+            var recent = Path.Combine(directory.FullName, "recent.log");
+            var unrelated = Path.Combine(directory.FullName, "old.txt");
+            File.WriteAllText(old, "1234");
+            File.WriteAllText(recent, "recent");
+            File.WriteAllText(unrelated, "skip");
+            File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-5));
+            File.SetLastWriteTimeUtc(unrelated, DateTime.UtcNow.AddDays(-5));
+            var target = new CleanupTarget("Logs da simulação", directory.FullName, 3, Pattern: "*.log", Recursive: false);
+            var missing = target with { Path = Path.Combine(directory.FullName, "missing") };
+            var root = target with { Path = Path.GetPathRoot(directory.FullName)! };
+            var result = Assert.Single(Cleaner.Run([missing, root, target], dryRun: true, new NullLog()));
+            Assert.Equal(target, result.Target);
+            Assert.Equal(1, result.Files);
+            Assert.Equal(4, result.Bytes);
+            Assert.Equal(0, result.Skipped);
+            Assert.Equal(3, directory.GetFiles().Length);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
     private static TweakDefinition Repair(string id, string title) =>
         new(id, title, "Descrição", "Reparo", TweakLevel.Safe, TweakEvidence.Documented, "Baixo", false, new([], []), []);
 
-    private static string Render(Action draw)
+    private static string Render(Action draw, string input = "")
     {
         var test = new TestConsole().Width(140);
         var previous = AnsiConsole.Console;
+        var previousIn = Console.In;
+        using var reader = new StringReader(input);
         AnsiConsole.Console = test;
+        Console.SetIn(reader);
         try
         {
             draw();
             return test.Output;
         }
-        finally { AnsiConsole.Console = previous; }
+        finally
+        {
+            AnsiConsole.Console = previous;
+            Console.SetIn(previousIn);
+        }
     }
 }
