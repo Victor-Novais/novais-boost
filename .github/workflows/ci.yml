@@ -32,9 +32,12 @@ jobs:
         shell: cmd
         working-directory: Área de Trabalho/NOVAIS boost
         run: |
-          call INSTALAR.cmd -SoDiagnostico -SemAtalhos < nul
+          call INSTALAR.cmd -SoDiagnostico -SemAtalhos -ForcarSdkLocal < nul
           if errorlevel 1 exit /b 1
           if not exist "artifacts\diagnostic-publish\NOVAIS boost.exe" exit /b 1
+          if not exist ".dotnet\dotnet.exe" exit /b 1
+          findstr /L /C:"Instalando o SDK do .NET em .dotnet" "artifacts\install.log" > nul
+          if errorlevel 1 exit /b 1
       - name: Verificar os modos JSON do executável publicado
         shell: pwsh
         working-directory: Área de Trabalho/NOVAIS boost

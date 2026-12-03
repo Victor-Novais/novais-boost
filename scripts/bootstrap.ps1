@@ -4,7 +4,8 @@ param(
     [switch] $ComTestes,
     [switch] $SoDiagnostico,
     [switch] $SemAtalhos,
-    [switch] $Desinstalar
+    [switch] $Desinstalar,
+    [switch] $ForcarSdkLocal
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,8 +44,10 @@ function Test-Sdk([string] $Path) {
 }
 
 function Get-Sdk {
-    $system = Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($system -and (Test-Sdk $system.Source)) { return $system.Source }
+    if (-not $ForcarSdkLocal) {
+        $system = Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($system -and (Test-Sdk $system.Source)) { return $system.Source }
+    }
 
     $sdkDir = Join-Path $root ".dotnet"
     $local = Join-Path $sdkDir "dotnet.exe"
@@ -112,7 +115,7 @@ try {
     $env:DOTNET_NOLOGO = "true"
     Write-Step "NOVAIS boost · instalador (PowerShell $($PSVersionTable.PSVersion))"
     Get-ChildItem -LiteralPath $PSScriptRoot -Filter "*.ps1" -File | ForEach-Object { Unblock-File -LiteralPath $_.FullName }
-    if ($Desinstalar -and ($Atualizar -or $ComTestes -or $SoDiagnostico)) {
+    if ($Desinstalar -and ($Atualizar -or $ComTestes -or $SoDiagnostico -or $ForcarSdkLocal)) {
         throw "Execute -Desinstalar em um comando separado da atualização, dos testes e do diagnóstico."
     }
     Test-Prerequisites -IncludingBuild:(-not $Desinstalar)
