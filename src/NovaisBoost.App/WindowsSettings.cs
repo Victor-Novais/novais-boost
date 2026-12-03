@@ -222,15 +222,32 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
     };
 }
 
-internal sealed class WindowsServiceController : IServiceController
+internal interface IServiceStartupSystem
+{
+    (string? Mode, bool? Delayed)[] ReadStartup(string name);
+    void SetStartup(string name, string mode);
+}
+
+internal sealed class WindowsServiceStartupSystem : IServiceStartupSystem
+{
+    public static readonly WindowsServiceStartupSystem Instance = new();
+    private WindowsServiceStartupSystem() { }
+
+    public (string? Mode, bool? Delayed)[] ReadStartup(string name) =>
+        Wmi.Query($"SELECT StartMode, DelayedAutoStart FROM Win32_Service WHERE Name = '{name}'", item =>
+            (item["StartMode"] as string, item["DelayedAutoStart"] as bool?));
+
+    public void SetStartup(string name, string mode) => WindowsCommand.Run("sc.exe", "config", name, "start=", mode);
+}
+
+internal sealed class WindowsServiceController(IServiceStartupSystem system) : IServiceController
 {
     public ServiceStartup? GetStartup(string name)
     {
         if (!Regex.IsMatch(name, @"\A[a-zA-Z0-9_.-]+\z"))
             throw new InvalidDataException("Nome de serviço inválido.");
 
-        var rows = Wmi.Query($"SELECT StartMode, DelayedAutoStart FROM Win32_Service WHERE Name = '{name}'", item =>
-            (item["StartMode"] as string, item["DelayedAutoStart"] as bool?));
+        var rows = system.ReadStartup(name);
         if (rows.Length == 0)
             return null;
         return rows.Single() switch
@@ -253,7 +270,7 @@ internal sealed class WindowsServiceController : IServiceController
             ServiceStartup.Disabled => "disabled",
             _ => throw new InvalidDataException("Tipo de inicialização desconhecido.")
         };
-        WindowsCommand.Run("sc.exe", "config", name, "start=", mode);
+        system.SetStartup(name, mode);
     }
 }
 

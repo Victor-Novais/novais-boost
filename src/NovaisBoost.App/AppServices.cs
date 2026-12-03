@@ -37,14 +37,15 @@ internal sealed class AppServices
         var appx = new WindowsAppxPackages(Log, new WindowsStorePackageSystem());
         var nvidia = new NvidiaDrs();
         var repairCommands = WindowsRepairCommandSystem.Instance;
-        var engine = new TweakEngine(new WindowsRegistry(userSid), new WindowsServiceController(), new WindowsPowerConfig(), Snapshots, Log,
+        var services = new WindowsServiceController(WindowsServiceStartupSystem.Instance);
+        var engine = new TweakEngine(new WindowsRegistry(userSid), services, new WindowsPowerConfig(), Snapshots, Log,
             new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
             nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
             new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
             new WindowsDirectXSettings(userSid), new WindowsDevices());
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
-            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, new WindowsServiceController())]);
+            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)]);
     }
 
     public string DataDirectory { get; }
