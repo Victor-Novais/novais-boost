@@ -98,11 +98,14 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
     }
 
     private static BatteryHealth? ReadHealth()
+        => ReadHealth(() => Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
+            item => MapHealth(name => item[name])));
+
+    internal static BatteryHealth? ReadHealth(Func<IEnumerable<BatteryHealth>> read)
     {
         try
         {
-            return Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
-                item => MapHealth(name => item[name])).FirstOrDefault();
+            return read().FirstOrDefault();
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

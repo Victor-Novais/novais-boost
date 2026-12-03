@@ -99,6 +99,16 @@ public sealed class BatteryTelemetryTests
     }
 
     [Fact]
+    public void BatteryReaderContainsWmiHealthQueryFailuresAndEmptyResults()
+    {
+        var expected = new BatteryHealth(1, 35, 94, 60_000, 52_500, 321, 12.5);
+
+        Assert.Equal(expected, WindowsBatteryTelemetryReader.ReadHealth(() => [expected, expected with { Status = 2 }]));
+        Assert.Null(WindowsBatteryTelemetryReader.ReadHealth(() => []));
+        Assert.Null(WindowsBatteryTelemetryReader.ReadHealth(() => throw new InvalidOperationException("WMI fixture failure")));
+    }
+
+    [Fact]
     public void BatteryReaderKeepsMissingFieldsUnavailableAndHandlesMissingBattery()
     {
         var healthReads = 0;
