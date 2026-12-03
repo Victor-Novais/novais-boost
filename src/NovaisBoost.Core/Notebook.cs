@@ -16,6 +16,19 @@ public sealed record BatteryHealth(
         ? Math.Clamp(100d * (design.Value - full.Value) / design.Value, 0, 100) : null;
 }
 
+/// <summary>Low-cost live battery reading used by the monitor. It never changes a power policy.</summary>
+public sealed record BatteryTelemetryReading(
+    PowerSource PowerSource,
+    int? ChargePercent,
+    double? DischargeWatts,
+    int? EstimatedRuntimeMinutes,
+    string Source)
+{
+    public int? BatteryStatus { get; init; }
+    public double? WearPercent { get; init; }
+    public int? CycleCount { get; init; }
+}
+
 public enum InternalDisplayPath { Unknown, Integrated, Discrete, Hybrid }
 
 /// <summary>Read-only Optimus/Advanced Optimus/MUX evidence. It never changes the graphics mode.</summary>

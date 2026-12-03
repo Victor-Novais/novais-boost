@@ -19,6 +19,7 @@ internal interface IGuardianProcess : IDisposable
 internal interface IGuardianRuntime
 {
     bool OnBattery => false;
+    PowerSource PowerSource => OnBattery ? NovaisBoost.Core.PowerSource.Battery : NovaisBoost.Core.PowerSource.Ac;
     IReadOnlyList<uint> BackgroundSets();
     IReadOnlyList<uint> GameSets();
     bool DualCcdX3d { get; }
@@ -42,6 +43,7 @@ internal interface IGuardianRuntime
 internal sealed class WindowsGuardianRuntime(GuardianEnvironment environment) : IGuardianRuntime
 {
     public bool OnBattery => environment.OnBattery;
+    public PowerSource PowerSource => environment.PowerSource;
     public IReadOnlyList<uint> BackgroundSets() => environment.Topology?.BackgroundSets() ?? [];
     public IReadOnlyList<uint> GameSets() => environment.Topology?.GameSets() ?? [];
     public bool DualCcdX3d => environment.DualCcdX3d;
@@ -89,7 +91,8 @@ internal sealed class GuardianEnvironment
 
     public CpuTopology? Topology { get; }
     public bool DualCcdX3d { get; }
-    public bool OnBattery => _powerSource() == PowerSource.Battery;
+    public PowerSource PowerSource => _powerSource();
+    public bool OnBattery => PowerSource == NovaisBoost.Core.PowerSource.Battery;
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>

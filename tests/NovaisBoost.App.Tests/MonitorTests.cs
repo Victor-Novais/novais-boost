@@ -66,6 +66,43 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void MonitorShowsBatteryTelemetryAndWritesAuxiliaryRows()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        var terminal = new TestConsole().Width(180);
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var csv = Path.Combine(directory.FullName, "monitor.csv");
+            var battery = new FixtureBatteryReader(new BatteryTelemetryReading(PowerSource.Battery, 72, 38.5, 94, "fixture")
+            {
+                BatteryStatus = 6,
+                WearPercent = 12.5,
+                CycleCount = 321
+            });
+            var memory = new MemorySource(() => new MemoryUsage(16L << 30, 4L << 30, 0), () => new MemoryStats(1, 2));
+
+            var exit = MonitorView.Run(new(TimeSpan.FromSeconds(1), csv, null), MetricCatalog.LoadEmbedded(), [memory],
+                new NullLog(), clock, () => false, clock.Advance, live: false, battery);
+
+            Assert.Equal(0, exit);
+            var lines = File.ReadAllLines(csv);
+            Assert.Contains(lines, line => line.StartsWith("battery.wear-percent,", StringComparison.Ordinal));
+            Assert.Contains(lines, line => line.StartsWith("battery.cycle-count,", StringComparison.Ordinal));
+            Assert.Contains("Bateria em tempo real", terminal.Output);
+            Assert.Contains("12,5%", terminal.Output);
+            Assert.Equal(1, battery.Stopped);
+        }
+        finally
+        {
+            AnsiConsole.Console = previous;
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void MonitorStopsOnKeyAndReportsWhenNoSourceIsAvailable()
     {
         var terminal = new TestConsole();
@@ -158,5 +195,13 @@ public sealed class MonitorTests : IDisposable
         public override long GetTimestamp() => _ticks;
         public override DateTimeOffset GetUtcNow() => DateTimeOffset.UnixEpoch.AddTicks(_ticks);
         public void Advance(TimeSpan step) => _ticks += step.Ticks;
+    }
+
+    private sealed class FixtureBatteryReader(BatteryTelemetryReading reading) : IBatteryTelemetryReader
+    {
+        public int Stopped { get; private set; }
+        public bool Start() => true;
+        public BatteryTelemetryReading Read() => reading;
+        public void Stop() => Stopped++;
     }
 }
