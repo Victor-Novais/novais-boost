@@ -9,7 +9,8 @@ public enum FindingCategory { Stability, Memory, Graphics, Storage, Display, Pow
 /// <param name="Source">Where the data behind the finding comes from (WMI class, event log, registry...).</param>
 public sealed record Finding(string Id, Severity Severity, string Title, string Detail, string Recommendation, string? Source = null)
 {
-    public int Penalty => Severity switch { Severity.Critical => 15, Severity.Warning => 7, _ => 2 };
+    internal bool CorroboratingOnly { get; init; }
+    public int Penalty => CorroboratingOnly ? 0 : Severity switch { Severity.Critical => 15, Severity.Warning => 7, _ => 2 };
     public FindingCategory Category => Diagnostics.CategoryOf(Id);
 }
 
@@ -23,6 +24,7 @@ public sealed record DiagnosticReport(int Score, IReadOnlyList<Finding> Findings
 /// <summary>Pure rules over a hardware snapshot. No system access, fully testable.</summary>
 public static class Diagnostics
 {
+    private const string CpuMitigationsRepair = "repair-cpu-mitigations";
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
 
     /// <summary>
@@ -54,7 +56,7 @@ public static class Diagnostics
         DeviceRules.Evaluate(pc, findings);
 
         var ordered = findings.OrderBy(finding => finding.Severity).ThenBy(finding => finding.Id, StringComparer.Ordinal).ToArray();
-        var lost = ordered.GroupBy(finding => finding.Category)
+        var lost = ordered.Where(finding => finding.Penalty > 0).GroupBy(finding => finding.Category)
             .ToDictionary(group => group.Key, group => Math.Min(CategoryCaps[group.Key], group.Sum(finding => finding.Penalty)));
         return new DiagnosticReport(Math.Clamp(100 - lost.Values.Sum(), 0, 100), ordered) { Categories = lost };
     }
@@ -393,15 +395,28 @@ public static class Diagnostics
                 "Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa.",
                 "Processos em execução"));
         if (deep.OptimizerTraces is { Count: > 0 } traces)
+        {
+            var mitigationDisabled = traces.Any(IsCpuMitigationsRepair);
+            if (mitigationDisabled)
+                findings.Add(new Finding("cpu-mitigations-off", Severity.Warning, Strings.T("diagnostic.mitigationsTitle"),
+                    Strings.T("diagnostic.mitigationsDetail"), Strings.T("diagnostic.mitigationsAdvice"),
+                    "FeatureSettingsOverride + data/repairs/cpu-mitigations.json"));
             findings.Add(new Finding("other-optimizers", Severity.Info, Strings.T("optimizer.traces", OptimizerTraces.Describe(traces)),
                 string.Join(" · ", traces.Select(trace => $"{trace.Detail} ({trace.Source})")), Strings.T("optimizer.review"),
-                string.Join(" + ", traces.Select(trace => trace.Source).Distinct(StringComparer.Ordinal))));
+                string.Join(" + ", traces.Select(trace => trace.Source).Distinct(StringComparer.Ordinal)))
+            {
+                CorroboratingOnly = mitigationDisabled && traces.All(IsCpuMitigationsRepair)
+            });
+        }
         else if (deep.Optimizers is { Count: > 0 } optimizers)
             findings.Add(new Finding("other-optimizers", Severity.Info, $"Outro otimizador instalado: {string.Join(", ", optimizers)}",
                 "Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC.",
                 "Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado.",
                 "Programas instalados (Uninstall) e processos + data/optimizers.json"));
     }
+
+    private static bool IsCpuMitigationsRepair(OptimizerTrace trace) =>
+        trace is { Kind: OptimizerTraceKind.Repair, Source: CpuMitigationsRepair };
 
     private static string Kind(MemoryKind kind) => kind switch
     {

@@ -154,6 +154,48 @@ public sealed partial class TweakEngineTests
         Assert.Equal(repaired, Engine.Detect(repair).Count > 0);
     }
 
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(0, false)]
+    [InlineData(72, false)]
+    public void CpuMitigationsOffIsWarning(int value, bool flagged)
+    {
+        var report = EvaluateMitigations(value, withOptimizer: false);
+        var finding = report.Findings.SingleOrDefault(item => item.Id == "cpu-mitigations-off");
+        if (flagged)
+        {
+            Assert.NotNull(finding);
+            Assert.Equal(Severity.Warning, finding.Severity);
+            Assert.Equal(FindingCategory.Windows, finding.Category);
+            Assert.Equal("FeatureSettingsOverride + data/repairs/cpu-mitigations.json", finding.Source);
+        }
+        else
+            Assert.Null(finding);
+    }
+
+    [Theory]
+    [InlineData(false, 93, 0)]
+    [InlineData(true, 91, 2)]
+    public void MitigationsAreCountedOnceAndRemainInOptimizerTraces(bool withOptimizer, int score, int optimizerPenalty)
+    {
+        var report = EvaluateMitigations(3, withOptimizer);
+        var other = Assert.Single(report.Findings, item => item.Id == "other-optimizers");
+        Assert.Contains("repair-cpu-mitigations", other.Detail);
+        Assert.Equal(optimizerPenalty, other.Penalty);
+        Assert.Equal(optimizerPenalty, report.Categories.GetValueOrDefault(FindingCategory.Software));
+        Assert.Equal(7, report.Categories[FindingCategory.Windows]);
+        Assert.Equal(score, report.Score);
+    }
+
+    private DiagnosticReport EvaluateMitigations(int value, bool withOptimizer)
+    {
+        var repair = Repair("repair-cpu-mitigations");
+        _windows.Seed((RegistryAction)Assert.Single(repair.Actions), RegistryValue.From(RegistryValueType.Dword, value));
+        var traces = OptimizerTraces.Collect(DataCatalog.Optimizers(), withOptimizer ? ["Razer Cortex"] : [],
+            [], [], [], Engine.Detect(repair).Count > 0 ? [repair] : []);
+        return Diagnostics.Evaluate(DiagnosticsTests.HealthyPc() with { Deep = new DeepInfo(OptimizerTraces: traces) }, DiagnosticsTests.Today);
+    }
+
     [Fact]
     public void PolicyValueSetToZeroIsAlreadyFineAndOneIsRemoved()
     {

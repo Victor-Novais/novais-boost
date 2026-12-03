@@ -200,6 +200,7 @@ Todos entram na **F33**, exceto onde indicado. Cada correção vem com um teste 
 | BUG-10 | Média | `FxProperties` (áudio, F19) | Permissão de escrita não confirmada | Detectar acesso antes de oferecer o ajuste; marcar indisponível se negado | `AudioTweakHiddenWithoutWriteAccess` |
 | BUG-11 | Baixa | `data/baselines.json` | Valores de referência do teste rápido não conferidos | Recalibrar com o laboratório (F26) | Registro V |
 | BUG-12 | — | Todo o código | Caça sistemática | F33.6 a F33.9 (analisadores, fuzzing, mutação, cobertura) | — |
+| BUG-13 | Alta | `Diagnostics.Software`, `data/repairs/cpu-mitigations.json` | Mitigações de CPU desligadas aparecem só como vestígio de otimizador | Emitir `cpu-mitigations-off` como Warning a partir da detecção do reparo, com uma única penalidade para o mesmo vestígio | `CpuMitigationsOffIsWarning`, `MitigationsAreCountedOnceAndRemainInOptimizerTraces` |
 
 ---
 

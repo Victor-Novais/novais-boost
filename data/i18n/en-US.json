@@ -1,4 +1,7 @@
 {
+  "diagnostic.mitigationsTitle": "Processor protections are disabled",
+  "diagnostic.mitigationsDetail": "The Windows configuration disables mitigations for Spectre v2 or Meltdown. These protections help prevent a program from reading data from other processes by exploiting processor flaws.",
+  "diagnostic.mitigationsAdvice": "Review this item in Repair Mode to restore the Windows default protections. Restart the PC after applying the repair.",
   "config.singleLine": "The {0} key requires a single-line value.",
   "config.invalidValue": "The {0} key does not accept this value in the current format.",
   "config.jsonScalar": "The {0} key requires a simple JSON value.",

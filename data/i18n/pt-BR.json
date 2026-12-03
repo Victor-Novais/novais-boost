@@ -1,4 +1,7 @@
 {
+  "diagnostic.mitigationsTitle": "Proteções do processador desligadas",
+  "diagnostic.mitigationsDetail": "A configuração do Windows desativa mitigações contra Spectre v2 ou Meltdown. Essas proteções ajudam a impedir que um programa leia dados de outros processos explorando falhas do processador.",
+  "diagnostic.mitigationsAdvice": "Revise o item no Modo Reparar para restaurar a proteção padrão do Windows. Reinicie o PC depois de aplicar o reparo.",
   "config.singleLine": "A chave {0} espera um valor em uma única linha.",
   "config.invalidValue": "O formato da chave {0} não aceita o valor informado.",
   "config.jsonScalar": "A chave {0} espera um valor JSON simples.",

@@ -18,6 +18,7 @@
 | 03/12/2026 | F33.7 | Medir todas as linhas da App e do Core instrumentadas pelo Coverlet | A CI publica o relatório mesmo quando o mínimo falha. A cobertura da App inclui os caminhos de UI e integração com Windows. |
 | 03/12/2026 | F33.8 | Medir `BenchmarkSession` em `Performance.cs` | O arquivo reúne a análise de frames e as estatísticas da sessão. A seleção de arquivos é a mesma na linha de base e na medição final. |
 | 03/12/2026 | F33.9 | Recusar configurações ambíguas ou valores que alteram a estrutura | JSON com chaves repetidas, números não finitos e valores que introduzem outro comando falham antes da escrita. |
+| 03/12/2026 | BUG-13 | Classificar mitigações da CPU desativadas na categoria Windows | A origem é uma política do Windows, como no achado sobre HVCI. A penalidade vem do aviso próprio. O resumo de vestígios só perde pontos quando também há outro vestígio. |
 
 ## Verificação local da F33 em 03/12/2026
 
