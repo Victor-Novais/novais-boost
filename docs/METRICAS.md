@@ -41,7 +41,8 @@ status, desgaste e ciclos usam `Win32_Battery` quando expostos. Ausência vira `
 | CP-08 | watts do contador `Power Meter\\Power` | PDH Energy/Power Meter quando o firmware expõe o objeto; ponte HWiNFO/LHM como reserva |
 | CP-09/10 | temperatura de CPU e do pacote, °C | HWiNFO Shared Memory ou LHM WMI; sem sensor fica `Unavailable` |
 | CP-12/13 | limite de potência e limite de corrente, % | HWiNFO/LHM; sem leitura não se grava zero |
-| GP-06/07/10 | hotspot °C, temperatura de memória °C e tensão mV | ADLX quando AMD; ponte para os demais fabricantes |
+| GP-06/07/10 | hotspot °C, temperatura de memória °C e tensão V | ADLX 2.0 quando a Radeon expõe a leitura; ponte disponível nas demais GPUs |
+| GP-01/02/03/05/08/13 | atividade, clocks de GPU e VRAM, temperatura, potência e VRAM usada | IGCL 1.1 na Intel, conforme as leituras publicadas pelo driver |
 | GP-14 | orçamento de memória local em bytes | `IDXGIAdapter3::QueryVideoMemoryInfo(node 0, LOCAL)`; cada adaptador tem sua dimensão |
 | RM-07, RM-09..12, RM-15/16 | timings, ciclos e modo de memória, conforme unidade do catálogo | HWiNFO/LHM; sem ponte permanecem `bridge` sem valor |
 | DK-01/02/06 | MB/s de leitura, escrita e escrita sequencial | arquivo temporário de 1 GiB, acesso sem cache; o arquivo é apagado em `finally` |

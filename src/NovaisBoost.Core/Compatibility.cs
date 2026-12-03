@@ -20,6 +20,7 @@ public static partial class Compatibility
                 "laptop-ac-only" => NotebookRules.BatteryHostileReason(pc),
                 "gpu-discrete" => pc.Gpus.Any(gpu => gpu.IsDiscrete) ? null : "requer uma GPU dedicada",
                 "gpu-nvidia" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
+                "gpu-amd" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Amd) ? null : Strings.T("vendorGpu.requiresRadeon"),
                 "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : Strings.T("compatibility.gpuHags"),
                 "not-dual-ccd-x3d" => topology is { HasCacheSizeData: true } knownTopology
                     ? knownTopology.RequiresBalancedPowerPlan ? Strings.T("compatibility.cacheTopologyAsymmetric") : null

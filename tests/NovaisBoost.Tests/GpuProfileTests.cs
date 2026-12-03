@@ -81,13 +81,19 @@ public sealed partial class TweakEngineTests
         _compatibility = _ => null;
         _windows.Amd["Chill"] = true;
         _windows.Amd["AntiLag"] = false;
+        _windows.Amd["Boost"] = true;
+        _windows.Amd["EnhancedSync"] = true;
         var tweak = AmdProfiles.Competitive();
-        Assert.Equal(2, Engine.Apply(tweak, dryRun: false).Count);
+        Assert.Equal(4, Engine.Apply(tweak, dryRun: false).Count);
         Assert.True(_windows.Amd["AntiLag"]);
         Assert.False(_windows.Amd["Chill"]);
+        Assert.False(_windows.Amd["Boost"]);
+        Assert.False(_windows.Amd["EnhancedSync"]);
         Engine.RevertAll(dryRun: false);
         Assert.False(_windows.Amd["AntiLag"]);
         Assert.True(_windows.Amd["Chill"]);
+        Assert.True(_windows.Amd["Boost"]);
+        Assert.True(_windows.Amd["EnhancedSync"]);
     }
 
     [Fact]

@@ -1,0 +1,17 @@
+{
+  "id": "amd-competitive",
+  "name": "vendorGpu.adlxProfile",
+  "description": "vendorGpu.adlxDescription",
+  "category": "GPU",
+  "level": "competitive",
+  "evidence": "documented",
+  "risk": "vendorGpu.adlxRisk",
+  "requiresReboot": false,
+  "compat": { "hardware": ["desktop", "gpu-amd"], "antiCheat": [] },
+  "actions": [
+    { "type": "amdSetting", "feature": "Chill", "enabled": false },
+    { "type": "amdSetting", "feature": "Boost", "enabled": false },
+    { "type": "amdSetting", "feature": "EnhancedSync", "enabled": false },
+    { "type": "amdSetting", "feature": "AntiLag", "enabled": true }
+  ]
+}

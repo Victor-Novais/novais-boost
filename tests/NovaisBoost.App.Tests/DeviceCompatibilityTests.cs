@@ -21,7 +21,8 @@ public sealed class DeviceCompatibilityTests
     public void LaptopNeverGetsBatteryHostileTweaks()
     {
         var desktop = new HardwareSnapshot(DateTimeOffset.UnixEpoch, new OsInfo("Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, false, false),
-            null, [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)], new MemoryInfo(32L << 30, 16L << 30, []),
+            null, [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null), new GpuInfo("AMD Radeon RX 9070", null, null, null, null)],
+            new MemoryInfo(32L << 30, 16L << 30, []),
             null, [], [], [], [], null, new SystemFlags(null, null, null, null), [], []);
         var catalog = TweakCatalog.LoadEmbedded().ToDictionary(tweak => tweak.Id);
         var game = new InstalledGame(DataCatalog.Games().First(game => game.Id == "cs2"), @"C:\Games\cs2.exe");

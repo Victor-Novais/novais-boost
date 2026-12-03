@@ -325,5 +325,13 @@
   "profile.cpu.family": "Família da CPU",
   "profile.cpu.oem.bios": "Consulte as atualizações de firmware do fabricante do notebook.",
   "compatibility.gpuHags": "requer uma GPU com suporte confirmado a HAGS",
-  "hardware.safeOnly": "CPU ou GPU sem identificação no catálogo. A otimização fica no nível 1. Se quiser ajudar a incluir o perfil, gere um relatório com --doctor --json, revise o conteúdo e compartilhe com o suporte."
+  "hardware.safeOnly": "CPU ou GPU sem identificação no catálogo. A otimização fica no nível 1. Se quiser ajudar a incluir o perfil, gere um relatório com --doctor --json, revise o conteúdo e compartilhe com o suporte.",
+  "vendorGpu.adlxUnavailable": "ADLX compatível indisponível para esta Radeon.",
+  "vendorGpu.adlxWritesPending": "A alteração de ajustes por ADLX aguarda validação em uma Radeon.",
+  "vendorGpu.adlxFeature": "Não foi possível ler ou alterar o recurso ADLX {0}.",
+  "vendorGpu.adlxManual": "Radeon: confira Anti-Lag, Chill, Boost, Enhanced Sync e HYPR-RX no AMD Software. A aplicação pelo NOVAIS boost está indisponível.",
+  "vendorGpu.adlxProfile": "AMD Radeon: ajustes competitivos",
+  "vendorGpu.adlxDescription": "Desliga Chill, Boost e Enhanced Sync e liga Radeon Anti-Lag nas placas compatíveis.",
+  "vendorGpu.adlxRisk": "Baixo. Os valores anteriores são guardados no backup.",
+  "vendorGpu.requiresRadeon": "requer uma GPU Radeon dedicada"
 }

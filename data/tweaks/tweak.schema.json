@@ -68,6 +68,7 @@
               "gpu-discrete",
               "gpu-hags",
               "gpu-nvidia",
+              "gpu-amd",
               "not-dual-ccd-x3d",
               "ram-32gb",
               "not-home"

@@ -112,6 +112,9 @@
       de Dispositivos. A classificação deve exibir a fonte, distinguir as duas GPUs e omitir o campo `pcie` na integrada.
 - [ ] Em VM com GPU fora do catálogo, confira `pc.coverage.safeOnly` em `--diagnostico --json` e `effectiveLevel: "safe"`
       em `--simular --extremo --json`. Rode `--doctor --json` e confira os modelos em `system.cpuModels` e `system.gpuModels`.
+- [ ] Na Radeon e na Arc do P-03, rode `--monitor --segundos 60 --csv sensores.csv`. Confira origem ADLX ou IGCL nos sensores
+      disponíveis e compare clocks, temperatura, potência e VRAM com o painel oficial. Valide os quatro controles ADLX e o
+      backup numa sessão de laboratório antes de habilitar a escrita para usuários.
 
 ## 2. Checklist de testes manuais (com administrador)
 

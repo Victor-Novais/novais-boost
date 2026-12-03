@@ -325,5 +325,13 @@
   "profile.cpu.family": "CPU family",
   "profile.cpu.oem.bios": "Check for firmware updates from the laptop manufacturer.",
   "compatibility.gpuHags": "requires a GPU with confirmed HAGS support",
-  "hardware.safeOnly": "The CPU or GPU could not be identified in the catalog. Optimization is limited to level 1. To help add a profile, run --doctor --json, review the report, and share it with support."
+  "hardware.safeOnly": "The CPU or GPU could not be identified in the catalog. Optimization is limited to level 1. To help add a profile, run --doctor --json, review the report, and share it with support.",
+  "vendorGpu.adlxUnavailable": "Compatible ADLX is unavailable for this Radeon.",
+  "vendorGpu.adlxWritesPending": "Changing ADLX settings is pending validation on a Radeon.",
+  "vendorGpu.adlxFeature": "Could not read or change the ADLX feature {0}.",
+  "vendorGpu.adlxManual": "Radeon: check Anti-Lag, Chill, Boost, Enhanced Sync, and HYPR-RX in AMD Software. Applying these settings from NOVAIS boost is unavailable.",
+  "vendorGpu.adlxProfile": "AMD Radeon competitive settings",
+  "vendorGpu.adlxDescription": "Disables Chill, Boost, and Enhanced Sync and enables Radeon Anti-Lag on supported cards.",
+  "vendorGpu.adlxRisk": "Low. Previous settings are saved in the backup.",
+  "vendorGpu.requiresRadeon": "requires a discrete Radeon GPU"
 }

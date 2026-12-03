@@ -161,8 +161,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             if (app.ViewTools.AmdProfilesAvailable(app))
                 ui.ReviewAndApply([AmdProfiles.Competitive()]);
             else
-                AnsiConsole.MarkupLine("[grey]Radeon: ligue o Anti-Lag e desligue Chill, Boost, Enhanced Sync e HYPR-RX no AMD Software " +
-                    "(a aplicação automática pelo ADLX ainda não está disponível nesta versão).[/]");
+                AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("vendorGpu.adlxManual"))}[/]");
         }
     }
 
