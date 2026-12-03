@@ -85,10 +85,7 @@ internal static class DoctorProbe
         }
     }
 
-    internal static string[] ThirdPartyAntivirus(IEnumerable<string> names) => names.Select(name => name.Trim())
-        .Where(name => name.Length > 0 && !name.Contains("Windows Defender", StringComparison.OrdinalIgnoreCase) &&
-            !name.Contains("Microsoft Defender", StringComparison.OrdinalIgnoreCase))
-        .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+    internal static string[] ThirdPartyAntivirus(IEnumerable<string> names) => Antivirus.ThirdParty(names);
 
     private static T Try<T>(Func<T> read, T fallback)
     {

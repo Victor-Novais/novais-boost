@@ -138,6 +138,8 @@ internal sealed class ConsoleUi
     private void ShowUniversal()
     {
         var coverage = _app.HardwareCoverage;
+        if (_app.ManagedPc.BlockReason is { } managed)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(managed)}[/]");
         if (coverage.SafeOnly)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("hardware.safeOnly"))}[/]");
         AnsiConsole.MarkupLine(Item(1, "Nível 1 · Seguro — para qualquer PC"));

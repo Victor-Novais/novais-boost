@@ -112,4 +112,16 @@ public sealed class CompatibilityTests
     [InlineData("Microsoft Windows 11 Enterprise", true)]
     public void NotHomeToken(string caption, bool allowed) =>
         Assert.Equal(allowed, Check(Pc() with { Os = Pc().Os with { Caption = caption } }, "not-home") is null);
+
+    [Fact]
+    public void CompatibilityCheckBlocksAWindows11OnlyTweakOnWindows10BeforeHardware()
+    {
+        var pc = Pc();
+        var windows10 = pc with { Os = pc.Os with { Build = "19045" } };
+        var compat = new TweakCompatibility([], [], new OsCompatibility(["win11"], 22000));
+        Assert.Equal(Strings.T("compatibility.osWindows11Only"), Compatibility.Check(compat, windows10));
+        Assert.Null(Compatibility.Check(compat, pc with { Os = pc.Os with { Build = "26100" } }));
+        Assert.True(new TweakCompatibility([], [], new OsCompatibility(["win10", "win11"])).IsUnrestricted);
+        Assert.False(compat.IsUnrestricted);
+    }
 }

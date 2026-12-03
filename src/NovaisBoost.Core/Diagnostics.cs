@@ -75,7 +75,7 @@ public static class Diagnostics
         "refresh-rate" or "display-hdmi" or "vrr-off" => FindingCategory.Display,
         "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
         "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" => FindingCategory.Network,
-        "overlays" or "other-optimizers" => FindingCategory.Software,
+        "overlays" or "other-optimizers" or "third-party-antivirus" => FindingCategory.Software,
         _ when id.StartsWith("disk-", StringComparison.Ordinal) || id is "system-disk-space" or "system-hdd" or "game-on-hdd" or "trim-off"
             or "pagefile-off" or "pagefile-hdd" => FindingCategory.Storage,
         _ => FindingCategory.Windows
@@ -405,6 +405,9 @@ public static class Diagnostics
 
     private static void Software(HardwareSnapshot pc, List<Finding> findings)
     {
+        if (pc.Flags.Antivirus is { } products && Antivirus.ThirdParty(products) is { Length: > 0 } thirdParty)
+            findings.Add(new Finding("third-party-antivirus", Severity.Info, Strings.T("antivirus.title", string.Join(", ", thirdParty)),
+                Strings.T("antivirus.detail"), Strings.T("antivirus.advice"), "SecurityCenter2 AntivirusProduct"));
         if (pc.Deep is not { } deep)
             return;
         if (deep.Overlays is { Count: >= 2 } overlays)

@@ -7,7 +7,7 @@
   "evidence": "documented",
   "risk": "vendorGpu.adlxRisk",
   "requiresReboot": false,
-  "compat": { "hardware": ["desktop", "gpu-amd"], "antiCheat": [] },
+  "compat": { "hardware": ["desktop", "gpu-amd"], "antiCheat": [], "os": { "windows": ["win10", "win11"] } },
   "actions": [
     { "type": "amdSetting", "feature": "Chill", "enabled": false },
     { "type": "amdSetting", "feature": "Boost", "enabled": false },

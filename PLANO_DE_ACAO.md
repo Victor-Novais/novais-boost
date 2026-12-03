@@ -884,8 +884,8 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F26 | Portão V e laboratório (ampliada) | ✅C | Código do laboratório, cenários, executor A/B e scripts de VM entregues; testes adicionais cobrem os planos read-only; execução real depende de P-01/P-02/P-03/P-09. |
 | F38 | Leveza do app | ✅C | Budgets, harness e microbenchmarks entregues; BUG-18 resolvido; CI App 70,02% / 70,18%. Medição em três máquinas depende do portão de laboratório. |
 | F27 | Notebook | ✅C | Código concluído; leitor nativo/WMI, mapeamento de formulário e diagnóstico cobertos com fakes; CI App 70,15% / 70,31% (47188116428). Validação real P-03 pendente |
-| F28 | Hardware universal e anti-cheat | 🛠 | Topologia de CPU, perfis e 633 modelos classificados. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
-| F29 | Windows 10, ARM64 e edições | ⏳ | Depende de P-08 |
+| F28 | Hardware universal e anti-cheat | ✅C | 633 CPUs e 550 pares PCI classificados, hardware desconhecido limitado ao nível 1, ADLX/IGCL pelos SDKs oficiais, 19 registros de anti-cheat. CI verde (47202502868). BUG-19 e BUG-20 corrigidos. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
+| F29 | Windows 10, ARM64 e edições | ✅C | Windows 10 22H2 somente leitura com aviso; `compat.os` obrigatório em 51 ajustes/reparos; PC gerenciado somente leitura; aviso de antivírus; build `win-arm64` na CI. Decisão sobre o Windows 10 (P-08), matriz de VMs (P-01) e Snapdragon real (P-03) pendentes |
 | F30 | Mais ganho real | ⏳ | |
 | F37 | Rede e entrada | ⏳ | |
 | F39 | Experiência e transparência | ⏳ | |

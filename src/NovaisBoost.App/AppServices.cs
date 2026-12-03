@@ -8,13 +8,15 @@ internal sealed record AppRuntime(
     Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
     IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
     IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
-    IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null);
+    IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null,
+    IManagedPcSource? ManagedPcSource = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
 {
     private HardwareSnapshot? _pc;
     private HardwareCoverage? _hardwareCoverage;
+    private ManagedPc? _managedPc;
     private IReadOnlyList<InstalledGame>? _games;
     private IReadOnlyList<TweakDefinition>? _dynamic;
     private IReadOnlyList<HardwareProfile>? _profiles;
@@ -55,9 +57,10 @@ internal sealed class AppServices
             new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
             new WindowsDirectXSettings(userSid), new WindowsDevices(),
-            tweak => tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level));
+            tweak => ManagedPc.BlockReason ?? (tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level)));
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
-            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)]);
+            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)],
+            ManagedPcSource: WindowsManagedPcSource.Instance);
     }
 
     public string DataDirectory { get; }
@@ -85,6 +88,9 @@ internal sealed class AppServices
 
     public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
     public HardwareCoverage HardwareCoverage => _hardwareCoverage ??= Pc.Coverage;
+
+    /// <summary>F29.9: domain, Entra ID or MDM. A managed PC stays read-only (every tweak is blocked with the reason).</summary>
+    public ManagedPc ManagedPc => _managedPc ??= _runtime.ManagedPcSource is { } source ? ManagedPcReader.Read(source, Log) : ManagedPc.NotManaged;
 
     public CpuTopology? CpuTopology
     {
@@ -130,6 +136,7 @@ internal sealed class AppServices
     {
         _pc = null;
         _hardwareCoverage = null;
+        _managedPc = null;
         _games = null;
         _dynamic = null;
         _profiles = null;

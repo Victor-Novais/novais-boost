@@ -692,14 +692,14 @@ internal sealed partial class WindowsHardwareProbe
 }
 
 /// <summary>
-/// NVIDIA Management Library from the installed driver (System32\nvml.dll). Read-only sensors; loaded on demand so PCs
+/// NVIDIA Management Library from the installed driver (System32\nvml.dll). x64 only: NVIDIA ships no ARM64 NVML (F29.8). Read-only sensors; loaded on demand so PCs
 /// without an NVIDIA driver are unaffected.
 /// </summary>
 internal static class Nvml
 {
     public static bool IsAvailable()
     {
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return false;
         try
         {
@@ -745,7 +745,7 @@ internal static class Nvml
     public static Dictionary<string, (ulong Used, ulong Total, double UsedPercent)> ReadMemory()
     {
         var result = new Dictionary<string, (ulong Used, ulong Total, double UsedPercent)>(StringComparer.OrdinalIgnoreCase);
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return result;
         try
         {
@@ -789,7 +789,7 @@ internal static class Nvml
     public static Dictionary<string, GpuSensors> Read()
     {
         var result = new Dictionary<string, GpuSensors>(StringComparer.OrdinalIgnoreCase);
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return result;
         try
         {

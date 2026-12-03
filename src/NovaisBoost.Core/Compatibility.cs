@@ -7,6 +7,8 @@ public static partial class Compatibility
 {
     public static string? Check(TweakCompatibility compat, HardwareSnapshot pc, CpuTopology? topology = null)
     {
+        if (compat.Os is { } os && CheckOs(os, pc.Os.Build) is { } osReason)
+            return osReason;
         foreach (var token in compat.Hardware)
         {
             var reason = token switch
@@ -34,6 +36,17 @@ public static partial class Compatibility
                 return reason;
         }
         return null;
+    }
+
+    /// <summary>Null when the running Windows build matches "compat.os"; otherwise the reason (unknown builds are blocked).</summary>
+    public static string? CheckOs(OsCompatibility os, string? build)
+    {
+        if (!int.TryParse(build, out var number) || number <= 0)
+            return Strings.T("compatibility.osUnknown");
+        var family = WindowsSupport.Family(number);
+        if (!os.Windows.Contains(family, StringComparer.Ordinal))
+            return Strings.T(family == "win10" ? "compatibility.osWindows11Only" : "compatibility.osWindows10Only");
+        return os.MinBuild is { } minimum && number < minimum ? Strings.T("compatibility.osMinBuild", minimum, number) : null;
     }
 
     /// <summary>

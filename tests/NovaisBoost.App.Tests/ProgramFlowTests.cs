@@ -88,7 +88,8 @@ public sealed class ProgramFlowTests
         Assert.False(coverage.GetProperty("graphicsClassified").GetBoolean());
         Assert.Equal("--doctor --json", coverage.GetProperty("profileReportCommand").GetString());
         Assert.Equal("Intel Core i7-12700K", pc.GetProperty("cpu").GetProperty("classification").GetProperty("model").GetString());
-        Assert.Contains("--doctor --json", ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n0\n0\n"));
+        // Wide console: the pt-BR message is longer than 140 columns and would wrap between "--doctor" and "--json".
+        Assert.Contains("--doctor --json", ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n0\n0\n", width: 240));
 
         Assert.Throws<InvalidOperationException>(() => app.Engine.Apply(tweak, dryRun: false));
         Assert.Empty(fixture.Events);
@@ -195,6 +196,31 @@ public sealed class ProgramFlowTests
         Assert.Equal("fixture provider failure", doctorError.RootElement.GetProperty("error").GetString());
     }
 
+    [Theory]
+    [InlineData(26200, null, true)]
+    [InlineData(19045, null, false)]
+    [InlineData(19045, "Diagnostic", true)]
+    [InlineData(19045, "Simulate", true)]
+    [InlineData(19045, "Laboratory", false)]
+    [InlineData(18363, "Diagnostic", false)]
+    [InlineData(18363, "Doctor", true)]
+    public void Windows10LastReleaseRunsOnlyModesThatNeverChangeTheSystem(int build, string? mode, bool allowed) =>
+        Assert.Equal(allowed, Program.Allows(mode is null ? null : Enum.Parse<ReadOnlyMode>(mode), build));
+
+    [Fact]
+    public void Windows10ReadOnlyModeShowsTheEndOfSupportNoticeButJsonStaysClean()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([])) { WindowsBuild = 19045 };
+        var screen = Invoke(host, "--metricas").Screen;
+        Assert.Contains("Windows 10:", screen, StringComparison.Ordinal);
+        var json = Invoke(host, "--metricas", "--json");
+        Assert.Equal(0, json.Code);
+        Assert.DoesNotContain("Windows 10", json.Json, StringComparison.Ordinal);
+        host.WindowsBuild = 26200;
+        Assert.DoesNotContain("Windows 10:", Invoke(host, "--metricas").Screen, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void CommandsRequireAdminAndExplicitConfirmationBeforeTheyReachTheFakeRegistry()
     {
@@ -253,6 +279,7 @@ public sealed class ProgramFlowTests
         public string UserReportsDirectory => Path.Combine(app.DataDirectory, "user-reports");
         public bool Admin { get; set; }
         public bool Supported { get; set; } = true;
+        public int WindowsBuild { get; set; } = 26200;
         public Exception? DoctorFailure { get; set; }
         public bool? DoctorWasAdmin { get; private set; }
         public int IdentityCalls { get; private set; }

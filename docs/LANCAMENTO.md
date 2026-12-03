@@ -120,6 +120,18 @@
       Na VM, simule ajustes com um jogo protegido na lista de jogos. Verifique os avisos da matriz e a disponibilidade do nível 1.
       No laboratório, registre título, edição, modo, build do Windows, requisito informado pelo jogo e resultado em `docs/VALIDACAO.md` (P-09).
 
+### Portão V da F29
+
+- [ ] Em cada VM da matriz (`docs/MATRIZ_WINDOWS.md`), rode `pwsh .\scripts\vm-matrix.ps1 -IUnderstandThisIsAVm -Exe 'C:\NOVAIS\NOVAIS boost.exe'`
+      e guarde `artifacts\vm-matrix\<build>-<edição>-<arquitetura>.json`. Todas as células precisam terminar com "OK" (P-01).
+- [ ] No Windows 10 22H2: o aviso de fim de suporte aparece nos modos de leitura, `--json` não traz o aviso e `--aplicar 1 --confirmar`
+      termina com código 1 sem criar ponto de restauração.
+- [ ] Em `--simular --json` no Windows 11 23H2 (22631), `recall-off` aparece indisponível por build mínima 26100.
+- [ ] Numa VM ingressada em domínio de teste ou inscrita num MDM de teste: o menu mostra o aviso de PC gerenciado e nenhum nível aplica.
+- [ ] Com um antivírus de terceiros instalado na VM, `--diagnostico --json` traz `third-party-antivirus` com o nome do produto.
+- [ ] Num Snapdragon X (P-03), rode o exe `win-arm64` da CI: `--doctor` mostra a arquitetura em amarelo e o diagnóstico funciona
+      sem fontes NVIDIA/AMD/Intel.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

@@ -25,10 +25,17 @@ public static class Doctor
         void Add(string id, DoctorStatus status, string detail) => checks.Add(new(id, status, detail));
         var windows = input.Windows;
         var fullBuild = windows.Revision is { } revision ? $"{windows.Build}.{revision}" : $"{windows.Build}";
-        Add("windows", windows.Build >= 22000 ? DoctorStatus.Green : DoctorStatus.Red,
+        Add("windows", WindowsSupport.Level(windows.Build) switch
+            {
+                WindowsSupportLevel.Full => DoctorStatus.Green,
+                WindowsSupportLevel.ReadOnly => DoctorStatus.Yellow,
+                _ => DoctorStatus.Red
+            },
             Strings.T("doctor.windowsDetail", windows.Version, windows.Release ?? "—", windows.Edition ?? "—", fullBuild));
-        Add("architecture", input.Architecture.Equals("X64", StringComparison.OrdinalIgnoreCase) ? DoctorStatus.Green : DoctorStatus.Red,
-            input.Architecture);
+        var arm64 = input.Architecture.Equals("Arm64", StringComparison.OrdinalIgnoreCase);
+        Add("architecture", input.Architecture.Equals("X64", StringComparison.OrdinalIgnoreCase) ? DoctorStatus.Green
+                : arm64 ? DoctorStatus.Yellow : DoctorStatus.Red,
+            arm64 ? Strings.T("doctor.arm64", input.Architecture) : input.Architecture);
         Add("admin", input.IsAdmin ? DoctorStatus.Green : DoctorStatus.Yellow, Strings.T(input.IsAdmin ? "doctor.adminYes" : "doctor.adminNo"));
         foreach (var wmi in input.Wmi)
         {

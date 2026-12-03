@@ -128,6 +128,17 @@ da GPU NVIDIA, orçamento de VRAM via DXGI, fila/latência do disco, saúde dos 
 somente leitura para HWiNFO e LibreHardwareMonitor. ADLX e IGCL ficam atrás de bindings validados e nunca instalam driver;
 CP-19/CP-20 aparecem como indisponíveis quando o Windows não expõe um perfil PMU seguro.
 
+A F28 classifica 633 modelos de CPU (Intel, AMD e Qualcomm) e 550 pares PCI de GPU, com a fonte da identificação no
+diagnóstico. Radeon e Intel Arc são lidas pelos SDKs oficiais dos drivers (ADLX 2.0 e IGCL 1.1), sem instalar nada; a Arc
+fica somente leitura. O menu de jogos mostra a matriz de anti-cheat por edição, com fonte e data, e a simulação avisa quando
+um ajuste conflita com as exigências do anti-cheat.
+
+Windows 10 22H2 roda só os modos de leitura (doctor, diagnóstico, métricas, monitor, simulação, reparo em leitura e análise de
+CSV), com aviso de fim de suporte; aplicar ajustes exige Windows 11. Cada ajuste declara em `compat.os` as versões do Windows
+em que existe. PCs de empresa (domínio, Entra ID ou MDM como o Intune) ficam somente leitura, porque as políticas da empresa
+brigariam com os ajustes. O diagnóstico avisa quando há antivírus de terceiros e nunca sugere desligá-lo. Há build experimental
+para Windows ARM64 (Snapdragon X), sem as fontes de sensores exclusivas de x64.
+
 Em notebooks, o `--monitor` também apresenta fonte AC/bateria, carga, descarga, autonomia estimada, status, desgaste e ciclos
 quando o Windows fornece esses campos. O Guardian retoma o perfil na tomada, reverte para o comportamento econômico na bateria
 e não aplica um plano agressivo quando a fonte é desconhecida; modos do fabricante são recomendações somente leitura.

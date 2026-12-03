@@ -11,7 +11,8 @@
     "hardware": [
       "desktop"
     ],
-    "antiCheat": []
+    "antiCheat": [],
+    "os": { "windows": ["win10", "win11"] }
   },
   "actions": [
     {

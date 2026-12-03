@@ -60,7 +60,7 @@ public sealed class TweakEngine(
     {
         if (optimizationPolicy?.Invoke(tweak) is { } blocked)
             return blocked;
-        if (tweak.Compat.Hardware.Length == 0)
+        if (tweak.Compat.IsUnrestricted)
             return null;
         return compatibility is null ? "a verificação de hardware não está disponível" : compatibility(tweak.Compat);
     }

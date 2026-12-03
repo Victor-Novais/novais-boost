@@ -277,6 +277,22 @@ public sealed partial class TweakEngineTests
     }
 
     [Fact]
+    public void VmMatrixScriptRefusesOutsideAVmAndKeepsWindows10ReadOnly()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "NovaisBoost.slnx")))
+            root = Path.GetDirectoryName(root) ?? throw new DirectoryNotFoundException("Raiz do repositório não encontrada.");
+        var script = File.ReadAllText(Path.Combine(root, "scripts", "vm-matrix.ps1"));
+        var whatIf = script.IndexOf("$PSCmdlet.ShouldProcess", StringComparison.Ordinal);
+        var guard = script.IndexOf("throw \"Este script só roda em máquina virtual", StringComparison.Ordinal);
+        var confirm = script.IndexOf("if (-not $IUnderstandThisIsAVm)", StringComparison.Ordinal);
+        var firstRun = script.IndexOf("Invoke-Step \"doctor\"", StringComparison.Ordinal);
+        Assert.True(whatIf > 0 && guard > whatIf && confirm > guard && firstRun > confirm, "As travas precisam vir antes de executar o app.");
+        Assert.Contains("@(\"--aplicar\", \"1\", \"--confirmar\") 1", script, StringComparison.Ordinal);
+        Assert.Contains("19045", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void VmDamageScriptRefusesToRunOutsideAVm()
     {
         var root = AppContext.BaseDirectory;
@@ -295,7 +311,7 @@ public sealed partial class TweakEngineTests
         const string template = """
             {
               "id": "repair-x", "name": "Reparo", "description": "Descrição", "category": "Reparo", "level": "safe",
-              "evidence": "documented", "risk": "Baixo", "requiresReboot": false, "compat": { "hardware": [], "antiCheat": [] },
+              "evidence": "documented", "risk": "Baixo", "requiresReboot": false, "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win10", "win11"] } },
               "actions": [ ACTION ]
             }
             """;

@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+- F29: Windows 10 22H2 roda os modos de leitura com aviso de fim de suporte; menu e aplicação seguem exigindo Windows 11 (P-08).
+- F29: todo ajuste e reparo declara `compat.os` (Windows 10/11 e build mínima). Recall, Widgets, otimizações de jogos em janela,
+  resolução de timer e Copilot ficam restritos ao Windows 11; a checagem vem antes da de hardware.
+- F29: PC gerenciado por domínio, Entra ID ou MDM fica somente leitura, com a explicação no menu.
+- F29: aviso informativo de antivírus de terceiros no diagnóstico.
+- F29: build experimental `win-arm64` na CI; NVML, NVAPI, ADLX e IGCL ficam indisponíveis fora de x64. `--doctor` marca ARM64 e
+  Windows 10 22H2 em amarelo.
+- F29: `scripts/vm-matrix.ps1` executa uma célula da matriz de Windows e grava o resultado em JSON.
+
+- BUG-20: o teste do aviso de hardware desconhecido não depende mais da largura do console nem do idioma do sistema.
+
 - F28: topologia real de CPU por grupos de afinidade, perfis adicionais e catálogo de 633 processadores AMD, Intel e Qualcomm. O diagnóstico mostra a família e a fonte da identificação.
 - F28: 550 IDs PCI distinguem GPUs integradas e dedicadas e registram suporte a HAGS, ReBAR e AV1 quando documentado.
 - F28: PCs fora do catálogo mantêm o diagnóstico completo e podem aplicar os ajustes do nível 1. O `--doctor --json` inclui os modelos de CPU e os IDs PCI de GPU para ajudar a completar o catálogo.

@@ -102,7 +102,7 @@ public sealed partial class TweakEngineTests
         const string template = """
             {
               "id": "gpu-x", "name": "GPU", "description": "Descrição", "category": "GPU", "level": "safe",
-              "evidence": "documented", "risk": "Baixo", "requiresReboot": false, "compat": { "hardware": [], "antiCheat": [] },
+              "evidence": "documented", "risk": "Baixo", "requiresReboot": false, "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win10", "win11"] } },
               "actions": [ ACTION ]
             }
             """;
