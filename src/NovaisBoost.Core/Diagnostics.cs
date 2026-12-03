@@ -16,6 +16,7 @@ public sealed record Finding(string Id, Severity Severity, string Title, string 
 /// <param name="Categories">Points lost per category, already capped.</param>
 public sealed record DiagnosticReport(int Score, IReadOnlyList<Finding> Findings)
 {
+    public HealthScoreDiff? Changes { get; init; }
     public IReadOnlyDictionary<FindingCategory, int> Categories { get; init; } = new Dictionary<FindingCategory, int>();
 }
 

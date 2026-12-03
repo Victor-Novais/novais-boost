@@ -59,17 +59,19 @@ internal static class Program
             }
             if (readOnly.Mode == ReadOnlyMode.Diagnostic)
             {
-                var directory = isAdmin && !readOnly.Json ? AppStorage.Open() : null;
+                var directory = isAdmin ? AppStorage.Open() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
                 var settings = AppSettings.Load(directory ?? AppStorage.DefaultDirectory, log).PcOrDefault;
                 var probe = AppServices.Create(directory ?? previewDirectory, log, owner, hardwareSettingsDirectory: AppStorage.DefaultDirectory).Probe;
+                var reports = directory is null ? null : Path.Combine(directory, "reports");
+                var history = reports ?? DiagnosticHistoryStore.UserReportsDirectory;
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
-                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings) });
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history) });
                 }
                 else
-                    DiagnosticView.Run(probe.Capture, log, directory is null ? null : Path.Combine(directory, "reports"), settings);
+                    DiagnosticView.Run(probe.Capture, log, reports, settings, history);
                 return 0;
             }
 

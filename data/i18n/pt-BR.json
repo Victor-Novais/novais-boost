@@ -1,4 +1,10 @@
 {
+  "history.saved": "Histórico de diagnóstico atualizado.",
+  "history.unavailable": "Não foi possível atualizar o histórico do diagnóstico. {0}",
+  "history.summary": "Desde o último diagnóstico · nota {0} → {1} ({2:+0;-0;0})",
+  "history.added": "Novo · {0}",
+  "history.removed": "Resolvido · {0}",
+  "history.changed": "Alterado · {0} ({1}) → {2} ({3})",
   "benchmark.low1Average": "1% low (média)",
   "benchmark.low01Average": "0,1% low (média)",
   "benchmark.low1Percentile": "1% low (percentil)",

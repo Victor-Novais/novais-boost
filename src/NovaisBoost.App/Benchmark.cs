@@ -17,6 +17,7 @@ internal static class ReportStore
     {
         var directory = Path.Combine(app.DataDirectory, "reports");
         Directory.CreateDirectory(directory);
+        report = DiagnosticHistoryStore.Record(directory, pc.CapturedAt, report, app.Log);
         var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, Json));
         app.Log.Info($"Relatório de diagnóstico salvo em {path}.");
