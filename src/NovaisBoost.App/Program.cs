@@ -116,7 +116,7 @@ internal static class Program
 
             if (Has("--voltar-versao"))
             {
-                AnsiConsole.MarkupLine(Updater.Rollback(log) ? "[green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/]"
+                AnsiConsole.MarkupLine(app.Updater.Rollback(log) ? "[green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/]"
                     : "[yellow]Não há versão anterior guardada.[/]");
                 return 0;
             }

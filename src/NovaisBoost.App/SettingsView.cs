@@ -52,7 +52,7 @@ internal static class FirstRun
 
     public static void OfferUpdate(AppServices app)
     {
-        if (!app.Settings.UpdatesOrDefault.Check || Console.IsInputRedirected || Updater.Check(app.Log) is not { } manifest)
+        if (!app.Settings.UpdatesOrDefault.Check || Console.IsInputRedirected || app.Updater.Check(app.Log) is not { } manifest)
             return;
         AnsiConsole.MarkupLine($"[bold #C084FC]Nova versão disponível: {Markup.Escape(manifest.Version)}[/] [grey](você usa {Program.Version})[/]");
         if (manifest.Notes is { Length: > 0 } notes)
@@ -61,7 +61,7 @@ internal static class FirstRun
             return;
         try
         {
-            Updater.Install(manifest, app.Log);
+            app.Updater.Install(manifest, app.Log);
             AnsiConsole.MarkupLine("[green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/]");
         }
         catch (Exception error) when (error is InvalidDataException or InvalidOperationException or IOException or UnauthorizedAccessException

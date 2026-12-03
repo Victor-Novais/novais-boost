@@ -6,7 +6,8 @@ internal sealed record AppRuntime(
     IHardwareProbe Probe, TweakEngine Engine, IReadOnlyList<TweakDefinition> Catalog,
     Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
     IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
-    IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null);
+    IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
+    IUpdateSystem? UpdateSystem = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -54,6 +55,7 @@ internal sealed class AppServices
     public INetworkDiagnostics Network => _runtime.NetworkDiagnostics ?? WindowsNetworkDiagnostics.Instance;
     public IMaintenanceSystem Maintenance => _runtime.MaintenanceSystem ?? WindowsMaintenanceSystem.Instance;
     public IViewTools ViewTools => _runtime.ViewTools ?? WindowsViewTools.Instance;
+    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance);
     public IReadOnlyList<TweakDefinition> StaticTweaks => _runtime.Catalog;
 
     /// <param name="userSid">Boot protection only: running as SYSTEM, map "HKCU" to this account's hive.</param>

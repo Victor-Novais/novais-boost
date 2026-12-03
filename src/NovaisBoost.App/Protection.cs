@@ -199,20 +199,28 @@ internal sealed partial class UserHive : IDisposable
     private static partial bool CloseHandle(IntPtr handle);
 }
 
+internal interface IUpdateSystem
+{
+    string? CurrentExecutable { get; }
+    string FetchManifest();
+    byte[] Download(string url);
+    string? Publisher(string file);
+    bool IsTrusted(string file);
+}
+
 /// <summary>
 /// 20.3: checks releases/latest.json, downloads the new exe, checks SHA256 and Authenticode (same publisher as the running exe)
 /// and swaps it in place. The previous exe is kept as "NOVAIS boost.anterior.exe" for --voltar-versao.
 /// </summary>
-internal static partial class Updater
+internal sealed class Updater(IUpdateSystem system)
 {
     private const string PreviousName = "NOVAIS boost.anterior.exe";
 
-    public static UpdateManifest? Check(IActionLog log)
+    public UpdateManifest? Check(IActionLog log)
     {
         try
         {
-            using var http = Client(TimeSpan.FromSeconds(6));
-            var manifest = Updates.Parse(http.GetStringAsync(Updates.ManifestUrl).GetAwaiter().GetResult());
+            var manifest = Updates.Parse(system.FetchManifest());
             return Updates.IsNewer(Program.Version, manifest.Version) ? manifest : null;
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or InvalidDataException or System.Text.Json.JsonException)
@@ -222,27 +230,24 @@ internal static partial class Updater
         }
     }
 
-    public static void Install(UpdateManifest manifest, IActionLog log)
+    public void Install(UpdateManifest manifest, IActionLog log)
     {
-        var current = Environment.ProcessPath ?? throw new InvalidOperationException("Executável não encontrado.");
+        var current = system.CurrentExecutable ?? throw new InvalidOperationException("Executável não encontrado.");
         if (!string.Equals(Path.GetExtension(current), ".exe", StringComparison.OrdinalIgnoreCase) ||
             Path.GetFileNameWithoutExtension(current).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("A atualização automática só funciona na versão publicada (NOVAIS boost.exe).");
         var folder = Path.GetDirectoryName(current)!;
         var download = Path.Combine(folder, "NOVAIS boost.novo.exe");
 
-        using (var http = Client(TimeSpan.FromMinutes(5)))
-        {
-            var bytes = http.GetByteArrayAsync(manifest.Url).GetAwaiter().GetResult();
-            if (!Updates.HashMatches(bytes, manifest.Sha256))
-                throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
-            File.WriteAllBytes(download, bytes);
-        }
+        var bytes = system.Download(manifest.Url);
+        if (!Updates.HashMatches(bytes, manifest.Sha256))
+            throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
+        File.WriteAllBytes(download, bytes);
         try
         {
-            if (!IsTrusted(download))
+            if (!system.IsTrusted(download))
                 throw new InvalidDataException("A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado.");
-            if (Publisher(current) is not { } publisher || !string.Equals(publisher, Publisher(download), StringComparison.Ordinal))
+            if (system.Publisher(current) is not { } publisher || !string.Equals(publisher, system.Publisher(download), StringComparison.Ordinal))
                 throw new InvalidDataException("O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.");
             var previous = Path.Combine(folder, PreviousName);
             File.Delete(previous);
@@ -257,9 +262,9 @@ internal static partial class Updater
     }
 
     /// <summary>--voltar-versao: swaps the current exe with the one kept by the last update.</summary>
-    public static bool Rollback(IActionLog log)
+    public bool Rollback(IActionLog log)
     {
-        var current = Environment.ProcessPath!;
+        var current = system.CurrentExecutable!;
         var previous = Path.Combine(Path.GetDirectoryName(current)!, PreviousName);
         if (!File.Exists(previous))
             return false;
@@ -270,6 +275,26 @@ internal static partial class Updater
         log.Info("Versão anterior restaurada (--voltar-versao).");
         return true;
     }
+}
+
+internal sealed partial class WindowsUpdateSystem : IUpdateSystem
+{
+    public static readonly WindowsUpdateSystem Instance = new();
+    private WindowsUpdateSystem() { }
+
+    public string? CurrentExecutable => Environment.ProcessPath;
+
+    public string FetchManifest()
+    {
+        using var http = Client(TimeSpan.FromSeconds(6));
+        return http.GetStringAsync(Updates.ManifestUrl).GetAwaiter().GetResult();
+    }
+
+    public byte[] Download(string url)
+    {
+        using var http = Client(TimeSpan.FromMinutes(5));
+        return http.GetByteArrayAsync(url).GetAwaiter().GetResult();
+    }
 
     private static HttpClient Client(TimeSpan timeout)
     {
@@ -278,7 +303,7 @@ internal static partial class Updater
         return http;
     }
 
-    private static string? Publisher(string file)
+    public string? Publisher(string file)
     {
         try
         {
@@ -293,7 +318,7 @@ internal static partial class Updater
     }
 
     /// <summary>WinVerifyTrust with WINTRUST_ACTION_GENERIC_VERIFY_V2, no UI, whole chain revocation check.</summary>
-    private static bool IsTrusted(string file)
+    public bool IsTrusted(string file)
     {
         var path = Marshal.StringToCoTaskMemUni(file);
         var fileInfo = Marshal.AllocHGlobal(32);
