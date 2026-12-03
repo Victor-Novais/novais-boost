@@ -26,6 +26,12 @@ internal enum TelemetrySourceState { Waiting, Active, Unavailable, OverBudget, F
 internal sealed class TelemetryHost : IDisposable
 {
     internal static readonly TelemetryCost MonitorBudget = new(TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(10));
+
+    /// <summary>
+    /// A source is closed only after this many slow samples in a row. One slow sample is usually the system being busy
+    /// (BUG-15: a single hiccup used to switch PDH off for the rest of a 10-minute monitor session).
+    /// </summary>
+    internal const int MaxConsecutiveOverruns = 3;
     private readonly SourceSlot[] _sources;
     private readonly TimeProvider _clock;
     private readonly TelemetryCost _budget;
@@ -107,9 +113,11 @@ internal sealed class TelemetryHost : IDisposable
                         throw new InvalidDataException($"Telemetry source '{slot.Source.Descriptor.Id}' returned undeclared metric {reading.MetricId}.");
                     Session.Record(reading with { Timestamp = timestamp });
                 }
-                if (_clock.GetElapsedTime(before) > _budget.Wall)
+                if (_clock.GetElapsedTime(before) <= _budget.Wall)
+                    slot.Overruns = 0;
+                else if (++slot.Overruns >= MaxConsecutiveOverruns)
                 {
-                    _log.Warning($"Telemetry source '{slot.Source.Descriptor.Id}' exceeded the measured sampling budget.");
+                    _log.Warning($"Telemetry source '{slot.Source.Descriptor.Id}' exceeded the measured sampling budget {slot.Overruns} times in a row.");
                     Stop(slot, TelemetrySourceState.OverBudget);
                 }
             }
@@ -170,5 +178,6 @@ internal sealed class TelemetryHost : IDisposable
         public ITelemetrySource Source { get; } = source;
         public HashSet<string> Metrics { get; } = new(source.Descriptor.MetricIds, StringComparer.Ordinal);
         public TelemetrySourceState State { get; set; }
+        public int Overruns { get; set; }
     }
 }
