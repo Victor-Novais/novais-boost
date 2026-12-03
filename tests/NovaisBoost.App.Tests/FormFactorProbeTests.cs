@@ -34,4 +34,24 @@ public sealed class FormFactorProbeTests
         Assert.Equal(FormFactor.Laptop, laptop.Value);
         Assert.Equal(FormFactor.Unknown, unavailable.Value);
     }
+
+    [Fact]
+    public void ChassisReadFailureFallsBackToUnknownHardwareSignals()
+    {
+        var log = new RecordingLog();
+        var chassis = FormFactorProbe.ReadChassis(() => [3, 10], log);
+        var unavailable = FormFactorProbe.ReadChassis(() => throw new InvalidOperationException("fixture failure"), log);
+
+        Assert.Equal(new ushort[] { 3, 10 }, chassis);
+        Assert.Empty(unavailable);
+        Assert.Equal("Win32_SystemEnclosure.ChassisTypes: fixture failure", Assert.Single(log.Warnings));
+    }
+
+    private sealed class RecordingLog : IActionLog
+    {
+        public List<string> Warnings { get; } = [];
+        public void Info(string message) { }
+        public void Warning(string message) => Warnings.Add(message);
+        public void Error(string message) { }
+    }
 }

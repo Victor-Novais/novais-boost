@@ -24,17 +24,9 @@ internal static class FormFactorProbe
         var role = MapPlatformRole(PowerDeterminePlatformRoleEx(platformRoleV2));
         const int systemPowerCapabilities = 4;
         var available = CallNtPowerInformation(systemPowerCapabilities, IntPtr.Zero, 0, out var power, (uint)Marshal.SizeOf<PowerCapabilities>()) == 0;
-        ushort[] chassis = [];
         var timeout = TimeSpan.FromSeconds(2);
-        try
-        {
-            chassis = Wmi.Within(() => Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure",
-                item => item["ChassisTypes"] as ushort[] ?? [], timeout: timeout).SelectMany(types => types).ToArray(), timeout);
-        }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        {
-            log.Warning($"Win32_SystemEnclosure.ChassisTypes: {error.Message}");
-        }
+        var chassis = ReadChassis(() => Wmi.Within(() => Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure",
+            item => item["ChassisTypes"] as ushort[] ?? [], timeout: timeout).SelectMany(types => types).ToArray(), timeout), log);
         var decision = Classify(role, available, power.LidPresent, power.SystemBatteriesPresent, power.BatteriesAreShortTerm, chassis, preference);
         if (decision.DesktopOverrideIgnored)
             log.Warning(Strings.T("formFactor.overrideIgnored"));
@@ -54,6 +46,19 @@ internal static class FormFactorProbe
         byte batteriesPresent, byte batteriesAreShortTerm, ushort[] chassis, FormFactorPreference preference) =>
         FormFactorClassifier.Classify(new(role, capabilitiesAvailable && lidPresent != 0,
             capabilitiesAvailable && batteriesPresent != 0, capabilitiesAvailable && batteriesAreShortTerm != 0, chassis), preference);
+
+    internal static ushort[] ReadChassis(Func<ushort[]> read, IActionLog log)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            log.Warning($"Win32_SystemEnclosure.ChassisTypes: {error.Message}");
+            return [];
+        }
+    }
 
     // One-byte BOOLEAN fields, followed by BATTERY_REPORTING_SCALE[3] and five 32-bit SYSTEM_POWER_STATE values.
     // https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_power_capabilities
