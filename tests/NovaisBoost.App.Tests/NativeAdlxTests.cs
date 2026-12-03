@@ -36,6 +36,24 @@ public sealed unsafe class NativeAdlxTests
         Assert.Equal(0, driver.Releases);
     }
 
+    [Theory]
+    [InlineData("missing-export", false)]
+    [InlineData("null-system", false)]
+    [InlineData("missing-services", false)]
+    [InlineData("no-adapters", false)]
+    [InlineData("tracking-failed", false)]
+    [InlineData("missing-history", true)]
+    [InlineData("empty-history", true)]
+    public void MissingNativeResourcesReleaseTheDriverWithoutPublishingSamples(string condition, bool starts)
+    {
+        using var driver = new Driver(condition: condition);
+        var api = new NativeAdlxApi(open: () => driver);
+        Assert.Equal(starts, api.StartTelemetry());
+        Assert.Empty(api.ReadTelemetry());
+        api.StopTelemetry();
+        Assert.Equal(1, driver.Events.Count(item => item == "unload"));
+    }
+
     [Fact]
     public void DocumentedToggleCanBeReadAndRevertedWithAnInjectedDriver()
     {
@@ -68,6 +86,7 @@ public sealed unsafe class NativeAdlxTests
         [ThreadStatic] private static Driver? _active;
         private readonly ulong _version;
         private readonly Action<bool>? _onSet;
+        private readonly string? _condition;
         private bool _disposed;
         private bool _enabled;
         private readonly List<nint> _blocks = [];
@@ -75,12 +94,13 @@ public sealed unsafe class NativeAdlxTests
         public List<string> Events { get; } = [];
         public int Releases { get; private set; }
 
-        public Driver(ulong version = (2UL << 48) | 125, bool enabled = false, Action<bool>? onSet = null)
+        public Driver(ulong version = (2UL << 48) | 125, bool enabled = false, Action<bool>? onSet = null, string? condition = null)
         {
             _active = this;
             _version = version;
             _enabled = enabled;
             _onSet = onSet;
+            _condition = condition;
             _name = Marshal.StringToHGlobalAnsi("Radeon");
             _system = Create();
             _gpus = Create();
@@ -124,7 +144,7 @@ public sealed unsafe class NativeAdlxTests
         public nint Export(string name) => name switch
         {
             "ADLXQueryFullVersion" => (nint)(delegate* unmanaged[Cdecl]<ulong*, int>)&Version,
-            "ADLXInitialize" => (nint)(delegate* unmanaged[Cdecl]<ulong, nint*, int>)&Initialize,
+            "ADLXInitialize" when _condition != "missing-export" => (nint)(delegate* unmanaged[Cdecl]<ulong, nint*, int>)&Initialize,
             "ADLXTerminate" => (nint)(delegate* unmanaged[Cdecl]<int>)&Terminate,
             _ => 0
         };
@@ -157,7 +177,11 @@ public sealed unsafe class NativeAdlxTests
         private static int Version(ulong* value) { *value = _active!._version; return 0; }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-        private static int Initialize(ulong version, nint* value) { *value = _active!._system; return 0; }
+        private static int Initialize(ulong version, nint* value)
+        {
+            *value = _active!._condition == "null-system" ? 0 : _active._system;
+            return 0;
+        }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static int Terminate() { _active!.Events.Add("terminate"); return 0; }
@@ -172,10 +196,19 @@ public sealed unsafe class NativeAdlxTests
         private static int Settings(nint instance, nint* value) { *value = _active!._settings; return 0; }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-        private static int Performance(nint instance, nint* value) { *value = _active!._performance; return 0; }
+        private static int Performance(nint instance, nint* value)
+        {
+            *value = _active!._condition == "missing-services" ? 0 : _active._performance;
+            return 0;
+        }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-        private static uint One(nint instance) => 1;
+        private static uint One(nint instance)
+        {
+            var driver = _active!;
+            return (instance == driver._gpus && driver._condition == "no-adapters")
+                || (instance == driver._history && driver._condition == "empty-history") ? 0U : 1U;
+        }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
         private static int At(nint instance, uint index, nint* value)
@@ -191,7 +224,11 @@ public sealed unsafe class NativeAdlxTests
         private static int Discrete(nint instance, int* value) { *value = 2; return 0; }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-        private static int Start(nint instance) { _active!.Events.Add("start"); return 0; }
+        private static int Start(nint instance)
+        {
+            _active!.Events.Add("start");
+            return _active._condition == "tracking-failed" ? 3 : 0;
+        }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
         private static int Stop(nint instance) { _active!.Events.Add("stop"); return 0; }
@@ -199,7 +236,7 @@ public sealed unsafe class NativeAdlxTests
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
         private static int History(nint instance, nint gpu, int from, int to, nint* value)
         {
-            *value = _active!._history;
+            *value = _active!._condition == "missing-history" ? 0 : _active._history;
             return from == 0 && to == 0 ? 0 : 3;
         }
 

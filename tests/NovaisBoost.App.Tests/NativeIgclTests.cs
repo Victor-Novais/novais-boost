@@ -48,17 +48,40 @@ public sealed unsafe class NativeIgclTests
         Assert.Empty(api.ReadTelemetry());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MissingSensorsAndCounterFailuresStayUnavailable(bool initialSampleValid)
+    {
+        var library = new Driver(failedSensors: true);
+        var api = new NativeIgclApi(() => library);
+        Assert.True(api.StartTelemetry());
+        library.CountersFail = !initialSampleValid;
+        Assert.Null(Assert.Single(api.ReadTelemetry()).PowerWatts);
+        library.CountersFail = initialSampleValid;
+        var sample = Assert.Single(api.ReadTelemetry());
+        Assert.Null(sample.UtilizationPercent);
+        Assert.Null(sample.PowerWatts);
+        Assert.Null(sample.CoreClockMhz);
+        Assert.Null(sample.TemperatureC);
+        Assert.Null(sample.VramUsedBytes);
+        api.StopTelemetry();
+    }
+
     private sealed class Driver : IVendorGpuLibrary
     {
         [ThreadStatic] private static Driver? _active;
         private readonly string? _missing;
+        private readonly bool _failedSensors;
         private ulong _activity, _power;
         public int Closes { get; private set; }
         public int Disposals { get; private set; }
+        public bool CountersFail { get; set; }
 
-        public Driver(string? missing = null)
+        public Driver(string? missing = null, bool failedSensors = false)
         {
             _missing = missing;
+            _failedSensors = failedSensors;
             _active = this;
         }
 
@@ -143,7 +166,7 @@ public sealed unsafe class NativeIgclTests
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static uint Clock(nint handle, FrequencyState* frequency)
         {
-            frequency->Actual = handle == 2 ? 2200 : 1900;
+            frequency->Actual = _active!._failedSensors ? -1 : handle == 2 ? 2200 : 1900;
             return 0;
         }
 
@@ -157,6 +180,8 @@ public sealed unsafe class NativeIgclTests
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static uint Activity(nint handle, Counter* activity)
         {
+            if (_active!.CountersFail)
+                return 1;
             activity->Timestamp = ++_active!._activity * 100;
             activity->Value = _active._activity * 50;
             return 0;
@@ -172,7 +197,7 @@ public sealed unsafe class NativeIgclTests
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static uint Temperature(nint handle, double* temp)
         {
-            *temp = 62.5;
+            *temp = _active!._failedSensors ? double.NaN : 62.5;
             return 0;
         }
 
@@ -187,13 +212,15 @@ public sealed unsafe class NativeIgclTests
         private static uint Memory(nint handle, MemoryState* memory)
         {
             memory->SizeBytes = 4096;
-            memory->Free = 2048;
+            memory->Free = _active!._failedSensors ? 5000UL : 2048;
             return 0;
         }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static uint Energy(nint handle, Counter* energy)
         {
+            if (_active!.CountersFail)
+                return 1;
             energy->Timestamp = ++_active!._power * 10;
             energy->Value = _active._power * 1000;
             return 0;
