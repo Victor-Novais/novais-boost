@@ -1,0 +1,209 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+using Spectre.Console;
+using Spectre.Console.Testing;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class ConsoleReviewTests
+{
+    [Fact]
+    public void MenuCanReviewExcludeApplyAndRevertWithABackup()
+    {
+        using var fixture = new MenuFixture();
+        var first = MenuFixture.Tweak("first", "A [Primeiro]");
+        var second = MenuFixture.Tweak("second", "B Segundo");
+        var original = RegistryValue.From(RegistryValueType.Dword, 9);
+        fixture.Values[first.Id] = original;
+        var app = fixture.Create([first, second]);
+        fixture.BeforeWrite = action =>
+        {
+            Assert.Equal(first.Id, action.ValueName);
+            var active = Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive());
+            Assert.True(active.Pending);
+            Assert.Equal(47, active.RestorePointNumber);
+            Assert.Contains("first", File.ReadAllText(active.Path));
+        };
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "x\n2\n1\nD\nP\n2; inválido\nA\nS\n8\n1\nN\n8\n1\nS\n0\n");
+
+        Assert.Contains(Strings.T("menu.invalid", 11), output);
+        Assert.Contains("A [Primeiro]", output);
+        Assert.Contains("B Segundo", output);
+        Assert.Contains("1 ajuste(s) aplicados", output);
+        Assert.Contains("Reversão concluída", output);
+        Assert.Contains("Reversão cancelada.", fixture.Messages);
+        Assert.Equal(["restore-point", "write:first", "restore-point", "write:first"], fixture.Events);
+        Assert.Equal(original.Kind, fixture.Values[first.Id].Kind);
+        Assert.Equal(9, fixture.Values[first.Id].Value.GetInt32());
+        Assert.False(fixture.Values.ContainsKey(second.Id));
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    [Theory]
+    [InlineData("2\n1\nD\n0\n0\n")]
+    [InlineData("2\n1\nA\nN\n0\n")]
+    [InlineData("2\n1\nP\n1\n0\n")]
+    [InlineData("2\n3\nN\n0\n")]
+    public void LeavingOrRejectingTheReviewDoesNotStartABackup(string input)
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([MenuFixture.Tweak("safe", "Ajuste disponível")]);
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, input);
+
+        Assert.Contains(Strings.T("menu.universal"), output, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(fixture.Events);
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void IndividualReviewListsExperimentalTweaksAndSkipsUnreadableOrSatisfiedSettings()
+    {
+        using var fixture = new MenuFixture();
+        var applied = MenuFixture.Tweak("applied", "A Ajuste pronto");
+        var unreadable = MenuFixture.Tweak("unreadable", "B Ajuste sem acesso");
+        var experimental = MenuFixture.Tweak("experimental", "C Experimental") with { Evidence = TweakEvidence.Experimental };
+        fixture.Values[applied.Id] = RegistryValue.From(RegistryValueType.Dword, 1);
+        fixture.BeforeRead = action =>
+        {
+            if (action.ValueName == unreadable.Id)
+                throw new UnauthorizedAccessException("chave [bloqueada]");
+        };
+        var app = fixture.Create([applied, unreadable, experimental]);
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n4\n1 2 3 99 3\n0\n0\n");
+
+        Assert.Contains("chave [bloqueada]", output);
+        Assert.Contains("C Experimental", output);
+        Assert.Contains("Efeito não comprovado", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("1 ajuste(s) já estavam aplicados", output);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void RefusedRestorePointPreventsTheWriteAndKeepsTheMenuUsable()
+    {
+        using var fixture = new MenuFixture();
+        fixture.PointFailure = new SystemProtectionDisabledException();
+        var app = fixture.Create([MenuFixture.Tweak("safe", "Ajuste disponível")]);
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\nN\n8\n0\n0\n");
+
+        Assert.Contains("Proteção do Sistema está desativada", output);
+        Assert.Contains("Nenhum backup ativo", output);
+        Assert.Equal(["restore-point"], fixture.Events);
+        Assert.Empty(fixture.Values);
+    }
+
+    [Fact]
+    public void FailedWriteRollsBackBeforeTheNextTweakAndIsVisibleInTheMenu()
+    {
+        using var fixture = new MenuFixture();
+        var first = MenuFixture.Tweak("first", "A Falha");
+        var second = MenuFixture.Tweak("second", "B Funciona");
+        fixture.BeforeWrite = action =>
+        {
+            if (action.ValueName == first.Id)
+                throw new IOException("o adaptador recusou [a gravação]");
+        };
+        var app = fixture.Create([first, second]);
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n0\n");
+
+        Assert.Contains("o adaptador recusou [a gravação]", output);
+        Assert.Contains("1 falharam", output);
+        Assert.Equal(["restore-point", "write:first", "write:second"], fixture.Events);
+        Assert.False(fixture.Values.ContainsKey(first.Id));
+        Assert.Equal(["second"], Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive()).TweakIds);
+    }
+
+    [Fact]
+    public void FailedBackupExportPreventsEveryWrite()
+    {
+        using var fixture = new MenuFixture();
+        File.WriteAllText(Path.Combine(fixture.Directory, "backups"), "fixture obstruction");
+        var app = fixture.Create([MenuFixture.Tweak("safe", "Ajuste disponível")]);
+
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n0\n");
+
+        Assert.Contains("1 falharam", output);
+        Assert.Equal(["restore-point"], fixture.Events);
+        Assert.Empty(fixture.Values);
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    internal static string Draw(Action<ConsoleUi> action, AppServices app, string input, int width = 140)
+    {
+        var display = new TestConsole().Width(width);
+        var previous = AnsiConsole.Console;
+        var previousIn = Console.In;
+        using var reader = new StringReader(input);
+        AnsiConsole.Console = display;
+        Console.SetIn(reader);
+        try { action(new ConsoleUi(app)); return display.Output; }
+        finally { Console.SetIn(previousIn); AnsiConsole.Console = previous; }
+    }
+}
+
+internal sealed class MenuFixture : IDisposable, IRegistry, IServiceController, IPowerConfig, IRestorePointProvider, IActionLog, IHardwareProbe
+{
+    private const string Owner = "menu-tests";
+    private readonly DirectoryInfo _directory = System.IO.Directory.CreateTempSubdirectory();
+
+    public string Directory => _directory.FullName;
+    public List<string> Events { get; } = [];
+    public List<string> Messages { get; } = [];
+    public Dictionary<string, RegistryValue> Values { get; } = new(StringComparer.Ordinal);
+    public Action<RegistryAction>? BeforeRead { get; set; }
+    public Action<RegistryAction>? BeforeWrite { get; set; }
+    public Exception? PointFailure { get; set; }
+    public HardwareSnapshot Hardware { get; set; } = new(DateTimeOffset.UnixEpoch,
+        new OsInfo("Windows de teste", "26200", "25H2", TimeSpan.FromHours(1), FormFactor.Desktop, false),
+        null, [], null, null, [], [], [], [], null, new SystemFlags(true, true, false, false), [], []);
+
+    public AppServices Create(IReadOnlyList<TweakDefinition> catalog, IReadOnlyList<InstalledGame>? games = null)
+    {
+        var snapshots = new SnapshotManager(Directory, Owner, this, this);
+        var engine = new TweakEngine(this, this, this, snapshots, this, compatibility: compatibility => Compatibility.Check(compatibility, Hardware));
+        return new AppServices(Directory, this, Owner, snapshots, _ => new AppRuntime(this, engine, catalog, () => games ?? [], () => []));
+    }
+
+    public static TweakDefinition Tweak(string id, string name) =>
+        new(id, name, "Descrição de teste", "Grupo", TweakLevel.Safe, TweakEvidence.Documented, "Baixo", false, new([], []),
+            [new RegistryAction(RegistryHiveName.CurrentUser, @"Software\Example", id, RegistryOperation.Set, RegistryValue.From(RegistryValueType.Dword, 1))]);
+
+    public HardwareSnapshot Capture() => Hardware;
+    public RegistryState Read(RegistryAction action)
+    {
+        BeforeRead?.Invoke(action);
+        return new RegistryState(true, Values.GetValueOrDefault(action.ValueName));
+    }
+
+    public void Write(RegistryAction action, RegistryState state)
+    {
+        Events.Add("write:" + action.ValueName);
+        BeforeWrite?.Invoke(action);
+        if (state.Value is null)
+            Values.Remove(action.ValueName);
+        else
+            Values[action.ValueName] = state.Value;
+    }
+
+    public RestorePoint Ensure()
+    {
+        Events.Add("restore-point");
+        if (PointFailure is not null)
+            throw PointFailure;
+        return new RestorePoint(47, false);
+    }
+
+    public Guid GetActiveScheme() => Guid.Empty;
+    public void SetActiveScheme(Guid scheme) => throw new NotSupportedException();
+    public ServiceStartup? GetStartup(string name) => null;
+    public void SetStartup(string name, ServiceStartup startup) => throw new NotSupportedException();
+    public void Info(string message) => Messages.Add(message);
+    public void Warning(string message) => Messages.Add(message);
+    public void Error(string message) => Messages.Add(message);
+    public void Dispose() => _directory.Delete(recursive: true);
+}
