@@ -15,6 +15,16 @@ internal interface IStorePackageSystem
     void RunWinget(string path, params string[] arguments);
 }
 
+/// <summary>Portable fallback used by Core/App tests on non-Windows hosts.</summary>
+internal sealed class UnsupportedStorePackageSystem : IStorePackageSystem
+{
+    public IEnumerable<StorePackage> PackagesForCurrentUser() => [];
+    public (Exception? Error, string Text) Remove(string fullName) =>
+        (new PlatformNotSupportedException("Microsoft Store packages require Windows."), "Microsoft Store packages require Windows.");
+    public string? WingetPath() => null;
+    public void RunWinget(string path, params string[] arguments) => throw new PlatformNotSupportedException("winget requires Windows.");
+}
+
 internal sealed class WindowsStorePackageSystem : IStorePackageSystem
 {
     private readonly PackageManager _manager = new();

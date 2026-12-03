@@ -237,7 +237,7 @@ internal static class Program
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
-        table.AddRow("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]", Markup.Escape(Strings.T("cli.labHelp")));
+        table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));

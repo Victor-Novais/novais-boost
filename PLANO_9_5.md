@@ -204,6 +204,7 @@ Todos entram na **F33**, exceto onde indicado. Cada correção vem com um teste 
 | BUG-14 | Alta | `Benchmark.Capture` (argumentos do PresentMon) | O PresentMon 2.6 só grava `MsPCLatency` com `--track_pc_latency` e `FrameType` com `--track_frame_type`; o app não passava as opções, então LT-01 e os quadros gerados nunca eram lidos | Passar as duas opções e ler as colunas de `CsvOutput.cpp` da v2.6.0 | `PresentMonArgumentsTrackLatencyAndFrameType`, `ReadsEveryPresentMon26Column` |
 | BUG-15 | Média | `TelemetryHost.Sample` | Uma única amostra acima do orçamento desligava a fonte até o fim da sessão; no `--monitor` real de 10 min, o PDH parou aos 97 s e a memória aos 144 s | Desligar só depois de 3 estouros seguidos | `OneSlowSampleDoesNotCloseASource` |
 | BUG-16 | Baixa | `ExistingMetrics.Hardware` (RM-06) | A frequência por pente usava só o slot; placas que chamam o slot de cada canal de "DIMM 1" juntavam os pentes numa série e escondiam o segundo | Dimensão "banco / slot" | `MemoryModulesWithTheSameSlotNameStayApart` |
+| BUG-17 | Baixa | `GamePresetFiles`, `AppServices`, `Program.Help` | A resolução de presets por conta assumia `\\` e os testes portáveis inicializavam `PackageManager` WinRT fora do Windows; a ajuda também interpretava colchetes como markup | Normalizar separadores antes de expandir `*`, usar um adaptador Store indisponível fora do Windows e escapar a linha da ajuda | `PresetResolverFindsOnlyExistingAccountFilesAndKeepsThePlainFileForReview`, `CliHelpVersionAndJsonErrorsExitBeforeAnySystemAction` |
 
 ---
 

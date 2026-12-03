@@ -36,7 +36,10 @@ internal sealed class AppServices
         var probe = new WindowsHardwareProbe(Log, () => Games, () =>
             AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor,
             () => RepairView.Scan(this, TimeSpan.FromMilliseconds(900)));
-        var appx = new WindowsAppxPackages(Log, new WindowsStorePackageSystem());
+        var packageSystem = OperatingSystem.IsWindows()
+            ? (IStorePackageSystem)new WindowsStorePackageSystem()
+            : new UnsupportedStorePackageSystem();
+        var appx = new WindowsAppxPackages(Log, packageSystem);
         var nvidia = new NvidiaDrs();
         var repairCommands = WindowsRepairCommandSystem.Instance;
         var services = new WindowsServiceController(WindowsServiceStartupSystem.Instance);

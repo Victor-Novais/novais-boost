@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- F36: telemetria nativa de CPU, GPU, RAM, armazenamento e sistema (117/136 métricas `native`), orçamento DXGI de VRAM,
+  teste rápido de disco, diagnóstico de serviços/VBS/Hyper-V/Firewall/Windows Update/dispositivos, pontes somente leitura
+  HWiNFO/LHM e fakes ADLX/IGCL. CP-19/20 ficam `declared` até haver perfil PMU validado em Windows. BUG-17 corrige
+  presets com contas em qualquer separador de caminho, testes App fora do Windows e markup da ajuda.
 - F35: colunas completas do PresentMon 2.6 (BUG-14), variância, distribuição, pacing, quadros perdidos e gerados, fila de
   render, latência decomposta, polling USB por `bInterval`, agendamento e migração por ETW, `--analisar-csv`,
   `compare-capframex.ps1` e relatório v2. 73 métricas `native`. BUG-15: uma amostra lenta não desliga mais a telemetria.
