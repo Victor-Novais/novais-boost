@@ -61,7 +61,7 @@ internal sealed class MainWindow : Window
         Content = layout;
     }
 
-    private static Control Header()
+    private static StackPanel Header()
     {
         var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         title.Children.Add(new TextBlock { Text = "NOVAIS", FontSize = 40, FontWeight = FontWeight.Black, Foreground = Purple });

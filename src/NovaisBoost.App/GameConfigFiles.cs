@@ -94,7 +94,7 @@ internal static class GamePresetFiles
         return result;
     }
 
-    private static IReadOnlyList<(string Account, string Folder)> SteamUserdata()
+    private static (string Account, string Folder)[] SteamUserdata()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
         if (key?.GetValue("SteamPath") is not string steam)

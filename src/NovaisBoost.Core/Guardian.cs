@@ -136,23 +136,23 @@ public sealed record CpuTopology(IReadOnlyList<CpuSetInfo> Sets, IReadOnlyDictio
     /// <summary>Where background work goes: E-cores on hybrid Intel, the CCD without 3D V-Cache on dual-CCD X3D; empty otherwise.</summary>
     public IReadOnlyList<uint> BackgroundSets()
     {
-        IReadOnlyList<uint> sets = IsHybrid
+        uint[] sets = IsHybrid
             ? Sets.Where(set => set.EfficiencyClass == Sets.Min(item => item.EfficiencyClass)).Select(set => set.Id).ToArray()
             : HasAsymmetricCache
                 ? Sets.Where(set => set.LastLevelCacheIndex == CacheBytesByLlc.MinBy(pair => pair.Value).Key).Select(set => set.Id).ToArray()
                 : [];
-        return sets.Count > 0 && sets.Count < Sets.Count ? sets : [];
+        return sets.Length > 0 && sets.Length < Sets.Count ? sets : [];
     }
 
     /// <summary>Where the game goes (opt-in): P-cores, or the CCD with 3D V-Cache.</summary>
     public IReadOnlyList<uint> GameSets()
     {
-        IReadOnlyList<uint> sets = IsHybrid
+        uint[] sets = IsHybrid
             ? Sets.Where(set => set.EfficiencyClass == Sets.Max(item => item.EfficiencyClass)).Select(set => set.Id).ToArray()
             : HasAsymmetricCache
                 ? Sets.Where(set => set.LastLevelCacheIndex == CacheBytesByLlc.MaxBy(pair => pair.Value).Key).Select(set => set.Id).ToArray()
                 : [];
-        return sets.Count > 0 && sets.Count < Sets.Count ? sets : [];
+        return sets.Length > 0 && sets.Length < Sets.Count ? sets : [];
     }
 }
 

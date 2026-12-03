@@ -295,7 +295,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
         AnsiConsole.Write("Números para FECHAR agora (Enter para nenhum): ");
         var close = ParseNumbers(Console.ReadLine(), rows.Length);
-        if (close.Count == 0 || !ConsoleUi.Confirm($"Fechar {close.Count} programa(s)? Trabalho não salvo neles será perdido."))
+        if (close.Length == 0 || !ConsoleUi.Confirm($"Fechar {close.Length} programa(s)? Trabalho não salvo neles será perdido."))
             return;
         foreach (var name in close.SelectMany(index => rows[index].Names))
         foreach (var process in Process.GetProcessesByName(name))
@@ -336,7 +336,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.Write(table);
         AnsiConsole.Write("Números para DESATIVAR na inicialização (Enter para nenhum): ");
         var chosen = ParseNumbers(Console.ReadLine(), entries.Length);
-        if (chosen.Count > 0)
+        if (chosen.Length > 0)
             ui.ReviewAndApply([StartupApps.DisableTweak(chosen.Select(index => entries[index]).ToArray())]);
     }
 
@@ -773,7 +773,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         return result;
     }
 
-    private static IReadOnlyList<int> ParseNumbers(string? text, int count) =>
+    private static int[] ParseNumbers(string? text, int count) =>
         (text ?? "").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
             .Select(item => int.TryParse(item, out var number) ? number - 1 : -1)
             .Where(index => index >= 0 && index < count).Distinct().ToArray();

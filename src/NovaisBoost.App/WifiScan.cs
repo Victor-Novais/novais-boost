@@ -24,9 +24,9 @@ internal static partial class WifiScan
         Paused.Clear();
     }
 
-    private static int Set(bool enabled, IReadOnlyList<Guid> interfaces, IActionLog log)
+    private static int Set(bool enabled, Guid[] interfaces, IActionLog log)
     {
-        if (interfaces.Count == 0 || WlanOpenHandle(2, IntPtr.Zero, out _, out var handle) != 0)
+        if (interfaces.Length == 0 || WlanOpenHandle(2, IntPtr.Zero, out _, out var handle) != 0)
             return 0;
         var changed = 0;
         try

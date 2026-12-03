@@ -142,9 +142,9 @@ internal sealed class DeviceTweaks(IActionLog log)
             "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["desktop", "gpu-discrete"], []), actions);
     }
 
-    private static TweakDefinition? Qos(IReadOnlyList<InstalledGame> games)
+    private static TweakDefinition? Qos(InstalledGame[] games)
     {
-        if (games.Count == 0)
+        if (games.Length == 0)
             return null;
         var actions = new List<TweakAction>
         {

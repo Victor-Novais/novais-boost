@@ -185,7 +185,7 @@ internal sealed partial class WindowsHardwareProbe
 
     // ------------------------------------------------------------------ games and software
 
-    private IReadOnlyList<GameInstall> ReadGames(IReadOnlyList<VolumeInfo> volumes) => (_games?.Invoke() ?? GameLibrary.Detect(DataCatalog.Games(), log))
+    private GameInstall[] ReadGames(IReadOnlyList<VolumeInfo> volumes) => (_games?.Invoke() ?? GameLibrary.Detect(DataCatalog.Games(), log))
         .Where(game => game.Game.Id != "obs")
         .Select(game => new GameInstall(game.Game.Name, game.ExecutablePath,
             volumes.FirstOrDefault(volume => game.ExecutablePath.StartsWith(volume.Letter, StringComparison.OrdinalIgnoreCase))?.Media ?? DiskMedia.Unknown,

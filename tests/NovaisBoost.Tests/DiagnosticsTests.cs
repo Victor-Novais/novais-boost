@@ -27,7 +27,7 @@ public sealed class DiagnosticsTests
         [new ProcessUsage("chrome", 30, 3 * Gib)],
         []);
 
-    private static IReadOnlyList<string> Ids(HardwareSnapshot pc) =>
+    private static string[] Ids(HardwareSnapshot pc) =>
         Diagnostics.Evaluate(pc, Today).Findings.Select(finding => finding.Id).ToArray();
 
     [Fact]
