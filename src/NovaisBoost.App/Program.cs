@@ -13,10 +13,12 @@ internal static class Program
     public static string Version { get; } =
         typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "dev";
 
-    public static int Main(string[] args)
+    public static int Main(string[] args) => Run(args, WindowsProgramHost.Instance);
+
+    internal static int Run(string[] args, IProgramHost host)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        Strings.Use(LanguageSetting());
+        Strings.Use(LanguageSetting(host.DefaultDirectory));
         bool Has(string flag) => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
         var readOnly = ReadOnlyCommand.Parse(args);
         if (readOnly.ErrorKey is { } errorKey)
@@ -35,22 +37,19 @@ internal static class Program
             Help();
             return 0;
         }
-        if (!OperatingSystem.IsWindows() || readOnly.Mode != ReadOnlyMode.Doctor && !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        if (!host.Supports(readOnly.Mode))
             return CommandError(Strings.T("cli.windowsRequired"), readOnly.Json, 1);
 
         IActionLog? log = null;
         string? dataDirectoryForReports = null;
         try
         {
-            using var identity = WindowsIdentity.GetCurrent();
-            var isAdmin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-            var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
-            var previewDirectory = Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
+            var (isAdmin, owner) = host.Account();
 
             if (readOnly.Mode == ReadOnlyMode.Doctor)
             {
-                var doctor = AppServices.Create(previewDirectory, new NullLog(), owner);
-                var report = Doctor.Evaluate(DoctorProbe.Capture(isAdmin, doctor), Version);
+                var doctor = host.CreateServices(host.PreviewDirectory, new NullLog(), owner);
+                var report = Doctor.Evaluate(host.ReadDoctor(isAdmin, doctor), Version);
                 if (readOnly.Json)
                     ReadOnlyCommand.WriteJson(Console.Out, report);
                 else
@@ -59,12 +58,12 @@ internal static class Program
             }
             if (readOnly.Mode == ReadOnlyMode.Diagnostic)
             {
-                var directory = isAdmin ? AppStorage.Open() : null;
+                var directory = isAdmin ? host.OpenDirectory() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
-                var settings = AppSettings.Load(directory ?? AppStorage.DefaultDirectory, log).PcOrDefault;
-                var probe = AppServices.Create(directory ?? previewDirectory, log, owner, hardwareSettingsDirectory: AppStorage.DefaultDirectory).Probe;
+                var settings = AppSettings.Load(directory ?? host.DefaultDirectory, log).PcOrDefault;
+                var probe = host.CreateServices(directory ?? host.PreviewDirectory, log, owner, host.DefaultDirectory).Probe;
                 var reports = directory is null ? null : Path.Combine(directory, "reports");
-                var history = reports ?? DiagnosticHistoryStore.UserReportsDirectory;
+                var history = reports ?? host.UserReportsDirectory;
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
@@ -78,8 +77,7 @@ internal static class Program
             if (readOnly.Mode is ReadOnlyMode.Simulate or ReadOnlyMode.Repair)
             {
                 log = new NullLog();
-                var preview = AppServices.Create(previewDirectory, log, owner,
-                    hardwareSettingsDirectory: AppStorage.DefaultDirectory);
+                var preview = host.CreateServices(host.PreviewDirectory, log, owner, host.DefaultDirectory);
                 if (readOnly.Mode == ReadOnlyMode.Simulate)
                 {
                     var view = new ConsoleUi(preview);
@@ -103,9 +101,9 @@ internal static class Program
             }
 
             if (!isAdmin)
-                return background ? 1 : RequestElevation(args);
+                return background ? 1 : host.RequestElevation(args);
 
-            var dataDirectory = AppStorage.Open();
+            var dataDirectory = host.OpenDirectory();
             dataDirectoryForReports = dataDirectory;
             log = new DailyLog(dataDirectory);
 
@@ -114,7 +112,7 @@ internal static class Program
             if (taskIndex >= 0 && taskIndex + 1 < args.Length && args[taskIndex + 1] == "protecao-boot")
                 return BootProtection.OnBoot(dataDirectory, log);
 
-            var app = AppServices.Create(dataDirectory, log, owner);
+            var app = host.CreateServices(dataDirectory, log, owner);
 
             if (Has("--voltar-versao"))
             {
@@ -179,11 +177,11 @@ internal static class Program
     }
 
     /// <summary>F22: language from settings.json (readable without administrator); "auto" when missing or unreadable.</summary>
-    private static string? LanguageSetting()
+    private static string? LanguageSetting(string dataDirectory)
     {
         try
         {
-            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NOVAIS boost", AppSettings.FileName);
+            var path = Path.Combine(dataDirectory, AppSettings.FileName);
             return File.Exists(path) ? AppSettings.Parse(File.ReadAllText(path)).Language : null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -211,7 +209,7 @@ internal static class Program
         AnsiConsole.Write(table);
     }
 
-    private static int RequestElevation(string[] args)
+    internal static int RequestElevation(string[] args)
     {
         AnsiConsole.MarkupLine("[yellow]O NOVAIS boost precisa ser executado como administrador.[/]");
         if (Console.IsInputRedirected || !ConsoleUi.Confirm("Reabrir como administrador?"))
@@ -238,4 +236,43 @@ internal static class Program
             return 1;
         }
     }
+}
+
+internal interface IProgramHost
+{
+    string DefaultDirectory { get; }
+    string PreviewDirectory { get; }
+    string UserReportsDirectory { get; }
+    bool Supports(ReadOnlyMode? mode);
+    (bool Admin, string Owner) Account();
+    string OpenDirectory();
+    AppServices CreateServices(string directory, IActionLog log, string owner, string? hardwareSettingsDirectory = null);
+    DoctorInput ReadDoctor(bool isAdmin, AppServices app);
+    int RequestElevation(string[] args);
+}
+
+internal sealed class WindowsProgramHost : IProgramHost
+{
+    public static readonly WindowsProgramHost Instance = new();
+    private WindowsProgramHost() { }
+
+    public string DefaultDirectory => AppStorage.DefaultDirectory;
+    public string PreviewDirectory => Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
+    public string UserReportsDirectory => DiagnosticHistoryStore.UserReportsDirectory;
+    public bool Supports(ReadOnlyMode? mode) =>
+        OperatingSystem.IsWindows() && (mode == ReadOnlyMode.Doctor || OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000));
+
+    public (bool Admin, string Owner) Account()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var admin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
+        return (admin, owner);
+    }
+
+    public string OpenDirectory() => AppStorage.Open();
+    public AppServices CreateServices(string directory, IActionLog log, string owner, string? hardwareSettingsDirectory = null) =>
+        AppServices.Create(directory, log, owner, hardwareSettingsDirectory: hardwareSettingsDirectory);
+    public DoctorInput ReadDoctor(bool isAdmin, AppServices app) => DoctorProbe.Capture(isAdmin, app);
+    public int RequestElevation(string[] args) => Program.RequestElevation(args);
 }
