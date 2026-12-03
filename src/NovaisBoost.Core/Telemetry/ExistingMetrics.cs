@@ -17,6 +17,8 @@ public static class ExistingMetrics
                 yield return Number("GP-11", timestamp, sensors.HasClockReasons ? Flag(sensors.ThermalLimited) : null, nvml, gpu.Name);
                 yield return Number("GP-12", timestamp, sensors.HasClockReasons ? Flag(sensors.PowerLimited) : null, nvml, gpu.Name);
                 yield return Number("GP-13", timestamp, sensors.VramUsedBytes, "NVML nvmlDeviceGetMemoryInfo", gpu.Name);
+                foreach (var sample in NvmlExtras(sensors, timestamp, gpu.Name))
+                    yield return sample;
             }
             if (gpu.Pcie is { } pcie)
             {
@@ -70,6 +72,20 @@ public static class ExistingMetrics
             var buffers = nic.ReceiveBuffers is int count ? FormattableString.Invariant($"ReceiveBuffers={count}") : null;
             yield return Text("NW-08", timestamp, string.Join("; ", new[] { rss, buffers }.OfType<string>()), "Network adapter class registry", nic.Name);
         }
+    }
+
+    /// <summary>F36.7: clocks, power, power limit, memory controller load and estimated bandwidth from NVML.</summary>
+    public static IEnumerable<MetricSample> NvmlExtras(GpuSensors sensors, DateTimeOffset timestamp, string gpu)
+    {
+        yield return Number("GP-02", timestamp, sensors.GraphicsClockMhz, "NVML nvmlDeviceGetClockInfo(GRAPHICS)", gpu);
+        yield return Number("GP-03", timestamp, sensors.MemoryClockMhz, "NVML nvmlDeviceGetClockInfo(MEM)", gpu);
+        yield return Number("GP-04", timestamp, sensors.SmClockMhz, "NVML nvmlDeviceGetClockInfo(SM)", gpu);
+        yield return Number("GP-08", timestamp, sensors.PowerWatts, "NVML nvmlDeviceGetPowerUsage", gpu);
+        yield return Number("GP-09", timestamp, sensors.PowerLimitWatts, "NVML nvmlDeviceGetEnforcedPowerLimit", gpu);
+        yield return Number("GP-16", timestamp, sensors.MemoryControllerPercent, "NVML nvmlDeviceGetUtilizationRates.memory", gpu);
+        var bandwidth = sensors.MemoryBandwidthBytesPerSecond;
+        yield return new MetricSample("GP-15", timestamp, bandwidth, "NVML bus width × memory clock × 2 × controller load",
+            bandwidth.HasValue ? MetricQuality.Estimated : MetricQuality.Unavailable, gpu);
     }
 
     public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp,

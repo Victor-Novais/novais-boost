@@ -42,7 +42,8 @@ internal sealed class MemorySource(Func<MemoryUsage>? usage = null, Func<MemoryS
 /// <summary>NVIDIA sensors through NVML. Inactive without an NVIDIA driver.</summary>
 internal sealed class NvmlSource(Func<IReadOnlyDictionary<string, GpuSensors>>? read = null) : ITelemetrySource
 {
-    public static readonly TelemetrySourceDescriptor Description = new("nvml", Array.AsReadOnly(new[] { "GP-01", "GP-05", "GP-11", "GP-12", "GP-13" }),
+    public static readonly TelemetrySourceDescriptor Description = new("nvml",
+        Array.AsReadOnly(new[] { "GP-01", "GP-02", "GP-03", "GP-04", "GP-05", "GP-08", "GP-09", "GP-11", "GP-12", "GP-13", "GP-15", "GP-16" }),
         new(TimeSpan.FromMilliseconds(40), TimeSpan.FromMilliseconds(5)));
     private readonly Func<IReadOnlyDictionary<string, GpuSensors>> _read = read ?? (() => Nvml.Read());
 
@@ -60,6 +61,8 @@ internal sealed class NvmlSource(Func<IReadOnlyDictionary<string, GpuSensors>>? 
             yield return ExistingMetrics.Number("GP-11", timestamp, sensors.HasClockReasons ? Flag(sensors.ThermalLimited) : null, source, name);
             yield return ExistingMetrics.Number("GP-12", timestamp, sensors.HasClockReasons ? Flag(sensors.PowerLimited) : null, source, name);
             yield return ExistingMetrics.Number("GP-13", timestamp, sensors.VramUsedBytes, "NVML nvmlDeviceGetMemoryInfo", name);
+            foreach (var sample in ExistingMetrics.NvmlExtras(sensors, timestamp, name))
+                yield return sample;
         }
     }
 

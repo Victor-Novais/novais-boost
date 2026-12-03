@@ -98,6 +98,21 @@ public sealed record PcieLink(int CurrentWidth, int MaxWidth, int CurrentGenerat
 public sealed record GpuSensors(int TemperatureC, int UtilizationPercent, ulong ClocksEventReasons,
     ulong? VramUsedBytes = null, bool HasTemperature = true, bool HasUtilization = true, bool HasClockReasons = true)
 {
+    public uint? GraphicsClockMhz { get; init; }
+    public uint? SmClockMhz { get; init; }
+    public uint? MemoryClockMhz { get; init; }
+    public double? PowerWatts { get; init; }
+    public double? PowerLimitWatts { get; init; }
+    public int? MemoryControllerPercent { get; init; }
+    public uint? MemoryBusWidthBits { get; init; }
+
+    /// <summary>
+    /// GP-15 estimate: bus width × NVML memory clock × 2 transfers per clock × controller load. NVML reports GDDR6 and GDDR6X
+    /// at half the data rate (RTX 4070: 192 bits × 10 501 MHz × 2 = 504 GB/s, the published figure).
+    /// </summary>
+    public double? MemoryBandwidthBytesPerSecond => MemoryBusWidthBits is { } bits && MemoryClockMhz is { } mhz && MemoryControllerPercent is { } load
+        ? bits / 8d * mhz * 1_000_000 * 2 * load / 100 : null;
+
     public const ulong SwPowerCap = 0x4, HwSlowdown = 0x8, SwThermalSlowdown = 0x20, HwThermalSlowdown = 0x40, HwPowerBrakeSlowdown = 0x80;
 
     public bool ThermalLimited => (ClocksEventReasons & (SwThermalSlowdown | HwThermalSlowdown | HwSlowdown)) != 0;

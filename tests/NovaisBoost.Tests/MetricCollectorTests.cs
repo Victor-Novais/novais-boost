@@ -38,7 +38,11 @@ public sealed class MetricCollectorTests
         {
             CapturedAt = At,
             Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", "32.0", null, 12L << 30, true, new PcieLink(16, 16, 4, 4),
-                new GpuSensors(60, 90, GpuSensors.SwPowerCap, 6L << 30))],
+                new GpuSensors(60, 90, GpuSensors.SwPowerCap, 6L << 30)
+                {
+                    GraphicsClockMhz = 2505, SmClockMhz = 2490, MemoryClockMhz = 10501, PowerWatts = 180.5, PowerLimitWatts = 200,
+                    MemoryControllerPercent = 50, MemoryBusWidthBits = 192
+                })],
             Flags = new SystemFlags(true, true, false, true, ["Windows Defender"]),
             Deep = new DeepInfo(TrimEnabled: true, Reliability: [new DiskReliability("NVMe", 40, 70, 3, 0, 1000)],
                 Nics: [new NicTuning("Realtek", true, 512)])
@@ -49,6 +53,13 @@ public sealed class MetricCollectorTests
         Assert.Contains(samples, sample => sample.MetricId == "DK-12" && sample.Value == 0);
         Assert.Contains(samples, sample => sample.MetricId == "GP-13" && sample.Value == 6L << 30);
         Assert.Equal(1, samples.Single(sample => sample.MetricId == "SY-19").Value);
+        Assert.Equal(2505, samples.Single(sample => sample.MetricId == "GP-02").Value);
+        Assert.Equal(200, samples.Single(sample => sample.MetricId == "GP-09").Value);
+        var bandwidth = samples.Single(sample => sample.MetricId == "GP-15");
+        Assert.Equal(MetricQuality.Estimated, bandwidth.Quality);
+        Assert.Equal(192 / 8d * 10_501e6 * 2 * 0.5, bandwidth.Value!.Value, 3);
+        Assert.Null(new GpuSensors(1, 1, 0) { MemoryClockMhz = 1, MemoryBusWidthBits = 64 }.MemoryBandwidthBytesPerSecond);
+        Assert.All(ExistingMetrics.NvmlExtras(new GpuSensors(1, 1, 0), At, "x"), sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
     }
 
     [Fact]
