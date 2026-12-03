@@ -17,10 +17,6 @@ internal static class DiagnosticView
         if (app.Profiles.Count > 0)
             AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => profile.Name)))} " +
                 "[grey](veja o menu [[3]])[/]");
-        var repairs = RepairView.Scan(app);
-        if (repairs.Found.Count > 0)
-            AnsiConsole.MarkupLine($"[bold yellow]Encontramos {repairs.Found.Count} alteração(ões) de outros otimizadores[/] " +
-                $"[grey]({Markup.Escape(string.Join(", ", repairs.Found.Select(item => item.Repair.Name)))})[/]. Use o menu [[10]] Modo Reparar.");
         if (!Console.IsInputRedirected &&
             ConsoleUi.Confirm("Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes)"))
             CpuLoad(app.Log);
@@ -44,17 +40,20 @@ internal static class DiagnosticView
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
 
-    public static DiagnosticReport Run(Func<HardwareSnapshot> capture, IActionLog log, string? reportDirectory, PcSettings? user = null)
+    public static DiagnosticReport Run(Func<HardwareSnapshot> capture, IActionLog log, string? reportDirectory, PcSettings? user = null,
+        string? historyDirectory = null)
     {
         HardwareSnapshot pc = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start("Analisando o PC...", _ => pc = capture());
-        var report = Evaluate(pc, log, user);
+        var report = Evaluate(pc, log, user, historyDirectory ?? reportDirectory);
 
         DrawHardware(pc);
         if (pc.Os.FormFactorOverrideIgnored)
             HardwareCard.DrawOverrideWarning();
         DrawScore(report);
+        if (report.Changes is { } changes)
+            DrawChanges(changes);
         DrawFindings(report);
         DrawProcesses(pc);
 
@@ -65,11 +64,22 @@ internal static class DiagnosticView
         return report;
     }
 
-    internal static DiagnosticReport Evaluate(HardwareSnapshot pc, IActionLog log, PcSettings? user = null)
+    internal static DiagnosticReport Evaluate(HardwareSnapshot pc, IActionLog log, PcSettings? user = null, string? historyDirectory = null)
     {
         var report = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), user);
         log.Info($"Diagnóstico concluído: nota {report.Score}, {report.Findings.Count} ponto(s) de atenção.");
-        return report;
+        return historyDirectory is null ? report : DiagnosticHistoryStore.Record(historyDirectory, pc.CapturedAt, report, log);
+    }
+
+    internal static void DrawChanges(HealthScoreDiff changes)
+    {
+        AnsiConsole.WriteLine(Strings.T("history.summary", changes.PreviousScore, changes.CurrentScore, changes.ScoreDelta));
+        foreach (var finding in changes.Added)
+            AnsiConsole.WriteLine(Strings.T("history.added", finding.Title));
+        foreach (var finding in changes.Removed)
+            AnsiConsole.WriteLine(Strings.T("history.removed", finding.Title));
+        foreach (var change in changes.Changed)
+            AnsiConsole.WriteLine(Strings.T("history.changed", change.Before.Title, change.Before.Severity, change.After.Title, change.After.Severity));
     }
 
     private static void DrawHardware(HardwareSnapshot pc)

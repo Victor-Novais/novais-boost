@@ -44,6 +44,34 @@
       em `pc.os.formFactorSource`, o motivo dos ajustes de desktop pulados quando o tipo for desconhecido e o aviso
       ao selecionar Desktop em um notebook identificado na tela **[11] Configurações**.
 
+### Portão V da F33
+
+- [ ] Em um PowerShell elevado, consulte `Get-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM`.
+      Se precisar habilitar o Windows Sandbox, execute `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`
+      e reinicie antes de prosseguir. [Documentação do Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install).
+- [ ] Publique com `pwsh .\scripts\build.ps1`. Com o Windows Sandbox já disponível, rode
+      `powershell -NoProfile -File .\scripts\vm-smoke.ps1 -LaunchSandbox`. O script prepara `f33-sandbox.wsb` com
+      os caminhos desta máquina. Abra `artifacts\f33-vm\resumo.md` depois que o teste terminar.
+- [ ] Em uma VM Windows limpa, copie a pasta publicada e o script. Rode
+      `powershell -NoProfile -File .\vm-smoke.ps1 -ExePath "C:\Pacote\NOVAIS boost.exe" -ResultsDirectory C:\Resultados\F33`.
+      Guarde o resumo e os JSON. Para conferir os parâmetros sem executar o app, acrescente `-WhatIf`.
+- [ ] Em uma VM Windows 11 com checkpoint, compare `--doctor --json` e `--diagnostico --json` com um plano de energia de teste
+      de nome conhecido. Confira o mesmo vestígio nas duas saídas e meça o tempo do primeiro `--doctor`.
+- [ ] Rode dois diagnósticos, com uma mudança reversível na VM entre eles. Confirme o histórico JSONL, a nota anterior e
+      os achados adicionados, removidos ou alterados na tela e em `report.changes`. Em hardware híbrido, confira que a integrada
+      omite `pcie` e que a dedicada ainda reporta o link quando a leitura estiver disponível.
+- [ ] Em um endpoint de áudio da VM, compare uma conta com e outra sem acesso à subchave `FxProperties`. O ajuste deve
+      aparecer somente para endpoints cujo acesso à gravação passou na detecção. Na conta padrão, rode
+      `--simular --extremo --json` e confirme que o ID `audio-enhancements` está ausente. Repita em uma conta com
+      permissão de escrita no endpoint para confirmar que a detecção consegue oferecer o ajuste.
+- [ ] Use o menu de revisão e uma ação reversível na VM. Interrompa a reversão antes do backup, entre escritas e após a
+      última escrita. Inicie de novo, execute “Reverter tudo” e compare com o estado original. Confira a indicação de
+      operação pendente e o fechamento do backup. Os testes com fakes cobrem os 18 tipos de ação.
+- [ ] Valide o PresentMon do build de desenvolvimento com o cache presente e ausente, e execute uma captura em VM com
+      acesso a GPU ou em bancada separada. Confira os dois tipos de low FPS e as classes de travadas na tela, JSON e HTML.
+- [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 70%,
+      mutação ≥ 75% e CI em menos de 15 min.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

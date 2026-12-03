@@ -374,8 +374,9 @@ Ryzen 5 7600X · RTX 4070 · 32 GB · Windows 11 25H2
 
 ## Próximo passo
 
-Validar o instalador da F24 numa VM Windows 11 limpa pelo checklist de `docs/LANCAMENTO.md`. A F26 fica como próxima
-fase do roadmap. As pendências das fases anteriores estão em P2.2 e P2.4.
+O trabalho continua pela **Parte 4 do roadmap** (`PLANO_9_5.md`), começando pela **F33 — Bugs e qualidade de
+engenharia**. A Parte 4 reordena e amplia as fases pendentes da Parte 3 (F26 a F32) e acrescenta F33 a F40. As
+pendências das fases anteriores continuam em P2.2 e P2.4.
 
 ---
 
@@ -854,3 +855,56 @@ As regras de P2.0 continuam valendo. Detalhes de cada fase estão na seção 7 d
 | F30 | Pendente | — |
 | F31 | Pendente | — |
 | F32 | Pendente | — |
+
+---
+
+# Parte 4 do roadmap — Plano 9,5 (F33 a F40, com F26 a F32 ampliadas)
+
+## P4.1 Visão geral
+
+A especificação completa está em **`PLANO_9_5.md`**: definição de 100% e 9,5, regras de execução, registro de bugs,
+arquitetura de telemetria, fases detalhadas, rubrica de auditoria por área, riscos e apêndices (136 métricas,
+laboratório, jogos e anti-cheat, registro de validação). Ponto de partida: nota 6,2 e 52% das métricas
+(avaliação de 03/12/2026). Meta: 9,5 em todas as 26 áreas e 136/136 métricas cobertas.
+
+Ordem: F33 → F34 → F35 / F36 → F26 → F38 → F27 / F28 / F29 → F30 / F37 → F39 → F31 (paralela) → F32 → F40.
+Marcos: **v1.4** = F33–F36 · **v1.5** = F26 + F38 · **v2.0** = F27 + F28 + F29 + F37 · **v2.5** = F30 + F39 + F31 ·
+**v3.0** = F32 + F40.
+
+## P4.2 Status da Parte 4
+
+Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ validada` · `⛔ bloqueada (P-xx)`.
+
+| Fase | Nome | Status | Observações |
+|---|---|---|---|
+| F33 | Bugs e qualidade de engenharia | ✅C | BUG-13 verificado. CI verde em 1 min 45 s, com Core ≥ 92,48% e App ≥ 70,35%. Stryker hospedado com 83,57% por push, disparo manual pendente na `main`. Portão V pendente (P-01). |
+| F34 | Catálogo de métricas e telemetria | ⏳ | |
+| F35 | Frames e latência a 100% | ⏳ | |
+| F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ⏳ | Validação AMD/Intel depende de P-03 |
+| F26 | Portão V e laboratório (ampliada) | ⏳ | Depende de P-01, P-02, P-03, P-09 |
+| F38 | Leveza do app | ⏳ | |
+| F27 | Notebook | ⏳ | |
+| F28 | Hardware universal e anti-cheat | ⏳ | |
+| F29 | Windows 10, ARM64 e edições | ⏳ | Depende de P-08 |
+| F30 | Mais ganho real | ⏳ | |
+| F37 | Rede e entrada | ⏳ | |
+| F39 | Experiência e transparência | ⏳ | |
+| F31 | Distribuição confiável | ⏳ | Depende de P-04, P-05, P-06, P-11 |
+| F32 | Base coletiva e idioma | ⏳ | Depende de P-07, P-10 |
+| F40 | Auditoria 9,5 e v3.0 | ⏳ | |
+
+## P4.3 Pré-requisitos do produto (trilha P)
+
+| ID | Item | Status |
+|---|---|---|
+| P-01 | VM Windows 11 limpa + Windows Sandbox | ⏳ |
+| P-02 | PC de desenvolvimento limpo (Reverter tudo + restos do SilvaBoostFps) | ⏳ |
+| P-03 | Hardware: notebook dGPU, notebook iGPU, Radeon, Arc, PC 8 GB | ⏳ |
+| P-04 | Modelo de negócio e licença | ⏳ |
+| P-05 | Certificado de assinatura | ⏳ |
+| P-06 | Hospedagem de releases | ⏳ |
+| P-07 | Conta Cloudflare | ⏳ |
+| P-08 | Decisão sobre Windows 10 | ⏳ |
+| P-09 | Contas secundárias de jogos | ⏳ |
+| P-10 | Revisor de inglês | ⏳ |
+| P-11 | Domínio e e-mail de suporte | ⏳ |

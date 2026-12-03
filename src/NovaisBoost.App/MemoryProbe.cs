@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using NovaisBoost.Core;
 
@@ -59,10 +60,10 @@ internal sealed partial class WindowsHardwareProbe
     private static MemoryModule[] ReadWmiMemory(TimeSpan timeout) => Wmi.Query(MemoryQuery,
         item => new MemoryModule(
             ((string?)item["DeviceLocator"] ?? "?").Trim(),
-            Convert.ToInt64(item["Capacity"] ?? 0L),
-            Convert.ToInt32(item["Speed"] ?? 0),
-            Convert.ToInt32(item["ConfiguredClockSpeed"] ?? 0),
-            SmbiosMemory.KindOf(Convert.ToInt32(item["SMBIOSMemoryType"] ?? 0)),
+            Convert.ToInt64(item["Capacity"] ?? 0L, CultureInfo.InvariantCulture),
+            Convert.ToInt32(item["Speed"] ?? 0, CultureInfo.InvariantCulture),
+            Convert.ToInt32(item["ConfiguredClockSpeed"] ?? 0, CultureInfo.InvariantCulture),
+            SmbiosMemory.KindOf(Convert.ToInt32(item["SMBIOSMemoryType"] ?? 0, CultureInfo.InvariantCulture)),
             ((string?)item["Manufacturer"])?.Trim(),
             ((string?)item["PartNumber"])?.Trim(),
             ((string?)item["BankLabel"])?.Trim()), timeout: timeout);

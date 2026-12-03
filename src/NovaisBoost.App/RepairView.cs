@@ -14,25 +14,40 @@ internal sealed record RepairScan(
 internal static class RepairView
 {
     /// <summary>Detection only: never writes. Works without administrator except for the boot configuration (BCD).</summary>
-    public static RepairScan Scan(AppServices app)
+    public static RepairScan Scan(AppServices app, TimeSpan? budget = null) =>
+        Scan(app.Repairs, app.Engine.Detect, app.Log, budget);
+
+    internal static RepairScan Scan(IReadOnlyList<TweakDefinition> definitions,
+        Func<TweakDefinition, IReadOnlyList<SettingChange>> detect, IActionLog log, TimeSpan? budget = null)
     {
-        var found = new List<(TweakDefinition, IReadOnlyList<SettingChange>)>();
-        var unreadable = new List<(TweakDefinition, string)>();
-        foreach (var repair in app.Repairs)
+        (TweakDefinition Repair, IReadOnlyList<SettingChange> Changes, string? Error) Detect(TweakDefinition repair)
         {
-            try
+            try { return (repair, detect(repair), null); }
+            catch (Exception error) when (error is not OutOfMemoryException) { return (repair, [], error.Message); }
+        }
+
+        if (budget is null)
+            return Finish(definitions.Select(Detect));
+
+        var reads = definitions.Select(repair => Task.Run(() => Detect(repair))).ToArray();
+        // Slow providers may outlive the caller. Keep results from independent reads that completed.
+        Task.WhenAll(reads).Wait(budget.Value);
+        return Finish(reads.Select((task, index) => task.IsCompletedSuccessfully ? task.Result : (definitions[index], [], Strings.T("optimizer.readTimeout"))));
+
+        RepairScan Finish(IEnumerable<(TweakDefinition Repair, IReadOnlyList<SettingChange> Changes, string? Error)> results)
+        {
+            var found = new List<(TweakDefinition, IReadOnlyList<SettingChange>)>();
+            var unreadable = new List<(TweakDefinition, string)>();
+            foreach (var (repair, changes, error) in results)
             {
-                var changes = app.Engine.Detect(repair);
-                if (changes.Count > 0)
+                if (error is not null)
+                    unreadable.Add((repair, error));
+                else if (changes.Count > 0)
                     found.Add((repair, changes));
             }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                unreadable.Add((repair, error.Message));
-            }
+            log.Info($"Varredura de reparos: {found.Count} alteração(ões) suspeita(s), {unreadable.Count} item(ns) sem leitura.");
+            return new RepairScan(found, unreadable);
         }
-        app.Log.Info($"Varredura de reparos: {found.Count} alteração(ões) suspeita(s), {unreadable.Count} item(ns) sem leitura.");
-        return new RepairScan(found, unreadable);
     }
 
     public static void Run(AppServices app, ConsoleUi ui)

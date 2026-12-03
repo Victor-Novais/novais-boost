@@ -121,6 +121,8 @@ public sealed record PollingResult(double AverageHz, double StabilityPercent, in
 
 public static class PollingRate
 {
+    private static readonly int[] NominalRates = [125, 250, 500, 1000, 2000, 4000, 8000];
+
     /// <summary>
     /// Rate from the intervals between reports (only those shorter than 50 ms, i.e. while moving). Stability is the share of
     /// intervals within 25% of the median.
@@ -136,7 +138,7 @@ public static class PollingRate
     }
 
     /// <summary>The nominal setting closest to the measured rate (125, 250, 500, 1000, 2000, 4000, 8000 Hz).</summary>
-    public static int Nominal(double hz) => new[] { 125, 250, 500, 1000, 2000, 4000, 8000 }.MinBy(rate => Math.Abs(Math.Log(rate / hz)));
+    public static int Nominal(double hz) => NominalRates.MinBy(rate => Math.Abs(Math.Log(rate / hz)));
 
     public static IReadOnlyList<Finding> Evaluate(PollingResult result, CpuInfo? cpu)
     {

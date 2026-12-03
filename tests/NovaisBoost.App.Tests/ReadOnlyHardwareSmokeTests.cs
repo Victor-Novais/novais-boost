@@ -1,0 +1,95 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+using System.ComponentModel;
+using Spectre.Console;
+using Spectre.Console.Testing;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class ReadOnlyHardwareSmokeTests
+{
+    [WindowsFact]
+    public void NativeCpuTopologyAndProcessReadersTolerateMissingHardware()
+    {
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        var runtime = new WindowsGuardianRuntime(new GuardianEnvironment(FormFactorPreference.Auto, new NullLog()));
+        using var self = runtime.OpenProcess(process.Id);
+        Assert.Equal(process.Id, self.Id);
+        Assert.Equal(process.ProcessName, self.Name);
+        Assert.True(self.CpuTime >= TimeSpan.Zero);
+        Assert.True(self.WorkingSetBytes > 0);
+        Assert.True(Enum.IsDefined(self.Priority));
+        var snapshot = runtime.Processes().ToArray();
+        try { Assert.Contains(snapshot, candidate => candidate.Id == process.Id); }
+        finally { foreach (var candidate in snapshot) candidate.Dispose(); }
+
+        var topology = CpuTopologyReader.TryRead();
+        if (topology is not null)
+        {
+            Assert.NotEmpty(topology.Sets);
+            Assert.Equal(topology.Sets.Count, topology.Sets.Select(set => set.Id).Distinct().Count());
+            var identifiers = topology.Sets.Select(set => set.Id).ToHashSet();
+            Assert.All(topology.BackgroundSets().Concat(topology.GameSets()), id => Assert.Contains(id, identifiers));
+        }
+        Assert.False(runtime.BackgroundSets().Intersect(runtime.GameSets()).Any());
+        if (runtime.ReadVramPercent() is { } supported)
+            Assert.InRange(supported, 0, 100);
+    }
+
+    [WindowsFact]
+    public void HardwareCardAndNativeCommandOutputWorkWithoutAnAdministrator()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(new NullLog(), FormFactorPreference.Auto), app, "");
+        Assert.Contains("Windows", output);
+        var command = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        Assert.Contains("f33-output-fixture", WindowsCommand.Run(command, "/d", "/c", "echo f33-output-fixture"));
+        Assert.Equal(17, Assert.Throws<Win32Exception>(() => WindowsCommand.Run(command, "/d", "/c", "exit 17")).NativeErrorCode);
+    }
+
+    [WindowsFact]
+    public void WindowsReadersProduceReportsWithoutCreatingABackup()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var log = new NullLog();
+            var app = AppServices.Create(directory.FullName, log, "read-only-test");
+            var doctor = Doctor.Evaluate(DoctorProbe.Capture(isAdmin: false, app), "test");
+            Assert.Contains(doctor.Checks, check => check.Id == "presentmon");
+            Assert.DoesNotContain(doctor.Checks, check => check.Id.Contains("PerfFormattedData", StringComparison.Ordinal));
+
+            var pc = app.Pc;
+            var diagnostic = DiagnosticView.Evaluate(pc, log);
+            using var snapshot = CommandLineTests.Serialize(new { pc, report = diagnostic });
+            Assert.NotEmpty(snapshot.RootElement.GetProperty("pc").GetProperty("os").GetProperty("build").GetString()!);
+            Assert.InRange(diagnostic.Score, 0, 100);
+
+            var ui = new ConsoleUi(app);
+            using var preview = CommandLineTests.Serialize(ui.PreviewReport(TweakLevel.Competitive));
+            Assert.Equal("competitive", preview.RootElement.GetProperty("level").GetString());
+            Assert.True(preview.RootElement.TryGetProperty("pending", out _));
+
+            var terminal = new TestConsole().Width(150);
+            var previous = AnsiConsole.Console;
+            AnsiConsole.Console = terminal;
+            try
+            {
+                DoctorView.Draw(doctor);
+                Assert.Contains(Strings.T("doctor.title"), terminal.Output);
+                Assert.Contains("Win32_OperatingSystem", terminal.Output);
+                ui.Preview(TweakLevel.Competitive);
+                Assert.Contains("ajuste(s) já aplicados", terminal.Output);
+                RepairView.Draw(RepairView.Scan(app));
+                Assert.Contains("alteração", terminal.Output);
+            }
+            finally { AnsiConsole.Console = previous; }
+
+            Assert.Null(app.Snapshots.GetActive());
+            Assert.Empty(directory.EnumerateFileSystemInfos());
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+}

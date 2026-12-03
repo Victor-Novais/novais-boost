@@ -20,32 +20,45 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
     private const int ApplicationSize = 12296;      // sizeof(NVDRS_APPLICATION_V1): appName at 8
     private const string OwnProfilePrefix = "NOVAIS boost - ";
 
+    private readonly INvidiaDriver _driver;
+    private readonly Lazy<bool> _initialized;
+
+    private static readonly NvidiaDrs Native = new(new NvApiDriver());
+
+    public NvidiaDrs() : this(Native._driver, Native._initialized) { }
+
+    internal NvidiaDrs(INvidiaDriver driver, Lazy<bool>? initialized = null)
+    {
+        _driver = driver;
+        _initialized = initialized ?? new(() => Function<InitializeFn>(0x0150E828)() == 0);
+    }
+
     [DllImport("nvapi64.dll", EntryPoint = "nvapi_QueryInterface")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern IntPtr QueryInterface(uint id);
 
-    private delegate int InitializeFn();
-    private delegate int CreateSessionFn(out IntPtr session);
-    private delegate int SessionFn(IntPtr session);
-    private delegate int GetBaseProfileFn(IntPtr session, out IntPtr profile);
-    private delegate int GetSettingFn(IntPtr session, IntPtr profile, uint settingId, IntPtr setting);
-    private delegate int SetSettingFn(IntPtr session, IntPtr profile, IntPtr setting);
-    private delegate int DeleteSettingFn(IntPtr session, IntPtr profile, uint settingId);
-    private delegate int FindApplicationFn(IntPtr session, [MarshalAs(UnmanagedType.LPWStr)] string app, out IntPtr profile, IntPtr application);
-    private delegate int ProfileInfoFn(IntPtr session, IntPtr profile, IntPtr info);
-    private delegate int CreateProfileFn(IntPtr session, IntPtr info, out IntPtr profile);
-    private delegate int CreateApplicationFn(IntPtr session, IntPtr profile, IntPtr application);
-    private delegate int DeleteProfileFn(IntPtr session, IntPtr profile);
+    internal delegate int InitializeFn();
+    internal delegate int CreateSessionFn(out IntPtr session);
+    internal delegate int SessionFn(IntPtr session);
+    internal delegate int GetBaseProfileFn(IntPtr session, out IntPtr profile);
+    internal delegate int GetSettingFn(IntPtr session, IntPtr profile, uint settingId, IntPtr setting);
+    internal delegate int SetSettingFn(IntPtr session, IntPtr profile, IntPtr setting);
+    internal delegate int DeleteSettingFn(IntPtr session, IntPtr profile, uint settingId);
+    internal delegate int FindApplicationFn(IntPtr session, [MarshalAs(UnmanagedType.LPWStr)] string app, out IntPtr profile, IntPtr application);
+    internal delegate int ProfileInfoFn(IntPtr session, IntPtr profile, IntPtr info);
+    internal delegate int CreateProfileFn(IntPtr session, IntPtr info, out IntPtr profile);
+    internal delegate int CreateApplicationFn(IntPtr session, IntPtr profile, IntPtr application);
+    internal delegate int DeleteProfileFn(IntPtr session, IntPtr profile);
 
-    private static readonly Lazy<bool> Initialized = new(() => Function<InitializeFn>(0x0150E828)() == 0);
+    public static bool IsAvailable => Native.Available;
 
-    public static bool IsAvailable
+    private bool Available
     {
         get
         {
             try
             {
-                return Initialized.Value;
+                return _initialized.Value;
             }
             catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or InvalidOperationException)
             {
@@ -98,12 +111,14 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         return state;
     });
 
-    private delegate int EnumProfilesFn(IntPtr session, uint index, out IntPtr profile);
+    internal delegate int EnumProfilesFn(IntPtr session, uint index, out IntPtr profile);
 
     /// <summary>20.8 (uninstall): deletes every leftover profile NOVAIS boost created ("NOVAIS boost - jogo.exe").</summary>
-    public static int DeleteOwnProfiles()
+    public static int DeleteOwnProfiles() => Native.RemoveOwnProfiles();
+
+    internal int RemoveOwnProfiles()
     {
-        if (!IsAvailable)
+        if (!Available)
             return 0;
         return WithSession(save: true, session =>
         {
@@ -117,7 +132,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         });
     }
 
-    private static IntPtr? FindApplication(IntPtr session, string exe)
+    private IntPtr? FindApplication(IntPtr session, string exe)
     {
         var application = Allocate(ApplicationSize);
         try
@@ -134,7 +149,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         }
     }
 
-    private static string ProfileName(IntPtr session, IntPtr profile)
+    private string ProfileName(IntPtr session, IntPtr profile)
     {
         var info = Allocate(ProfileSize);
         try
@@ -148,7 +163,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         }
     }
 
-    private static IntPtr CreateProfile(IntPtr session, string exe)
+    private IntPtr CreateProfile(IntPtr session, string exe)
     {
         var info = Allocate(ProfileSize);
         var application = Allocate(ApplicationSize);
@@ -169,7 +184,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
 
     // ------------------------------------------------------------------ shared
 
-    private static uint? ReadSetting(IntPtr session, IntPtr profile, uint settingId)
+    private uint? ReadSetting(IntPtr session, IntPtr profile, uint settingId)
     {
         var buffer = Marshal.AllocHGlobal(SettingSize);
         try
@@ -187,7 +202,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         }
     }
 
-    private static void WriteSetting(IntPtr session, IntPtr profile, uint settingId, uint value)
+    private void WriteSetting(IntPtr session, IntPtr profile, uint settingId, uint value)
     {
         var buffer = Marshal.AllocHGlobal(SettingSize);
         try
@@ -204,22 +219,22 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         }
     }
 
-    private static void DeleteSetting(IntPtr session, IntPtr profile, uint settingId)
+    private void DeleteSetting(IntPtr session, IntPtr profile, uint settingId)
     {
         var result = Function<DeleteSettingFn>(0xE4A26362)(session, profile, settingId);
         if (result != SettingNotFound)
             Check(result, "restaurar o padrão de");
     }
 
-    private static T WithBaseProfile<T>(bool save, Func<IntPtr, IntPtr, T> operation) => WithSession(save, session =>
+    private T WithBaseProfile<T>(bool save, Func<IntPtr, IntPtr, T> operation) => WithSession(save, session =>
     {
         Check(Function<GetBaseProfileFn>(0xDA8466A0)(session, out var profile), "abrir o perfil global de");
         return operation(session, profile);
     });
 
-    private static T WithSession<T>(bool save, Func<IntPtr, T> operation)
+    private T WithSession<T>(bool save, Func<IntPtr, T> operation)
     {
-        if (!IsAvailable)
+        if (!Available)
             throw new InvalidOperationException("Driver NVIDIA (NVAPI) não encontrado.");
         Check(Function<CreateSessionFn>(0x0694D52E)(out var session), "abrir a sessão de");
         try
@@ -256,12 +271,17 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         Marshal.WriteInt32(buffer, 0, SettingSize | (1 << 16)); // version = size | (1 << 16)
     }
 
-    private static T Function<T>(uint id) where T : Delegate
+    private T Function<T>(uint id) where T : Delegate => _driver.Function<T>(id);
+
+    private sealed class NvApiDriver : INvidiaDriver
     {
-        var pointer = QueryInterface(id);
-        return pointer == IntPtr.Zero
-            ? throw new InvalidOperationException($"Função NVAPI 0x{id:X8} indisponível neste driver.")
-            : Marshal.GetDelegateForFunctionPointer<T>(pointer);
+        public T Function<T>(uint id) where T : Delegate
+        {
+            var pointer = QueryInterface(id);
+            return pointer == IntPtr.Zero
+                ? throw new InvalidOperationException($"Função NVAPI 0x{id:X8} indisponível neste driver.")
+                : Marshal.GetDelegateForFunctionPointer<T>(pointer);
+        }
     }
 
     private static void Check(int result, string operation)
@@ -269,4 +289,9 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         if (result != 0)
             throw new InvalidOperationException($"Falha ao {operation} configurações do driver NVIDIA (NVAPI {result}).");
     }
+}
+
+internal interface INvidiaDriver
+{
+    T Function<T>(uint id) where T : Delegate;
 }

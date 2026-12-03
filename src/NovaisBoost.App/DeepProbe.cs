@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -46,6 +47,8 @@ internal sealed partial class WindowsHardwareProbe
     private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
+        var affinity = Try("Afinidade de interrupções", ReadAffinity);
+        var traces = CollectOptimizerTraces(log, scanRepairs, processes, affinity ?? []);
         return new DeepInfo(
             Try("Eventos", ReadEvents),
             Try("Microcódigo", () => ReadMicrocode() is { } revision ? new StrongBoxed<uint>(revision) : null)?.Value,
@@ -54,18 +57,39 @@ internal sealed partial class WindowsHardwareProbe
             Try("VRR", () => ReadWindowedVrr() is { } vrr ? new StrongBoxed<bool>(vrr) : null)?.Value,
             Try("Jogos", () => ReadGames(volumes)),
             KnownSoftware.MatchOverlays(processes),
-            Try("Otimizadores", () => ReadOptimizers(processes)),
+            OptimizerNames(traces),
             Try("Saúde dos discos (SMART)", ReadReliability),
             Try("Placas de rede (RSS/buffers)", ReadNics),
-            Try("Afinidade de interrupções", ReadAffinity),
+            affinity,
             Try("Controladores USB", ReadUsb),
-            Try("BypassIO", ReadBypassIo));
+            Try("BypassIO", ReadBypassIo), traces);
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
 
-    internal static IReadOnlyList<string> ReadOptimizers(IEnumerable<string>? processes = null) =>
-        KnownSoftware.MatchOptimizers(DataCatalog.Optimizers(), InstalledPrograms(), processes ?? ProcessNames());
+    internal static IReadOnlyList<string> OptimizerNames(IEnumerable<OptimizerTrace> traces) =>
+        traces.Select(trace => trace.Optimizer).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    internal static IReadOnlyList<OptimizerTrace> CollectOptimizerTraces(IActionLog log, Func<RepairScan>? repairs,
+        IEnumerable<string>? processes = null, IReadOnlyList<InterruptAffinity>? affinity = null)
+    {
+        T[] Read<T>(string source, Func<IEnumerable<T>> read)
+        {
+            try { return read().ToArray(); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                log.Warning($"{source}: {error.Message}");
+                return [];
+            }
+        }
+
+        return OptimizerTraces.Collect(DataCatalog.Optimizers(), Read("Uninstall", InstalledPrograms),
+            processes ?? Read("GetProcesses", ProcessNames), Read("powercfg /list", () =>
+                WindowsCommand.Run(TimeSpan.FromMilliseconds(700), "powercfg.exe", "/list").Split('\n')
+                    .Select(line => ParsePowerPlan(line.TrimEnd().TrimEnd('*'))).OfType<PowerPlanInfo>()),
+            affinity ?? Read("Affinity Policy", () => Wmi.Within(ReadAffinity, TimeSpan.FromMilliseconds(500))),
+            Read("Reparos", () => repairs?.Invoke().Found.Select(item => item.Repair) ?? []));
+    }
 
     private static string[] ProcessNames()
     {
@@ -141,7 +165,7 @@ internal sealed partial class WindowsHardwareProbe
     {
         var automatic = Wmi.Query("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem", item => item["AutomaticManagedPagefile"] is true).FirstOrDefault();
         var files = Wmi.Query("SELECT Name, AllocatedBaseSize FROM Win32_PageFileUsage",
-            item => new PagefileUsage(((string?)item["Name"] ?? "?").Trim(), Convert.ToInt64(item["AllocatedBaseSize"] ?? 0L)));
+            item => new PagefileUsage(((string?)item["Name"] ?? "?").Trim(), Convert.ToInt64(item["AllocatedBaseSize"] ?? 0L, CultureInfo.InvariantCulture)));
         return new PagefileInfo(automatic, files);
     }
 
@@ -160,7 +184,7 @@ internal sealed partial class WindowsHardwareProbe
 
     // ------------------------------------------------------------------ games and software
 
-    private IReadOnlyList<GameInstall> ReadGames(IReadOnlyList<VolumeInfo> volumes) => (_games?.Invoke() ?? GameLibrary.Detect(DataCatalog.Games(), log))
+    private GameInstall[] ReadGames(IReadOnlyList<VolumeInfo> volumes) => (_games?.Invoke() ?? GameLibrary.Detect(DataCatalog.Games(), log))
         .Where(game => game.Game.Id != "obs")
         .Select(game => new GameInstall(game.Game.Name, game.ExecutablePath,
             volumes.FirstOrDefault(volume => game.ExecutablePath.StartsWith(volume.Letter, StringComparison.OrdinalIgnoreCase))?.Media ?? DiskMedia.Unknown,
@@ -510,8 +534,8 @@ internal static class CpuLoadTest
             {
                 var rows = Wmi.QueryPerformance("SELECT PercentProcessorPerformance, PercentPerformanceLimit, PercentofMaximumFrequency " +
                         "FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                    item => (Convert.ToDouble(item["PercentProcessorPerformance"]), Convert.ToDouble(item["PercentPerformanceLimit"]),
-                        Convert.ToDouble(item["PercentofMaximumFrequency"])), stop.Token);
+                    item => (Convert.ToDouble(item["PercentProcessorPerformance"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentPerformanceLimit"], CultureInfo.InvariantCulture),
+                        Convert.ToDouble(item["PercentofMaximumFrequency"], CultureInfo.InvariantCulture)), stop.Token);
                 if (DateTime.UtcNow >= warmup)
                     samples.AddRange(rows);
                 stop.Token.WaitHandle.WaitOne(1000);

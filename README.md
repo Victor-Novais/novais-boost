@@ -69,6 +69,10 @@ NOVAIS boost.exe --versao
 Na primeira vez, o menu mostra o **termo de uso**; sem aceite, só os modos somente leitura funcionam.
 `--json` escreve um único documento no stdout. O `--doctor` verifica Windows, arquitetura, elevação, WMI, APIs da GPU,
 SHA256 do PresentMon, disco, antivírus de terceiros, domínio, MDM e otimizadores conhecidos.
+O diagnóstico e o `--doctor` procuram os mesmos vestígios de otimizadores. Quando há uma captura anterior,
+o diagnóstico informa quais achados apareceram, sumiram ou mudaram em `report.changes` e na tela.
+Se as mitigações do processador estiverem desativadas, o diagnóstico mostra o aviso `cpu-mitigations-off` e indica o Modo Reparar.
+O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou LocalAppData quando executado sem elevação.
 
 ## Segurança
 
@@ -225,8 +229,9 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
   Energia, CPU, Rede...), reiniciar se o grupo pedir e repetir as rodadas **depois**. Os primeiros 10 s de cada rodada
   são descartados. O teste fica salvo entre um passo e outro, então dá para reiniciar no meio.
 - **Veredito**: média, desvio padrão e intervalo de confiança de 95% por bootstrap (10.000 reamostragens das rodadas)
-  para FPS médio, 1% low, 0,1% low e frametime p99. "Ganho real" ou "Piorou" só quando o intervalo inteiro fica de um
-  lado e a mudança passa de 1%; senão, "Dentro do ruído". Uma piora no FPS médio ou no 1% low vence qualquer ganho.
+  para FPS médio, 1% low e 0,1% low em duas definições (média dos quadros mais lentos e percentil), e tempo de quadro P99.
+  O veredito geral usa o FPS médio e a média dos 1% mais lentos. Veja as fórmulas em [Métricas de frame](docs/METRICAS.md).
+  Travadas leves, médias e graves usam a mediana da captura e o piso configurável `benchmark.stutterMinimumMs` (8 ms por padrão).
 - O resultado vira **evidência local** (`C:\ProgramData\NOVAIS boost\evidence.json`): um ganho real torna o ajuste
   `measured` neste PC (ele pode entrar nos níveis aqui), e uma piora tira o ajuste dos níveis aqui. Um grupo que deu
   "Dentro do ruído" ou "Piorou" pode ser revertido sozinho no fim do teste.
@@ -296,7 +301,8 @@ Requer o SDK do .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
 
 ```
 dotnet build NovaisBoost.slnx -c Release -warnaserror
-dotnet test  NovaisBoost.slnx -c Release      # também roda no Linux (os testes que dependem do Windows são pulados)
+dotnet test  NovaisBoost.slnx -c Release
+pwsh .\scripts\fetch-tools.ps1             # guarda o PresentMon em cache para os builds de desenvolvimento
 pwsh .\scripts\build.ps1 -Version 1.0.0      # gera artifacts\publish\NOVAIS boost.exe
 ```
 
@@ -311,7 +317,8 @@ data/profiles.json     perfis de hardware        data/processes.json  base de pr
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
 tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)
-.github/workflows/ci.yml     build -warnaserror + testes a cada push (windows-latest)
+.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core também no Ubuntu, cobertura Core 90% e App 70%
+.github/workflows/mutation.yml  mutação semanal ou manual do Core crítico, com mínimo de 75%
 scripts/vm-test.ps1          só em VM: aplica o nível 3, reverte e compara o registro antes × depois
 scripts/changelog.ps1        gera o CHANGELOG.md da versão a partir dos commits
 ```

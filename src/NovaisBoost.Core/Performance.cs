@@ -13,12 +13,23 @@ public enum Bottleneck { Unknown, Gpu, CpuOrSystem, FrameLimit }
 public sealed record FrameSample(double FrameTimeMs, double? CpuBusyMs = null, double? GpuBusyMs = null,
     double? PcLatencyMs = null, double? ClickToPhotonMs = null);
 
+public sealed record StutterCounts(int Mild, int Moderate, int Severe, double ThresholdMs)
+{
+    public int Total => Mild + Moderate + Severe;
+}
+
 /// <param name="GpuBusyPercent">Median GPU busy time as a share of the median frame time.</param>
 /// <param name="AveragePcLatencyMs">PC latency (input to display), only reported by games with NVIDIA Reflex or similar markers.</param>
 public sealed record FrameStats(int Frames, double DurationSeconds, double AverageFps, double OnePercentLowFps,
     double PointOnePercentLowFps, double AverageFrameTimeMs, double P99FrameTimeMs, int Stutters,
     Bottleneck Bottleneck = Bottleneck.Unknown, double? GpuBusyPercent = null, double? CpuBusyPercent = null,
-    double? AveragePcLatencyMs = null, double? AverageClickToPhotonMs = null);
+    double? AveragePcLatencyMs = null, double? AverageClickToPhotonMs = null,
+    double? OnePercentLowPercentileFps = null, double? PointOnePercentLowPercentileFps = null, StutterCounts? StutterBreakdown = null)
+{
+    // Retain the original properties for older JSON files and callers.
+    public double OnePercentLowSlowestAverageFps => OnePercentLowFps;
+    public double PointOnePercentLowSlowestAverageFps => PointOnePercentLowFps;
+}
 
 /// <param name="Timeline">Frame times downsampled for charts (slowest frame of each bucket, so spikes stay visible).</param>
 public sealed record BenchmarkRun(string Label, string Game, DateTimeOffset CapturedAt, FrameStats Stats, LatencySample? Latency,
@@ -28,6 +39,7 @@ public static class FrameAnalysis
 {
     /// <summary>A stutter is a frame slower than this multiple of the median frame time.</summary>
     public const double StutterFactor = 2;
+    public const double DefaultStutterMinimumMs = 8;
 
     /// <summary>GPU busy for at least this share of the frame time means the game is limited by the GPU.</summary>
     public const double GpuBoundShare = 0.90;
@@ -42,11 +54,13 @@ public static class FrameAnalysis
     private static readonly string[] ClickToPhotonColumns = ["MsClickToPhotonLatency", "ClickToPhotonLatency"];
 
     /// <summary>"1% low" is the average FPS of the slowest 1% of frames.</summary>
-    public static FrameStats Compute(IReadOnlyList<double> frameTimesMs) =>
-        Compute(frameTimesMs.Select(time => new FrameSample(time)).ToArray());
+    public static FrameStats Compute(IReadOnlyList<double> frameTimesMs, double stutterMinimumMs = DefaultStutterMinimumMs) =>
+        Compute(frameTimesMs.Select(time => new FrameSample(time)).ToArray(), stutterMinimumMs);
 
-    public static FrameStats Compute(IReadOnlyList<FrameSample> frames)
+    public static FrameStats Compute(IReadOnlyList<FrameSample> frames, double stutterMinimumMs = DefaultStutterMinimumMs)
     {
+        if (stutterMinimumMs < 0 || !double.IsFinite(stutterMinimumMs))
+            throw new ArgumentOutOfRangeException(nameof(stutterMinimumMs));
         var validFrames = frames.Where(frame => frame.FrameTimeMs > 0 && double.IsFinite(frame.FrameTimeMs)).ToArray();
         if (validFrames.Length < 10)
             throw new InvalidDataException("Poucos quadros capturados. O jogo estava aberto e em foco?");
@@ -56,6 +70,9 @@ public static class FrameAnalysis
         double SlowestAverage(double fraction) => sorted.Skip(sorted.Length - Math.Max(1, (int)(sorted.Length * fraction))).Average();
         var median = Median(sorted);
         var total = valid.Sum();
+        var threshold = Math.Max(median * StutterFactor, median + stutterMinimumMs);
+        var stutters = new StutterCounts(valid.Count(time => time > threshold && time <= threshold * 1.5),
+            valid.Count(time => time > threshold * 1.5 && time <= threshold * 2), valid.Count(time => time > threshold * 2), threshold);
 
         var gpuShare = Share(validFrames, frame => frame.GpuBusyMs, median);
         var cpuShare = Share(validFrames, frame => frame.CpuBusyMs, median);
@@ -70,10 +87,11 @@ public static class FrameAnalysis
         return new FrameStats(
             valid.Length, total / 1000, 1000 * valid.Length / total,
             1000 / SlowestAverage(0.01), 1000 / SlowestAverage(0.001),
-            total / valid.Length, sorted[Math.Min(sorted.Length - 1, (int)Math.Ceiling(sorted.Length * 0.99) - 1)],
-            valid.Count(time => time > median * StutterFactor),
+            total / valid.Length, Percentile(sorted, 0.99),
+            stutters.Total,
             bottleneck, gpuShare * 100, cpuShare * 100,
-            AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs));
+            AverageOf(validFrames, frame => frame.PcLatencyMs), AverageOf(validFrames, frame => frame.ClickToPhotonMs),
+            1000 / Percentile(sorted, 0.99), 1000 / Percentile(sorted, 0.999), stutters);
     }
 
     /// <summary>Drops the first seconds of a capture (loading, shader compilation, camera moving into place).</summary>
@@ -120,8 +138,7 @@ public static class FrameAnalysis
     /// <summary>Reduces frame times to at most <paramref name="points"/> values, keeping the slowest frame of each bucket.</summary>
     public static double[] Downsample(IReadOnlyList<double> frameTimesMs, int points)
     {
-        if (points <= 0)
-            throw new ArgumentOutOfRangeException(nameof(points));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(points);
         if (frameTimesMs.Count <= points)
             return frameTimesMs.ToArray();
         var result = new double[points];
@@ -151,9 +168,15 @@ public static class FrameAnalysis
 
     public static double ChangePercent(double before, double after) => before == 0 ? 0 : (after - before) / before * 100;
 
-    internal static double Median(IReadOnlyList<double> sorted) => sorted.Count % 2 == 1
-        ? sorted[sorted.Count / 2]
-        : (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2;
+    internal static double Median(IReadOnlyList<double> sorted) => Percentile(sorted, 0.5);
+
+    internal static double Percentile(IReadOnlyList<double> sorted, double fraction)
+    {
+        var position = fraction * (sorted.Count - 1);
+        var lower = (int)Math.Floor(position);
+        var upper = Math.Min(sorted.Count - 1, lower + 1);
+        return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+    }
 
     private static double? Share(FrameSample[] frames, Func<FrameSample, double?> busy, double medianFrameTime)
     {
@@ -170,7 +193,7 @@ public static class FrameAnalysis
 
 // ---------------------------------------------------------------- Statistical session (F12)
 
-public enum BenchmarkMetric { AverageFps, OnePercentLowFps, PointOnePercentLowFps, P99FrameTimeMs }
+public enum BenchmarkMetric { AverageFps, OnePercentLowFps, PointOnePercentLowFps, P99FrameTimeMs, OnePercentLowPercentileFps, PointOnePercentLowPercentileFps }
 
 /// <summary>RealGain: the 95% interval is entirely on the "better" side. Worse: entirely on the "worse" side. Otherwise noise.</summary>
 public enum Verdict { RealGain, WithinNoise, Worse }
@@ -210,6 +233,7 @@ public static class BenchmarkSession
 
         var random = seed is { } value ? new Random(value) : new Random();
         var metrics = Enum.GetValues<BenchmarkMetric>()
+            .Where(metric => before.Concat(after).All(stats => ReadOptional(stats, metric).HasValue))
             .Select(metric => Compare(metric, before.Select(stats => Read(stats, metric)).ToArray(),
                 after.Select(stats => Read(stats, metric)).ToArray(), random))
             .ToArray();
@@ -233,7 +257,7 @@ public static class BenchmarkSession
         for (var sample = 0; sample < Resamples; sample++)
             changes[sample] = FrameAnalysis.ChangePercent(ResampledMean(before, random), ResampledMean(after, random));
         Array.Sort(changes);
-        var (low, high) = (Percentile(changes, 0.025), Percentile(changes, 0.975));
+        var (low, high) = (FrameAnalysis.Percentile(changes, 0.025), FrameAnalysis.Percentile(changes, 0.975));
 
         var higherIsBetter = HigherIsBetter(metric);
         var better = higherIsBetter ? low > 0 : high < 0;
@@ -251,8 +275,10 @@ public static class BenchmarkSession
     public static string Name(BenchmarkMetric metric) => metric switch
     {
         BenchmarkMetric.AverageFps => "FPS médio",
-        BenchmarkMetric.OnePercentLowFps => "1% low",
-        BenchmarkMetric.PointOnePercentLowFps => "0,1% low",
+        BenchmarkMetric.OnePercentLowFps => Strings.T("benchmark.low1Average"),
+        BenchmarkMetric.PointOnePercentLowFps => Strings.T("benchmark.low01Average"),
+        BenchmarkMetric.OnePercentLowPercentileFps => Strings.T("benchmark.low1Percentile"),
+        BenchmarkMetric.PointOnePercentLowPercentileFps => Strings.T("benchmark.low01Percentile"),
         _ => "Frametime p99 (ms)"
     };
 
@@ -263,11 +289,16 @@ public static class BenchmarkSession
         _ => "Dentro do ruído"
     };
 
-    public static double Read(FrameStats stats, BenchmarkMetric metric) => metric switch
+    public static double Read(FrameStats stats, BenchmarkMetric metric) => ReadOptional(stats, metric) ??
+        throw new InvalidOperationException(Strings.T("benchmark.metricUnavailable"));
+
+    private static double? ReadOptional(FrameStats stats, BenchmarkMetric metric) => metric switch
     {
         BenchmarkMetric.AverageFps => stats.AverageFps,
         BenchmarkMetric.OnePercentLowFps => stats.OnePercentLowFps,
         BenchmarkMetric.PointOnePercentLowFps => stats.PointOnePercentLowFps,
+        BenchmarkMetric.OnePercentLowPercentileFps => stats.OnePercentLowPercentileFps,
+        BenchmarkMetric.PointOnePercentLowPercentileFps => stats.PointOnePercentLowPercentileFps,
         _ => stats.P99FrameTimeMs
     };
 
@@ -286,13 +317,6 @@ public static class BenchmarkSession
         return sum / values.Count;
     }
 
-    private static double Percentile(double[] sorted, double fraction)
-    {
-        var position = fraction * (sorted.Length - 1);
-        var lower = (int)Math.Floor(position);
-        var upper = Math.Min(sorted.Length - 1, lower + 1);
-        return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
-    }
 }
 
 // ---------------------------------------------------------------- DPC/ISR load (F3)

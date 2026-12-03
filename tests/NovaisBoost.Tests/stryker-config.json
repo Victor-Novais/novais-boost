@@ -1,0 +1,16 @@
+{
+  "stryker-config": {
+    "concurrency": 4,
+    "reporters": ["progress", "json", "html"],
+    "mutate": [
+      "**/TweakEngine.cs",
+      "**/SnapshotManager.cs",
+      "**/Performance.cs",
+      "**/Diagnostics.cs",
+      "**/GameConfig.cs"
+    ],
+    "thresholds": {
+      "break": 75
+    }
+  }
+}

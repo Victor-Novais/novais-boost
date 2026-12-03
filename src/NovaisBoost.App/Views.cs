@@ -98,7 +98,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         GamePresetsOffer(games);
         GpuProfilesOffer(games);
 
-        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? app.Pc.Gpus.FirstOrDefault();
+        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
         if (gpu is not null)
             AnsiConsole.MarkupLine($"[bold]Streaming com {Markup.Escape(gpu.Name)}:[/] {Markup.Escape(EncoderAdvice(gpu))}");
         if (games.Any(game => game.Game.Id == "obs"))
@@ -112,7 +112,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     /// <summary>15.1–15.3: competitive presets written into the game's own configuration file (game closed, full-file backup).</summary>
     private void GamePresetsOffer(IReadOnlyList<InstalledGame> games)
     {
-        var found = GamePresetFiles.Find(games);
+        var found = app.ViewTools.GamePresets(games);
         if (found.Count == 0)
             return;
         AnsiConsole.MarkupLine($"[bold]Preset competitivo nos arquivos do jogo:[/] {Markup.Escape(string.Join(", ", found.Select(item => item.Preset.Name)))} " +
@@ -145,7 +145,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     private void GpuProfilesOffer(IReadOnlyList<InstalledGame> games)
     {
         var discrete = app.Pc.Gpus.Where(gpu => !gpu.IsIntegrated).ToArray();
-        if (discrete.Any(gpu => gpu.Vendor == GpuVendor.Nvidia) && NvidiaDrs.IsAvailable && games.Any(game => game.Game.Id != "obs") &&
+        if (discrete.Any(gpu => gpu.Vendor == GpuVendor.Nvidia) && app.ViewTools.NvidiaProfilesAvailable && games.Any(game => game.Game.Id != "obs") &&
             ConsoleUi.Confirm("Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)?"))
         {
             int? hz = app.Pc.Displays.Count > 0 ? app.Pc.Displays.Max(display => display.MaxHz) : null;
@@ -155,7 +155,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         }
         if (discrete.Any(gpu => gpu.Vendor == GpuVendor.Amd))
         {
-            if (app.Amd.IsAvailable)
+            if (app.ViewTools.AmdProfilesAvailable(app))
                 ui.ReviewAndApply([AmdProfiles.Competitive()]);
             else
                 AnsiConsole.MarkupLine("[grey]Radeon: ligue o Anti-Lag e desligue Chill, Boost, Enhanced Sync e HYPR-RX no AMD Software " +
@@ -170,7 +170,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         {
             try
             {
-                var upload = Spin("Medindo o upload...", GameNetwork.UploadMbps);
+                var upload = Spin("Medindo o upload...", app.ViewTools.UploadMbps);
                 AnsiConsole.MarkupLine($"Upload: [bold]{upload:0.0} Mbps[/] → bitrate sugerido: Twitch [bold]{StreamSettings.SuggestBitrate(upload, "twitch")} kbps[/], " +
                     $"Kick {StreamSettings.SuggestBitrate(upload, "kick")} kbps, YouTube {StreamSettings.SuggestBitrate(upload, "youtube")} kbps " +
                     "[grey](75% do upload, para sobrar banda para o jogo)[/]");
@@ -201,7 +201,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     public void Guardian()
     {
         var guardian = Core.Schedules.Find("guardian");
-        var active = TaskSchedulerService.IsRegistered(guardian);
+        var active = app.BootSystem.IsRegistered(guardian);
         AnsiConsole.MarkupLine($"Início automático com o Windows: {(active ? "[green]ligado[/]" : "[grey]desligado[/]")}");
         var priority = app.Settings.GuardianOrDefault.GamePriority;
         AnsiConsole.MarkupLine($"Prioridade do jogo: [bold]{(priority == PriorityLevel.High ? "Alta" : "Acima do normal")}[/] " +
@@ -227,8 +227,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                     Console.CancelKeyPress += stop;
                     try
                     {
-                        new GuardianService(app.GuardianPolicy(), app.Log, echo: true,
-                            environment: new GuardianEnvironment(app.Settings.PcOrDefault.FormFactor, app.Log)).Run(cancel.Token);
+                        app.Guardian(echo: true).Run(cancel.Token);
                     }
                     finally
                     {
@@ -238,9 +237,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 break;
             case "4":
                 if (active)
-                    TaskSchedulerService.Remove(guardian);
+                    app.BootSystem.Remove(guardian);
                 else
-                    TaskSchedulerService.Register(guardian);
+                    app.BootSystem.Register(guardian);
                 AnsiConsole.MarkupLine("[green]Feito.[/]");
                 break;
             case "5":
@@ -260,20 +259,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     private void Processes()
     {
         var catalog = new ProcessCatalog(DataCatalog.Processes());
-        var rows = Process.GetProcesses().Select(process =>
-            {
-                using (process)
-                {
-                    try
-                    {
-                        return (process.ProcessName, Memory: process.WorkingSet64, Entry: catalog.Find(process.ProcessName));
-                    }
-                    catch (InvalidOperationException)
-                    {
-                        return (process.ProcessName, Memory: 0L, Entry: (ProcessEntry?)null);
-                    }
-                }
-            })
+        var rows = app.ViewTools.Processes().Select(process => (ProcessName: process.Name, process.Memory, Entry: catalog.Find(process.Name)))
             .Where(row => row.Entry is { Category: ProcessCategory.Bloat or ProcessCategory.Optional or ProcessCategory.Launcher or ProcessCategory.VirtualMachine })
             .GroupBy(row => row.Entry!.Label)
             .Select(group => (Label: group.Key, Entry: group.First().Entry!, Names: group.Select(row => row.ProcessName).Distinct().ToArray(),
@@ -295,23 +281,10 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
         AnsiConsole.Write("Números para FECHAR agora (Enter para nenhum): ");
         var close = ParseNumbers(Console.ReadLine(), rows.Length);
-        if (close.Count == 0 || !ConsoleUi.Confirm($"Fechar {close.Count} programa(s)? Trabalho não salvo neles será perdido."))
+        if (close.Length == 0 || !ConsoleUi.Confirm($"Fechar {close.Length} programa(s)? Trabalho não salvo neles será perdido."))
             return;
         foreach (var name in close.SelectMany(index => rows[index].Names))
-        foreach (var process in Process.GetProcessesByName(name))
-        {
-            using (process)
-            {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
-                    app.Log.Warning($"Não foi possível fechar {name}: {error.Message}");
-                }
-            }
-        }
+            app.ViewTools.CloseProcesses(name, app.Log);
         app.Log.Info($"Processos fechados pelo usuário: {string.Join(", ", close.Select(index => rows[index].Label))}.");
         AnsiConsole.MarkupLine("[green]Programas fechados.[/]");
     }
@@ -319,7 +292,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     private void Startup()
     {
         var catalog = new ProcessCatalog(DataCatalog.Processes());
-        var entries = StartupApps.List().Where(entry => entry.Enabled).ToArray();
+        var entries = app.ViewTools.StartupEntries().Where(entry => entry.Enabled).ToArray();
         if (entries.Length == 0)
         {
             AnsiConsole.MarkupLine("[green]Nenhum programa ativo na inicialização.[/]");
@@ -336,7 +309,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.Write(table);
         AnsiConsole.Write("Números para DESATIVAR na inicialização (Enter para nenhum): ");
         var chosen = ParseNumbers(Console.ReadLine(), entries.Length);
-        if (chosen.Count > 0)
+        if (chosen.Length > 0)
             ui.ReviewAndApply([StartupApps.DisableTweak(chosen.Select(index => entries[index]).ToArray())]);
     }
 
@@ -354,7 +327,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     // ------------------------------------------------------------------ [6] Cronogramas
     public void Schedules()
     {
-        var registered = Core.Schedules.All.ToDictionary(schedule => schedule.Id, TaskSchedulerService.IsRegistered);
+        var registered = Core.Schedules.All.ToDictionary(schedule => schedule.Id, app.BootSystem.IsRegistered);
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("#").AddColumn("Tarefa").AddColumn("Quando").AddColumn("Status");
         for (var index = 0; index < Core.Schedules.All.Count; index++)
         {
@@ -370,12 +343,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         {
             case "A":
                 foreach (var schedule in Core.Schedules.All.Where(schedule => !registered[schedule.Id]))
-                    TaskSchedulerService.Register(schedule);
+                    app.BootSystem.Register(schedule);
                 AnsiConsole.MarkupLine("[green]Todas as tarefas foram ativadas.[/]");
                 break;
             case "R":
                 foreach (var schedule in Core.Schedules.All.Where(schedule => registered[schedule.Id]))
-                    TaskSchedulerService.Remove(schedule);
+                    app.BootSystem.Remove(schedule);
                 AnsiConsole.MarkupLine("[green]Tarefas removidas.[/]");
                 break;
             case "L":
@@ -386,9 +359,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 {
                     var schedule = Core.Schedules.All[number - 1];
                     if (registered[schedule.Id])
-                        TaskSchedulerService.Remove(schedule);
+                        app.BootSystem.Remove(schedule);
                     else
-                        TaskSchedulerService.Register(schedule);
+                        app.BootSystem.Register(schedule);
                     AnsiConsole.MarkupLine("[green]Feito.[/]");
                 }
                 break;
@@ -406,7 +379,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     private void CleanNow()
     {
         var targets = CleanupTargets.Weekly(app.Settings.CleanupOrDefault);
-        var preview = Spin<CleanupResult[]>("Calculando...", () => [.. Cleaner.Run(targets, dryRun: true, app.Log), Cleaner.CleanRecycleBin(dryRun: true, app.Log)]);
+        var preview = Spin("Calculando...", () => app.ViewTools.Clean(targets, dryRun: true, app.Log));
         var table = new Table().Border(TableBorder.Simple).AddColumn("Local").AddColumn(new TableColumn("Arquivos").RightAligned()).AddColumn(new TableColumn("Tamanho").RightAligned());
         foreach (var result in preview.Where(result => result.Files > 0))
             table.AddRow(Markup.Escape(result.Target.Name), result.Files.ToString(CultureInfo.InvariantCulture), Core.Diagnostics.Gb(result.Bytes));
@@ -414,7 +387,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var total = preview.Sum(result => result.Bytes);
         if (total == 0 || !ConsoleUi.Confirm($"Apagar {Core.Diagnostics.Gb(total)} de arquivos temporários?"))
             return;
-        var done = Spin<CleanupResult[]>("Limpando...", () => [.. Cleaner.Run(targets, dryRun: false, app.Log), Cleaner.CleanRecycleBin(dryRun: false, app.Log)]);
+        var done = Spin("Limpando...", () => app.ViewTools.Clean(targets, dryRun: false, app.Log));
         AnsiConsole.MarkupLine($"[green]{Core.Diagnostics.Gb(done.Sum(result => result.Bytes))} liberados.[/] [grey]{done.Sum(result => result.Skipped)} arquivo(s) em uso foram mantidos.[/]");
     }
 
@@ -439,7 +412,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 KernelLatency();
                 break;
             case "3":
-                var sample = Spin("Medindo a carga de DPC/ISR por 20 segundos (deixe o PC parado)...", () => LatencyProbe.Measure(TimeSpan.FromSeconds(20)));
+                var sample = Spin("Medindo a carga de DPC/ISR por 20 segundos (deixe o PC parado)...", () => app.ViewTools.Latency(TimeSpan.FromSeconds(20)));
                 DrawLatency(sample);
                 break;
             case "4":
@@ -467,7 +440,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         if (!ConsoleUi.Confirm("Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar?"))
             return;
-        var timestamps = Spin("Mexa o mouse sem parar...", () => MousePolling.Record(TimeSpan.FromSeconds(5)));
+        var timestamps = Spin("Mexa o mouse sem parar...", () => app.ViewTools.MouseTimestamps(TimeSpan.FromSeconds(5)));
         if (PollingRate.Analyze(timestamps) is not { } result)
         {
             AnsiConsole.MarkupLine("[yellow]Poucos movimentos registrados. Repita mexendo o mouse o tempo todo.[/]");
@@ -490,7 +463,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             "Feche jogos e programas pesados antes.");
         if (!ConsoleUi.Confirm("Começar agora?"))
             return;
-        var result = Spin("Medindo CPU, memória e disco (~30 s)...", () => QuickBenchRunner.Run(Path.Combine(app.DataDirectory, "temp")));
+        var result = Spin("Medindo CPU, memória e disco (~30 s)...", () => app.ViewTools.QuickBench(Path.Combine(app.DataDirectory, "temp")));
         app.Log.Info($"Teste rápido: CPU 1 núcleo {result.CpuSingleScore:0} MB/s, todos {result.CpuMultiScore:0} MB/s, memória {result.MemoryMbps:0} MB/s, disco {result.DiskMbps:0} MB/s.");
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Componente").AddColumn(new TableColumn("Resultado").RightAligned());
         table.AddRow("CPU · 1 núcleo (SHA-256)", $"{result.CpuSingleScore:0} MB/s");
@@ -511,14 +484,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             "Para achar o culpado de travadas, deixe tocando um vídeo ou o jogo aberto durante a gravação.");
         if (!ConsoleUi.Confirm("Começar agora?"))
             return;
-        var accumulator = new KernelLatencyAccumulator();
         var duration = TimeSpan.FromSeconds(20);
-        Spin("Gravando DPC/ISR por driver (20 s)...", () =>
-        {
-            new EtwKernelTrace(app.Log).Record(duration, accumulator.Add);
-            return 0;
-        });
-        DrawKernelLatency(accumulator.Build(duration));
+        var report = Spin("Gravando DPC/ISR por driver (20 s)...", () => app.ViewTools.KernelLatency(duration, app.Log));
+        DrawKernelLatency(report);
     }
 
     private static void DrawKernelLatency(KernelLatencyReport report)
@@ -594,7 +562,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.MarkupLine("Abra o jogo e entre numa partida/cena repetível. A captura dura 60 segundos.");
         if (!ConsoleUi.Confirm("Começar a captura agora?"))
             return;
-        var run = Spin("Capturando quadros...", () => NovaisBoost.App.Benchmark.Capture(presentMon, exe, name, label, 60, app));
+        var run = Spin("Capturando quadros...", () => app.ViewTools.Capture(presentMon, exe, name, label, 60, app));
         DrawRun(run);
     }
 
@@ -602,7 +570,18 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var stats = run.Stats;
         AnsiConsole.MarkupLine($"[bold #C084FC]{Markup.Escape(run.Game)}[/] ({Markup.Escape(run.Label)}): [bold]{stats.AverageFps:0} FPS[/] · " +
-            $"1% low {stats.OnePercentLowFps:0} · 0,1% low {stats.PointOnePercentLowFps:0} · frametime p99 {stats.P99FrameTimeMs:0.0} ms · {stats.Stutters} travada(s)");
+            $"frametime p99 {stats.P99FrameTimeMs:0.0} ms · {stats.Stutters} travada(s)");
+        foreach (var (metric, value) in new (BenchmarkMetric Metric, double? Value)[]
+        {
+            (BenchmarkMetric.OnePercentLowFps, stats.OnePercentLowFps),
+            (BenchmarkMetric.PointOnePercentLowFps, stats.PointOnePercentLowFps),
+            (BenchmarkMetric.OnePercentLowPercentileFps, stats.OnePercentLowPercentileFps),
+            (BenchmarkMetric.PointOnePercentLowPercentileFps, stats.PointOnePercentLowPercentileFps)
+        })
+            if (value is { } fps)
+                AnsiConsole.WriteLine($"  {BenchmarkSession.Name(metric)} {fps:0} FPS");
+        if (stats.StutterBreakdown is { } stutters)
+            AnsiConsole.WriteLine(Strings.T("benchmark.stutters", stutters.Mild, stutters.Moderate, stutters.Severe));
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
         var details = new List<string>();
@@ -641,10 +620,20 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                     $"[{(good ? "green" : "red")}]{change:+0.0;-0.0}%[/]");
             }
             Row("FPS médio", before.Stats.AverageFps, after!.Stats.AverageFps, true, "0");
-            Row("1% low", before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");
-            Row("0,1% low", before.Stats.PointOnePercentLowFps, after.Stats.PointOnePercentLowFps, true, "0");
+            Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps), before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");
+            Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowFps), before.Stats.PointOnePercentLowFps, after.Stats.PointOnePercentLowFps, true, "0");
+            if (before.Stats.OnePercentLowPercentileFps is { } oneBefore && after.Stats.OnePercentLowPercentileFps is { } oneAfter)
+                Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowPercentileFps), oneBefore, oneAfter, true, "0");
+            if (before.Stats.PointOnePercentLowPercentileFps is { } pointBefore && after.Stats.PointOnePercentLowPercentileFps is { } pointAfter)
+                Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), pointBefore, pointAfter, true, "0");
             Row("Frametime p99 (ms)", before.Stats.P99FrameTimeMs, after.Stats.P99FrameTimeMs, false, "0.0");
             Row("Travadas", before.Stats.Stutters, after.Stats.Stutters, false, "0");
+            if (before.Stats.StutterBreakdown is { } beforeStutters && after.Stats.StutterBreakdown is { } afterStutters)
+            {
+                Row(Strings.T("benchmark.mild"), beforeStutters.Mild, afterStutters.Mild, false, "0");
+                Row(Strings.T("benchmark.moderate"), beforeStutters.Moderate, afterStutters.Moderate, false, "0");
+                Row(Strings.T("benchmark.severe"), beforeStutters.Severe, afterStutters.Severe, false, "0");
+            }
             AnsiConsole.Write(table);
         }
     }
@@ -686,9 +675,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var entry = AnsiConsole.Prompt(new SelectionPrompt<GameServers>().Title("Qual jogo?")
             .UseConverter(item => Markup.Escape(names.GetValueOrDefault(item.Game, item.Game))).AddChoices(catalog.Games));
         var results = Spin("Medindo a latência até os servidores...", () => entry.ValveSdrAppId is { } appId
-            ? GameNetwork.ValveRelays(appId).Take(8).ToArray()
+            ? app.Network.ValveRelays(appId).Take(8).ToArray()
             : GameServerCatalog.Rank(entry.Regions.Select(id => catalog.Regions.First(region => region.Id == id))
-                .Select(region => (region.Name, GameNetwork.Tcp(region.Host, region.Port)))).ToArray());
+                .Select(region => (region.Name, app.Network.Tcp(region.Host, region.Port)))).ToArray());
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
         foreach (var (name, stats) in results)
@@ -700,10 +689,10 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
     private void PingTest()
     {
-        var adapter = NetworkTools.ActiveAdapter();
-        var gateway = adapter is null ? null : NetworkTools.Gateway(adapter);
-        var router = gateway is null ? null : Spin("Medindo o roteador...", () => NetworkTools.Ping(gateway.ToString(), 20, 100));
-        var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", NetworkTools.Bufferbloat);
+        var adapter = app.Network.FindAdapter();
+        var gateway = adapter?.Gateway;
+        var router = gateway is null ? null : Spin("Medindo o roteador...", () => app.Network.Ping(gateway.ToString(), 20, 100));
+        var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", app.Network.Bufferbloat);
         var grade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Destino").AddColumn(new TableColumn("Ping").RightAligned())
@@ -714,7 +703,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         table.AddRow("Internet sob download", $"{loaded.AverageMs:0.0} ms", $"{loaded.JitterMs:0.0} ms", $"{loaded.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"Bufferbloat: [bold]{grade}[/] (+{Math.Max(0, loaded.AverageMs - idle.AverageMs):0} ms sob carga) · download medido: {mbps:0} Mbps");
-        if (adapter?.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211)
+        if (adapter?.Wireless == true)
             AnsiConsole.MarkupLine("[yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/]");
         foreach (var finding in NetworkAnalysis.Evaluate(idle, grade).Concat(router is null ? [] : NetworkAnalysis.Evaluate(router, null)))
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
@@ -722,15 +711,15 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
 
     private void Dns()
     {
-        var adapter = NetworkTools.ActiveAdapter();
-        var results = Spin("Testando servidores DNS...", () => NetworkTools.BenchmarkDns(adapter));
+        var adapter = app.Network.FindAdapter();
+        var results = Spin("Testando servidores DNS...", () => app.Network.BenchmarkDns(adapter));
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Servidor").AddColumn("Endereço")
             .AddColumn(new TableColumn("Tempo (mediana)").RightAligned()).AddColumn(new TableColumn("Falhas").RightAligned());
         foreach (var result in results)
             table.AddRow(Markup.Escape(result.Name), result.Server, double.IsInfinity(result.MedianMs) ? "-" : $"{result.MedianMs:0.0} ms", result.Failures.ToString(CultureInfo.InvariantCulture));
         AnsiConsole.Write(table);
 
-        var best = results.FirstOrDefault();
+        var best = results.Count > 0 ? results[0] : null;
         var current = results.FirstOrDefault(result => result.Name == "Atual");
         var resolver = NetworkTools.PublicResolvers.FirstOrDefault(item => item.Primary == best?.Server);
         if (adapter is null || best is null || resolver.Primary is null || best.Failures > 0 ||
@@ -752,7 +741,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         return result;
     }
 
-    private static IReadOnlyList<int> ParseNumbers(string? text, int count) =>
+    private static int[] ParseNumbers(string? text, int count) =>
         (text ?? "").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
             .Select(item => int.TryParse(item, out var number) ? number - 1 : -1)
             .Where(index => index >= 0 && index < count).Distinct().ToArray();

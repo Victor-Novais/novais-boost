@@ -6,6 +6,7 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="NovaisBoost.App.Tests" />
     <PackageReference Include="JsonSchema.Net" Version="9.5.0" />
     <EmbeddedResource Include="../../data/tweaks/*.json" Exclude="../../data/tweaks/msi-mode*.json" LogicalName="Tweaks.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/tweaks/msi-mode*.json" LogicalName="DynamicTweaks.%(Filename)%(Extension)" />

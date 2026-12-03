@@ -1,0 +1,239 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class ViewFlowTests
+{
+    [Fact]
+    public void ScheduleMenuRegistersRemovesAndPreviewsCleanupWithExplicitConsent()
+    {
+        using var fixture = new MenuFixture();
+        var scheduler = new Scheduler();
+        var view = new Tools();
+        var app = fixture.Create([], bootSystem: scheduler, viewTools: view);
+
+        var text = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "6\nA\n6\nR\n6\nL\nN\n6\nL\nS\n0\n");
+
+        Assert.Contains("Todas as tarefas foram ativadas", text);
+        Assert.Contains("Tarefas removidas", text);
+        Assert.Contains("temporários de teste", text);
+        Assert.Contains("arquivo(s) em uso", text);
+        Assert.Equal(Schedules.All.Select(item => item.Id), scheduler.Registered);
+        Assert.Equal(scheduler.Registered, scheduler.Removed);
+        Assert.Equal([true, true, false], view.CleanupCalls);
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void GuardianMenuReviewsStartupProgramsAndOnlyClosesAConfirmedProcess()
+    {
+        using var fixture = new MenuFixture();
+        var tools = new Tools();
+        var app = fixture.Create([], bootSystem: new Scheduler(), viewTools: tools);
+
+        var text = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "5\n1\n1\nN\n5\n1\n1\nS\n5\n2\n1\nA\nS\n0\n");
+
+        Assert.Contains("Programas fechados", text);
+        Assert.Equal("OneDrive", Assert.Single(tools.Closed));
+        Assert.Contains("Programa de teste", text);
+        Assert.Equal(["restore-point", "write:Programa de teste"], fixture.Events);
+        Assert.Equal(RegistryValueType.Binary, fixture.Values["Programa de teste"].Kind);
+        Assert.NotNull(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void ProfilesAndGameMenuShowRecommendationsAndOnlyChangeTheSelectedFixtureFile()
+    {
+        using var fixture = new MenuFixture();
+        var cs = DataCatalog.Games().Single(game => game.Id == "cs2");
+        var installed = new InstalledGame(cs, Path.Combine(fixture.Directory, "cs2.exe"));
+        var file = Path.Combine(fixture.Directory, "sample.cfg");
+        File.WriteAllText(file, "fps_max 100\nvsync 1\n");
+        var definition = new PresetFile("sample.cfg", ConfigFormat.Cfg,
+            [new(null, "fps_max", GamePresets.FrameCapToken, "limite de quadros"), new(null, "vsync", "0", "V-Sync")]);
+        var preset = new GamePreset(cs.Id, cs.Name, ["fixture-not-running"], true, TweakEvidence.Documented,
+            null, "2026-12-03", [], "Fixture de teste", [definition]);
+        var tools = new Tools { Presets = [(preset, [new ResolvedPresetFile(definition, file)])] };
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("AMD Ryzen 7 7800X3D", "AuthenticAMD", 8, 16, 4200),
+            Displays = [new DisplayInfo("Monitor teste", 1920, 1080, 144, 144)]
+        };
+        new AppSettings(Pc: new PcSettings(750, PsuRating.Gold)).Save(fixture.Directory);
+        var app = fixture.Create([], [installed], viewTools: tools, configs: new WindowsConfigFiles());
+
+        var text = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "3\n4\nS\nN\nA\nS\n0\n");
+
+        Assert.Contains("AMD Ryzen X3D (1 CCD)", text);
+        Assert.Contains("Fonte informada: 750 W", text);
+        Assert.Contains("Checklist de BIOS", text);
+        Assert.Contains("sem VRR", text);
+        Assert.Contains(cs.Name, text);
+        Assert.Equal("fps_max 100\nvsync 0\n", File.ReadAllText(file));
+        Assert.NotNull(app.Snapshots.GetActive());
+        Assert.Empty(fixture.Values);
+    }
+
+    [Fact]
+    public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tools = new Tools();
+        var app = fixture.Create([], viewTools: tools);
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app,
+            "7\n2\nS\n7\n3\n7\n7\nS\n7\n8\nS\n7\n4\nfixture.exe\n\nS\n0\n");
+
+        Assert.Contains("fixture.sys", output);
+        Assert.Contains("Resolução do timer", output);
+        Assert.Contains("CPU · 1 núcleo", output);
+        Assert.Contains("Polling medido", output);
+        Assert.Contains("fixture.exe", output);
+        Assert.Equal("fixture.exe:antes:0", Assert.Single(tools.Captures));
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void BenchmarkProofCapturesBothSidesAndWritesEvidenceAfterTheReviewedFakeChange()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tools = new Tools();
+        var app = fixture.Create([MenuFixture.Tweak("proof", "Ajuste de teste")], viewTools: tools);
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app,
+            "7\n1\nfixture.exe\n1\n3\nS\nS\nS\nA\nS\nS\nS\nS\nN\n0\n");
+
+        Assert.Contains("Ganho real", output);
+        Assert.Equal(6, tools.Captures.Count);
+        Assert.StartsWith("fixture.exe:prova-antes-1:", tools.Captures[0]);
+        Assert.StartsWith("fixture.exe:prova-depois-3:", tools.Captures[^1]);
+        Assert.Equal(["restore-point", "write:proof"], fixture.Events);
+        Assert.Equal("proof", Assert.Single(app.LocalEvidence.Entries).TweakId);
+        Assert.NotNull(ProofView.LatestReport(fixture.Directory));
+    }
+
+    [Fact]
+    public void BenchmarkProofResumesAndCanRevertItsOwnChangeAfterARegression()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tweak = MenuFixture.Tweak("proof", "Ajuste de teste");
+        var app = fixture.Create([tweak], viewTools: new Tools());
+        app.Engine.Apply(tweak, dryRun: false);
+        var folder = Directory.CreateDirectory(Path.Combine(fixture.Directory, "benchmarks"));
+        var statePath = Path.Combine(folder.FullName, "prova-em-andamento.json");
+        var good = new BenchmarkRun("antes", "Jogo", DateTimeOffset.UnixEpoch,
+            FrameAnalysis.Compute(Enumerable.Repeat(5d, 20).ToArray()), null);
+        var worse = good with { Label = "depois", Stats = FrameAnalysis.Compute(Enumerable.Repeat(10d, 20).ToArray()) };
+        var state = new ProofState("Jogo", "fixture.exe", tweak.Category, 3, 60, DateTimeOffset.UnixEpoch, [good, good, good],
+            [worse, worse, worse], [tweak.Id], [tweak.Name]);
+        File.WriteAllText(statePath, System.Text.Json.JsonSerializer.Serialize(state, ReportStore.Json));
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "7\n1\nC\nS\nS\nN\n0\n");
+
+        Assert.Contains("Teste em andamento", output);
+        Assert.Contains("Piorou", output);
+        Assert.Contains("Grupo revertido", output);
+        Assert.Equal(Verdict.Worse, Assert.Single(app.LocalEvidence.Entries).Verdict);
+        Assert.Null(app.Snapshots.GetActive());
+        Assert.False(File.Exists(statePath));
+        Assert.Empty(fixture.Values);
+    }
+
+    [Fact]
+    public void RepairMenuCanRejectAReviewThenBackUpAndApplyTheApprovedMitigationRepair()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
+        fixture.Values["Win32PrioritySeparation"] = RegistryValue.From(RegistryValueType.Dword, 2);
+        fixture.Values["SystemResponsiveness"] = RegistryValue.From(RegistryValueType.Dword, 20);
+        var scheduler = new Scheduler();
+        var app = fixture.Create([], bootSystem: scheduler, viewTools: new Tools());
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n0\n");
+
+        Assert.Contains("Proteções do processador", output);
+        Assert.DoesNotContain("FeatureSettingsOverride", fixture.Values.Keys);
+        Assert.Equal(["restore-point", "write:FeatureSettingsOverride"], fixture.Events);
+        Assert.Equal(["repair-cpu-mitigations"], Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive()).TweakIds);
+        Assert.Contains(Schedules.BootGuard.Id, scheduler.Registered);
+    }
+
+    [Fact]
+    public void GamesMenuDisplaysEncoderAndUploadAdviceUsingTheRecording()
+    {
+        using var fixture = new MenuFixture();
+        var obs = DataCatalog.Games().Single(game => game.Id == "obs");
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("Intel Core i9-14900K", "GenuineIntel", 24, 32, 3200),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)]
+        };
+        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools());
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "4\nS\n0\n");
+        Assert.Contains("NVENC AV1", output);
+        Assert.Contains("Twitch", output);
+        Assert.Contains("E-cores", output);
+        Assert.Contains("Dois PCs ou placa de captura", output);
+        Assert.Empty(fixture.Events);
+    }
+
+    private static void InstallPresentMonFixture(string folder)
+    {
+        var tools = Directory.CreateDirectory(Path.Combine(folder, "tools"));
+        File.WriteAllText(Path.Combine(tools.FullName, PresentMonTool.FileName), "Fixture never launched");
+    }
+
+    internal sealed class Scheduler : IBootProtectionSystem
+    {
+        private readonly HashSet<string> _active = new(StringComparer.Ordinal);
+        public List<string> Registered { get; } = [];
+        public List<string> Removed { get; } = [];
+        public bool IsRegistered(ScheduleDefinition schedule) => _active.Contains(schedule.Id);
+        public void Register(ScheduleDefinition schedule) { _active.Add(schedule.Id); Registered.Add(schedule.Id); }
+        public void Remove(ScheduleDefinition schedule) { _active.Remove(schedule.Id); Removed.Add(schedule.Id); }
+        public IDisposable MountUser(string owner, IActionLog log) => throw new NotSupportedException();
+        public AppServices ForUser(string directory, string owner, IActionLog log) => throw new NotSupportedException();
+        public void Notify(string title, string message, IActionLog log) => throw new NotSupportedException();
+    }
+
+    private sealed class Tools : IViewTools
+    {
+        public IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> Presets { get; init; } = [];
+        public List<string> Closed { get; } = [];
+        public List<bool> CleanupCalls { get; } = [];
+        public List<string> Captures { get; } = [];
+        public bool NvidiaProfilesAvailable => false;
+        public bool AmdProfilesAvailable(AppServices app) => false;
+        public IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> GamePresets(IReadOnlyList<InstalledGame> games) => Presets;
+        public double UploadMbps() => 12;
+        public IReadOnlyList<(string Name, long Memory)> Processes() => [("OneDrive", 1L << 30), ("audiodg", 1L << 20)];
+        public void CloseProcesses(string name, IActionLog log) => Closed.Add(name);
+        public IReadOnlyList<StartupEntry> StartupEntries() =>
+            [new("Programa de teste", "OneDrive.exe", "Startup [teste]", RegistryHiveName.CurrentUser, @"SOFTWARE\Fixture", true)];
+        public IReadOnlyList<CleanupResult> Clean(IReadOnlyList<CleanupTarget> targets, bool dryRun, IActionLog log)
+        {
+            CleanupCalls.Add(dryRun);
+            return [new CleanupResult(new CleanupTarget("temporários de teste", "fixture", 2), 3, 1L << 30, dryRun ? 0 : 1)];
+        }
+        public IReadOnlyList<double> MouseTimestamps(TimeSpan duration) => Enumerable.Range(0, 100).Select(index => (double)index).ToArray();
+        public QuickBenchResult QuickBench(string temporaryFolder) => new(100, 500, 20_000, 900);
+        public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log)
+        {
+            var accumulator = new KernelLatencyAccumulator();
+            accumulator.Add(new KernelEvent(KernelEventKind.ImageLoad, 1000, Size: 500, FileName: "fixture.sys"));
+            accumulator.Add(new KernelEvent(KernelEventKind.Dpc, 1010, 1500));
+            return accumulator.Build(duration);
+        }
+        public LatencySample Latency(TimeSpan duration) => new(2, 8, 1, 6, 20, 60, 1);
+        public BenchmarkRun Capture(string tool, string exe, string game, string label, int seconds, AppServices app, double warmup = 0)
+        {
+            Captures.Add(FormattableString.Invariant($"{exe}:{label}:{warmup}"));
+            var times = Enumerable.Repeat(label.Contains("depois", StringComparison.Ordinal) ? 8d : 10d, 20).ToArray();
+            return new BenchmarkRun(label, game, DateTimeOffset.UnixEpoch, FrameAnalysis.Compute(times), null, times);
+        }
+    }
+}

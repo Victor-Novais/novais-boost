@@ -1,0 +1,38 @@
+# Métricas de frame
+
+## Janela da captura
+
+O benchmark usa o CSV do PresentMon do processo escolhido. Uma rodada da prova A/B dura 60 s. A prova descarta os primeiros 10 s acumulados de cada rodada, incluindo o quadro que atinge esse limite. A captura avulsa usa a duração escolhida na tela. As fórmulas usam os quadros com tempo positivo e finito que restam na janela. Uma rodada precisa ter pelo menos 10 quadros válidos.
+
+Considere `N` quadros, `t[i]` em milissegundos e `S` a soma dos tempos. Para um percentil, ordene a amostra do menor ao maior e use a posição `p × (N − 1)`, começando pelo índice zero. Interpole entre os dois vizinhos na proporção da parte fracionária. O P50 é a mediana.
+
+| Métrica | Fórmula na janela válida | Unidade |
+|---|---|---|
+| Quadros | `N` | quadros |
+| Duração analisada | `S / 1000` | s |
+| FPS médio | `1000 × N / S` | FPS |
+| Tempo de quadro médio | `S / N` | ms |
+| Tempo de quadro P99 | percentil de ordem `0,99` dos tempos de quadro | ms |
+| 1% low, média dos quadros mais lentos | `1000 / média dos max(1, piso(0,01 × N)) maiores tempos` | FPS |
+| 0,1% low, média dos quadros mais lentos | `1000 / média dos max(1, piso(0,001 × N)) maiores tempos` | FPS |
+| 1% low, percentil | `1000 / P99 dos tempos` | FPS |
+| 0,1% low, percentil | `1000 / P99,9 dos tempos` | FPS |
+| CPU e GPU ocupadas | `100 × mediana dos tempos ocupados / mediana dos tempos de quadro`, por componente. Exige pelo menos dez amostras não negativas do componente. | % |
+| Latência do PC e clique à imagem | Média aritmética dos valores positivos da coluna correspondente, quando disponível. | ms |
+| Travadas | Conta os quadros com tempo estritamente maior que `T = max(2 × mediana, mediana + limite absoluto)`. | quadros |
+
+O limite absoluto padrão é 8 ms. Ele pode ser alterado em `benchmark.stutterMinimumMs` no `settings.json`. As classes são leve quando `T < t ≤ 1,5T`, média quando `1,5T < t ≤ 2T` e grave quando `t > 2T`. O total é a soma das classes.
+
+O gráfico conserva o maior tempo em cada bloco de quadros ao reduzir a série. O teto da escala em milissegundos é `max(1, 1,2 × P99)`, calculado sobre os pontos exibidos dos dois lados. A classificação de gargalo usa GPU ocupada em pelo menos 90% para indicar GPU, e GPU e CPU abaixo de 75% para indicar limite de quadros. Sem amostra de GPU suficiente, o gargalo fica desconhecido. Nos demais casos, a indicação é CPU ou sistema.
+
+## Exemplos dos testes
+
+- `PercentilesUseLinearInterpolation` usa nove quadros de 5 ms e um de 25 ms. A posição do P99 é 8,91 e seu valor é 23,2 ms.
+- `OnePercentLowBothDefinitions` usa 990 quadros de 5 ms, nove de 20 ms e um de 40 ms. Os dez mais lentos têm média de 22 ms, o que dá 45,45 FPS, e o P99 é 5,15 ms, o que dá 194,17 FPS. Para 0,1%, a média usa o quadro de 40 ms (25 FPS) e o P99,9 é 20,02 ms (49,95 FPS).
+- `StutterUsesAbsoluteAndRelativeThresholds` usa doze quadros de 4 ms e os tempos de 9, 12, 15, 20 e 30 ms. O limiar é 12 ms. Os três últimos quadros entram nas classes leve, média e grave, respectivamente. Com mediana de 30 ms, o limiar passa a 60 ms e um quadro de 70 ms conta como leve.
+
+## Comparação antes e depois
+
+Cada lado usa de três a cinco rodadas. A tabela exibe a média e o desvio padrão amostral da métrica por lado. A mudança é `100 × (média depois − média antes) / média antes`. O intervalo de confiança usa os percentis interpolados 2,5 e 97,5 de 10.000 mudanças calculadas por bootstrap de rodadas inteiras.
+
+Para FPS, uma mudança positiva é uma melhora. Para tempo de quadro, a melhora é negativa. A classificação exige mudança de pelo menos 1% e intervalo inteiramente no lado correspondente. O veredito geral usa FPS médio e 1% low pela média dos quadros mais lentos. Uma perda comprovada em qualquer um prevalece. Capturas anteriores mantêm as médias salvas e omitem percentis que não foram gravados.

@@ -6,6 +6,28 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class DoctorAndMemoryTests
 {
+    [Fact]
+    public void IntegratedGpuHasNoPcieLink()
+    {
+        const string name = "AMD Radeon(TM) Graphics";
+        Assert.Null(WindowsHardwareProbe.ReadGpuPcie(name, () => throw new InvalidOperationException("Unexpected PCIe read")));
+        var gpu = new GpuInfo(name, null, null, null, null, new PcieLink(4, 16, 1, 4));
+        using var json = CommandLineTests.Serialize(gpu);
+        Assert.False(json.RootElement.TryGetProperty("pcie", out _));
+    }
+
+    [Fact]
+    public void DoctorDoesNotWaitForUnusedCounters()
+    {
+        var queries = DoctorProbe.CollectWmi((name, query, _, _, _) =>
+        {
+            Assert.DoesNotContain("PerfFormattedData", query, StringComparison.OrdinalIgnoreCase);
+            return (new DoctorWmi(name, 0, true), []);
+        });
+        Assert.Contains(queries, query => query.Check.Name == "Win32_PhysicalMemory");
+        Assert.Contains(queries, query => query.Check.Name == "AntivirusProduct");
+    }
+
     [Theory]
     [InlineData("Microsoft Defender Antivirus")]
     [InlineData("Windows Defender")]

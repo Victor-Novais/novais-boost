@@ -23,7 +23,7 @@ public sealed record MicrocodeRequirement(string Id, string Name, string Cpu, st
 public sealed record MemorySlotPattern(string Pattern, string? Board, string Example);
 
 /// <summary>Another PC optimizer (data/optimizers.json): regexes over installed program names and process names.</summary>
-public sealed record OptimizerDefinition(string Name, string[] DisplayNames, string[] Processes);
+public sealed record OptimizerDefinition(string Name, string[] DisplayNames, string[] Processes, string[]? PowerPlanNames = null);
 
 public static class KnownSoftware
 {
@@ -50,12 +50,8 @@ public static class KnownSoftware
     public static IReadOnlyList<string> MatchOptimizers(IEnumerable<OptimizerDefinition> definitions,
         IEnumerable<string> installedPrograms, IEnumerable<string> processNames)
     {
-        var installed = installedPrograms.ToArray();
-        var running = processNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return definitions.Where(definition =>
-                definition.Processes.Any(running.Contains) ||
-                definition.DisplayNames.Any(pattern => installed.Any(name => Regex.IsMatch(name, pattern, RegexOptions.IgnoreCase))))
-            .Select(definition => definition.Name).ToArray();
+        return OptimizerTraces.Collect(definitions, installedPrograms, processNames, [], [], [])
+            .Select(trace => trace.Optimizer!).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     /// <summary>Memory channel letter of a module ("A", "B"...), or null when the slot name is not recognized.</summary>

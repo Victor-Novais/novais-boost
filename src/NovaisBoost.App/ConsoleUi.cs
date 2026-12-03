@@ -78,15 +78,14 @@ internal sealed class ConsoleUi
         AnsiConsole.WriteLine();
     }
 
-    public void Run()
+    public void Run() => Run(() => Console.IsInputRedirected ? null : ReadChoice());
+
+    internal void Run(Func<string?> choose)
     {
         while (true)
         {
             DrawMenu();
-            if (Console.IsInputRedirected)
-                return;
-
-            var input = ReadChoice();
+            var input = choose();
             if (input is null or "0")
                 return;
             if (!int.TryParse(input, out var choice) || choice < 1 || choice > Menu.Length)
@@ -342,7 +341,7 @@ internal sealed class ConsoleUi
     }
 
     private static void DrawPending(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending,
-        IReadOnlyDictionary<string, string> warnings, LocalEvidence evidence, IReadOnlyDictionary<string, CommunityEvidence> community)
+        Dictionary<string, string> warnings, LocalEvidence evidence, IReadOnlyDictionary<string, CommunityEvidence> community)
     {
         var table = new Table().Border(TableBorder.Rounded).BorderColor(new Color(124, 58, 237))
             .AddColumn(new TableColumn("#").RightAligned()).AddColumn("Nível").AddColumn("Categoria").AddColumn("Ajuste")

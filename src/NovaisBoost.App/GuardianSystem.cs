@@ -1,10 +1,74 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
+
+internal interface IGuardianProcess : IDisposable
+{
+    int Id { get; }
+    string Name { get; }
+    ProcessPriorityClass Priority { get; set; }
+    TimeSpan CpuTime { get; }
+    long WorkingSetBytes { get; }
+}
+
+internal interface IGuardianRuntime
+{
+    IReadOnlyList<uint> BackgroundSets();
+    IReadOnlyList<uint> GameSets();
+    bool DualCcdX3d { get; }
+    bool CanUseDesktopPlan { get; }
+    IEnumerable<IGuardianProcess> Processes();
+    IGuardianProcess OpenProcess(int id);
+    bool SetEfficiency(int id, bool enabled);
+    bool SetCpuSets(int id, IReadOnlyList<uint> ids);
+    double? MemoryUsedPercent();
+    MemoryStats ReadMemoryLists();
+    double? ReadVramPercent();
+    bool PurgeStandby();
+    bool HasNovaisPlan();
+    Guid? ActivePlan();
+    bool ActivatePlan(Guid id);
+    int PauseWifi(IActionLog log);
+    void ResumeWifi(IActionLog log);
+    void Notify(string message, IActionLog log);
+}
+
+internal sealed class WindowsGuardianRuntime(GuardianEnvironment environment) : IGuardianRuntime
+{
+    public IReadOnlyList<uint> BackgroundSets() => environment.Topology?.BackgroundSets() ?? [];
+    public IReadOnlyList<uint> GameSets() => environment.Topology?.GameSets() ?? [];
+    public bool DualCcdX3d => environment.DualCcdX3d;
+    public bool CanUseDesktopPlan => environment.CanUseDesktopPlan;
+    public IEnumerable<IGuardianProcess> Processes() => Process.GetProcesses().Select(process => new WindowsProcess(process));
+    public IGuardianProcess OpenProcess(int id) => new WindowsProcess(Process.GetProcessById(id));
+    public bool SetEfficiency(int id, bool enabled) => ProcessControl.SetEfficiencyMode(id, enabled);
+    public bool SetCpuSets(int id, IReadOnlyList<uint> ids) => ProcessControl.SetCpuSets(id, ids);
+    public double? MemoryUsedPercent() => NativeMemory.ReadUsage().UsedPercent;
+    public MemoryStats ReadMemoryLists() => NativeMemory.ReadLists();
+    public double? ReadVramPercent() => GuardianEnvironment.ReadVramPercent();
+    public bool PurgeStandby() => ProcessControl.PurgeStandbyList();
+    public bool HasNovaisPlan() => PowerPlans.NovaisPlanInstalled();
+    public Guid? ActivePlan() => PowerPlans.Active();
+    public bool ActivatePlan(Guid id) => PowerPlans.Activate(id);
+    public int PauseWifi(IActionLog log) => WifiScan.Windows.Pause(log);
+    public void ResumeWifi(IActionLog log) => WifiScan.Windows.Resume(log);
+    public void Notify(string message, IActionLog log) => Notifier.Show("NOVAIS boost · Guardian", message, log);
+
+    private sealed class WindowsProcess(Process process) : IGuardianProcess
+    {
+        public int Id => process.Id;
+        public string Name => process.ProcessName;
+        public ProcessPriorityClass Priority { get => process.PriorityClass; set => process.PriorityClass = value; }
+        public TimeSpan CpuTime => process.TotalProcessorTime;
+        public long WorkingSetBytes => process.WorkingSet64;
+        public void Dispose() => process.Dispose();
+    }
+}
 
 /// <summary>What the Guardian reads about this PC once: CPU topology and whether it is a dual-CCD X3D.</summary>
 internal sealed class GuardianEnvironment
@@ -24,7 +88,7 @@ internal sealed class GuardianEnvironment
     public bool CanUseDesktopPlan => _canUseDesktopPlan.Value;
 
     /// <summary>Highest VRAM use across NVIDIA GPUs (NVML); null without an NVIDIA driver.</summary>
-    public double? ReadVramPercent() => Nvml.ReadMemory().Values.Select(memory => (double?)memory.UsedPercent).Max();
+    public static double? ReadVramPercent() => Nvml.ReadMemory().Values.Select(memory => (double?)memory.UsedPercent).Max();
 }
 
 /// <summary>Wakes the idle Guardian when any process starts (Win32_ProcessStartTrace, needs administrator).</summary>
@@ -292,7 +356,7 @@ internal sealed class WindowsDefenderExclusions : IDefenderExclusions
         using var parameters = preference.GetMethodParameters(excluded ? "Add" : "Remove");
         parameters["ExclusionPath"] = new[] { path };
         using var result = preference.InvokeMethod(excluded ? "Add" : "Remove", parameters, null);
-        var code = Convert.ToUInt32(result?["ReturnValue"] ?? 0u);
+        var code = Convert.ToUInt32(result?["ReturnValue"] ?? 0u, CultureInfo.InvariantCulture);
         if (code != 0)
             throw new InvalidOperationException($"O Defender recusou a exclusão (código 0x{code:X8}). Se a Proteção contra Adulteração " +
                 "estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões.");

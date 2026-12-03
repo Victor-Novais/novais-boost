@@ -1,12 +1,44 @@
 using System.Diagnostics;
-using System.Net;
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Net;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
+
+internal sealed record NetworkProbeAdapter(string Id, string Name, bool Wireless, IPAddress? Gateway, string[] DnsAddresses);
+
+internal interface INetworkDiagnostics
+{
+    NetworkProbeAdapter? FindAdapter();
+    PingStats Ping(string host, int count, int intervalMs);
+    (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat();
+    IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter);
+    IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId);
+    PingStats Tcp(string host, int port);
+}
+
+internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
+{
+    public static readonly WindowsNetworkDiagnostics Instance = new();
+    private WindowsNetworkDiagnostics() { }
+
+    public NetworkProbeAdapter? FindAdapter()
+    {
+        var adapter = NetworkTools.ActiveAdapter();
+        return adapter is null ? null : new NetworkProbeAdapter(adapter.Id, adapter.Name,
+            adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211, NetworkTools.Gateway(adapter), NetworkTools.DnsAddresses(adapter));
+    }
+
+    public PingStats Ping(string host, int count, int intervalMs) => NetworkTools.Ping(host, count, intervalMs);
+    public (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat() => NetworkTools.Bufferbloat();
+    public IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter) => NetworkTools.BenchmarkDns(adapter?.DnsAddresses ?? [], NetworkTools.Query);
+    public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) => GameNetwork.ValveRelays(appId);
+    public PingStats Tcp(string host, int port) => GameNetwork.Tcp(host, port);
+}
 
 internal static class LatencyProbe
 {
@@ -19,18 +51,21 @@ internal static class LatencyProbe
         {
             samples.AddRange(Wmi.QueryPerformance(
                 "SELECT PercentDPCTime, PercentInterruptTime, DPCsQueuedPersec, InterruptsPersec FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name = '_Total'",
-                item => (Convert.ToDouble(item["PercentDPCTime"]), Convert.ToDouble(item["PercentInterruptTime"]),
-                    Convert.ToDouble(item["DPCsQueuedPersec"]), Convert.ToDouble(item["InterruptsPersec"])), cancel));
+                item => (Convert.ToDouble(item["PercentDPCTime"], CultureInfo.InvariantCulture), Convert.ToDouble(item["PercentInterruptTime"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(item["DPCsQueuedPersec"], CultureInfo.InvariantCulture), Convert.ToDouble(item["InterruptsPersec"], CultureInfo.InvariantCulture)), cancel));
             cancel.WaitHandle.WaitOne(500);
         }
+        return Summarize(samples, () => NtQueryTimerResolution(out _, out _, out var current) < 0 ? 0 : current);
+    }
+
+    internal static LatencySample Summarize(IReadOnlyList<(double Dpc, double Isr, double DpcRate, double IsrRate)> samples, Func<uint> timerResolution)
+    {
         // The first formatted sample has no previous value to diff against.
-        var valid = samples.Count > 1 ? samples.Skip(1).ToList() : samples;
+        var valid = samples.Count > 1 ? samples.Skip(1).ToArray() : samples;
         if (valid.Count == 0)
             throw new InvalidOperationException("Não foi possível ler os contadores de DPC/interrupções.");
-
-        NtQueryTimerResolution(out _, out _, out var current);
         return new LatencySample(valid.Average(s => s.Dpc), valid.Max(s => s.Dpc), valid.Average(s => s.Isr), valid.Max(s => s.Isr),
-            valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), current / 10_000d);
+            valid.Average(s => s.DpcRate), valid.Average(s => s.IsrRate), timerResolution() / 10_000d);
     }
 
     [DllImport("ntdll.dll")]
@@ -70,61 +105,87 @@ internal static class NetworkTools
     public static PingStats Ping(string host, int count, int intervalMs = 200, CancellationToken cancel = default)
     {
         using var ping = new Ping();
+        return SamplePing(count, () =>
+        {
+            var reply = ping.Send(host, 1000);
+            return reply.Status == IPStatus.Success ? reply.RoundtripTime : null;
+        }, () => cancel.WaitHandle.WaitOne(intervalMs), cancel);
+    }
+
+    internal static PingStats SamplePing(int count, Func<double?> sample, Action wait, CancellationToken cancel)
+    {
         var results = new List<double?>();
         for (var index = 0; index < count && !cancel.IsCancellationRequested; index++)
         {
             try
             {
-                var reply = ping.Send(host, 1000);
-                results.Add(reply.Status == IPStatus.Success ? reply.RoundtripTime : null);
+                results.Add(sample());
             }
             catch (PingException)
             {
                 results.Add(null);
             }
-            cancel.WaitHandle.WaitOne(intervalMs);
+            wait();
         }
         return NetworkAnalysis.Ping(results);
     }
 
     /// <summary>Pings 1.1.1.1 idle and while downloading from Cloudflare's speed test endpoint.</summary>
-    public static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat()
+    public static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat() =>
+        Bufferbloat(() => Ping("1.1.1.1", 20, 100), () => Ping("1.1.1.1", 30, 100), DownloadLoad,
+            token => token.WaitHandle.WaitOne(1500), TimeSpan.FromSeconds(20));
+
+    internal static (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat(Func<PingStats> idleProbe,
+        Func<PingStats> loadedProbe, Func<Action<int>, CancellationToken, Task> load, Action<CancellationToken> ramp, TimeSpan duration)
     {
-        var idle = Ping("1.1.1.1", 20, 100);
-        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var idle = idleProbe();
+        using var cancel = new CancellationTokenSource(duration);
         long bytes = 0;
         var watch = Stopwatch.StartNew();
         var download = Task.Run(async () =>
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
             try
             {
-                await using var stream = await http.GetStreamAsync("https://speed.cloudflare.com/__down?bytes=500000000", cancel.Token);
-                var buffer = new byte[1 << 16];
-                int read;
-                while ((read = await stream.ReadAsync(buffer, cancel.Token)) > 0)
-                    Interlocked.Add(ref bytes, read);
+                await load(read => Interlocked.Add(ref bytes, read), cancel.Token);
             }
             catch (Exception error) when (error is OperationCanceledException or HttpRequestException or IOException)
             {
                 // The download is only load generation; stopping it early is expected.
             }
         });
-        cancel.Token.WaitHandle.WaitOne(1500); // let the download ramp up
-        var loaded = Ping("1.1.1.1", 30, 100);
+        ramp(cancel.Token);
+        var loaded = loadedProbe();
         var seconds = watch.Elapsed.TotalSeconds;
         cancel.Cancel();
         download.Wait(TimeSpan.FromSeconds(5));
         return (idle, loaded, Interlocked.Read(ref bytes) * 8 / 1_000_000d / Math.Max(seconds, 0.1));
     }
 
-    public static IReadOnlyList<DnsResult> BenchmarkDns(NetworkInterface? adapter)
+    private static async Task DownloadLoad(Action<int> count, CancellationToken token)
     {
-        var servers = new List<(string Name, string Address)>();
-        if (adapter is not null)
-            servers.AddRange(adapter.GetIPProperties().DnsAddresses.Where(address => address.AddressFamily == AddressFamily.InterNetwork)
-                .Select(address => ("Atual", address.ToString())));
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
+        await using var stream = await http.GetStreamAsync("https://speed.cloudflare.com/__down?bytes=500000000", token);
+        await ReadLoad(stream, count, token);
+    }
+
+    internal static async Task ReadLoad(Stream stream, Action<int> count, CancellationToken token)
+    {
+        var buffer = new byte[1 << 16];
+        int read;
+        while ((read = await stream.ReadAsync(buffer, token)) > 0)
+            count(read);
+    }
+
+    internal static string[] DnsAddresses(NetworkInterface adapter) => adapter.GetIPProperties().DnsAddresses
+        .Where(address => address.AddressFamily == AddressFamily.InterNetwork).Select(address => address.ToString()).ToArray();
+
+    public static IReadOnlyList<DnsResult> BenchmarkDns(NetworkInterface? adapter) =>
+        BenchmarkDns(adapter is null ? [] : DnsAddresses(adapter), Query);
+
+    internal static IReadOnlyList<DnsResult> BenchmarkDns(IEnumerable<string> current, Func<string, string, double?> query)
+    {
+        var servers = current.Select(address => (Name: "Atual", Address: address)).ToList();
         servers.AddRange(PublicResolvers.Where(resolver => servers.All(server => server.Address != resolver.Primary))
             .Select(resolver => (resolver.Name, resolver.Primary)));
 
@@ -135,7 +196,7 @@ internal static class NetworkTools
             var failures = 0;
             foreach (var domain in Domains)
             {
-                var elapsed = Query(address, domain);
+                var elapsed = query(address, domain);
                 if (elapsed is { } ms)
                     times.Add(ms);
                 else
@@ -147,7 +208,7 @@ internal static class NetworkTools
         return results.OrderBy(result => result.Failures).ThenBy(result => result.MedianMs).ToArray();
     }
 
-    private static double? Query(string server, string domain)
+    internal static double? Query(string server, string domain)
     {
         using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveTimeout = 1000 };
         var id = (ushort)Random.Shared.Next(1, ushort.MaxValue);
@@ -167,33 +228,53 @@ internal static class NetworkTools
     }
 }
 
-/// <summary>IPv4 DNS servers per adapter. Reads the registry; writes with netsh (by interface index).</summary>
-internal sealed class WindowsDnsSettings : IDnsSettings
+internal interface IWindowsDnsSystem
 {
+    string? ReadNameServers(Guid adapter);
+    int? GetIndex(Guid adapter);
+    void Run(string program, params string[] arguments);
+}
+
+internal sealed class WindowsDnsSystem : IWindowsDnsSystem
+{
+    public string? ReadNameServers(Guid adapter)
+    {
+        using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter:B}");
+        return key?.GetValue("NameServer") as string;
+    }
+
+    public int? GetIndex(Guid adapter) => NetworkInterface.GetAllNetworkInterfaces()
+        .FirstOrDefault(nic => Guid.TryParse(nic.Id, out var id) && id == adapter)?.GetIPProperties().GetIPv4Properties().Index;
+
+    public void Run(string program, params string[] arguments) => WindowsCommand.Run(program, arguments);
+}
+
+/// <summary>IPv4 DNS servers per adapter. Reads the registry; writes with netsh (by interface index).</summary>
+internal sealed class WindowsDnsSettings(IWindowsDnsSystem system) : IDnsSettings
+{
+    public WindowsDnsSettings() : this(new WindowsDnsSystem()) { }
+
     public DnsState Read(DnsAction action)
     {
-        using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{action.InterfaceId:B}");
-        var servers = (key?.GetValue("NameServer") as string ?? "")
+        var servers = (system.ReadNameServers(action.InterfaceId) ?? "")
             .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new DnsState(servers);
     }
 
     public void Write(DnsAction action, DnsState state)
     {
-        var adapter = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(nic => Guid.TryParse(nic.Id, out var id) && id == action.InterfaceId)
+        var index = system.GetIndex(action.InterfaceId)?.ToString(CultureInfo.InvariantCulture)
             ?? throw new InvalidOperationException($"Adaptador {action.Alias} não encontrado.");
-        var index = adapter.GetIPProperties().GetIPv4Properties().Index.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         if (state.Servers.Length == 0)
-            WindowsCommand.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=dhcp");
+            system.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=dhcp");
         else
         {
-            WindowsCommand.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=static", $"address={state.Servers[0]}", "register=primary", "validate=no");
+            system.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=static", $"address={state.Servers[0]}", "register=primary", "validate=no");
             for (var position = 1; position < state.Servers.Length; position++)
-                WindowsCommand.Run("netsh.exe", "interface", "ipv4", "add", "dnsservers", $"name={index}", $"address={state.Servers[position]}",
+                system.Run("netsh.exe", "interface", "ipv4", "add", "dnsservers", $"name={index}", $"address={state.Servers[position]}",
                     $"index={position + 1}", "validate=no");
         }
-        WindowsCommand.Run("ipconfig.exe", "/flushdns");
+        system.Run("ipconfig.exe", "/flushdns");
     }
 }

@@ -1,0 +1,46 @@
+name: Mutação do Core
+
+on:
+  push:
+    branches: [parte4-f33]
+  schedule:
+    - cron: '27 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', '**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Instalar Stryker.NET
+        run: dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "${{ runner.temp }}/stryker"
+      - name: Medir a mutação do Core crítico
+        working-directory: tests/NovaisBoost.Tests
+        shell: bash
+        run: '"${{ runner.temp }}/stryker/dotnet-stryker" | tee mutation.log'
+      - name: Publicar o resultado da mutação
+        if: always()
+        working-directory: tests/NovaisBoost.Tests
+        shell: bash
+        run: |
+          if score=$(grep -oE 'The final mutation score is [0-9.]+ %' mutation.log | tail -1); then
+            echo "::notice::$score"
+            echo "**$score**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Relatórios de mutação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-reports
+          path: |
+            tests/NovaisBoost.Tests/StrykerOutput/*/reports/
+            tests/NovaisBoost.Tests/mutation.log

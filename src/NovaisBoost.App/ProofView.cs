@@ -148,7 +148,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
             }
             try
             {
-                var run = Spin($"Capturando {state.Seconds} s...", () => Benchmark.Capture(presentMon, state.Executable, state.Game,
+                var run = Spin($"Capturando {state.Seconds} s...", () => app.ViewTools.Capture(presentMon, state.Executable, state.Game,
                     $"prova-{side}-{round}", state.Seconds, app, BenchmarkSession.WarmupSeconds));
                 runs.Add(run);
                 Save(state);
@@ -168,7 +168,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
     private ProofState? Apply(ProofState state)
     {
         AnsiConsole.MarkupLine($"[bold]Agora aplique só o grupo {Markup.Escape(state.Group)}.[/] Tire itens se quiser; o resultado vale para o que for aplicado.");
-        var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.CurrentCulture)).ToArray();
+        var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.Ordinal)).ToArray();
         var applied = ui.ReviewAndApply(candidates).Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
         if (applied.Length == 0)
         {
@@ -201,7 +201,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
 
         var report = SaveReport(state, result);
         app.Log.Info($"Teste A/B de {state.Group} em {state.Game}: {BenchmarkSession.Describe(result.Overall)} " +
-            $"(1% low {oneLow.ChangePercent:+0.0;-0.0}%, IC {oneLow.CiLowPercent:+0.0;-0.0}% a {oneLow.CiHighPercent:+0.0;-0.0}%). Relatório: {report}.");
+            $"({BenchmarkSession.Name(oneLow.Metric)} {oneLow.ChangePercent:+0.0;-0.0}%, IC {oneLow.CiLowPercent:+0.0;-0.0}% a {oneLow.CiHighPercent:+0.0;-0.0}%). Relatório: {report}.");
         AnsiConsole.MarkupLine($"Relatório: [bold]{Markup.Escape(report)}[/]");
         Discard();
 
@@ -238,7 +238,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
                 VerdictMarkup(metric.Verdict));
         }
         AnsiConsole.Write(table);
-        AnsiConsole.MarkupLine($"Veredito: {VerdictMarkup(result.Overall)} [grey](FPS médio e 1% low; IC por bootstrap com {BenchmarkSession.Resamples:N0} reamostragens)[/]");
+        AnsiConsole.MarkupLine($"Veredito: {VerdictMarkup(result.Overall)} [grey](FPS médio e {Markup.Escape(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps))}; IC por bootstrap com {BenchmarkSession.Resamples:N0} reamostragens)[/]");
         if (state.After.Concat(state.Before).Select(run => run.Stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown) is var bottleneck and not Bottleneck.Unknown)
             AnsiConsole.MarkupLine($"[grey]Gargalo no jogo: {Markup.Escape(BenchmarkReport.Describe(bottleneck))}.[/]");
     }

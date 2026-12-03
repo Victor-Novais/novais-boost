@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -7,17 +8,41 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
+internal interface IRepairCommandSystem
+{
+    string Run(string executable, params string[] arguments);
+    bool IsElevated();
+    int? ReadTcpValue(string query, string property);
+}
+
+internal sealed class WindowsRepairCommandSystem : IRepairCommandSystem
+{
+    public static readonly WindowsRepairCommandSystem Instance = new();
+    private WindowsRepairCommandSystem() { }
+
+    public string Run(string executable, params string[] arguments) => WindowsCommand.Run(executable, arguments);
+
+    public bool IsElevated()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    public int? ReadTcpValue(string query, string property) => Wmi.Query(query,
+        item => (int?)Convert.ToInt32(item[property] ?? -1, CultureInfo.InvariantCulture), @"root\StandardCimv2").FirstOrDefault();
+}
+
 /// <summary>Boot entry of the running Windows ({current}) through bcdedit. Reading and writing need administrator.</summary>
-internal sealed partial class WindowsBcdStore : IBcdStore
+internal sealed partial class WindowsBcdStore(IRepairCommandSystem system) : IBcdStore
 {
     public BcdState Read(string element)
     {
         string output;
         try
         {
-            output = WindowsCommand.Run("bcdedit.exe", "/enum", "{current}");
+            output = system.Run("bcdedit.exe", "/enum", "{current}");
         }
-        catch (Win32Exception) when (!IsElevated())
+        catch (Win32Exception) when (!system.IsElevated())
         {
             throw new UnauthorizedAccessException("Ler a configuração de inicialização (BCD) precisa de administrador.");
         }
@@ -39,9 +64,9 @@ internal sealed partial class WindowsBcdStore : IBcdStore
     public void Write(string element, BcdState state)
     {
         if (state.Value is null)
-            WindowsCommand.Run("bcdedit.exe", "/deletevalue", "{current}", element);
+            system.Run("bcdedit.exe", "/deletevalue", "{current}", element);
         else
-            WindowsCommand.Run("bcdedit.exe", "/set", "{current}", element, state.Value);
+            system.Run("bcdedit.exe", "/set", "{current}", element, state.Value);
     }
 
     internal static string Canonical(string value) => value.ToLowerInvariant() switch
@@ -50,12 +75,6 @@ internal sealed partial class WindowsBcdStore : IBcdStore
         "no" or "não" or "nao" or "nein" or "non" or "false" or "off" => "no",
         var other => other
     };
-
-    private static bool IsElevated()
-    {
-        using var identity = WindowsIdentity.GetCurrent();
-        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-    }
 
     [GeneratedRegex(@"^([a-z][a-z0-9]+)\s{2,}(\S.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex ElementLine();
@@ -68,7 +87,7 @@ internal sealed class WindowsPagefile : IPagefile
     {
         var automatic = Wmi.Query("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem", item => item["AutomaticManagedPagefile"] is true).FirstOrDefault();
         var files = Wmi.Query("SELECT Name, InitialSize, MaximumSize FROM Win32_PageFileSetting", item => new PagefileSetting(
-            ((string?)item["Name"] ?? "?").Trim(), Convert.ToUInt32(item["InitialSize"] ?? 0u), Convert.ToUInt32(item["MaximumSize"] ?? 0u)));
+            ((string?)item["Name"] ?? "?").Trim(), Convert.ToUInt32(item["InitialSize"] ?? 0u, CultureInfo.InvariantCulture), Convert.ToUInt32(item["MaximumSize"] ?? 0u, CultureInfo.InvariantCulture)));
         return new PagefileState(automatic, automatic ? [] : files);
     }
 
@@ -114,9 +133,8 @@ internal sealed class WindowsPagefile : IPagefile
 /// <summary>
 /// Global TCP settings. Prefer locale-independent WMI. Fall back to recognized netsh output, and fail closed on unknown values.
 /// </summary>
-internal sealed class WindowsTcpSettings : ITcpSettings
+internal sealed class WindowsTcpSettings(IRepairCommandSystem system) : ITcpSettings
 {
-    private const string Scope = @"root\StandardCimv2";
     private static readonly string[] AutoTuningLevels = ["disabled", "highlyrestricted", "restricted", "normal", "experimental"];
 
     public TcpState Read(string setting)
@@ -127,12 +145,10 @@ internal sealed class WindowsTcpSettings : ITcpSettings
         {
             value = key switch
             {
-                "autotuninglevel" => Wmi.Query("SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'",
-                        item => Convert.ToInt32(item["AutoTuningLevelLocal"] ?? -1), Scope)
-                    .Select(level => level >= 0 && level < AutoTuningLevels.Length ? AutoTuningLevels[level] : null).FirstOrDefault(),
-                "rss" => Wmi.Query("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting",
-                        item => Convert.ToInt32(item["ReceiveSideScaling"] ?? -1), Scope)
-                    .Select(level => level switch { 1 => "enabled", 0 => "disabled", _ => null }).FirstOrDefault(),
+                "autotuninglevel" => AutoTuningLevel(system.ReadTcpValue(
+                    "SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'", "AutoTuningLevelLocal")),
+                "rss" => system.ReadTcpValue("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting", "ReceiveSideScaling")
+                    switch { 1 => "enabled", 0 => "disabled", _ => null },
                 _ => throw new InvalidDataException($"Configuração TCP desconhecida: {setting}.")
             };
         }
@@ -140,9 +156,12 @@ internal sealed class WindowsTcpSettings : ITcpSettings
         {
             value = null;
         }
-        value ??= ParseGlobal(WindowsCommand.Run("netsh.exe", "int", "tcp", "show", "global"), key);
+        value ??= ParseGlobal(system.Run("netsh.exe", "int", "tcp", "show", "global"), key);
         return value is not null ? new TcpState(value) : throw new InvalidDataException(Strings.T("cli.tcpUnreadable", key));
     }
+
+    private static string? AutoTuningLevel(int? level) => level is int value && value >= 0 && value < AutoTuningLevels.Length
+        ? AutoTuningLevels[value] : null;
 
     internal static string? ParseGlobal(string output, string setting)
     {
@@ -165,6 +184,6 @@ internal sealed class WindowsTcpSettings : ITcpSettings
     {
         if (state.Value == "desconhecido")
             throw new InvalidOperationException($"O valor anterior de {setting} não pôde ser lido; não há o que restaurar.");
-        WindowsCommand.Run("netsh.exe", "int", "tcp", "set", "global", $"{setting.ToLowerInvariant()}={state.Value.ToLowerInvariant()}");
+        system.Run("netsh.exe", "int", "tcp", "set", "global", $"{setting.ToLowerInvariant()}={state.Value.ToLowerInvariant()}");
     }
 }

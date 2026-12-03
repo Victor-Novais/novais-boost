@@ -1,6 +1,7 @@
 bin/
 obj/
 TestResults/
+StrykerOutput/
 artifacts/
 .dotnet/
 dist/

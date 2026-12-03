@@ -20,7 +20,7 @@ public static partial class ConfigText
     public static string? Get(ConfigFormat format, string text, string? section, string key)
     {
         if (format == ConfigFormat.Json)
-            return Locate(JsonNode.Parse(text), key).Node is { } node ? JsonText(node) : null;
+            return Locate(ParseJson(text), key).Node is { } node ? JsonText(node) : null;
         var match = Find(format, text, section, key);
         return match?.Groups["value"].Value;
     }
@@ -29,10 +29,15 @@ public static partial class ConfigText
     {
         if (format == ConfigFormat.Json)
             return SetJson(text, key, value);
+        if (value.AsSpan().ContainsAny('\r', '\n', '\0'))
+            throw new InvalidDataException(Strings.T("config.singleLine", key));
         var match = Find(format, text, section, key)
             ?? throw new InvalidDataException($"A chave {key} não existe no arquivo; o formato do jogo pode ter mudado.");
         var group = match.Groups["value"];
-        return string.Concat(text.AsSpan(0, group.Index), value, text.AsSpan(group.Index + group.Length));
+        var edited = string.Concat(text.AsSpan(0, group.Index), value, text.AsSpan(group.Index + group.Length));
+        if (!string.Equals(Get(format, edited, section, key), value, StringComparison.Ordinal))
+            throw new InvalidDataException(Strings.T("config.invalidValue", key));
+        return edited;
     }
 
     private static Match? Find(ConfigFormat format, string text, string? section, string key)
@@ -47,7 +52,7 @@ public static partial class ConfigText
             // "key"   "value"
             ConfigFormat.KeyValue => $@"^[ \t]*""{Regex.Escape(key)}""[ \t]+""(?<value>[^""\r\n]*)""",
             // key value  |  key "value"   (a // comment may follow)
-            ConfigFormat.Cfg => $@"^[ \t]*{Regex.Escape(key)}[ \t]+(?:""(?<value>[^""\r\n]*)""|(?<value>[^\s""/]+))",
+            ConfigFormat.Cfg => $@"^[ \t]*{Regex.Escape(key)}[ \t]+(?:""(?<value>[^""\r\n]*)""|(?<value>[^\s""/;]+))",
             _ => throw new InvalidDataException("Formato de configuração desconhecido.")
         };
         var matches = new Regex(pattern, RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
@@ -88,21 +93,34 @@ public static partial class ConfigText
 
     private static string SetJson(string text, string key, string value)
     {
-        var root = JsonNode.Parse(text) ?? throw new InvalidDataException("JSON vazio.");
+        var root = ParseJson(text) ?? throw new InvalidDataException("JSON vazio.");
         var (parent, node) = Locate(root, key);
         if (parent is null || node is null)
             throw new InvalidDataException($"A chave {key} não existe no arquivo; o formato do jogo pode ter mudado.");
         // Keep the JSON type of the current value.
-        JsonNode? replacement = node.GetValueKind() switch
+        var replacement = node.GetValueKind() switch
         {
-            JsonValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            JsonValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
                 ? JsonValue.Create(number) : throw new InvalidDataException($"{key} espera um número."),
             JsonValueKind.True or JsonValueKind.False => bool.TryParse(value, out var flag)
                 ? JsonValue.Create(flag) : throw new InvalidDataException($"{key} espera true ou false."),
-            _ => JsonValue.Create(value)
+            JsonValueKind.String => JsonValue.Create(value),
+            _ => throw new InvalidDataException(Strings.T("config.jsonScalar", key))
         };
         parent[key.Split('.')[^1]] = replacement;
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static JsonNode? ParseJson(string text)
+    {
+        try
+        {
+            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
+        }
+        catch (JsonException error)
+        {
+            throw new InvalidDataException(Strings.T("config.invalidJson"), error);
+        }
     }
 
     [GeneratedRegex(@"^[ \t]*\[([^\]\r\n]+)\][ \t]*\r?$", RegexOptions.Multiline)]

@@ -1,0 +1,7 @@
+{
+  "pops": {
+    "gru": { "desc": "Sao Paulo", "relays": [{ "ipv4": "192.0.2.15" }] },
+    "mia": { "desc": "Miami", "relays": [{ "ipv4": "192.0.2.20" }] },
+    "lab": { "desc": "Incomplete", "relays": [{ "ipv4": "invalid" }] }
+  }
+}

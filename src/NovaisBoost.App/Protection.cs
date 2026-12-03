@@ -10,19 +10,43 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
+internal interface IBootProtectionSystem
+{
+    bool IsRegistered(ScheduleDefinition schedule);
+    void Register(ScheduleDefinition schedule);
+    void Remove(ScheduleDefinition schedule);
+    IDisposable MountUser(string owner, IActionLog log);
+    AppServices ForUser(string directory, string owner, IActionLog log);
+    void Notify(string title, string message, IActionLog log);
+}
+
+internal sealed class WindowsBootProtectionSystem : IBootProtectionSystem
+{
+    public static readonly WindowsBootProtectionSystem Instance = new();
+
+    private WindowsBootProtectionSystem() { }
+
+    public bool IsRegistered(ScheduleDefinition schedule) => TaskSchedulerService.IsRegistered(schedule);
+    public void Register(ScheduleDefinition schedule) => TaskSchedulerService.Register(schedule);
+    public void Remove(ScheduleDefinition schedule) => TaskSchedulerService.Remove(schedule);
+    public IDisposable MountUser(string owner, IActionLog log) => UserHive.Mount(owner, log, WindowsUserHiveSystem.Instance);
+    public AppServices ForUser(string directory, string owner, IActionLog log) => AppServices.Create(directory, log, owner, userSid: owner);
+    public void Notify(string title, string message, IActionLog log) => Notifier.Show(title, message, log);
+}
+
 /// <summary>20.4: arms the boot counter after changes that need a restart, and runs the two halves of the check.</summary>
 internal static class BootProtection
 {
     public static void Arm(AppServices app, string owner)
     {
         BootGuard.Save(app.DataDirectory, new BootGuardState(owner, DateTimeOffset.Now));
-        TaskSchedulerService.Register(Schedules.BootGuard);
-        TaskSchedulerService.Register(Schedules.BootConfirm);
+        app.BootSystem.Register(Schedules.BootGuard);
+        app.BootSystem.Register(Schedules.BootConfirm);
         app.Log.Info("Proteção depois do reinício armada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito.");
     }
 
     /// <summary>Startup task (SYSTEM). Returns the exit code.</summary>
-    public static int OnBoot(string dataDirectory, IActionLog log)
+    public static int OnBoot(string dataDirectory, IActionLog log, IBootProtectionSystem? system = null)
     {
         if (BootGuard.Load(dataDirectory) is not { } state)
             return 0;
@@ -34,10 +58,11 @@ internal static class BootProtection
             return 0;
         }
         log.Warning("Proteção depois do reinício: o Windows não chegou à área de trabalho em 2 boots seguidos. Desfazendo tudo.");
+        system ??= WindowsBootProtectionSystem.Instance;
         try
         {
-            using var hive = UserHive.Mount(state.Owner, log);
-            var app = AppServices.Create(dataDirectory, log, state.Owner, userSid: state.Owner);
+            using var hive = system.MountUser(state.Owner, log);
+            var app = system.ForUser(dataDirectory, state.Owner, log);
             app.Engine.RevertAll(dryRun: false);
             log.Warning("Proteção depois do reinício: Reverter tudo concluído. Reinicie o PC.");
         }
@@ -59,26 +84,26 @@ internal static class BootProtection
             {
                 if (app.Snapshots.GetActive() is not null)
                     app.Engine.RevertAll(dryRun: false);
-                Notifier.Show("NOVAIS boost · Proteção", "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.", app.Log);
+                app.BootSystem.Notify("NOVAIS boost · Proteção", "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.", app.Log);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 app.Log.Error($"Proteção: não foi possível concluir Reverter tudo no logon: {error.Message}. Use o menu [8].");
-                Notifier.Show("NOVAIS boost · Proteção", "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.", app.Log);
+                app.BootSystem.Notify("NOVAIS boost · Proteção", "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.", app.Log);
                 return 1;
             }
         }
-        Disarm(app.DataDirectory, app.Log);
+        Disarm(app.DataDirectory, app.Log, app.BootSystem);
         return 0;
     }
 
-    public static void Disarm(string dataDirectory, IActionLog log)
+    private static void Disarm(string dataDirectory, IActionLog log, IBootProtectionSystem system)
     {
         BootGuard.Clear(dataDirectory);
         foreach (var schedule in new[] { Schedules.BootGuard, Schedules.BootConfirm })
             try
             {
-                TaskSchedulerService.Remove(schedule);
+                system.Remove(schedule);
             }
             catch (Win32Exception)
             {
@@ -88,44 +113,80 @@ internal static class BootProtection
     }
 }
 
-/// <summary>Loads the owner's NTUSER.DAT under HKEY_USERS\&lt;sid&gt; when nobody is logged on (SYSTEM at boot).</summary>
-internal sealed partial class UserHive : IDisposable
+internal interface IUserHiveSystem
 {
+    bool IsLoaded(string sid);
+    string? ProfileFolder(string sid);
+    void EnablePrivilege(string name);
+    int Load(string sid, string file);
+    void Unload(string sid);
+}
+
+/// <summary>Loads the owner's NTUSER.DAT under HKEY_USERS\&lt;sid&gt; when nobody is logged on (SYSTEM at boot).</summary>
+internal sealed class UserHive : IDisposable
+{
+    private readonly IUserHiveSystem _system;
     private readonly string? _mounted;
 
-    private UserHive(string? mounted) => _mounted = mounted;
-
-    public static UserHive Mount(string sid, IActionLog log)
+    private UserHive(IUserHiveSystem system, string? mounted)
     {
-        using (var loaded = Registry.Users.OpenSubKey(sid))
-            if (loaded is not null)
-                return new UserHive(null);
-        using var profile = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid}");
-        var folder = profile?.GetValue("ProfileImagePath") as string;
+        _system = system;
+        _mounted = mounted;
+    }
+
+    public static UserHive Mount(string sid, IActionLog log, IUserHiveSystem system)
+    {
+        if (system.IsLoaded(sid))
+            return new UserHive(system, null);
+        var folder = system.ProfileFolder(sid);
         if (folder is null)
-            return new UserHive(null);
-        EnablePrivilege("SeRestorePrivilege");
-        EnablePrivilege("SeBackupPrivilege");
-        var result = RegLoadKeyW(new IntPtr(unchecked((int)0x80000003)) /* HKEY_USERS */, sid, Path.Combine(Environment.ExpandEnvironmentVariables(folder), "NTUSER.DAT"));
+            return new UserHive(system, null);
+        system.EnablePrivilege("SeRestorePrivilege");
+        system.EnablePrivilege("SeBackupPrivilege");
+        var result = system.Load(sid, Path.Combine(Environment.ExpandEnvironmentVariables(folder), "NTUSER.DAT"));
         if (result != 0)
         {
             log.Warning($"Não foi possível carregar o perfil do usuário (erro {result}); valores do usuário ficam para o próximo logon.");
-            return new UserHive(null);
+            return new UserHive(system, null);
         }
-        return new UserHive(sid);
+        return new UserHive(system, sid);
     }
 
     public void Dispose()
     {
         if (_mounted is not null)
-        {
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            _ = RegUnLoadKeyW(new IntPtr(unchecked((int)0x80000003)), _mounted);
-        }
+            _system.Unload(_mounted);
+    }
+}
+
+internal sealed partial class WindowsUserHiveSystem : IUserHiveSystem
+{
+    public static readonly WindowsUserHiveSystem Instance = new();
+    private static readonly IntPtr Users = new(unchecked((int)0x80000003)); // HKEY_USERS
+    private WindowsUserHiveSystem() { }
+
+    public bool IsLoaded(string sid)
+    {
+        using var loaded = Registry.Users.OpenSubKey(sid);
+        return loaded is not null;
     }
 
-    private static void EnablePrivilege(string name)
+    public string? ProfileFolder(string sid)
+    {
+        using var profile = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid}");
+        return profile?.GetValue("ProfileImagePath") as string;
+    }
+
+    public int Load(string sid, string file) => RegLoadKeyW(Users, sid, file);
+
+    public void Unload(string sid)
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        _ = RegUnLoadKeyW(Users, sid);
+    }
+
+    public void EnablePrivilege(string name)
     {
         if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x0020 | 0x0008, out var token))
             return;
@@ -174,20 +235,28 @@ internal sealed partial class UserHive : IDisposable
     private static partial bool CloseHandle(IntPtr handle);
 }
 
+internal interface IUpdateSystem
+{
+    string? CurrentExecutable { get; }
+    string FetchManifest();
+    byte[] Download(string url);
+    string? Publisher(string file);
+    bool IsTrusted(string file);
+}
+
 /// <summary>
 /// 20.3: checks releases/latest.json, downloads the new exe, checks SHA256 and Authenticode (same publisher as the running exe)
 /// and swaps it in place. The previous exe is kept as "NOVAIS boost.anterior.exe" for --voltar-versao.
 /// </summary>
-internal static partial class Updater
+internal sealed class Updater(IUpdateSystem system)
 {
     private const string PreviousName = "NOVAIS boost.anterior.exe";
 
-    public static UpdateManifest? Check(IActionLog log)
+    public UpdateManifest? Check(IActionLog log)
     {
         try
         {
-            using var http = Client(TimeSpan.FromSeconds(6));
-            var manifest = Updates.Parse(http.GetStringAsync(Updates.ManifestUrl).GetAwaiter().GetResult());
+            var manifest = Updates.Parse(system.FetchManifest());
             return Updates.IsNewer(Program.Version, manifest.Version) ? manifest : null;
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or InvalidDataException or System.Text.Json.JsonException)
@@ -197,27 +266,24 @@ internal static partial class Updater
         }
     }
 
-    public static void Install(UpdateManifest manifest, IActionLog log)
+    public void Install(UpdateManifest manifest, IActionLog log)
     {
-        var current = Environment.ProcessPath ?? throw new InvalidOperationException("Executável não encontrado.");
+        var current = system.CurrentExecutable ?? throw new InvalidOperationException("Executável não encontrado.");
         if (!string.Equals(Path.GetExtension(current), ".exe", StringComparison.OrdinalIgnoreCase) ||
             Path.GetFileNameWithoutExtension(current).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("A atualização automática só funciona na versão publicada (NOVAIS boost.exe).");
         var folder = Path.GetDirectoryName(current)!;
         var download = Path.Combine(folder, "NOVAIS boost.novo.exe");
 
-        using (var http = Client(TimeSpan.FromMinutes(5)))
-        {
-            var bytes = http.GetByteArrayAsync(manifest.Url).GetAwaiter().GetResult();
-            if (!Updates.HashMatches(bytes, manifest.Sha256))
-                throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
-            File.WriteAllBytes(download, bytes);
-        }
+        var bytes = system.Download(manifest.Url);
+        if (!Updates.HashMatches(bytes, manifest.Sha256))
+            throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
+        File.WriteAllBytes(download, bytes);
         try
         {
-            if (!IsTrusted(download))
+            if (!system.IsTrusted(download))
                 throw new InvalidDataException("A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado.");
-            if (Publisher(current) is not { } publisher || !string.Equals(publisher, Publisher(download), StringComparison.Ordinal))
+            if (system.Publisher(current) is not { } publisher || !string.Equals(publisher, system.Publisher(download), StringComparison.Ordinal))
                 throw new InvalidDataException("O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.");
             var previous = Path.Combine(folder, PreviousName);
             File.Delete(previous);
@@ -232,9 +298,9 @@ internal static partial class Updater
     }
 
     /// <summary>--voltar-versao: swaps the current exe with the one kept by the last update.</summary>
-    public static bool Rollback(IActionLog log)
+    public bool Rollback(IActionLog log)
     {
-        var current = Environment.ProcessPath!;
+        var current = system.CurrentExecutable!;
         var previous = Path.Combine(Path.GetDirectoryName(current)!, PreviousName);
         if (!File.Exists(previous))
             return false;
@@ -245,6 +311,26 @@ internal static partial class Updater
         log.Info("Versão anterior restaurada (--voltar-versao).");
         return true;
     }
+}
+
+internal sealed partial class WindowsUpdateSystem : IUpdateSystem
+{
+    public static readonly WindowsUpdateSystem Instance = new();
+    private WindowsUpdateSystem() { }
+
+    public string? CurrentExecutable => Environment.ProcessPath;
+
+    public string FetchManifest()
+    {
+        using var http = Client(TimeSpan.FromSeconds(6));
+        return http.GetStringAsync(Updates.ManifestUrl).GetAwaiter().GetResult();
+    }
+
+    public byte[] Download(string url)
+    {
+        using var http = Client(TimeSpan.FromMinutes(5));
+        return http.GetByteArrayAsync(url).GetAwaiter().GetResult();
+    }
 
     private static HttpClient Client(TimeSpan timeout)
     {
@@ -253,7 +339,7 @@ internal static partial class Updater
         return http;
     }
 
-    private static string? Publisher(string file)
+    public string? Publisher(string file)
     {
         try
         {
@@ -268,7 +354,7 @@ internal static partial class Updater
     }
 
     /// <summary>WinVerifyTrust with WINTRUST_ACTION_GENERIC_VERIFY_V2, no UI, whole chain revocation check.</summary>
-    private static bool IsTrusted(string file)
+    public bool IsTrusted(string file)
     {
         var path = Marshal.StringToCoTaskMemUni(file);
         var fileInfo = Marshal.AllocHGlobal(32);
@@ -334,6 +420,36 @@ internal static class ErrorReporter
 }
 
 /// <summary>20.8: undoes everything and removes what NOVAIS boost left on the PC.</summary>
+internal interface IUninstallSystem
+{
+    void RemoveScheduleFolder();
+    int DeleteOwnProfiles();
+    bool OwnPlanInstalled();
+    Guid? ActivePlan();
+    void DeleteOwnPlan();
+    void ClearNotificationRegistration();
+    void DeleteDataAfterExit(string directory);
+}
+
+internal sealed class WindowsUninstallSystem : IUninstallSystem
+{
+    public static readonly WindowsUninstallSystem Instance = new();
+    private WindowsUninstallSystem() { }
+
+    public void RemoveScheduleFolder() => WindowsCommand.Run("schtasks.exe", "/delete", "/tn", Schedules.Folder.TrimEnd('\\'), "/f");
+    public int DeleteOwnProfiles() => NvidiaDrs.DeleteOwnProfiles();
+    public bool OwnPlanInstalled() => PowerPlans.NovaisPlanInstalled();
+    public Guid? ActivePlan() => PowerPlans.Active();
+    public void DeleteOwnPlan() => WindowsCommand.Run("powercfg.exe", "/delete", PowerPlans.Novais.ToString("D"));
+    public void ClearNotificationRegistration() =>
+        Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\AppUserModelId\NovaisBoost.App", throwOnMissingSubKey: false);
+    public void DeleteDataAfterExit(string directory)
+    {
+        var script = $"/c timeout /t 3 /nobreak >nul & rmdir /s /q \"{directory}\"";
+        Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), script) { CreateNoWindow = true, UseShellExecute = false });
+    }
+}
+
 internal static class Uninstaller
 {
     public static void Run(AppServices app, Func<string, bool> confirm)
@@ -341,12 +457,13 @@ internal static class Uninstaller
         if (app.Snapshots.GetActive() is not null && confirm("Desfazer todos os ajustes antes (Reverter tudo)? Recomendado."))
             app.Engine.RevertAll(dryRun: false);
 
+        var system = app.UninstallSystem;
         foreach (var schedule in Schedules.All.Append(Schedules.BootGuard).Append(Schedules.BootConfirm))
-            if (TaskSchedulerService.IsRegistered(schedule))
-                TaskSchedulerService.Remove(schedule);
+            if (app.BootSystem.IsRegistered(schedule))
+                app.BootSystem.Remove(schedule);
         try
         {
-            WindowsCommand.Run("schtasks.exe", "/delete", "/tn", Schedules.Folder.TrimEnd('\\'), "/f");
+            system.RemoveScheduleFolder();
         }
         catch (Win32Exception)
         {
@@ -354,7 +471,7 @@ internal static class Uninstaller
         }
         try
         {
-            var profiles = NvidiaDrs.DeleteOwnProfiles();
+            var profiles = system.DeleteOwnProfiles();
             if (profiles > 0)
                 AnsiConsole.MarkupLine($"[grey]{profiles} perfil(is) NVIDIA \"NOVAIS boost - ...\" removido(s).[/]");
         }
@@ -362,17 +479,16 @@ internal static class Uninstaller
         {
             app.Log.Warning($"Desinstalação: perfis NVIDIA não verificados: {error.Message}");
         }
-        if (PowerPlans.NovaisPlanInstalled() && PowerPlans.Active() != PowerPlans.Novais)
-            WindowsCommand.Run("powercfg.exe", "/delete", PowerPlans.Novais.ToString("D"));
-        Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\AppUserModelId\NovaisBoost.App", throwOnMissingSubKey: false);
+        if (system.OwnPlanInstalled() && system.ActivePlan() != PowerPlans.Novais)
+            system.DeleteOwnPlan();
+        system.ClearNotificationRegistration();
         BootGuard.Clear(app.DataDirectory);
         app.Log.Info("Desinstalação: tarefas, perfis próprios, plano de energia e registro de notificações removidos.");
 
         if (confirm($"Apagar também os backups, relatórios e logs em {app.DataDirectory}? (sem eles, não dá para reverter depois)"))
         {
             AnsiConsole.MarkupLine("[grey]A pasta será apagada quando o programa fechar.[/]");
-            var script = $"/c timeout /t 3 /nobreak >nul & rmdir /s /q \"{app.DataDirectory}\"";
-            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), script) { CreateNoWindow = true, UseShellExecute = false });
+            system.DeleteDataAfterExit(app.DataDirectory);
         }
         AnsiConsole.MarkupLine("[green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/]");
     }

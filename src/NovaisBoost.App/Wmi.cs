@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Management;
 using Microsoft.Win32;
 using NovaisBoost.Core;
@@ -41,37 +42,40 @@ internal static class Wmi
     }
 }
 
-internal sealed class WindowsRestorePoints : IRestorePointProvider
+internal sealed record WindowsRestorePoint(long SequenceNumber, DateTime Created, string Description);
+
+internal interface IWindowsRestorePointSystem
 {
-    private const string Scope = @"root\default";
+    TimeSpan Frequency();
+    WindowsRestorePoint[] ReadPoints();
+    uint Request(string description);
+    DateTime LocalTime();
+}
+
+internal sealed class WindowsRestorePoints(IWindowsRestorePointSystem system) : IRestorePointProvider
+{
     private const string RestorePointDescription = "NOVAIS boost";
-    private const int ModifySettings = 12;
-    private const int BeginSystemChange = 100;
     private const int ServiceDisabled = 1058;
+
+    public WindowsRestorePoints() : this(new WindowsRestorePointSystem()) { }
 
     public RestorePoint Ensure()
     {
-        var frequency = GetFrequency();
-        var before = GetPoints();
-        using var systemRestore = new ManagementClass(Scope, "SystemRestore", null);
-        using var parameters = systemRestore.GetMethodParameters("CreateRestorePoint");
-        parameters["Description"] = RestorePointDescription;
-        parameters["RestorePointType"] = (uint)ModifySettings;
-        parameters["EventType"] = (uint)BeginSystemChange;
-        using var result = systemRestore.InvokeMethod("CreateRestorePoint", parameters, null);
-        var code = Convert.ToUInt32(result?["ReturnValue"] ?? uint.MaxValue);
+        var frequency = system.Frequency();
+        var before = system.ReadPoints();
+        var code = system.Request(RestorePointDescription);
         if (code == ServiceDisabled || code == 0x80070422)
             throw new SystemProtectionDisabledException();
         if (code != 0)
             throw new InvalidOperationException($"Falha ao solicitar o ponto de restauração (código 0x{code:X8}).");
 
-        var after = GetPoints().OrderByDescending(point => point.Created).ToArray();
+        var after = system.ReadPoints().OrderByDescending(point => point.Created).ToArray();
         var created = Array.Find(after, point => point.Description == RestorePointDescription &&
             before.All(old => old.SequenceNumber != point.SequenceNumber));
         if (created is not null)
             return new RestorePoint(created.SequenceNumber, false);
 
-        var now = DateTime.Now;
+        var now = system.LocalTime();
         var recent = Array.Find(after, point => point.Created <= now && now - point.Created < frequency);
         if (recent is not null)
             return new RestorePoint(recent.SequenceNumber, true);
@@ -79,8 +83,17 @@ internal sealed class WindowsRestorePoints : IRestorePointProvider
             throw new SystemProtectionDisabledException();
         throw new InvalidOperationException("O Windows não confirmou um ponto de restauração utilizável. Verifique a Proteção do Sistema.");
     }
+}
 
-    private static TimeSpan GetFrequency()
+internal sealed class WindowsRestorePointSystem : IWindowsRestorePointSystem
+{
+    private const string Scope = @"root\default";
+    private const int ModifySettings = 12;
+    private const int BeginSystemChange = 100;
+
+    public DateTime LocalTime() => DateTime.Now;
+
+    public TimeSpan Frequency()
     {
         using var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore");
@@ -88,11 +101,20 @@ internal sealed class WindowsRestorePoints : IRestorePointProvider
             ? unchecked((uint)value) : 1_440u);
     }
 
-    private static WindowsPoint[] GetPoints() => Wmi.Query(
+    public WindowsRestorePoint[] ReadPoints() => Wmi.Query(
         "SELECT SequenceNumber, CreationTime, Description FROM SystemRestore",
-        item => new WindowsPoint(Convert.ToInt64(item["SequenceNumber"]),
+        item => new WindowsRestorePoint(Convert.ToInt64(item["SequenceNumber"], CultureInfo.InvariantCulture),
             ManagementDateTimeConverter.ToDateTime((string)item["CreationTime"]),
             (string)item["Description"]), Scope);
 
-    private sealed record WindowsPoint(long SequenceNumber, DateTime Created, string Description);
+    public uint Request(string description)
+    {
+        using var systemRestore = new ManagementClass(Scope, "SystemRestore", null);
+        using var parameters = systemRestore.GetMethodParameters("CreateRestorePoint");
+        parameters["Description"] = description;
+        parameters["RestorePointType"] = (uint)ModifySettings;
+        parameters["EventType"] = (uint)BeginSystemChange;
+        using var result = systemRestore.InvokeMethod("CreateRestorePoint", parameters, null);
+        return Convert.ToUInt32(result?["ReturnValue"] ?? uint.MaxValue, CultureInfo.InvariantCulture);
+    }
 }

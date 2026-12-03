@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- F33: diagnóstico e `--doctor` compartilham os vestígios de otimizadores, o diagnóstico guarda histórico e omite PCIe de GPUs integradas.
+- F33: benchmark mostra as duas definições de low FPS e classifica travadas. O build de desenvolvimento reutiliza o PresentMon em cache.
+- Validação da F33: o resumo de vestígios nomeia só otimizadores conhecidos e conta afinidades e reparos, o histórico ignora variações de leitura nos detalhes e o `--doctor` deixa claro que lista só antivírus de terceiros.
+- F33: proteção de acesso ao ajuste de áudio, testes de retomada de reversão e analisadores no build. A CI publica cobertura e mutação.
+- BUG-13 informa como aviso quando as mitigações do processador foram desativadas. O vestígio permanece no resumo dos otimizadores sem descontar pontos duas vezes.
+- F33 acrescenta testes de revisão, backup e reversão com adaptadores simulados. O smoke test do Windows Sandbox verifica os relatórios JSON, o histórico e o SHA256 do PresentMon.
 - F19 entrada, áudio, rede, armazenamento e streaming
 - F23 manutenção v2 e notificações (B8)
 - F18 debloat completo

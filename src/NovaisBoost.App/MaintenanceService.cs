@@ -176,23 +176,27 @@ internal static class Cleaner
     public static CleanupResult CleanRecycleBin(bool dryRun, IActionLog log)
     {
         using var identity = WindowsIdentity.GetCurrent();
-        var sid = identity.User?.Value;
+        return CleanRecycleBin(DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)
+            .Select(drive => drive.RootDirectory.FullName), identity.User?.Value, dryRun, log, DateTime.UtcNow);
+    }
+
+    internal static CleanupResult CleanRecycleBin(IEnumerable<string> roots, string? sid, bool dryRun, IActionLog log, DateTime utcNow)
+    {
         var target = new CleanupTarget($"Lixeira (itens com mais de {CleanupTargets.RecycleBinDays} dias)", "$Recycle.Bin", CleanupTargets.RecycleBinDays);
         int files = 0, skipped = 0;
         long bytes = 0;
         if (sid is null)
             return new CleanupResult(target, 0, 0, 0);
-        var now = DateTime.UtcNow;
-        foreach (var drive in DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady))
+        foreach (var root in roots)
         {
-            var folder = Path.Combine(drive.RootDirectory.FullName, "$Recycle.Bin", sid);
+            var folder = Path.Combine(root, "$Recycle.Bin", sid);
             if (!Directory.Exists(folder))
                 continue;
             foreach (var info in Directory.EnumerateFiles(folder, "$I*"))
             {
                 try
                 {
-                    if (RecycleBin.DeletedAtUtc(File.ReadAllBytes(info)) is not { } deleted || !RecycleBin.IsExpired(deleted, now) ||
+                    if (RecycleBin.DeletedAtUtc(File.ReadAllBytes(info)) is not { } deleted || !RecycleBin.IsExpired(deleted, utcNow) ||
                         RecycleBin.ContentName(Path.GetFileName(info)) is not { } contentName)
                         continue;
                     var content = Path.Combine(folder, contentName);
@@ -267,12 +271,36 @@ internal static class Cleaner
     }
 }
 
+internal interface IMaintenanceSystem
+{
+    void Run(TimeSpan timeout, string program, params string[] arguments);
+    void Clean(IEnumerable<CleanupTarget> targets, IActionLog log);
+    void CleanRecycleBin(IActionLog log);
+    void CleanDeliveryOptimization(IActionLog log);
+    void CreateRestorePoint();
+    void Notify(string title, string message, IActionLog log);
+}
+
+internal sealed class WindowsMaintenanceSystem : IMaintenanceSystem
+{
+    public static readonly WindowsMaintenanceSystem Instance = new();
+    private WindowsMaintenanceSystem() { }
+
+    public void Run(TimeSpan timeout, string program, params string[] arguments) => WindowsCommand.Run(timeout, program, arguments);
+    public void Clean(IEnumerable<CleanupTarget> targets, IActionLog log) => Cleaner.Run(targets, dryRun: false, log);
+    public void CleanRecycleBin(IActionLog log) => Cleaner.CleanRecycleBin(dryRun: false, log);
+    public void CleanDeliveryOptimization(IActionLog log) => Cleaner.CleanDeliveryOptimization(log);
+    public void CreateRestorePoint() => new WindowsRestorePoints().Ensure();
+    public void Notify(string title, string message, IActionLog log) => Notifier.Show(title, message, log);
+}
+
 /// <summary>What each scheduled task does when Windows starts "NovaisBoost.App.exe --tarefa &lt;id&gt;".</summary>
 internal static class MaintenanceTasks
 {
     public static int Run(string id, AppServices app)
     {
         var log = app.Log;
+        var system = app.Maintenance;
         log.Info($"Tarefa agendada iniciada: {id}.");
         try
         {
@@ -283,27 +311,27 @@ internal static class MaintenanceTasks
                     CheckDriverChange(app);
                     break;
                 case "limpeza":
-                    Cleaner.Run(CleanupTargets.Weekly(app.Settings.CleanupOrDefault), dryRun: false, log);
-                    Cleaner.CleanRecycleBin(dryRun: false, log);
-                    Cleaner.CleanDeliveryOptimization(log);
+                    system.Clean(CleanupTargets.Weekly(app.Settings.CleanupOrDefault), log);
+                    system.CleanRecycleBin(log);
+                    system.CleanDeliveryOptimization(log);
                     break;
                 case "ssd":
-                    WindowsCommand.Run(TimeSpan.FromMinutes(60), "defrag.exe", "/C", "/O", "/H");
+                    system.Run(TimeSpan.FromMinutes(60), "defrag.exe", "/C", "/O", "/H");
                     foreach (var disk in app.Pc.Disks.Where(disk => disk.Health is DiskHealth.Warning or DiskHealth.Unhealthy))
                         log.Warning($"Disco com problema de saúde: {disk.Name}. Faça backup.");
                     break;
                 case "saude":
                     var report = Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
                     ReportStore.SaveDiagnostic(app, app.Pc, report);
-                    Integrity(log);
-                    WindowsCommand.Run(TimeSpan.FromMinutes(90), "Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup");
-                    new WindowsRestorePoints().Ensure();
+                    Integrity(log, system);
+                    system.Run(TimeSpan.FromMinutes(90), "Dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup");
+                    system.CreateRestorePoint();
                     break;
                 case "drivers":
                     foreach (var warning in DriverCheck.Outdated(app.Pc, DateOnly.FromDateTime(DateTime.Now)))
                     {
                         log.Warning($"Driver antigo: {warning}");
-                        Notifier.Show("NOVAIS boost · Driver de vídeo antigo", warning, log);
+                        system.Notify("NOVAIS boost · Driver de vídeo antigo", warning, log);
                     }
                     break;
                 case "rede":
@@ -325,7 +353,7 @@ internal static class MaintenanceTasks
     }
 
     /// <summary>23.2: DISM repairs the component store first, then sfc checks the system files against it.</summary>
-    private static void Integrity(IActionLog log)
+    private static void Integrity(IActionLog log, IMaintenanceSystem system)
     {
         foreach (var (name, executable, arguments) in new[]
         {
@@ -335,7 +363,7 @@ internal static class MaintenanceTasks
         {
             try
             {
-                WindowsCommand.Run(TimeSpan.FromMinutes(60), executable, arguments);
+                system.Run(TimeSpan.FromMinutes(60), executable, arguments);
                 log.Info($"Saúde: {name} concluído sem erros.");
             }
             catch (Exception error) when (error is Win32Exception or TimeoutException)
@@ -353,17 +381,15 @@ internal static class MaintenanceTasks
     private static void WeeklyNetwork(AppServices app)
     {
         var log = app.Log;
-        var ping = NetworkTools.Ping("1.1.1.1", 30, 200);
+        var ping = app.Network.Ping("1.1.1.1", 30, 200);
         log.Info($"Rede semanal: ping {ping.AverageMs:0.0} ms, jitter {ping.JitterMs:0.0} ms, perda {ping.LossPercent:0.#}%.");
         if (app.Snapshots.GetActive() is not { Pending: false } active || !active.TweakIds.Any(id => id.StartsWith("dns-", StringComparison.Ordinal)))
             return;
-        var adapter = NetworkTools.ActiveAdapter();
+        var adapter = app.Network.FindAdapter();
         if (adapter is null || !Guid.TryParse(adapter.Id, out var id))
             return;
-        var current = adapter.GetIPProperties().DnsAddresses
-            .Where(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork).Select(address => address.ToString()).ToArray();
-        var results = NetworkTools.BenchmarkDns(adapter);
-        if (Core.DnsAutoSwitch.Choose(results, current) is not { } best)
+        var results = app.Network.BenchmarkDns(adapter);
+        if (Core.DnsAutoSwitch.Choose(results, adapter.DnsAddresses) is not { } best)
         {
             log.Info("Rede semanal: o DNS atual continua entre os mais rápidos.");
             return;
@@ -374,7 +400,7 @@ internal static class MaintenanceTasks
         var tweak = NetworkTools.DnsTweak(id, adapter.Name, resolver);
         app.Engine.Apply(tweak, dryRun: false);
         log.Warning($"Rede semanal: DNS trocado para {resolver.Name} ({best.MedianMs:0.0} ms). Reverter tudo volta ao DNS original.");
-        Notifier.Show("NOVAIS boost · DNS", $"Trocamos o DNS para {resolver.Name}, que ficou mais rápido no teste desta semana.", log);
+        app.Maintenance.Notify("NOVAIS boost · DNS", $"Trocamos o DNS para {resolver.Name}, que ficou mais rápido no teste desta semana.", log);
     }
 
     /// <summary>Re-applies active tweaks that drifted (usually reverted by a Windows feature update).</summary>
@@ -411,7 +437,7 @@ internal static class MaintenanceTasks
         var previous = File.Exists(file) ? File.ReadAllText(file) : null;
         if (previous is not null && previous != current)
         {
-            Cleaner.Run(CleanupTargets.All.Where(target => target.Kind == CleanupKind.ShaderCache), dryRun: false, app.Log);
+            app.Maintenance.Clean(CleanupTargets.All.Where(target => target.Kind == CleanupKind.ShaderCache), app.Log);
             app.Log.Info("Driver de vídeo mudou: cache de shader antigo removido (os jogos recompilam na primeira partida).");
         }
         File.WriteAllText(file, current);

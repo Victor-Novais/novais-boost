@@ -4,8 +4,7 @@ public readonly record struct MemoryStats(long FreeBytes, long StandbyBytes)
 {
     public static MemoryStats From(ulong zeroPages, ulong freePages, ReadOnlySpan<ulong> standbyPages, ulong pageSize)
     {
-        if (pageSize == 0)
-            throw new ArgumentOutOfRangeException(nameof(pageSize));
+        ArgumentOutOfRangeException.ThrowIfZero(pageSize);
         checked
         {
             ulong standby = 0;

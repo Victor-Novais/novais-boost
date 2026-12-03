@@ -6,6 +6,38 @@ namespace NovaisBoost.Tests;
 
 public sealed class BenchmarkTests
 {
+    [Fact]
+    public void StutterUsesAbsoluteAndRelativeThresholds()
+    {
+        double[] fast = [.. Enumerable.Repeat(4.0, 12), 9, 12, 15, 20, 30];
+        double[] slow = [.. Enumerable.Repeat(30.0, 12), 40, 60, 70];
+        Assert.Equal(new StutterCounts(1, 1, 1, 12), FrameAnalysis.Compute(fast).StutterBreakdown);
+        Assert.Equal(new StutterCounts(1, 0, 0, 60), FrameAnalysis.Compute(slow).StutterBreakdown);
+        var settings = AppSettings.Parse("""{"benchmark":{"stutterMinimumMs":4}}""");
+        Assert.Equal(5, FrameAnalysis.Compute(fast, settings.BenchmarkOrDefault.StutterMinimumMs).Stutters);
+        Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{"benchmark":{"stutterMinimumMs":-1}}"""));
+    }
+
+    [Fact]
+    public void OnePercentLowBothDefinitions()
+    {
+        double[] frames = [.. Enumerable.Repeat(5.0, 990), .. Enumerable.Repeat(20.0, 9), 40];
+        var stats = FrameAnalysis.Compute(frames);
+        Assert.Equal(1000 / 22d, stats.OnePercentLowSlowestAverageFps, 6);
+        Assert.Equal(1000 / 5.15, stats.OnePercentLowPercentileFps!.Value, 6);
+        Assert.Equal(25, stats.PointOnePercentLowSlowestAverageFps);
+        Assert.Equal(1000 / 20.02, stats.PointOnePercentLowPercentileFps!.Value, 6);
+        var comparison = BenchmarkSession.Evaluate([stats, stats, stats], [stats, stats, stats], seed: 1);
+        Assert.Contains(comparison.Metrics, item => item.Metric == BenchmarkMetric.OnePercentLowPercentileFps);
+    }
+
+    [Fact]
+    public void PercentilesUseLinearInterpolation()
+    {
+        double[] time = [.. Enumerable.Repeat(5.0, 9), 25];
+        Assert.Equal(23.2, FrameAnalysis.Compute(time).P99FrameTimeMs, 8);
+    }
+
     private const int Seed = 1234;
 
     // ------------------------------------------------------------------ PresentMon CSV and per-frame metrics
@@ -66,10 +98,10 @@ public sealed class BenchmarkTests
     }
 
     [Fact]
-    public void StutterIsAFrameOverTwiceTheMedian()
+    public void ZeroAbsoluteMinimumUsesTwiceTheMedian()
     {
         var frames = Enumerable.Repeat(5.0, 990).Concat(Enumerable.Repeat(10.5, 5)).Concat(Enumerable.Repeat(9.9, 5)).ToArray();
-        Assert.Equal(5, FrameAnalysis.Compute(frames).Stutters);
+        Assert.Equal(5, FrameAnalysis.Compute(frames, stutterMinimumMs: 0).Stutters);
     }
 
     [Fact]
@@ -352,11 +384,13 @@ public sealed class BenchmarkTests
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "NovaisBoost.slnx")))
             root = Path.GetDirectoryName(root) ?? throw new DirectoryNotFoundException("Raiz do repositório não encontrada.");
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "build.ps1"));
+        Assert.Contains("fetch-tools.ps1", File.ReadAllText(Path.Combine(root, "scripts", "build.ps1")));
+        var script = File.ReadAllText(Path.Combine(root, "scripts", "fetch-tools.ps1"));
         Assert.Contains($"\"{PresentMonTool.Version}\"", script);
         Assert.Contains(PresentMonTool.Sha256, script, StringComparison.OrdinalIgnoreCase);
         Assert.Matches("^[0-9a-f]{64}$", PresentMonTool.Sha256);
         Assert.Contains("PresentMon", File.ReadAllText(Path.Combine(root, "THIRD_PARTY_NOTICES.md")));
+        Assert.Contains(PresentMonTool.FileName, File.ReadAllText(Path.Combine(root, "src", "NovaisBoost.App", "NovaisBoost.App.csproj")));
     }
 
     // ------------------------------------------------------------------ fakes

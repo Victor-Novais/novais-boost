@@ -16,6 +16,7 @@ public sealed record StartupApproval(RegistryHiveName Hive, string ApprovedKey, 
 public static partial class Debloat
 {
     public const string Category = "Debloat";
+    private static readonly RegistryValue DisabledStartup = RegistryValue.From(RegistryValueType.Binary, new[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
     private static readonly TweakCompatibility None = new([], []);
 
     /// <summary>Never removed, whatever a list says: the Store itself, Xbox/Game Bar (X3D), and apps people rely on.</summary>
@@ -71,7 +72,7 @@ public static partial class Debloat
     {
         var actions = entries.Where(IsOneDriveOrTeams)
             .Select(entry => (TweakAction)new RegistryAction(entry.Hive, entry.ApprovedKey, entry.Name, RegistryOperation.Set,
-                RegistryValue.From(RegistryValueType.Binary, new[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }))).ToList();
+                DisabledStartup)).ToList();
         // StartupTask State: 2 = enabled, 1 = disabled by the user, 0 = disabled.
         if (teamsStartupTask)
             actions.Add(new RegistryAction(RegistryHiveName.CurrentUser, TeamsStartupTaskKey, "State", RegistryOperation.Set,

@@ -1,0 +1,160 @@
+using System.Globalization;
+using System.Text.Json;
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class ProgramFlowTests
+{
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReadOnlyModesUseTheCorrectHistoryDirectoryAndNeverRequestElevation(bool admin)
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste de teste")])) { Admin = admin };
+        var (exitCode, output, _) = Invoke(host, "--doctor", "--json");
+        Assert.Equal(0, exitCode);
+        using var doctor = JsonDocument.Parse(output);
+        Assert.Contains(doctor.RootElement.GetProperty("checks").EnumerateArray(), item =>
+            item.GetProperty("id").GetString() == "presentmon" && item.GetProperty("status").GetString() == "green");
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Equal(admin, host.DoctorWasAdmin);
+
+        var first = Invoke(host, "--diagnostico", "--json");
+        var second = Invoke(host, "--diagnostico", "--json");
+        Assert.Equal(0, first.Code);
+        Assert.Equal(0, second.Code);
+        using var initialDoc = JsonDocument.Parse(first.Json);
+        using var repeatDoc = JsonDocument.Parse(second.Json);
+        Assert.Equal(JsonValueKind.Null, initialDoc.RootElement.GetProperty("report").GetProperty("changes").ValueKind);
+        Assert.Equal(0, repeatDoc.RootElement.GetProperty("report").GetProperty("changes").GetProperty("scoreDelta").GetInt32());
+        var history = Path.Combine(admin ? Path.Combine(fixture.Directory, "reports") : host.UserReportsDirectory, "history.jsonl");
+        Assert.Equal(2, File.ReadAllLines(history).Length);
+        Assert.Equal(admin ? 2 : 0, host.OpenCalls);
+        Assert.Equal(0, host.ElevationRequests);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void SimulationAndRepairProduceBothJsonAndTerminalOutputUsingTheSamePreview()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
+        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste [teste]")]));
+
+        var simulation = Invoke(host, "--simular", "--extremo", "--json");
+        Assert.Equal(0, simulation.Code);
+        using var simulated = JsonDocument.Parse(simulation.Json);
+        Assert.Equal("extreme", simulated.RootElement.GetProperty("level").GetString());
+        Assert.Equal("safe", simulated.RootElement.GetProperty("pending")[0].GetProperty("id").GetString());
+        Assert.Contains("Ajuste [teste]", Invoke(host, "--simular").Screen);
+
+        var repair = Invoke(host, "--reparar", "--json");
+        Assert.Equal(0, repair.Code);
+        using var repairs = JsonDocument.Parse(repair.Json);
+        Assert.Contains(repairs.RootElement.GetProperty("found").EnumerateArray(), item => item.GetProperty("id").GetString() == "repair-cpu-mitigations");
+        Assert.Contains("Somente leitura", Invoke(host, "--reparar").Screen);
+        Assert.Empty(fixture.Events);
+        Assert.Equal(0, host.OpenCalls);
+    }
+
+    [Fact]
+    public void CliReturnsStructuredErrorsForUnsupportedWindowsAndFailedReaders()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([])) { Supported = false };
+        var unsupported = Invoke(host, "--diagnostico", "--json");
+        Assert.Equal(1, unsupported.Code);
+        using var error = JsonDocument.Parse(unsupported.Json);
+        Assert.Equal(Strings.T("cli.windowsRequired"), error.RootElement.GetProperty("error").GetString());
+        Assert.Equal(0, host.IdentityCalls);
+        host.Supported = true;
+        host.DoctorFailure = new IOException("fixture provider failure");
+        var doctor = Invoke(host, "--doctor", "--json");
+        Assert.Equal(1, doctor.Code);
+        using var doctorError = JsonDocument.Parse(doctor.Json);
+        Assert.Equal("fixture provider failure", doctorError.RootElement.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public void CommandsRequireAdminAndExplicitConfirmationBeforeTheyReachTheFakeRegistry()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([MenuFixture.Tweak("safe", "Ajuste de teste")]);
+        var host = new Host(app);
+
+        Assert.Equal(19, Invoke(host, "--aplicar", "1", "--confirmar").Code);
+        Assert.Equal(1, Invoke(host, "--guardian").Code);
+        Assert.Equal(1, host.ElevationRequests);
+        Assert.Equal(0, host.OpenCalls);
+        host.Admin = true;
+        Assert.Equal(2, Invoke(host, "--aplicar", "1").Code);
+        Assert.Equal(2, Invoke(host, "--aplicar", "9", "--confirmar").Code);
+        Assert.Empty(fixture.Events);
+
+        Assert.Equal(0, Invoke(host, "--aplicar", "1", "--confirmar").Code);
+        Assert.Equal(1, fixture.Values["safe"].Value.GetInt32());
+        Assert.NotNull(app.Snapshots.GetActive());
+        Assert.Equal(0, Invoke(host, "--reverter-tudo", "--confirmar").Code);
+        Assert.Equal(["restore-point", "write:safe", "restore-point", "write:safe"], fixture.Events);
+        Assert.Empty(fixture.Values);
+        Assert.Null(app.Snapshots.GetActive());
+
+        Assert.Equal(0, Invoke(host, "--tarefa", "protecao-boot").Code);
+        Assert.Equal(1, Invoke(host, "--tarefa", "desconhecida").Code);
+        Assert.Equal(1, Invoke(host, "--tarefa").Code);
+    }
+
+    private static (int Code, string Json, string Screen) Invoke(Host host, params string[] args)
+    {
+        var oldOut = Console.Out;
+        var oldEncoding = Console.OutputEncoding;
+        var oldLanguage = Strings.Language;
+        using var output = new StringWriter(CultureInfo.InvariantCulture);
+        Console.SetOut(output);
+        try
+        {
+            var code = -1;
+            var screen = ConsoleReviewTests.Draw(_ => code = Program.Run(args, host), host.App, "");
+            return (code, output.ToString(), screen);
+        }
+        finally
+        {
+            Console.OutputEncoding = oldEncoding;
+            Console.SetOut(oldOut);
+            Strings.Use(oldLanguage);
+        }
+    }
+
+    private sealed class Host(AppServices app) : IProgramHost
+    {
+        public AppServices App => app;
+        public string DefaultDirectory => app.DataDirectory;
+        public string PreviewDirectory => Path.Combine(app.DataDirectory, "preview");
+        public string UserReportsDirectory => Path.Combine(app.DataDirectory, "user-reports");
+        public bool Admin { get; set; }
+        public bool Supported { get; set; } = true;
+        public Exception? DoctorFailure { get; set; }
+        public bool? DoctorWasAdmin { get; private set; }
+        public int IdentityCalls { get; private set; }
+        public int OpenCalls { get; private set; }
+        public int ElevationRequests { get; private set; }
+        public bool Supports(ReadOnlyMode? mode) => Supported;
+        public (bool Admin, string Owner) Account() { IdentityCalls++; return (Admin, app.Owner); }
+        public string OpenDirectory() { OpenCalls++; return app.DataDirectory; }
+        public AppServices CreateServices(string directory, IActionLog log, string owner, string? hardwareSettingsDirectory = null) => app;
+        public int RequestElevation(string[] args) { ElevationRequests++; return 19; }
+
+        public DoctorInput ReadDoctor(bool isAdmin, AppServices services)
+        {
+            DoctorWasAdmin = isAdmin;
+            if (DoctorFailure is not null)
+                throw DoctorFailure;
+            return new DoctorInput(new DoctorWindows("Windows de teste", "25H2", "Fixture", 26200, 1),
+                "X64", isAdmin, [], false, false, null, null, null, PresentMonTool.Sha256, true, [], [], false, false, []);
+        }
+    }
+}

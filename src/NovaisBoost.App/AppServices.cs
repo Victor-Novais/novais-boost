@@ -2,6 +2,13 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
+internal sealed record AppRuntime(
+    IHardwareProbe Probe, TweakEngine Engine, IReadOnlyList<TweakDefinition> Catalog,
+    Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
+    IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
+    IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
+    IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null);
+
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
 {
@@ -11,45 +18,61 @@ internal sealed class AppServices
     private IReadOnlyList<HardwareProfile>? _profiles;
     private LocalEvidence? _evidence;
     private IReadOnlyList<TweakDefinition>? _repairs;
+    private readonly AppRuntime _runtime;
 
-    private AppServices(string dataDirectory, IActionLog log, SnapshotManager snapshots, string? userSid, string? hardwareSettingsDirectory)
+    internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime)
     {
         DataDirectory = dataDirectory;
         Log = log;
+        Owner = owner;
         Snapshots = snapshots;
-        Probe = new WindowsHardwareProbe(log, () => Games, () =>
-            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor);
-        Appx = new WindowsAppxPackages(log);
+        _runtime = runtime(this);
+    }
+
+    private AppRuntime CreateWindowsRuntime(string? userSid, string? hardwareSettingsDirectory)
+    {
+        var probe = new WindowsHardwareProbe(Log, () => Games, () =>
+            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor,
+            () => RepairView.Scan(this, TimeSpan.FromMilliseconds(900)));
+        var appx = new WindowsAppxPackages(Log, new WindowsStorePackageSystem());
         var nvidia = new NvidiaDrs();
-        Engine = new TweakEngine(new WindowsRegistry(userSid), new WindowsServiceController(), new WindowsPowerConfig(), snapshots, log,
-            new WindowsScheduledTasks(log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
-            nvidia, new WindowsDnsSettings(), new WindowsBcdStore(), new WindowsPagefile(), new WindowsTcpSettings(), new WindowsConfigFiles(),
-            nvidia, Amd, new WindowsDefenderExclusions(), Appx, new WindowsSystemFeatures(),
+        var repairCommands = WindowsRepairCommandSystem.Instance;
+        var services = new WindowsServiceController(WindowsServiceStartupSystem.Instance);
+        var engine = new TweakEngine(new WindowsRegistry(userSid), services, new WindowsPowerConfig(), Snapshots, Log,
+            new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
+            nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
+            new WindowsConfigFiles(),
+            nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
             new WindowsDirectXSettings(userSid), new WindowsDevices());
+        return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
+            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)]);
     }
 
     public string DataDirectory { get; }
     public AmdAdlx Amd { get; } = new();
-    public WindowsAppxPackages Appx { get; }
     public IActionLog Log { get; }
     public SnapshotManager Snapshots { get; }
-    public WindowsHardwareProbe Probe { get; }
-    public TweakEngine Engine { get; }
-    public IReadOnlyList<TweakDefinition> StaticTweaks { get; } = TweakCatalog.LoadEmbedded();
+    public IHardwareProbe Probe => _runtime.Probe;
+    public TweakEngine Engine => _runtime.Engine;
+    public IBootProtectionSystem BootSystem => _runtime.BootProtection ?? WindowsBootProtectionSystem.Instance;
+    public INetworkDiagnostics Network => _runtime.NetworkDiagnostics ?? WindowsNetworkDiagnostics.Instance;
+    public IMaintenanceSystem Maintenance => _runtime.MaintenanceSystem ?? WindowsMaintenanceSystem.Instance;
+    public IViewTools ViewTools => _runtime.ViewTools ?? WindowsViewTools.Instance;
+    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance);
+    public IUninstallSystem UninstallSystem => _runtime.UninstallSystem ?? WindowsUninstallSystem.Instance;
+    public IBenchmarkCaptureSystem BenchmarkCapture => _runtime.BenchmarkCapture ?? WindowsBenchmarkCapture.Instance;
+    public IReadOnlyList<TweakDefinition> StaticTweaks => _runtime.Catalog;
 
     /// <param name="userSid">Boot protection only: running as SYSTEM, map "HKCU" to this account's hive.</param>
     public static AppServices Create(string dataDirectory, IActionLog log, string owner, string? userSid = null, string? hardwareSettingsDirectory = null) =>
-        new(dataDirectory, log, new SnapshotManager(dataDirectory, owner, new WindowsRestorePoints(), log), userSid, hardwareSettingsDirectory)
-        {
-            Owner = owner
-        };
+        new(dataDirectory, log, owner, new SnapshotManager(dataDirectory, owner, new WindowsRestorePoints(), log),
+            app => app.CreateWindowsRuntime(userSid, hardwareSettingsDirectory));
 
-    public string Owner { get; private init; } = "";
+    public string Owner { get; }
 
     public HardwareSnapshot Pc => _pc ??= Probe.Capture();
-    public IReadOnlyList<InstalledGame> Games => _games ??= GameLibrary.Detect(DataCatalog.Games(), Log);
-    public IReadOnlyList<TweakDefinition> DynamicTweaks => _dynamic ??=
-        [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, Appx, new WindowsServiceController())];
+    public IReadOnlyList<InstalledGame> Games => _games ??= _runtime.DetectGames();
+    public IReadOnlyList<TweakDefinition> DynamicTweaks => _dynamic ??= _runtime.DetectDynamicTweaks();
     public IReadOnlyList<TweakDefinition> AllTweaks => [.. StaticTweaks, .. DynamicTweaks];
 
     /// <summary>Repair mode items (never part of AllTweaks or the levels).</summary>
@@ -87,4 +110,7 @@ internal sealed class AppServices
         return new(new ProcessCatalog(DataCatalog.Processes()), games.SelectMany(game => game.Executables), settings.GamePriority, settings,
             games.Where(game => game.ProtectedByAntiCheat).SelectMany(game => game.Executables));
     }
+
+    public GuardianService Guardian(bool echo) => new(GuardianPolicy(), Log, echo,
+        _runtime.GuardianRuntime ?? new WindowsGuardianRuntime(new GuardianEnvironment(Settings.PcOrDefault.FormFactor, Log)));
 }

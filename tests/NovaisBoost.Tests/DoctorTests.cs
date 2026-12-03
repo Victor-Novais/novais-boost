@@ -4,6 +4,57 @@ namespace NovaisBoost.Tests;
 
 public sealed class DoctorTests
 {
+    [Fact]
+    public void DoctorAndDiagnosticsAgreeOnOptimizerTraces()
+    {
+        var traces = OptimizerTraces.Collect(DataCatalog.Optimizers(), ["Razer Cortex 11"], ["ProcessGovernor"],
+            [new(Guid.NewGuid(), "SilvaBoostFps - Ultimate Performance"), new(PowerPlanInfo.Balanced, "SilvaBoostFps")],
+            [new("USB", 4, 1), new("Default", 0, null)], [Repairs.All("26200")[0]]);
+        Assert.Equal(5, traces.Select(trace => trace.Kind).Distinct().Count());
+        Assert.Single(traces, trace => trace.Kind == OptimizerTraceKind.PowerPlan);
+        var pc = DiagnosticsTests.HealthyPc() with { Deep = new DeepInfo(OptimizerTraces: traces) };
+        var finding = Assert.Single(Diagnostics.Evaluate(pc, DiagnosticsTests.Today).Findings, finding => finding.Id == "other-optimizers");
+        var doctor = Doctor.Evaluate(Ready() with { OptimizerTraces = traces }, "test");
+        Assert.Contains("SilvaBoostFps", finding.Title);
+        Assert.Contains(Assert.Single(doctor.Checks, check => check.Id == "optimizers").Detail, finding.Title);
+    }
+
+    [Fact]
+    public void OptimizerSummaryNamesOptimizersAndCountsAnonymousTraces()
+    {
+        var traces = OptimizerTraces.Collect(DataCatalog.Optimizers(), [], [],
+            [new(Guid.NewGuid(), "SilvaBoostFps - Ultimate Performance")],
+            [new("Controlador AHCI SATA Padrão", 4, 1), new("Controlador Padrão NVM Express", 4, 1)], Repairs.All("26200").Take(2));
+        var summary = OptimizerTraces.Describe(traces);
+        Assert.StartsWith("SilvaBoostFps · ", summary);
+        Assert.DoesNotContain("Controlador", summary);
+        Assert.Matches(@"em 2 dispositivo\(s\)|on 2 device\(s\)", summary);
+        Assert.Matches(@"2 alteração\(ões\) reconhecida\(s\)|2 change\(s\) recognized", summary);
+        foreach (var repair in Repairs.All("26200").Take(2))
+            Assert.DoesNotContain(repair.Name, summary);
+    }
+
+    [Fact]
+    public void DoctorSaysOnlyThirdPartyAntivirusIsListed()
+    {
+        var check = Assert.Single(Doctor.Evaluate(Ready(), "test").Checks, check => check.Id == "antivirus");
+        Assert.Equal(DoctorStatus.Green, check.Status);
+        Assert.Matches("terceiros|third-party", check.Detail);
+    }
+
+    [Fact]
+    public void HealthScoreDiffIgnoresDetailOnlyDrift()
+    {
+        static DiagnosticHistoryEntry Entry(string title, string detail) =>
+            new(DateTimeOffset.UnixEpoch, 54, [new HistoricalFinding("system-disk-space", title, Severity.Warning, detail)]);
+        var drift = HealthScoreDiff.Compare(Entry("C: com 13% livre", "119 GB livres"), Entry("C: com 13% livre", "117 GB livres"));
+        Assert.Empty(drift.Changed);
+        Assert.Empty(drift.Added);
+        Assert.Empty(drift.Removed);
+        var real = HealthScoreDiff.Compare(Entry("C: com 13% livre", "119 GB livres"), Entry("C: com 9% livre", "80 GB livres"));
+        Assert.Equal("C: com 9% livre", Assert.Single(real.Changed).After.Title);
+    }
+
     private static DoctorInput Ready() => new(new DoctorWindows("Windows 11 Pro", "25H2", "Professional", 26200, 1),
         "X64", true, [new("Win32_PhysicalMemory", 8, true)], true, false, true, true, false, PresentMonTool.Sha256, true,
         [new("C:", Doctor.MinimumFreeBytes)], [], false, false, [], new MemoryStats(4096, 8192));

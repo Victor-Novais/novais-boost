@@ -1,0 +1,201 @@
+using System.ComponentModel;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class DistributionFlowTests
+{
+    [Fact]
+    public void TrustedUpdateReplacesTheFixtureAndRollbackRestoresThePreviousBytes()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        var service = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        var updater = service.Updater;
+        Assert.False(updater.Rollback(fixture));
+        var offer = Assert.IsType<UpdateManifest>(updater.Check(fixture));
+        Assert.Equal("99.0.0", offer.Version);
+
+        updater.Install(offer, fixture);
+        Assert.Equal("new fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.Equal("previous fixture", File.ReadAllText(Path.Combine(fixture.Directory, "NOVAIS boost.anterior.exe")));
+        Assert.Equal(offer.Url, Assert.Single(source.Downloads));
+        Assert.True(updater.Rollback(fixture));
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.False(File.Exists(source.CurrentExecutable + ".troca"));
+    }
+
+    [Theory]
+    [InlineData("hash", "SHA256")]
+    [InlineData("trust", "assinatura digital")]
+    [InlineData("publisher", "mesmo autor")]
+    public void UpdateVerificationFailureKeepsTheInstalledFixtureIntact(string fail, string expected)
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        var updater = new Updater(source);
+        var offer = Assert.IsType<UpdateManifest>(updater.Check(fixture));
+        if (fail == "hash")
+            offer = offer with { Sha256 = new string('0', 64) };
+        if (fail == "trust")
+            source.Trusted = false;
+        if (fail == "publisher")
+            source.OfferedPublisher = "Other publisher";
+
+        Assert.Contains(expected, Assert.Throws<InvalidDataException>(() => updater.Install(offer, fixture)).Message);
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.Single(Directory.GetFiles(fixture.Directory));
+    }
+
+    [Fact]
+    public void UpdateCheckHandlesMalformedManifestAndNeverReplacesTheDotnetHost()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        var updater = new Updater(source);
+        var offer = Assert.IsType<UpdateManifest>(updater.Check(fixture));
+        source.RawManifest = "{partial";
+        Assert.Null(updater.Check(fixture));
+        Assert.Contains(fixture.Messages, message => message.Contains("não foi possível verificar", StringComparison.Ordinal));
+        source.CurrentExecutable = Path.Combine(fixture.Directory, "dotnet.exe");
+        Assert.Contains("versão publicada", Assert.Throws<InvalidOperationException>(() => updater.Install(offer, fixture)).Message);
+        Assert.Empty(source.Downloads);
+    }
+
+    [Theory]
+    [InlineData(true, "S", false)]
+    [InlineData(false, "N", true)]
+    public void UninstallUsesExplicitChoicesAndKeepsAnActivePowerPlan(bool active, string answer, bool deletedPlan)
+    {
+        using var fixture = new MenuFixture();
+        var scheduler = new ViewFlowTests.Scheduler();
+        scheduler.Register(Schedules.BootGuard);
+        var system = new UninstallDouble { Active = active };
+        var tweak = MenuFixture.Tweak("cleanup", "Ajuste sintético");
+        var app = fixture.Create([tweak], bootSystem: scheduler, configure: runtime => runtime with { UninstallSystem = system });
+        app.Engine.Apply(tweak, dryRun: false);
+        BootGuard.Save(fixture.Directory, new BootGuardState(app.Owner, DateTimeOffset.UnixEpoch));
+
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, $"8\n2\nS\n{answer}\n0\n");
+
+        Assert.Contains("perfis", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Pronto", output);
+        Assert.Equal(Schedules.BootGuard.Id, Assert.Single(scheduler.Removed));
+        Assert.Equal(deletedPlan, system.PlanDeleted);
+        Assert.Equal(answer == "S" ? fixture.Directory : null, system.DeleteAfterExit);
+        Assert.True(system.NotificationRegistrationCleared);
+        Assert.Null(BootGuard.Load(fixture.Directory));
+        Assert.Null(app.Snapshots.GetActive());
+        Assert.Empty(fixture.Values);
+        Assert.True(Directory.Exists(fixture.Directory));
+    }
+
+    [Fact]
+    public void ErrorReportingKeepsOptInAndRemovesSensitiveDetailsBeforeWritingAFile()
+    {
+        using var fixture = new MenuFixture();
+        var error = new IOException(@"C:\Users\Fixture\secret.txt failed on 192.0.2.9 for fixture@example.test");
+        ErrorReporter.Report(error, null);
+        ErrorReporter.Report(error, fixture.Directory);
+        Assert.Empty(Directory.GetFileSystemEntries(fixture.Directory));
+
+        new AppSettings(ErrorReports: new ErrorReportSettings(Enabled: true)).Save(fixture.Directory);
+        ErrorReporter.Report(error, fixture.Directory);
+        var output = Assert.Single(Directory.GetFiles(Path.Combine(fixture.Directory, "reports", "errors"), "*.json"));
+        using var report = JsonDocument.Parse(File.ReadAllText(output));
+        var message = report.RootElement.GetProperty("message").GetString();
+        Assert.Contains("<caminho>", message);
+        Assert.DoesNotContain("192.0.2.9", message);
+        Assert.DoesNotContain("fixture@example.test", message);
+    }
+
+    [Fact]
+    public void TermsArePersistedOnlyOnInteractiveAcceptance()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        Assert.False(FirstRun.EnsureTermsAccepted(app, redirected: true));
+        var rejected = ConsoleReviewTests.Draw(_ => Assert.False(FirstRun.EnsureTermsAccepted(app, redirected: false)), app, "N\n");
+        Assert.Contains(Strings.T("terms.declined"), rejected);
+        Assert.False(Terms.Accepted(app.Settings));
+        var accepted = ConsoleReviewTests.Draw(_ => Assert.True(FirstRun.EnsureTermsAccepted(app, redirected: false)), app, "S\n");
+        Assert.Contains(Strings.T("terms.title"), accepted);
+        Assert.True(Terms.Accepted(app.Settings));
+        Assert.True(FirstRun.EnsureTermsAccepted(app, redirected: true));
+    }
+
+    [Fact]
+    public void CommunityShowsTheActualPayloadAndRemembersDecliningConsent()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        new AppSettings(Community: new CommunitySettings(Endpoint: "https://example.org")).Save(fixture.Directory);
+
+        var text = ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, "S\nN\n");
+
+        Assert.Contains("exemplo do envio", text);
+        Assert.Contains("power-plan", text);
+        Assert.True(app.Settings.CommunityOrDefault.Prompted);
+        Assert.False(app.Settings.CommunityOrDefault.Enabled);
+        Assert.Empty(ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, ""));
+    }
+
+    [Fact]
+    public void UpdateOfferDeclinesThenShowsVerificationFailureWithoutRewritingTheFixture()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        source.Trusted = false;
+        var app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        var declined = ConsoleReviewTests.Draw(_ => FirstRun.OfferUpdate(app, redirected: false), app, "N\n");
+        Assert.Contains("99.0.0", declined);
+        Assert.Empty(source.Downloads);
+        var confirmed = ConsoleReviewTests.Draw(_ => FirstRun.OfferUpdate(app, redirected: false), app, "S\n");
+        Assert.Contains("Atualização não instalada", confirmed);
+        Assert.Contains("assinatura digital", confirmed);
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.Single(source.Downloads);
+    }
+
+    private static UpdateDouble Package(MenuFixture fixture)
+    {
+        var current = Path.Combine(fixture.Directory, "NOVAIS boost.exe");
+        File.WriteAllText(current, "previous fixture");
+        return new UpdateDouble(current);
+    }
+
+    private sealed class UpdateDouble(string current) : IUpdateSystem
+    {
+        private static readonly byte[] NewExe = Encoding.UTF8.GetBytes("new fixture");
+        public string? CurrentExecutable { get; set; } = current;
+        public string? RawManifest { get; set; }
+        public List<string> Downloads { get; } = [];
+        public bool Trusted { get; set; } = true;
+        public string OfferedPublisher { get; set; } = "Fixture publisher";
+        public string FetchManifest() => RawManifest ?? JsonSerializer.Serialize(
+            new UpdateManifest("99.0.0", "https://github.com/example/release.exe", Convert.ToHexString(SHA256.HashData(NewExe))), ReportStore.Json);
+        public byte[] Download(string url) { Downloads.Add(url); return NewExe; }
+        public bool IsTrusted(string file) => Trusted && File.Exists(file);
+        public string? Publisher(string file) => file == CurrentExecutable ? "Fixture publisher" : OfferedPublisher;
+    }
+
+    private sealed class UninstallDouble : IUninstallSystem
+    {
+        public bool Active { get; init; }
+        public bool PlanDeleted { get; private set; }
+        public bool NotificationRegistrationCleared { get; private set; }
+        public string? DeleteAfterExit { get; private set; }
+        public void RemoveScheduleFolder() => throw new Win32Exception(2);
+        public int DeleteOwnProfiles() => 2;
+        public bool OwnPlanInstalled() => true;
+        public Guid? ActivePlan() => Active ? PowerPlans.Novais : Guid.NewGuid();
+        public void DeleteOwnPlan() => PlanDeleted = true;
+        public void ClearNotificationRegistration() => NotificationRegistrationCleared = true;
+        public void DeleteDataAfterExit(string directory) => DeleteAfterExit = directory;
+    }
+}

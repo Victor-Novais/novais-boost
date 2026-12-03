@@ -1,6 +1,7 @@
 using System.Diagnostics;
-using System.Text.Json;
+using System.Globalization;
 using System.Text.Json.Serialization;
+using System.Text.Json;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
@@ -17,11 +18,39 @@ internal static class ReportStore
     {
         var directory = Path.Combine(app.DataDirectory, "reports");
         Directory.CreateDirectory(directory);
+        report = DiagnosticHistoryStore.Record(directory, pc.CapturedAt, report, app.Log);
         var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report }, Json));
         app.Log.Info($"Relatório de diagnóstico salvo em {path}.");
         return path;
     }
+}
+
+internal interface IBenchmarkCaptureSystem
+{
+    string Record(ProcessStartInfo info, TimeSpan timeout, string csv);
+    LatencySample MeasureLatency(TimeSpan duration, CancellationToken cancel);
+}
+
+internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
+{
+    public static readonly WindowsBenchmarkCapture Instance = new();
+    private WindowsBenchmarkCapture() { }
+
+    public string Record(ProcessStartInfo info, TimeSpan timeout, string csv)
+    {
+        using var process = Process.Start(info) ?? throw new InvalidOperationException("Falha ao iniciar o PresentMon.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(timeout))
+        {
+            process.Kill();
+            throw new TimeoutException("O PresentMon não terminou no tempo esperado.");
+        }
+        return File.Exists(csv) ? "" : error.Result + output.Result;
+    }
+
+    public LatencySample MeasureLatency(TimeSpan duration, CancellationToken cancel) => LatencyProbe.Measure(duration, cancel);
 }
 
 /// <summary>Frame time capture through Intel PresentMon (2.x command line) plus a parallel DPC/ISR load sample.</summary>
@@ -54,52 +83,48 @@ internal static class Benchmark
     {
         var folder = Path.Combine(app.DataDirectory, "benchmarks");
         Directory.CreateDirectory(folder);
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         var csv = Path.Combine(folder, $"{stamp}-{label}.csv");
 
         using var cancel = new CancellationTokenSource();
-        var latency = Task.Run(() => LatencyProbe.Measure(TimeSpan.FromSeconds(Math.Min(seconds, 30)), cancel.Token));
+        var system = app.BenchmarkCapture;
+        var token = cancel.Token;
+        var latency = Task.Run(() => system.MeasureLatency(TimeSpan.FromSeconds(Math.Min(seconds, 30)), token));
         var info = new ProcessStartInfo(presentMon)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(),
+        foreach (var argument in new[] { "--process_name", processName, "--output_file", csv, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
                      "--terminate_after_timed", "--stop_existing_session", "--no_console_stats" })
             info.ArgumentList.Add(argument);
 
-        using (var process = Process.Start(info) ?? throw new InvalidOperationException("Falha ao iniciar o PresentMon."))
-        {
-            var output = process.StandardOutput.ReadToEndAsync();
-            var error = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(TimeSpan.FromSeconds(seconds + 30)))
-            {
-                process.Kill();
-                throw new TimeoutException("O PresentMon não terminou no tempo esperado.");
-            }
-            if (!File.Exists(csv))
-                throw new InvalidOperationException($"O PresentMon não gerou dados. O jogo ({processName}) estava aberto? {error.Result}{output.Result}".Trim());
-        }
-
-        IReadOnlyList<FrameSample> frames;
-        using (var reader = new StreamReader(csv))
-            frames = FrameAnalysis.SkipWarmup(FrameAnalysis.ReadPresentMonFrames(reader), warmupSeconds);
-        var stats = FrameAnalysis.Compute(frames);
-        LatencySample? sample = null;
         try
         {
-            sample = latency.Wait(TimeSpan.FromSeconds(10)) ? latency.Result : null;
-        }
-        catch (AggregateException)
-        {
-            // Latency is a bonus; frame data is the result.
-        }
-        cancel.Cancel();
+            var detail = system.Record(info, TimeSpan.FromSeconds(seconds + 30), csv);
+            if (!File.Exists(csv))
+                throw new InvalidOperationException($"O PresentMon não gerou dados. O jogo ({processName}) estava aberto? {detail}".Trim());
 
-        var run = new BenchmarkRun(label, game, DateTimeOffset.Now, stats, sample,
-            FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600));
-        File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
-        app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, 1% low {stats.OnePercentLowFps:0}.");
-        return run;
+            IReadOnlyList<FrameSample> frames;
+            using (var reader = new StreamReader(csv))
+                frames = FrameAnalysis.SkipWarmup(FrameAnalysis.ReadPresentMonFrames(reader), warmupSeconds);
+            var stats = FrameAnalysis.Compute(frames, app.Settings.BenchmarkOrDefault.StutterMinimumMs);
+            LatencySample? sample = null;
+            try
+            {
+                sample = latency.Wait(TimeSpan.FromSeconds(10)) ? latency.Result : null;
+            }
+            catch (AggregateException)
+            {
+                // Latency is a bonus; frame data is the result.
+            }
+
+            var run = new BenchmarkRun(label, game, DateTimeOffset.Now, stats, sample,
+                FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600));
+            File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
+            app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
+            return run;
+        }
+        finally { cancel.Cancel(); }
     }
 
     public static IReadOnlyList<BenchmarkRun> History(string dataDirectory)

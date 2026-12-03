@@ -48,7 +48,6 @@ internal static class GamePresetFiles
     /// <summary>Presets for the installed games, with their files resolved (one per Steam account for Steam games).</summary>
     public static IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> Find(IReadOnlyList<InstalledGame> installed)
     {
-        var ids = installed.Select(game => game.Game.Id).ToHashSet(StringComparer.Ordinal);
         var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["%LOCALAPPDATA%"] = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -57,10 +56,16 @@ internal static class GamePresetFiles
             // Documents can be redirected (OneDrive), so it is not always %USERPROFILE%\Documents.
             ["{documents}"] = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
-        var steamAccounts = SteamUserdata();
+        return Find(installed, DataCatalog.Presets(), tokens, SteamUserdata());
+    }
 
+    internal static IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> Find(
+        IReadOnlyList<InstalledGame> installed, IEnumerable<GamePreset> presets, IReadOnlyDictionary<string, string> tokens,
+        (string Account, string Folder)[] steamAccounts)
+    {
+        var ids = installed.Select(game => game.Game.Id).ToHashSet(StringComparer.Ordinal);
         var result = new List<(GamePreset, IReadOnlyList<ResolvedPresetFile>)>();
-        foreach (var preset in DataCatalog.Presets().Where(preset => ids.Contains(preset.Id)))
+        foreach (var preset in presets.Where(preset => ids.Contains(preset.Id)))
         {
             var files = new List<ResolvedPresetFile>();
             foreach (var file in preset.Files)
@@ -94,7 +99,7 @@ internal static class GamePresetFiles
         return result;
     }
 
-    private static IReadOnlyList<(string Account, string Folder)> SteamUserdata()
+    private static (string Account, string Folder)[] SteamUserdata()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
         if (key?.GetValue("SteamPath") is not string steam)

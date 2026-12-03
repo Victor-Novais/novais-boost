@@ -89,7 +89,7 @@ public static partial class PowerSupply
         if (settings.PsuWatts is not { } watts)
             return null;
         var gpu = pc.Gpus.Where(item => !item.IsIntegrated).Select(item => (item.Name, Watts: Recommended(item.Name)))
-            .Where(item => item.Watts is not null).MaxBy(item => item.Watts);
+            .Where(item => item.Watts is not null).DefaultIfEmpty().MaxBy(item => item.Watts);
         if (gpu.Watts is not { } needed || watts >= needed)
             return null;
         return new Finding("psu-undersized", Severity.Warning, $"Fonte de {watts} W abaixo do recomendado para a {gpu.Name} ({needed} W)",

@@ -50,7 +50,8 @@ public sealed record DeepInfo(
     IReadOnlyList<NicTuning>? Nics = null,
     IReadOnlyList<InterruptAffinity>? Affinity = null,
     IReadOnlyList<UsbDevice>? Usb = null,
-    string? BypassIo = null);
+    string? BypassIo = null,
+    IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
 
 /// <summary>MSFT_StorageReliabilityCounter of one physical disk (F19). Null fields: not reported by the drive.</summary>
 /// <param name="Wear">Percentage of the rated endurance already used (NVMe "Percentage Used").</param>
@@ -125,6 +126,15 @@ public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Th
 public sealed record GpuInfo(string Name, string? DriverVersion, DateOnly? DriverDate, long? VramBytes, bool? ResizableBar,
     PcieLink? Pcie = null, GpuSensors? Sensors = null)
 {
+    private PcieLink? _pcie = Pcie;
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PcieLink? Pcie
+    {
+        get => IsIntegrated ? null : _pcie;
+        init => _pcie = value;
+    }
+
     public GpuVendor Vendor => GpuClassifier.Vendor(Name);
     public bool IsIntegrated => GpuClassifier.IsIntegrated(Name);
 }

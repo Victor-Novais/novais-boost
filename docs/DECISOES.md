@@ -1,0 +1,65 @@
+# Decisões de engenharia
+
+| Data | Fase | Decisão | Motivo |
+|---|---|---|---|
+| 03/12/2026 | F33 | Manter o aplicativo sem driver de kernel próprio | APIs do Windows e dos fabricantes reduzem dependências de segurança e compatibilidade com anti-cheat. |
+| 03/12/2026 | F33 | Guardian usa AboveNormal por padrão | High é opcional. A prioridade padrão deixa espaço para áudio, streaming e tarefas do sistema. |
+| 03/12/2026 | F33 | Low Latency Mode fica fora do catálogo NVIDIA | A integração exige confirmação do identificador e dos valores aplicáveis. Os jogos compatíveis têm orientação para Reflex. |
+| 03/12/2026 | F33 | Overwatch 2 segue como guia | Preservar os arquivos controlados pelo jogo até existir um formato de configuração validado. |
+| 03/12/2026 | BUG-01 | Vestígios genéricos não atribuem marca | Uma afinidade forçada ou um reparo sugerido pode ter origem manual. A associação com um fabricante exige um nome listado. |
+| 03/12/2026 | BUG-01 | O resumo de vestígios lista nomes de otimizadores e só conta afinidades e reparos sem origem conhecida | Nomes de dispositivos e de reparos no título faziam parecer que eram programas otimizadores. O detalhe do achado continua listando cada vestígio com a origem. |
+| 03/12/2026 | BUG-07 | "O que mudou" compara título e gravidade, não o detalhe | O detalhe traz leituras ao vivo (GB livres, temperaturas) e marcava mudança a cada execução. |
+| 03/12/2026 | BUG-05 | As médias existentes continuam no veredito A/B e nas evidências antigas | Os percentis aparecem em métricas próprias. Arquivos antigos continuam legíveis, com percentis ausentes quando a captura não os contém. |
+| 03/12/2026 | BUG-06 | Classificar gravidade pela distância ao limiar efetivo | Isso aplica a mesma escala de gravidade com medianas e mínimos configurados diferentes. |
+| 03/12/2026 | BUG-07 | Histórico por contexto da conta | Diagnósticos sem elevação salvam só nota e achados em `%LOCALAPPDATA%`. Diagnósticos elevados e tarefas usam a pasta de relatórios protegida. |
+| 03/12/2026 | F33.6 | CA1716 desativada em `SystemInterfaces.cs` | Preservar os nomes `Get`, `Set` e `Error` dos contratos C# existentes. |
+| 03/12/2026 | F33.6 | CA1720 desativada em `TweakDefinition.cs` | `RegistryValueType.String` reflete o tipo nativo e o nome gravado no catálogo e em backups. |
+| 03/12/2026 | F33.6 | CA1861 desativada nos testes | Arrays locais deixam o dado de cada cenário visível e independente. A regra continua ativa no código de produção. |
+| 03/12/2026 | F33.7 | Medir todas as linhas da App e do Core instrumentadas pelo Coverlet | A CI publica o relatório mesmo quando o mínimo falha. A cobertura da App inclui os caminhos de UI e integração com Windows. |
+| 03/12/2026 | F33.8 | Medir `BenchmarkSession` em `Performance.cs` | O arquivo reúne a análise de frames e as estatísticas da sessão. A seleção de arquivos é a mesma na linha de base e na medição final. |
+| 03/12/2026 | F33.9 | Recusar configurações ambíguas ou valores que alteram a estrutura | JSON com chaves repetidas, números não finitos e valores que introduzem outro comando falham antes da escrita. |
+| 03/12/2026 | BUG-13 | Classificar mitigações da CPU desativadas na categoria Windows | A origem é uma política do Windows, como no achado sobre HVCI. A penalidade vem do aviso próprio. O resumo de vestígios só perde pontos quando também há outro vestígio. |
+| 03/12/2026 | F33.11 | Rodar o Stryker a cada push no branch de fechamento | O GitHub exige que `mutation.yml` esteja no branch padrão para aceitar `workflow_dispatch`. O push permite verificar o mesmo job no branch enquanto a execução manual aguarda a presença do workflow na `main`. |
+
+## Verificação local da F33 em 03/12/2026
+
+Linha de base da `main` em `8fcaa5c`, com .NET SDK 10.0.404. A cobertura usa as mesmas inclusões de módulo do Coverlet nos dois pontos. O Stryker.NET 5.2.0 mede os arquivos configurados em `tests/NovaisBoost.Tests/stryker-config.json`.
+
+| Medida | Base | F33 | Meta |
+|---|---:|---:|---:|
+| Testes Core / App | 412 / 75 | 547 / 93 | Todos aprovados |
+| Avisos na compilação Release | 0 | 0 | 0 |
+| Linhas Core | 92,00% | 91,99% | ≥ 90% |
+| Linhas App | 7,51% | 40,79% | ≥ 70% |
+| Mutação do Core crítico | 58,05% | 83,61% | ≥ 75% |
+| Primeira execução de `--doctor --json` | 5,394 s | 1,658 s | < 3 s neste PC |
+
+Nas três repetições após a primeira execução, a mediana passou de 0,619 s para 1,561 s. A checagem final do executável registrou 1,319 s. A coleta passou a incluir os vestígios do Modo Reparar. Em ambos os relatórios finais, `SilvaBoostFps` aparece como vestígio de plano de energia. O diagnóstico repetido mostrou nota 54 e variação zero.
+
+Os arquivos dessa medição estão em `artifacts/f33-baseline` e `artifacts/f33-after`. O `actionlint` 1.7.12 validou os workflows.
+
+## Fechamento de código da F33 em 03/12/2026
+
+O ponto de partida é `ed1c260`. As medições locais e hospedadas de cobertura usam Release e o mesmo filtro de módulo do Coverlet. A App inclui o código gerado. O levantamento inicial das linhas descobertas está em `artifacts/f33-close/coverage-before.txt`.
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Testes locais aprovados (Core / App) | 550 / 93 | 555 / 232 |
+| Avisos no build Release com `-warnaserror` | 0 | 0 |
+| Linhas do Core local | 92,59% | 92,48% |
+| Linhas da App local | 40,79% | 75,24% |
+| Linhas Core / App em `windows-2022` | — | 92,48% / 70,39% |
+| Linhas Core / App em `windows-2025` | — | 92,48% / 70,35% |
+| Linhas Core em `ubuntu-latest` | — | 92,59% |
+| Duração total da CI hospedada | — | 1 min 45 s |
+| Mutação do Core crítico local | 83,61% | 83,57% |
+| Mutação do Core crítico hospedada | — | 83,57% |
+| `--doctor --json` neste PC | 1,319 s | 1,422 s |
+
+A CI do commit `6fb932d` passou nos três runners e no smoke do instalador em PowerShell 5.1. Os testes Core e App e os relatórios Cobertura estão nos artefatos de cada runner aplicável. [Execução e artefatos da matriz](https://github.com/Victor-Novais/novais-boost/actions/runs/47091677551).
+
+O `--doctor --json` e o diagnóstico publicado detectaram `SilvaBoostFps`. O diagnóstico apresentou `cpu-mitigations-off` com gravidade `warning`. No smoke local em PowerShell 5.1, o SHA256 do PresentMon passou, as duas leituras da iGPU omitiram PCIe e o histórico registrou variação zero com as listas de mudanças vazias. `-WhatIf` passou nos modos direto e Sandbox. O resumo local está em `artifacts/f33-close/smoke-verified/resumo.md`.
+
+O Stryker publicou **83,57%** no GitHub Actions. A execução foi disparada por push. O disparo manual fica pendente até o workflow estar na `main`. [Execução e artefato de mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47090584371) · [Regra do GitHub para `workflow_dispatch`](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+
+O portão V aguarda P-01. A consulta a `Win32_OptionalFeature` confirmou que o Windows Sandbox está desabilitado nesta máquina (`InstallState=2`). O roteiro de Sandbox e VM inclui o teste da conta padrão no BUG-10. [Checklist de lançamento](LANCAMENTO.md#portão-v-da-f33) · [Estados do recurso no Windows](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-optionalfeature).

@@ -5,6 +5,33 @@ namespace NovaisBoost.App.Tests;
 
 public sealed class SettingsViewTests
 {
+    [Theory]
+    [InlineData("settings.touchProtected")]
+    [InlineData("settings.efficiency")]
+    [InlineData("settings.backgroundCpuSets")]
+    [InlineData("settings.gameCpuSets")]
+    [InlineData("settings.obsCpuSets")]
+    [InlineData("settings.powerPlan")]
+    [InlineData("settings.standby")]
+    [InlineData("settings.wifi")]
+    [InlineData("settings.browsers")]
+    [InlineData("settings.launchers")]
+    [InlineData("settings.updates")]
+    [InlineData("settings.errors")]
+    public void BooleanOptionsRoundTripAndKeepTheOtherLabelsAndValues(string key)
+    {
+        var initial = new AppSettings();
+        var options = SettingsView.Options(initial, () => throw new InvalidOperationException("Unexpected PSU prompt."));
+        var index = Array.FindIndex(options, option => option.Label == Strings.T(key));
+        Assert.True(index >= 0);
+        var updated = options[index].Toggle(initial);
+        var toggled = SettingsView.Options(updated, () => throw new InvalidOperationException("Unexpected PSU prompt."));
+        Assert.NotEqual(options[index].Value, toggled[index].Value);
+        Assert.Equal(options.Where((_, position) => position != index).Select(item => (item.Label, item.Value)),
+            toggled.Where((_, position) => position != index).Select(item => (item.Label, item.Value)));
+        Assert.Equal(options[index].Value, SettingsView.Options(toggled[index].Toggle(updated), () => new PcSettings())[index].Value);
+    }
+
     [Fact]
     public void FormFactorOptionCyclesAndKeepsThePowerSupplySettings()
     {

@@ -1,102 +1,117 @@
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-/// <summary>
-/// F19: pauses the Wi-Fi background scan (which adds latency spikes every minute or so) while a game runs, through
-/// WlanSetInterface(wlan_intf_opcode_background_scan_enabled). The setting does not survive a reboot, and Resume turns it
-/// back on when the game closes.
-/// </summary>
-internal static partial class WifiScan
+internal interface IWifiDriver
 {
-    private const int BackgroundScanEnabled = 2; // WLAN_INTF_OPCODE.wlan_intf_opcode_background_scan_enabled
-    private static readonly List<Guid> Paused = [];
+    bool TryOpen(out IntPtr handle);
+    byte[]? ReadInterfaces(IntPtr handle);
+    int SetBackgroundScan(IntPtr handle, Guid adapter, bool enabled);
+    void Close(IntPtr handle);
+}
 
-    /// <summary>Returns how many connected Wi-Fi interfaces were paused.</summary>
-    public static int Pause(IActionLog log) => Set(false, Interfaces(connectedOnly: true), log);
+/// <summary>Pauses Wi-Fi background scanning only on connected adapters and remembers which changes succeeded.</summary>
+internal sealed class WifiScan(IWifiDriver driver)
+{
+    public static readonly WifiScan Windows = new(new WindowsWifiDriver());
+    private readonly List<Guid> _paused = [];
+    internal const int ListHeaderSize = 8;
+    internal const int StateOffset = 16 + 512;
+    internal const int ItemSize = StateOffset + sizeof(int);
 
-    public static void Resume(IActionLog log)
+    public int Pause(IActionLog log) => Set(false, ConnectedInterfaces(), log);
+
+    public void Resume(IActionLog log)
     {
-        if (Paused.Count == 0)
+        if (_paused.Count == 0)
             return;
-        Set(true, Paused.ToArray(), log);
-        Paused.Clear();
+        Set(true, _paused.ToArray(), log);
+        _paused.Clear();
     }
 
-    private static int Set(bool enabled, IReadOnlyList<Guid> interfaces, IActionLog log)
+    private int Set(bool enabled, Guid[] interfaces, IActionLog log)
     {
-        if (interfaces.Count == 0 || WlanOpenHandle(2, IntPtr.Zero, out _, out var handle) != 0)
+        if (interfaces.Length == 0 || !driver.TryOpen(out var handle))
             return 0;
         var changed = 0;
         try
         {
-            var value = Marshal.AllocHGlobal(sizeof(int));
-            try
+            foreach (var adapter in interfaces)
             {
-                Marshal.WriteInt32(value, enabled ? 1 : 0);
-                foreach (var id in interfaces)
+                var result = driver.SetBackgroundScan(handle, adapter, enabled);
+                if (result != 0)
                 {
-                    var guid = id;
-                    var result = WlanSetInterface(handle, ref guid, BackgroundScanEnabled, sizeof(int), value, IntPtr.Zero);
-                    if (result != 0)
-                    {
-                        log.Warning($"Guardian: não foi possível {(enabled ? "religar" : "pausar")} a varredura Wi-Fi (erro {result}).");
-                        continue;
-                    }
-                    changed++;
-                    if (!enabled)
-                        Paused.Add(id);
+                    log.Warning($"Guardian: não foi possível {(enabled ? "religar" : "pausar")} a varredura Wi-Fi (erro {result}).");
+                    continue;
                 }
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(value);
+                changed++;
+                if (!enabled)
+                    _paused.Add(adapter);
             }
         }
-        finally
-        {
-            WlanCloseHandle(handle, IntPtr.Zero);
-        }
+        finally { driver.Close(handle); }
         if (changed > 0)
             log.Info($"Guardian: varredura Wi-Fi em segundo plano {(enabled ? "religada" : "pausada")} em {changed} adaptador(es).");
         return changed;
     }
 
-    private static Guid[] Interfaces(bool connectedOnly)
+    private Guid[] ConnectedInterfaces()
     {
-        if (WlanOpenHandle(2, IntPtr.Zero, out _, out var handle) != 0)
+        if (!driver.TryOpen(out var handle))
             return [];
+        try { return ParseConnected(driver.ReadInterfaces(handle)); }
+        finally { driver.Close(handle); }
+    }
+
+    internal static Guid[] ParseConnected(ReadOnlySpan<byte> list)
+    {
+        if (list.Length < ListHeaderSize)
+            return [];
+        var count = BinaryPrimitives.ReadInt32LittleEndian(list);
+        if (count < 0 || count > (list.Length - ListHeaderSize) / ItemSize)
+            return [];
+
+        var connected = new List<Guid>();
+        for (var index = 0; index < count; index++)
+        {
+            var adapter = list.Slice(ListHeaderSize + index * ItemSize, ItemSize);
+            if (BinaryPrimitives.ReadInt32LittleEndian(adapter[StateOffset..]) == 1) // wlan_interface_state_connected
+                connected.Add(new Guid(adapter[..16]));
+        }
+        return connected.ToArray();
+    }
+}
+
+internal sealed partial class WindowsWifiDriver : IWifiDriver
+{
+    private const int BackgroundScanEnabled = 2;
+
+    public bool TryOpen(out IntPtr handle) => WlanOpenHandle(2, IntPtr.Zero, out _, out handle) == 0;
+    public void Close(IntPtr handle) => _ = WlanCloseHandle(handle, IntPtr.Zero);
+
+    public byte[]? ReadInterfaces(IntPtr handle)
+    {
+        if (WlanEnumInterfaces(handle, IntPtr.Zero, out var list) != 0)
+            return null;
         try
         {
-            if (WlanEnumInterfaces(handle, IntPtr.Zero, out var list) != 0)
-                return [];
-            try
-            {
-                // WLAN_INTERFACE_INFO_LIST: DWORD count, DWORD index, then WLAN_INTERFACE_INFO[] (GUID 16 + WCHAR[256] + state DWORD).
-                var count = Marshal.ReadInt32(list);
-                const int itemSize = 16 + 512 + 4;
-                var result = new List<Guid>();
-                for (var index = 0; index < count; index++)
-                {
-                    var item = list + 8 + index * itemSize;
-                    var bytes = new byte[16];
-                    Marshal.Copy(item, bytes, 0, 16);
-                    var state = Marshal.ReadInt32(item + 16 + 512);
-                    if (!connectedOnly || state == 1) // wlan_interface_state_connected
-                        result.Add(new Guid(bytes));
-                }
-                return result.ToArray();
-            }
-            finally
-            {
-                WlanFreeMemory(list);
-            }
+            // WLAN_INTERFACE_INFO_LIST: count, index, then GUID + WCHAR[256] + state for each adapter.
+            var count = Marshal.ReadInt32(list);
+            if (count < 0 || count > (int.MaxValue - WifiScan.ListHeaderSize) / WifiScan.ItemSize)
+                return null;
+            var bytes = new byte[WifiScan.ListHeaderSize + count * WifiScan.ItemSize];
+            Marshal.Copy(list, bytes, 0, bytes.Length);
+            return bytes;
         }
-        finally
-        {
-            WlanCloseHandle(handle, IntPtr.Zero);
-        }
+        finally { WlanFreeMemory(list); }
+    }
+
+    public unsafe int SetBackgroundScan(IntPtr handle, Guid adapter, bool enabled)
+    {
+        var value = enabled ? 1 : 0;
+        return WlanSetInterface(handle, ref adapter, BackgroundScanEnabled, sizeof(int), (IntPtr) (&value), IntPtr.Zero);
     }
 
     [LibraryImport("wlanapi.dll")]

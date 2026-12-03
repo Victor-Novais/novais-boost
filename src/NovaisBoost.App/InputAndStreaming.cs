@@ -113,27 +113,32 @@ internal static class GameNetwork
     }
 
     /// <summary>TCP connection time to a cloud region (handshake ≈ one round trip), 5 samples.</summary>
-    public static PingStats Tcp(string host, int port, int count = 5)
+    public static PingStats Tcp(string host, int port, int count = 5) =>
+        SampleTcp(count, () => Connect(host, port), () => Thread.Sleep(100));
+
+    internal static PingStats SampleTcp(int count, Func<double?> connect, Action wait)
     {
         var samples = new List<double?>();
         for (var index = 0; index < count; index++)
         {
-            using var client = new TcpClient();
-            var watch = Stopwatch.StartNew();
             try
             {
-                if (client.ConnectAsync(host, port).Wait(TimeSpan.FromSeconds(2)))
-                    samples.Add(watch.Elapsed.TotalMilliseconds);
-                else
-                    samples.Add(null);
+                samples.Add(connect());
             }
             catch (AggregateException)
             {
                 samples.Add(null);
             }
-            Thread.Sleep(100);
+            wait();
         }
         return NetworkAnalysis.Ping(samples);
+    }
+
+    private static double? Connect(string host, int port)
+    {
+        using var client = new TcpClient();
+        var watch = Stopwatch.StartNew();
+        return client.ConnectAsync(host, port).Wait(TimeSpan.FromSeconds(2)) ? watch.Elapsed.TotalMilliseconds : null;
     }
 
     /// <summary>Valve relays: ICMP ping to the first relay of every POP, in parallel; the closest ones first.</summary>
@@ -141,10 +146,16 @@ internal static class GameNetwork
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
-        var pops = GameServerCatalog.ParseSdr(http.GetStringAsync(GameServerCatalog.SdrUrl(appId)).GetAwaiter().GetResult());
+        var json = http.GetStringAsync(GameServerCatalog.SdrUrl(appId)).GetAwaiter().GetResult();
+        return RankRelays(json, address => NetworkTools.Ping(address, 4, 150));
+    }
+
+    internal static IReadOnlyList<(string Name, PingStats Stats)> RankRelays(string json, Func<string, PingStats> probe)
+    {
+        var pops = GameServerCatalog.ParseSdr(json);
         var results = new System.Collections.Concurrent.ConcurrentBag<(string, PingStats)>();
         Parallel.ForEach(pops, new ParallelOptions { MaxDegreeOfParallelism = 8 },
-            pop => results.Add(($"{pop.Description} ({pop.Code})", NetworkTools.Ping(pop.Address, 4, 150))));
+            pop => results.Add(($"{pop.Description} ({pop.Code})", probe(pop.Address))));
         return GameServerCatalog.Rank(results);
     }
 }

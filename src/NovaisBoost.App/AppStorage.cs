@@ -6,41 +6,75 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
+internal sealed record StoragePermissions(string? Owner, bool Protected, IReadOnlyList<string> AllowedAccounts);
+
+internal interface IStorageFolder
+{
+    string FullPath { get; }
+    bool Exists { get; }
+    void CreateRestricted(IReadOnlyList<string> accounts);
+    bool IsRedirected();
+    StoragePermissions ReadPermissions();
+}
+
 internal static class AppStorage
 {
+    private static readonly string[] TrustedAccounts = ["S-1-5-32-544", "S-1-5-18"]; // Administrators and SYSTEM.
+
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NOVAIS boost");
 
-    public static string Open()
+    public static string Open() => Open(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        path => new WindowsStorageFolder(new DirectoryInfo(path)));
+
+    internal static string Open(string commonData, Func<string, IStorageFolder> openFolder)
     {
-        var commonData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
         if (string.IsNullOrWhiteSpace(commonData))
             throw new InvalidOperationException("O Windows não informou o diretório ProgramData.");
 
-        var root = new DirectoryInfo(Path.Combine(commonData, "NOVAIS boost"));
-        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
-        var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+        var root = openFolder(Path.Combine(commonData, "NOVAIS boost"));
+        if (!root.Exists)
+            root.CreateRestricted(TrustedAccounts);
+        if (root.IsRedirected())
+            throw new UnauthorizedAccessException($"A pasta de dados {root.FullPath} é um redirecionamento.");
+        var permissions = root.ReadPermissions();
+        if (!TrustedAccounts.Contains(permissions.Owner, StringComparer.Ordinal) || !permissions.Protected ||
+            permissions.AllowedAccounts.Any(account => !TrustedAccounts.Contains(account, StringComparer.Ordinal)))
+            throw new UnauthorizedAccessException($"A pasta de dados {root.FullPath} precisa ter acesso restrito a Administradores e SYSTEM.");
+        return root.FullPath;
+    }
+}
+
+internal sealed class WindowsStorageFolder(DirectoryInfo root) : IStorageFolder
+{
+    public string FullPath => root.FullName;
+    public bool Exists => root.Exists;
+
+    public void CreateRestricted(IReadOnlyList<string> accounts)
+    {
+        var identities = accounts.Select(account => new SecurityIdentifier(account)).ToArray();
         var security = new DirectorySecurity();
-        security.SetOwner(administrators);
+        security.SetOwner(identities[0]);
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
         const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
-        foreach (var account in new[] { administrators, system })
+        foreach (var account in identities)
             security.AddAccessRule(new FileSystemAccessRule(account, FileSystemRights.FullControl,
                 inheritance, PropagationFlags.None, AccessControlType.Allow));
-        if (!root.Exists)
-            root.Create(security);
+        root.Create(security);
+    }
 
+    public bool IsRedirected()
+    {
         root.Refresh();
-        if ((root.Attributes & FileAttributes.ReparsePoint) != 0)
-            throw new UnauthorizedAccessException($"A pasta de dados {root.FullName} é um redirecionamento.");
+        return (root.Attributes & FileAttributes.ReparsePoint) != 0;
+    }
 
+    public StoragePermissions ReadPermissions()
+    {
         var acl = root.GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access);
-        var owner = acl.GetOwner(typeof(SecurityIdentifier));
+        var owner = acl.GetOwner(typeof(SecurityIdentifier)) as SecurityIdentifier;
         var allowed = acl.GetAccessRules(true, true, typeof(SecurityIdentifier)).OfType<FileSystemAccessRule>()
-            .Where(rule => rule.AccessControlType == AccessControlType.Allow).ToArray();
-        if ((!administrators.Equals(owner) && !system.Equals(owner)) || !acl.AreAccessRulesProtected ||
-            allowed.Any(rule => !administrators.Equals(rule.IdentityReference) && !system.Equals(rule.IdentityReference)))
-            throw new UnauthorizedAccessException($"A pasta de dados {root.FullName} precisa ter acesso restrito a Administradores e SYSTEM.");
-        return root.FullName;
+            .Where(rule => rule.AccessControlType == AccessControlType.Allow).Select(rule => rule.IdentityReference.Value).ToArray();
+        return new StoragePermissions(owner?.Value, acl.AreAccessRulesProtected, allowed);
     }
 }
 

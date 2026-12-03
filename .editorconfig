@@ -1,0 +1,23 @@
+root = true
+
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+insert_final_newline = true
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+
+[src/NovaisBoost.Core/SystemInterfaces.cs]
+# The existing C# contracts use Get, Set and Error consistently. Keep their signatures stable.
+dotnet_diagnostic.CA1716.severity = none
+
+[src/NovaisBoost.Core/TweakDefinition.cs]
+# RegistryValueType.String is part of persisted catalog and backup formats.
+dotnet_diagnostic.CA1720.severity = none
+
+[tests/**/*.cs]
+# Inline arrays make test inputs local and fresh. These are not repeated production allocations.
+dotnet_diagnostic.CA1861.severity = none

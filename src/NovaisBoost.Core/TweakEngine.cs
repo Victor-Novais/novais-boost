@@ -147,7 +147,7 @@ public sealed class TweakEngine(
     public IReadOnlyList<SettingChange> RevertAll(bool dryRun = true, IReadOnlyList<SettingChange>? reviewedChanges = null) =>
         RevertInternal(null, dryRun, reviewedChanges);
 
-    private IReadOnlyList<SettingChange> RevertInternal(IReadOnlyCollection<string>? tweakIds, bool dryRun, IReadOnlyList<SettingChange>? reviewedChanges)
+    private SettingChange[] RevertInternal(IReadOnlyCollection<string>? tweakIds, bool dryRun, IReadOnlyList<SettingChange>? reviewedChanges)
     {
         using var lease = dryRun ? null : snapshots.Acquire();
         var file = snapshots.ReadActive();
