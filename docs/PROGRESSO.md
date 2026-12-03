@@ -1,6 +1,6 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 09:05 (Bahia) · Branch `parte4-f36` · Último commit: `c3f61ba` (F36 parcial)
+Atualizado em 03/12/2026 (Bahia) · Branch `parte4-f38` · F36 e F26 fechadas no histórico local; F38 em validação
 
 Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 (sistema: boot, serviços, tarefas, VBS, Hyper-V, firewall, reinício pendente, dispositivos com erro em DeepInfo), depois F36.14 teste rápido (escrita/4K, NVMe PCIe, driver), F36.17 pontes HWiNFO/LHM, F36.4 PMC, F36.9/10 ADLX/IGCL, F36.16 regras.
 
@@ -10,9 +10,9 @@ Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 
 |---|---|---|---|---|---|
 | F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
 | F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
-| F36 | 🛠 em andamento | `parte4-f36` | 5 | — | P-01..P-11; `main` contém o merge `fb9553c`, ausente no branch de trabalho; sem merge por orientação |
-| F26 | ⏳ | — | — | — | — |
-| F38 | ⏳ | — | — | — | — |
+| F36 | ✅C | `parte4-f36` | `01c6ba8` | local verde | P-01..P-11; P-03 e CI Windows ainda pendentes |
+| F26 | ✅C | `parte4-f26` | `aba39e1` | local verde | P-01/P-03/P-09 e execução A/B real pendentes |
+| F38 | 🛠 em andamento | `parte4-f38` | — | build verde | Medir monitor/Guardian em sessão Windows; fechar testes/documentação |
 | F27 | ⏳ | — | — | — | — |
 | F28 | ⏳ | — | — | — | — |
 | F29 | ⏳ | — | — | — | — |
@@ -111,6 +111,6 @@ Métricas native: 99 de 136 (eram 73 no fim da F35).
 |---|---|---:|---|---|---:|---:|---:|
 | 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
 
-\* No ambiente Linux desta retomada, 3 testes de App falharam por WinRT/PackageManager e um por fixture legado; a CI Windows é a referência para a confirmação final.
+\* No ambiente Linux desta retomada, os testes de App que usam WinRT/PackageManager e a fixture legada continuam dependentes da CI Windows; a confirmação final é feita em Windows.
 
 O build e os testes foram repetidos no commit `5d8ee31`. As demais medidas na linha de partida vêm do fechamento da F33 e do inventário informado no roteiro.

@@ -10,6 +10,7 @@ O NOVAIS boost inclui ou usa os componentes abaixo. Todos têm licença MIT.
 | JsonSchema.Net | 9.5.0 | Validação do catálogo de ajustes | https://github.com/json-everything/json-everything |
 | System.Management | 10.0.9 | Consultas WMI | https://github.com/dotnet/runtime |
 | System.Diagnostics.EventLog | 10.0.9 | Leitura do log do Sistema no diagnóstico | https://github.com/dotnet/runtime |
+| BenchmarkDotNet | 0.14.0 | Microbenchmarks do Core na F38 | https://github.com/dotnet/BenchmarkDotNet |
 
 ## Intel PresentMon
 
