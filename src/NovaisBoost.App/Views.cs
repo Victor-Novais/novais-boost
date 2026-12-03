@@ -606,6 +606,17 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             details.Add($"clique até a tela {click:0.0} ms");
         if (details.Count > 0)
             AnsiConsole.MarkupLine($"  [grey]{Markup.Escape(string.Join(" · ", details))}[/]");
+        if (run.Insights is not { } insights)
+            return;
+        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("frames.insights", insights.FrameTimeStdDevMs, 100 * insights.FrameTimeCv,
+            insights.PacingMs, insights.DroppedFrames?.ToString(CultureInfo.InvariantCulture) ?? "—",
+            insights.RenderQueueFrames is { } queue ? queue.ToString("0.0", CultureInfo.GetCultureInfo(Strings.Language)) : "—"))}[/]");
+        if (insights.Latency is { } latency)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("frames.latency", latency.GameMs, latency.QueueMs, latency.RenderMs,
+                latency.DisplayMs, latency.TotalMs))}[/]");
+        var median = insights.Percentiles.FirstOrDefault(point => point.Percentile == 0.5)?.FrameTimeMs ?? stats.AverageFrameTimeMs;
+        foreach (var finding in FrameInsightAnalysis.Evaluate(insights, median))
+            AnsiConsole.MarkupLine($"  [yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
 
     private void Compare()

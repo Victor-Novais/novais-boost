@@ -115,6 +115,21 @@ public sealed class FrameInsightsTests
     }
 
     [Fact]
+    public void RulesFlagDeepQueuesDroppedFramesAndUnevenPacingOnlyAboveTheirLimits()
+    {
+        FrameInsights Insights(double? queueFrames, double? droppedPercent, double pacing) => new(1, 0.1, [], [], pacing, pacing, pacing,
+            droppedPercent is null ? null : 9, droppedPercent, null, queueFrames is null ? null : queueFrames * 7, queueFrames, null);
+
+        Assert.Empty(FrameInsightAnalysis.Evaluate(Insights(1.9, 4.9, 1.0), 7));
+        Assert.Empty(FrameInsightAnalysis.Evaluate(Insights(null, null, 0.5), 7));
+        var findings = FrameInsightAnalysis.Evaluate(Insights(2, 5, 1.05), 7);
+        Assert.Equal(["render-queue-deep", "frames-dropped", "frame-pacing-uneven"], findings.Select(finding => finding.Id));
+        Assert.Equal([Severity.Warning, Severity.Warning, Severity.Info], findings.Select(finding => finding.Severity));
+        Assert.All(findings, finding => Assert.False(string.IsNullOrWhiteSpace(finding.Recommendation)));
+        Assert.Empty(FrameInsightAnalysis.Evaluate(Insights(null, null, 5), 0));
+    }
+
+    [Fact]
     public void V2MetricsLayoutUsesDisplayLatencyAndDisplayedTime()
     {
         const string csv = "Application,FrameTime,CPUBusy,CPUWait,GPULatency,GPUTime,GPUBusy,GPUWait,DisplayLatency,DisplayedTime,AnimationError\n" +

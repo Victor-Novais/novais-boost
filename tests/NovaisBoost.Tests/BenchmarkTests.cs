@@ -53,8 +53,14 @@ public sealed class BenchmarkTests
             """;
         var frames = FrameAnalysis.ReadPresentMonFrames(new StringReader(csv));
         Assert.Equal(2, frames.Count);
-        Assert.Equal(new FrameSample(4.0, 2.0, 3.9, 12.5, null), frames[0]);
-        Assert.Equal(new FrameSample(4.1, 2.1, 3.8, null, 18.0), frames[1]);
+        Assert.Equal(new FrameSample(4.0, 2.0, 3.9, 12.5, null)
+        {
+            CpuWaitMs = 0.5, GpuLatencyMs = 0.1, GpuTimeMs = 3.8, GpuWaitMs = 0, PresentMode = "Hardware: Independent Flip"
+        }, frames[0]);
+        Assert.Equal(new FrameSample(4.1, 2.1, 3.8, null, 18.0)
+        {
+            CpuWaitMs = 0.4, GpuLatencyMs = 0.1, GpuTimeMs = 3.7, GpuWaitMs = 0.1, PresentMode = "Hardware: Independent Flip"
+        }, frames[1]);
     }
 
     [Fact]

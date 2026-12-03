@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace NovaisBoost.Core.Telemetry;
 
 /// <summary>Converts existing measurements without replacing absent data with zero.</summary>
@@ -71,7 +72,8 @@ public static class ExistingMetrics
         }
     }
 
-    public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp)
+    public static IEnumerable<MetricSample> Frames(FrameStats stats, IReadOnlyList<FrameSample> frames, DateTimeOffset timestamp,
+        FrameInsights? insights = null)
     {
         const string source = "PresentMon CSV";
         yield return Number("FR-01", timestamp, stats.AverageFps, source);
@@ -88,6 +90,22 @@ public static class ExistingMetrics
         yield return Number("LT-02", timestamp, stats.AverageClickToPhotonMs, "PresentMon MsClickToPhotonLatency");
         var busy = frames.Select(frame => frame.GpuBusyMs).OfType<double>().Where(value => value >= 0 && double.IsFinite(value)).Order().ToArray();
         yield return Number("GP-17", timestamp, busy.Length < 10 ? null : FrameAnalysis.Median(busy), "PresentMon MsGPUBusy");
+        if (insights is null)
+            yield break;
+
+        yield return Number("FR-07", timestamp, insights.FrameTimeStdDevMs, source, "stddev");
+        yield return Number("FR-09", timestamp, insights.PacingMs, insights.AnimationErrorMs is null
+            ? "PresentMon CSV: mean |Δ frame time|" : "PresentMon MsAnimationError", insights.AnimationErrorMs is null ? "frame-delta" : "animation-error");
+        foreach (var point in insights.Percentiles.Where(point => point.Percentile is 0.5 or 0.9 or 0.95 or 0.99))
+            yield return Number("FR-10", timestamp, point.FrameTimeMs, source, "p" + (point.Percentile * 100).ToString("0", CultureInfo.InvariantCulture));
+        yield return Number("FR-12", timestamp, insights.DroppedFrames, "PresentMon MsUntilDisplayed / DisplayedTime = NA");
+        yield return Number("FR-13", timestamp, insights.RenderQueueMs, "PresentMon MsGPULatency");
+        var latency = insights.Latency;
+        yield return Number("LT-03", timestamp, latency?.GameMs, "PresentMon MsCPUBusy");
+        yield return Number("LT-04", timestamp, latency?.RenderMs, "PresentMon MsGPUTime");
+        yield return Number("LT-05", timestamp, latency?.QueueMs, "PresentMon MsGPULatency − MsCPUBusy");
+        yield return Number("LT-06", timestamp, latency?.TotalMs, "PresentMon MsCPUBusy + MsUntilDisplayed");
+        yield return Number("LT-02", timestamp, latency?.AllInputToPhotonMs, "PresentMon MsAllInputToPhotonLatency", "all-input");
     }
 
     public static IEnumerable<MetricSample> DriverLatency(KernelLatencyReport report, DateTimeOffset timestamp)

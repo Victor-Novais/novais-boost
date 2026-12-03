@@ -41,6 +41,29 @@ public static class FrameInsightAnalysis
     /// <summary>A queue of at least this many frames between CPU and GPU adds visible input latency.</summary>
     public const double DeepQueueFrames = 2;
 
+    /// <summary>More than this share of frames never reaching the screen is visible as hitching or tearing gaps.</summary>
+    public const double DroppedWarningPercent = 5;
+
+    /// <summary>Frame pacing worse than this share of the median frame time is felt as uneven motion.</summary>
+    public const double UnevenPacingShare = 0.15;
+
+    /// <summary>F35.3–F35.5 rules: deep render queue, dropped frames and uneven pacing.</summary>
+    public static IReadOnlyList<Finding> Evaluate(FrameInsights insights, double medianFrameTimeMs)
+    {
+        var findings = new List<Finding>();
+        if (insights.RenderQueueFrames is >= DeepQueueFrames)
+            findings.Add(new Finding("render-queue-deep", Severity.Warning, Strings.T("frames.queueTitle", insights.RenderQueueFrames.Value),
+                Strings.T("frames.queueDetail", insights.RenderQueueMs!.Value), Strings.T("frames.queueAdvice"), "PresentMon MsGPULatency"));
+        if (insights.DroppedPercent is >= DroppedWarningPercent)
+            findings.Add(new Finding("frames-dropped", Severity.Warning, Strings.T("frames.droppedTitle", insights.DroppedPercent.Value),
+                Strings.T("frames.droppedDetail", insights.DroppedFrames!.Value), Strings.T("frames.droppedAdvice"), "PresentMon MsUntilDisplayed"));
+        if (medianFrameTimeMs > 0 && insights.PacingMs >= medianFrameTimeMs * UnevenPacingShare)
+            findings.Add(new Finding("frame-pacing-uneven", Severity.Info, Strings.T("frames.pacingTitle", insights.PacingMs),
+                Strings.T("frames.pacingDetail", 100 * insights.PacingMs / medianFrameTimeMs), Strings.T("frames.pacingAdvice"),
+                insights.AnimationErrorMs is null ? "PresentMon CSV" : "PresentMon MsAnimationError"));
+        return findings;
+    }
+
     public static FrameInsights Compute(IReadOnlyList<FrameSample> frames)
     {
         var valid = frames.Where(frame => frame.FrameTimeMs > 0 && double.IsFinite(frame.FrameTimeMs)).ToArray();

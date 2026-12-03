@@ -119,9 +119,10 @@ internal static class Benchmark
             }
 
             var timestamp = DateTimeOffset.Now;
+            var insights = FrameInsightAnalysis.Compute(frames);
             var run = new BenchmarkRun(label, game, timestamp, stats, sample,
                 FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600),
-                ExistingMetrics.Frames(stats, frames, timestamp).ToArray());
+                ExistingMetrics.Frames(stats, frames, timestamp, insights).ToArray(), insights);
             File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
             app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
             return run;

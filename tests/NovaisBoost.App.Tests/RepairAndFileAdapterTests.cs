@@ -170,6 +170,24 @@ public sealed class RepairAndFileAdapterTests
         finally { directory.Delete(recursive: true); }
     }
 
+    [Fact]
+    public void CaptureShowsFrameInsightsLatencyBreakdownAndFrameRules()
+    {
+        var samples = Enumerable.Range(0, 100).Select(index => new FrameSample(index % 2 == 0 ? 6 : 9, 3, 5)
+        {
+            GpuLatencyMs = 16, GpuTimeMs = 5, DisplayLatencyMs = 30, Displayed = index % 10 != 0
+        }).ToArray();
+        var insights = FrameInsightAnalysis.Compute(samples);
+        var run = new BenchmarkRun("antes", "Jogo", DateTimeOffset.UnixEpoch, FrameAnalysis.Compute(samples), null, Insights: insights);
+        var screen = Render(() => Views.DrawRun(run));
+        Assert.Contains(Strings.T("frames.latency", 3d, 13d, 5d, 9d, 30d).Trim(), screen);
+        Assert.Contains(Strings.T("frames.queueTitle", insights.RenderQueueFrames!.Value), screen);
+        Assert.Contains(Strings.T("frames.droppedTitle", 10d), screen);
+        Assert.Contains(Strings.T("frames.pacingTitle", insights.PacingMs), screen);
+        var plain = Render(() => Views.DrawRun(run with { Insights = null }));
+        Assert.DoesNotContain(Strings.T("frames.queueTitle", insights.RenderQueueFrames!.Value), plain);
+    }
+
     [WindowsFact]
     public void CompletedProofWritesAReportAndEvidenceWithoutRecapturingOrReapplying()
     {
