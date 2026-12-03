@@ -4,7 +4,8 @@ namespace NovaisBoost.App;
 
 internal sealed record AppRuntime(
     IHardwareProbe Probe, TweakEngine Engine, IReadOnlyList<TweakDefinition> Catalog,
-    Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks);
+    Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
+    IBootProtectionSystem? BootProtection = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -48,6 +49,7 @@ internal sealed class AppServices
     public SnapshotManager Snapshots { get; }
     public IHardwareProbe Probe => _runtime.Probe;
     public TweakEngine Engine => _runtime.Engine;
+    public IBootProtectionSystem BootSystem => _runtime.BootProtection ?? WindowsBootProtectionSystem.Instance;
     public IReadOnlyList<TweakDefinition> StaticTweaks => _runtime.Catalog;
 
     /// <param name="userSid">Boot protection only: running as SYSTEM, map "HKCU" to this account's hive.</param>

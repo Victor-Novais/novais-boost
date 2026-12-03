@@ -10,19 +10,41 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
+internal interface IBootProtectionSystem
+{
+    void Register(ScheduleDefinition schedule);
+    void Remove(ScheduleDefinition schedule);
+    IDisposable MountUser(string owner, IActionLog log);
+    AppServices ForUser(string directory, string owner, IActionLog log);
+    void Notify(string title, string message, IActionLog log);
+}
+
+internal sealed class WindowsBootProtectionSystem : IBootProtectionSystem
+{
+    public static readonly WindowsBootProtectionSystem Instance = new();
+
+    private WindowsBootProtectionSystem() { }
+
+    public void Register(ScheduleDefinition schedule) => TaskSchedulerService.Register(schedule);
+    public void Remove(ScheduleDefinition schedule) => TaskSchedulerService.Remove(schedule);
+    public IDisposable MountUser(string owner, IActionLog log) => UserHive.Mount(owner, log);
+    public AppServices ForUser(string directory, string owner, IActionLog log) => AppServices.Create(directory, log, owner, userSid: owner);
+    public void Notify(string title, string message, IActionLog log) => Notifier.Show(title, message, log);
+}
+
 /// <summary>20.4: arms the boot counter after changes that need a restart, and runs the two halves of the check.</summary>
 internal static class BootProtection
 {
     public static void Arm(AppServices app, string owner)
     {
         BootGuard.Save(app.DataDirectory, new BootGuardState(owner, DateTimeOffset.Now));
-        TaskSchedulerService.Register(Schedules.BootGuard);
-        TaskSchedulerService.Register(Schedules.BootConfirm);
+        app.BootSystem.Register(Schedules.BootGuard);
+        app.BootSystem.Register(Schedules.BootConfirm);
         app.Log.Info("Proteção depois do reinício armada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito.");
     }
 
     /// <summary>Startup task (SYSTEM). Returns the exit code.</summary>
-    public static int OnBoot(string dataDirectory, IActionLog log)
+    public static int OnBoot(string dataDirectory, IActionLog log, IBootProtectionSystem? system = null)
     {
         if (BootGuard.Load(dataDirectory) is not { } state)
             return 0;
@@ -34,10 +56,11 @@ internal static class BootProtection
             return 0;
         }
         log.Warning("Proteção depois do reinício: o Windows não chegou à área de trabalho em 2 boots seguidos. Desfazendo tudo.");
+        system ??= WindowsBootProtectionSystem.Instance;
         try
         {
-            using var hive = UserHive.Mount(state.Owner, log);
-            var app = AppServices.Create(dataDirectory, log, state.Owner, userSid: state.Owner);
+            using var hive = system.MountUser(state.Owner, log);
+            var app = system.ForUser(dataDirectory, state.Owner, log);
             app.Engine.RevertAll(dryRun: false);
             log.Warning("Proteção depois do reinício: Reverter tudo concluído. Reinicie o PC.");
         }
@@ -59,26 +82,26 @@ internal static class BootProtection
             {
                 if (app.Snapshots.GetActive() is not null)
                     app.Engine.RevertAll(dryRun: false);
-                Notifier.Show("NOVAIS boost · Proteção", "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.", app.Log);
+                app.BootSystem.Notify("NOVAIS boost · Proteção", "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.", app.Log);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 app.Log.Error($"Proteção: não foi possível concluir Reverter tudo no logon: {error.Message}. Use o menu [8].");
-                Notifier.Show("NOVAIS boost · Proteção", "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.", app.Log);
+                app.BootSystem.Notify("NOVAIS boost · Proteção", "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.", app.Log);
                 return 1;
             }
         }
-        Disarm(app.DataDirectory, app.Log);
+        Disarm(app.DataDirectory, app.Log, app.BootSystem);
         return 0;
     }
 
-    public static void Disarm(string dataDirectory, IActionLog log)
+    private static void Disarm(string dataDirectory, IActionLog log, IBootProtectionSystem system)
     {
         BootGuard.Clear(dataDirectory);
         foreach (var schedule in new[] { Schedules.BootGuard, Schedules.BootConfirm })
             try
             {
-                TaskSchedulerService.Remove(schedule);
+                system.Remove(schedule);
             }
             catch (Win32Exception)
             {
