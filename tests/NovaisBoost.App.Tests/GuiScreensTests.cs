@@ -42,6 +42,12 @@ public sealed class GuiScreensTests : IDisposable
     }
 
     [Fact]
+    public void CaptureStripsAnyEscapeSequenceTheHostEmitsAnyway()
+    {
+        Assert.Equal("negrito normal", ScreenCapture.Strip("[1mnegrito[0m [38;2;1;2;3mnormal"));
+    }
+
+    [Fact]
     public void CaptureRestoresTheConsoleEvenWhenTheViewThrows()
     {
         var before = Spectre.Console.AnsiConsole.Console;

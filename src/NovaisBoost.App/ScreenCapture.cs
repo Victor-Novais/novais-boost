@@ -1,10 +1,11 @@
+using System.Text.RegularExpressions;
 using NovaisBoost.Core;
 using Spectre.Console;
 
 namespace NovaisBoost.App;
 
 /// <summary>F39.3: runs a terminal view against an in-memory console, so the GUI can show the same screen as plain text.</summary>
-internal static class ScreenCapture
+internal static partial class ScreenCapture
 {
     private static readonly Lock Gate = new();
 
@@ -29,7 +30,8 @@ internal static class ScreenCapture
             {
                 AnsiConsole.Console = previous;
             }
-            return writer.ToString().TrimEnd();
+            // Some CI hosts make Spectre emit styling anyway; the window shows plain text, so drop any escape sequence.
+            return Strip(writer.ToString()).TrimEnd();
         }
     }
 
@@ -45,6 +47,11 @@ internal static class ScreenCapture
         "explain" => Render(() => ExplainView.Run(null, false, app)),
         _ => null
     };
+
+    internal static string Strip(string text) => EscapeSequence().Replace(text, "");
+
+    [GeneratedRegex(@"\[[0-9;?]*[A-Za-z]")]
+    private static partial Regex EscapeSequence();
 
     private static void DiagnosticViewText(AppServices app) => DiagnosticView.Run(app);
 }
