@@ -104,6 +104,23 @@ public sealed class GuardianRuntimeTests
         Assert.Equal(1, system.Resumes);
     }
 
+    [Fact]
+    public void GuardianDoesNotActivateGamePlanWhenPowerSourceIsUnknown()
+    {
+        using var log = new MenuFixture();
+        var game = new ProcessModel(10, "unknown-power-game");
+        var system = new Runtime { Visible = [game], Source = PowerSource.Unknown };
+        var policy = new GuardianPolicy(new ProcessCatalog([]), [game.Name], PriorityLevel.High,
+            new GuardianSettings(PowerPlanDuringGame: true));
+        var guardian = new GuardianService(policy, log, echo: false, system);
+        var loops = 0;
+
+        guardian.RunWhile(() => loops < 2, _ => loops++);
+
+        Assert.Empty(system.PlanChanges);
+        Assert.Contains(log.Messages, line => line.Contains(Strings.T("guardian.powerUnknown"), StringComparison.Ordinal));
+    }
+
     private sealed class ProcessModel(int id, string name) : IGuardianProcess
     {
         public int Id => id;
@@ -117,6 +134,8 @@ public sealed class GuardianRuntimeTests
     private sealed class Runtime : IGuardianRuntime
     {
         public ProcessModel[] Visible { get; set; } = [];
+        public PowerSource Source { get; set; } = PowerSource.Ac;
+        public PowerSource PowerSource => Source;
         public IReadOnlyList<uint> BackgroundSets() => [3, 4];
         public IReadOnlyList<uint> GameSets() => [1, 2];
         public bool DualCcdX3d => false;

@@ -28,6 +28,7 @@ public static class TweakCatalog
     public static IReadOnlyList<TweakDefinition> LoadEmbedded() => Load(ResourcePrefix);
 
     public static IReadOnlyList<TweakDefinition> LoadDynamicTemplates() => Load("DynamicTweaks.");
+    internal static TweakDefinition LoadRadeonProfile() => Load("GpuTweaks.").Single();
 
     /// <summary>Repairs of changes left by other optimizers (data/repairs), same schema with category "Reparo".</summary>
     public static IReadOnlyList<TweakDefinition> LoadRepairs()

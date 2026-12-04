@@ -41,7 +41,7 @@ internal static class CommunityClient
             return new Dictionary<string, CommunityEvidence>();
         try
         {
-            var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
+            var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
             var url = $"{endpoint}/v1/evidence?cpu={Uri.EscapeDataString(Community.Model(app.Pc.Cpu?.Name))}&gpu={Uri.EscapeDataString(Community.Model(gpu?.Name))}";
             using var http = Client();
             return Community.ParseEvidence(http.GetStringAsync(url).GetAwaiter().GetResult())

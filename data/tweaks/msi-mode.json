@@ -7,7 +7,7 @@
   "evidence": "documented",
   "risk": "Baixo. Se algum dispositivo falhar após reiniciar, use Reverter tudo.",
   "requiresReboot": true,
-  "compat": { "hardware": ["desktop"], "antiCheat": [] },
+  "compat": { "hardware": ["desktop"], "antiCheat": [], "os": { "windows": ["win10", "win11"] } },
   "actions": [{
     "type": "registry", "hive": "localMachine",
     "path": "SYSTEM\\CurrentControlSet\\Enum\\{deviceId}\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties",

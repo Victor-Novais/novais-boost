@@ -1,0 +1,9 @@
+{
+  "guardianIdleCpuPercent": 0.1,
+  "guardianPrivateMemoryMb": 30,
+  "monitorCpuPercent": 1.0,
+  "diagnosticP95Seconds": 15,
+  "doctorSeconds": 3,
+  "menuStartupSeconds": 1.5,
+  "packageGrowthPercent": 10
+}

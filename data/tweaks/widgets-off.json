@@ -9,7 +9,8 @@
   "requiresReboot": false,
   "compat": {
     "hardware": [],
-    "antiCheat": []
+    "antiCheat": [],
+    "os": { "windows": ["win11"], "minBuild": 22000 }
   },
   "actions": [
     {

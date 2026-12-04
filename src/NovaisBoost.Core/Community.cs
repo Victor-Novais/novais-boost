@@ -28,7 +28,7 @@ public static partial class Community
     public static CommunityResult Build(HardwareSnapshot pc, IReadOnlyList<LocalEvidenceEntry> entries, string appVersion)
     {
         var first = entries.Count > 0 ? entries[0] : throw new ArgumentException("Sem resultado para enviar.", nameof(entries));
-        var gpu = pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (pc.Gpus.Count > 0 ? pc.Gpus[0] : null);
+        var gpu = pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (pc.Gpus.Count > 0 ? pc.Gpus[0] : null);
         var modules = pc.Memory?.Modules ?? [];
         return new CommunityResult(Model(pc.Cpu?.Name), Model(gpu?.Name),
             pc.Memory is { } memory ? (int)Math.Round(memory.TotalBytes / 1_073_741_824d) : 0,

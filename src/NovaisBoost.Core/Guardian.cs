@@ -73,8 +73,8 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
     }
 
     /// <summary>17.2: background processes to put in Windows' efficiency mode (EcoQoS) while a game runs.</summary>
-    public IReadOnlyList<int> EfficiencyTargets(IReadOnlyList<ProcessSample> processes) =>
-        Settings.EfficiencyMode ? HeavyBackground(processes, includeEfficiencyList: true) : [];
+    public IReadOnlyList<int> EfficiencyTargets(IReadOnlyList<ProcessSample> processes, bool onBattery = false) =>
+        (Settings.EfficiencyMode || onBattery) ? HeavyBackground(processes, includeEfficiencyList: true) : [];
 
     /// <summary>17.3: heavy background processes to move to the background CPU set (E-cores, or the CCD without V-Cache).</summary>
     public IReadOnlyList<int> CpuSetTargets(IReadOnlyList<ProcessSample> processes) =>
@@ -124,15 +124,46 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
 /// <param name="EfficiencyClass">0 = most efficient (E-core); higher = faster (P-core). All equal on non-hybrid CPUs.</param>
 /// <param name="LastLevelCacheIndex">Which L3 the core uses (one per CCD on Ryzen).</param>
 /// <param name="Group">Processor group; with LogicalProcessorIndex it names the PDH instance "group,index".</param>
-public sealed record CpuSetInfo(uint Id, byte EfficiencyClass, byte LastLevelCacheIndex, ushort Group = 0, byte LogicalProcessorIndex = 0);
+/// <param name="CoreIndex">Processor core index within the group.</param>
+public sealed record CpuSetInfo(uint Id, byte EfficiencyClass, byte LastLevelCacheIndex, ushort Group = 0, byte LogicalProcessorIndex = 0, byte? CoreIndex = null);
+
+/// <summary>A physical processor core and the logical processors that share it.</summary>
+public sealed record CpuCoreTopology(ushort Group, byte CoreIndex, byte EfficiencyClass, ulong LogicalProcessorMask)
+{
+    public int LogicalProcessorCount => System.Numerics.BitOperations.PopCount(LogicalProcessorMask);
+}
 
 /// <param name="CacheBytesByLlc">L3 size of each LastLevelCacheIndex (the X3D CCD has the larger one).</param>
-public sealed record CpuTopology(IReadOnlyList<CpuSetInfo> Sets, IReadOnlyDictionary<byte, long> CacheBytesByLlc)
+public sealed record CpuTopology(
+    IReadOnlyList<CpuSetInfo> Sets,
+    IReadOnlyDictionary<byte, long> CacheBytesByLlc,
+    IReadOnlyDictionary<(ushort Group, byte Llc), long>? GroupCacheBytes = null,
+    IReadOnlyList<CpuCoreTopology>? CoreTopologies = null)
 {
-    public bool IsHybrid => Sets.Select(set => set.EfficiencyClass).Distinct().Count() > 1;
+    public bool IsHybrid => EffectiveClasses().Distinct().Count() > 1;
+
+    public int? LogicalProcessorCount => Sets.Count > 0 ? Sets.Count : null;
+
+    public int? PhysicalCoreCount => CoreTopologies is { Count: > 0 }
+        ? CoreTopologies.Count
+        : Sets.Any(set => set.CoreIndex.HasValue)
+            ? Sets.Where(set => set.CoreIndex.HasValue).Select(set => (set.Group, set.CoreIndex)).Distinct().Count()
+            : null;
+
+    public bool? SmtEnabled => CoreTopologies is { Count: > 0 }
+        ? CoreTopologies.Any(core => core.LogicalProcessorCount > 1)
+        : Sets.Any(set => set.CoreIndex.HasValue)
+            ? Sets.Where(set => set.CoreIndex.HasValue).GroupBy(set => (set.Group, set.CoreIndex)).Any(core => core.Count() > 1)
+            : null;
+
+    public bool HasCacheSizeData => GroupCacheBytes is { Count: > 0 } || CacheBytesByLlc.Count > 0;
 
     /// <summary>Two or more L3 caches of different sizes: a Ryzen X3D with 2 CCDs.</summary>
-    public bool HasAsymmetricCache => CacheBytesByLlc.Count > 1 && CacheBytesByLlc.Values.Distinct().Count() > 1;
+    public bool HasAsymmetricCache => AsymmetricCacheGroups().Count > 0 ||
+        (GroupCacheBytes is not { Count: > 0 } && CacheBytesByLlc.Count > 1 && CacheBytesByLlc.Values.Distinct().Count() > 1);
+
+    /// <summary>Unknown L3 size or differing CCD caches keeps the system on the Windows Balanced plan.</summary>
+    public bool RequiresBalancedPowerPlan => !HasCacheSizeData || HasAsymmetricCache;
 
     /// <summary>Where background work goes: E-cores on hybrid Intel, the CCD without 3D V-Cache on dual-CCD X3D; empty otherwise.</summary>
     public IReadOnlyList<uint> BackgroundSets()
@@ -140,7 +171,7 @@ public sealed record CpuTopology(IReadOnlyList<CpuSetInfo> Sets, IReadOnlyDictio
         uint[] sets = IsHybrid
             ? Sets.Where(set => set.EfficiencyClass == Sets.Min(item => item.EfficiencyClass)).Select(set => set.Id).ToArray()
             : HasAsymmetricCache
-                ? Sets.Where(set => set.LastLevelCacheIndex == CacheBytesByLlc.MinBy(pair => pair.Value).Key).Select(set => set.Id).ToArray()
+                ? CacheSets(largest: false)
                 : [];
         return sets.Length > 0 && sets.Length < Sets.Count ? sets : [];
     }
@@ -151,9 +182,38 @@ public sealed record CpuTopology(IReadOnlyList<CpuSetInfo> Sets, IReadOnlyDictio
         uint[] sets = IsHybrid
             ? Sets.Where(set => set.EfficiencyClass == Sets.Max(item => item.EfficiencyClass)).Select(set => set.Id).ToArray()
             : HasAsymmetricCache
-                ? Sets.Where(set => set.LastLevelCacheIndex == CacheBytesByLlc.MaxBy(pair => pair.Value).Key).Select(set => set.Id).ToArray()
+                ? CacheSets(largest: true)
                 : [];
         return sets.Length > 0 && sets.Length < Sets.Count ? sets : [];
+    }
+
+    private IEnumerable<byte> EffectiveClasses() => CoreTopologies is { Count: > 0 }
+        ? CoreTopologies.Select(core => core.EfficiencyClass)
+        : Sets.Select(set => set.EfficiencyClass);
+
+    private HashSet<ushort> AsymmetricCacheGroups() => GroupCacheBytes is null
+        ? []
+        : GroupCacheBytes.GroupBy(pair => pair.Key.Group)
+            .Where(group => group.Select(pair => pair.Value).Distinct().Count() > 1)
+            .Select(group => group.Key).ToHashSet();
+
+    private uint[] CacheSets(bool largest)
+    {
+        if (GroupCacheBytes is { Count: > 0 })
+        {
+            var groups = AsymmetricCacheGroups();
+            var targets = groups.ToDictionary(group => group, group =>
+            {
+                var sizes = GroupCacheBytes.Where(pair => pair.Key.Group == group).Select(pair => pair.Value);
+                return largest ? sizes.Max() : sizes.Min();
+            });
+            return Sets.Where(set => targets.TryGetValue(set.Group, out var target) &&
+                    GroupCacheBytes.TryGetValue((set.Group, set.LastLevelCacheIndex), out var size) && size == target)
+                .Select(set => set.Id).ToArray();
+        }
+
+        var target = largest ? CacheBytesByLlc.MaxBy(pair => pair.Value).Key : CacheBytesByLlc.MinBy(pair => pair.Value).Key;
+        return Sets.Where(set => set.LastLevelCacheIndex == target).Select(set => set.Id).ToArray();
     }
 }
 
@@ -168,8 +228,8 @@ public static class GuardianRules
     public const double VramAlertPercent = 95;
 
     /// <summary>17.5: switch to the NOVAIS boost plan only while a game runs; never on dual-CCD X3D (they need Balanced).</summary>
-    public static bool UseGamePowerPlan(GuardianSettings settings, bool gameRunning, bool dualCcdX3d, bool planInstalled) =>
-        settings.PowerPlanDuringGame && gameRunning && !dualCcdX3d && planInstalled;
+    public static bool UseGamePowerPlan(GuardianSettings settings, bool gameRunning, bool dualCcdX3d, bool planInstalled,
+        bool onBattery = false) => settings.PowerPlanDuringGame && gameRunning && !dualCcdX3d && planInstalled && !onBattery;
 
     /// <summary>17.6: purge the standby list only when free memory is really short and the standby list is big, at most every 5 min.</summary>
     public static bool ShouldPurgeStandby(GuardianSettings settings, long freeBytes, long standbyBytes, DateTimeOffset? lastPurge, DateTimeOffset now) =>

@@ -15,7 +15,7 @@ internal static class DiagnosticView
             return app.Pc;
         }, app.Log, Path.Combine(app.DataDirectory, "reports"), app.Settings.PcOrDefault);
         if (app.Profiles.Count > 0)
-            AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => profile.Name)))} " +
+            AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))} " +
                 "[grey](veja o menu [[3]])[/]");
         if (!Console.IsInputRedirected &&
             ConsoleUi.Confirm("Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes)"))
@@ -49,6 +49,8 @@ internal static class DiagnosticView
         var report = Evaluate(pc, log, user, historyDirectory ?? reportDirectory);
 
         DrawHardware(pc);
+        if (pc.Coverage.SafeOnly)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("hardware.safeOnly"))}[/]");
         if (pc.Os.FormFactorOverrideIgnored)
             HardwareCard.DrawOverrideWarning();
         DrawScore(report);
@@ -90,14 +92,18 @@ internal static class DiagnosticView
         Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}");
         Row(Strings.T("formFactor.label"), HardwareCard.FormatFormFactor(pc.Os.FormFactor, pc.Os.FormFactorSource));
         Row("CPU", pc.Cpu is { } cpu ? $"{cpu.Name} · {cpu.Cores} núcleos / {cpu.Threads} threads" : null);
+        if (pc.Cpu?.Classification is { } classification)
+            Row(Strings.T("profile.cpu.family"), $"{classification.Family} · {classification.Source.Host}");
         foreach (var gpu in pc.Gpus)
             Row(gpu.IsIntegrated ? "GPU integrada" : "GPU", string.Join(" · ", new[]
             {
                 gpu.Name,
+                gpu.PciId is { } id ? $"PCI {id}" : null,
+                gpu.Classification is { } family ? $"{family.Family} ({family.Source.Host})" : null,
                 gpu.VramBytes is { } vram ? Core.Diagnostics.Gb(vram) : null,
                 gpu.DriverVersion is { } version ? $"driver {version}" : null,
                 gpu.ResizableBar switch { true => "ReBAR ligado", false => "ReBAR desligado", _ => null },
-                !gpu.IsIntegrated && gpu.Pcie is { } link ? $"PCIe Gen {link.CurrentGeneration} x{link.CurrentWidth} (máx. Gen {link.MaxGeneration} x{link.MaxWidth})" : null,
+                gpu.IsDiscrete && gpu.Pcie is { } link ? $"PCIe Gen {link.CurrentGeneration} x{link.CurrentWidth} (máx. Gen {link.MaxGeneration} x{link.MaxWidth})" : null,
                 gpu.Sensors is { } sensors ? $"{sensors.TemperatureC} °C" : null
             }.OfType<string>()));
         if (pc.Memory is { } memory)
@@ -136,6 +142,25 @@ internal static class DiagnosticView
         foreach (var network in pc.Networks.Where(network => network.Connected))
             Row("Rede", $"{network.Name} · {(network.Wired ? "cabo" : "Wi-Fi")} · {network.LinkBitsPerSecond / 1_000_000} Mbps");
         Row("Energia", pc.PowerPlan?.Name);
+        if (pc.Deep?.Notebook is { } notebook)
+        {
+            Row(Strings.T("notebook.power.label"), notebook.PowerSource switch
+            {
+                PowerSource.Ac => Strings.T("notebook.power.ac"), PowerSource.Battery => Strings.T("notebook.power.battery"), _ => Strings.T("notebook.power.unknown")
+            });
+            if (notebook.Battery is { } battery)
+                Row(Strings.T("notebook.battery.label"), string.Join(" · ", new[]
+                {
+                    battery.ChargePercent is { } charge ? $"{charge}%" : null,
+                    battery.WearPercent is { } wear ? $"desgaste {wear:0}%" : null,
+                    battery.CycleCount is { } cycles ? $"{cycles:N0} ciclos" : null,
+                    battery.EstimatedRuntimeMinutes is { } runtime ? $"~{runtime} min" : null
+                }.OfType<string>()));
+            if (notebook.Graphics is { } graphics && graphics.IsHybrid)
+                Row(Strings.T("notebook.graphics.label"), Strings.T("notebook.graphics.value", graphics.InternalDisplay, graphics.Source));
+            if (notebook.ManufacturerMode is { } mode)
+                Row(Strings.T("notebook.manufacturer.label"), mode.Recommendation);
+        }
 
         AnsiConsole.Write(new Panel(grid).Header("[bold] Hardware detectado [/]").Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
     }

@@ -116,6 +116,8 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 **Nota v2:** cada categoria (estabilidade, memória, vídeo, armazenamento, monitor, energia, Windows, rede, programas) tem
 um teto de pontos que pode tirar. Dez avisos de disco não zeram a nota, e a estabilidade é a que pesa mais. O relatório
 JSON (`reports\diagnostico-*.json`) traz a fonte de cada dado e de cada problema.
+
+Se o catálogo não identificar a CPU ou alguma GPU, o diagnóstico continua completo e a otimização fica no nível 1. Para ajudar a cadastrar o equipamento, gere `--doctor --json`, revise o conteúdo e compartilhe o relatório com o suporte.
 O diagnóstico destaca `memory-unreadable` quando as duas fontes de módulos não fornecem dados suficientes para verificar XMP/EXPO.
 Em **[11] Configurações**, `pc.formFactor` aceita `auto`, `desktop` ou `laptop` no `settings.json`. A escolha manual vale
 quando o tipo de PC fica não identificado. Um notebook identificado mantém essa classificação e avisa se Desktop estiver
@@ -125,6 +127,21 @@ Na telemetria, a F36 acrescenta contadores por núcleo/tipo de CPU, threads do p
 da GPU NVIDIA, orçamento de VRAM via DXGI, fila/latência do disco, saúde dos serviços e dispositivos, além de pontes
 somente leitura para HWiNFO e LibreHardwareMonitor. ADLX e IGCL ficam atrás de bindings validados e nunca instalam driver;
 CP-19/CP-20 aparecem como indisponíveis quando o Windows não expõe um perfil PMU seguro.
+
+A F28 classifica 633 modelos de CPU (Intel, AMD e Qualcomm) e 550 pares PCI de GPU, com a fonte da identificação no
+diagnóstico. Radeon e Intel Arc são lidas pelos SDKs oficiais dos drivers (ADLX 2.0 e IGCL 1.1), sem instalar nada; a Arc
+fica somente leitura. O menu de jogos mostra a matriz de anti-cheat por edição, com fonte e data, e a simulação avisa quando
+um ajuste conflita com as exigências do anti-cheat.
+
+Windows 10 22H2 roda só os modos de leitura (doctor, diagnóstico, métricas, monitor, simulação, reparo em leitura e análise de
+CSV), com aviso de fim de suporte; aplicar ajustes exige Windows 11. Cada ajuste declara em `compat.os` as versões do Windows
+em que existe. PCs de empresa (domínio, Entra ID ou MDM como o Intune) ficam somente leitura, porque as políticas da empresa
+brigariam com os ajustes. O diagnóstico avisa quando há antivírus de terceiros e nunca sugere desligá-lo. Há build experimental
+para Windows ARM64 (Snapdragon X), sem as fontes de sensores exclusivas de x64.
+
+Em notebooks, o `--monitor` também apresenta fonte AC/bateria, carga, descarga, autonomia estimada, status, desgaste e ciclos
+quando o Windows fornece esses campos. O Guardian retoma o perfil na tomada, reverte para o comportamento econômico na bateria
+e não aplica um plano agressivo quando a fonte é desconhecida; modos do fabricante são recomendações somente leitura.
 
 ## Configuração dentro dos jogos
 
@@ -345,6 +362,9 @@ src/NovaisBoost.Core   regras puras e testáveis: motor de ajustes, backups, dia
 src/NovaisBoost.App    acesso ao Windows (registro, serviços, WMI, NVAPI, powercfg, schtasks) e telas
 data/tweaks/*.json     catálogo de ajustes (validado por tweak.schema.json)
 data/profiles.json     perfis de hardware        data/processes.json  base de processos
+data/cpus.json         famílias e modelos de CPU com fonte oficial
+data/gpus.json         famílias de GPU por fabricante e dispositivo PCI
+data/anticheat.json    requisitos de segurança por jogo e edição, com fonte e data de conferência
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
 tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)

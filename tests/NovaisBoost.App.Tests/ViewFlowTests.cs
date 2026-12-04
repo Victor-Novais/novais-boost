@@ -77,6 +77,25 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void AntiCheatReviewShowsTheRelevantReleaseAndStaleSource()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        var apex = DataCatalog.Games().Single(game => game.Id == "apex");
+        var oldRelease = new InstalledGame(apex, "r5apex.exe", "PC < 2026-09-29");
+        var result = ConsoleReviewTests.Draw(
+            _ => Views.DrawAntiCheat([oldRelease], new DateOnly(2027, 1, 4)), app, "");
+        Assert.Contains("Easy Anti-Cheat", result);
+        Assert.Contains("javelin-anticheat-announcement", result);
+        var current = oldRelease with { Release = null };
+        result = ConsoleReviewTests.Draw(
+            _ => Views.DrawAntiCheat([current], new DateOnly(2026, 12, 3)), app, "");
+        Assert.Contains("EA Javelin", result);
+        Assert.DoesNotContain("javelin-anticheat-announcement", result);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
     {
         using var fixture = new MenuFixture();
@@ -173,7 +192,10 @@ public sealed class ViewFlowTests
             Cpu = new CpuInfo("Intel Core i9-14900K", "GenuineIntel", 24, 32, 3200),
             Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null)]
         };
-        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools());
+        var hybridTopology = new CpuTopology([], new Dictionary<byte, long>(), CoreTopologies:
+        [new CpuCoreTopology(0, 0, 0, 1), new CpuCoreTopology(0, 1, 1, 2)]);
+        var app = fixture.Create([], [new InstalledGame(obs, Path.Combine(fixture.Directory, "obs64.exe"))], viewTools: new Tools(),
+            cpuTopologyReader: () => hybridTopology);
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "4\nS\n0\n");
         Assert.Contains("NVENC AV1", output);

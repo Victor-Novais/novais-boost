@@ -8,6 +8,7 @@ public sealed partial class TweakEngineTests
     public void DirectXSettingKeepsTheOtherEntriesAndRevertsExactly()
     {
         _windows.DirectX = "VRROptimizeEnable=1;AutoHDREnable=1;";
+        _compatibility = _ => null; // Windows 11 only: the engine needs an OS check to run it.
         var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "windowed-optimizations");
 
         Engine.Apply(tweak, dryRun: false);
@@ -20,6 +21,7 @@ public sealed partial class TweakEngineTests
     [Fact]
     public void DirectXSettingOnAnEmptyValueGoesBackToNothing()
     {
+        _compatibility = _ => null; // Windows 11 only: the engine needs an OS check to run it.
         var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "windowed-optimizations");
         Engine.Apply(tweak, dryRun: false);
         Assert.Equal("SwapEffectUpgradeEnable=1;", _windows.DirectX);

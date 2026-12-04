@@ -1,0 +1,32 @@
+[
+  {
+    "manufacturer": "ASUS",
+    "processNames": ["ArmouryCrate", "GHelper"],
+    "recommendation": "Use o perfil Turbo/Desempenho do Armoury Crate ou o perfil equivalente do G-Helper quando estiver na tomada.",
+    "source": "Documentação do fabricante; o NOVAIS boost apenas identifica o fabricante e processos conhecidos."
+  },
+  {
+    "manufacturer": "LENOVO",
+    "processNames": ["LenovoVantage", "Lenovo.Modern.ImController"],
+    "recommendation": "Use o modo Desempenho do Lenovo Vantage quando estiver na tomada.",
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+  },
+  {
+    "manufacturer": "HP",
+    "processNames": ["OMEN Gaming Hub", "HP.OmenCommandCenter"],
+    "recommendation": "Use o modo Desempenho do OMEN Gaming Hub, se o modelo oferecer esse controle.",
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+  },
+  {
+    "manufacturer": "DELL",
+    "processNames": ["AlienwareCommandCenter", "DellPowerManager"],
+    "recommendation": "Use o modo Desempenho do Alienware Command Center ou Dell Power Manager.",
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+  },
+  {
+    "manufacturer": "MICRO-STAR",
+    "processNames": ["MSI Center", "MSI.CentralServer"],
+    "recommendation": "Use o perfil Extreme Performance do MSI Center quando estiver na tomada.",
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+  }
+]

@@ -880,12 +880,12 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F33 | Bugs e qualidade de engenharia | ✅C | BUG-13 verificado. CI verde em 1 min 45 s, com Core ≥ 92,48% e App ≥ 70,35%. Stryker hospedado com 83,57% por push, disparo manual pendente na `main`. Portão V pendente (P-01). |
 | F34 | Catálogo de métricas e telemetria | ✅C | 136 métricas, 59 `native` (eram 53), `--metricas`, `--monitor` com CSV, telemetria no diagnóstico e no benchmark. CI verde (Core 93,1%, App 71,8% → ~72% após testes extras). Portão V pendente (P-01). |
 | F35 | Frames e latência a 100% | ✅C | Frames 13/13 e Latência 12/12 `native`; 73 métricas `native`. BUG-14 e BUG-15 corrigidos. Pendem: portão V (P-01), validação com jogo real e CapFrameX (P-03). |
-| F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ✅C | 117 `native`, 15 `bridge`, 4 `declared`; CP-19/20 ficam `declared` por falta de perfil PMU seguro. Validação AMD/Intel e portão V dependem de P-01/P-03. |
-| F26 | Portão V e laboratório (ampliada) | ✅C | Código do laboratório, cenários, executor A/B e scripts de VM entregues; execução real depende de P-01/P-02/P-03/P-09. |
-| F38 | Leveza do app | ✅C | Budgets, harness e microbenchmarks entregues; medição em três máquinas e CI Windows ainda dependem do portão de laboratório. |
-| F27 | Notebook | ⏳ | |
-| F28 | Hardware universal e anti-cheat | ⏳ | |
-| F29 | Windows 10, ARM64 e edições | ⏳ | Depende de P-08 |
+| F36 | CPU, GPU, RAM, disco, sistema + pontes + AMD/Intel | ✅C | 117 `native`, 15 `bridge`, 4 `declared`; CP-19/20 ficam `declared` por falta de perfil PMU seguro. BUG-18 resolvido; CI App 70,06% / 70,14%. Validação AMD/Intel e portão V dependem de P-01/P-03. |
+| F26 | Portão V e laboratório (ampliada) | ✅C | Código do laboratório, cenários, executor A/B e scripts de VM entregues; testes adicionais cobrem os planos read-only; execução real depende de P-01/P-02/P-03/P-09. |
+| F38 | Leveza do app | ✅C | Budgets, harness e microbenchmarks entregues; BUG-18 resolvido; CI App 70,02% / 70,18%. Medição em três máquinas depende do portão de laboratório. |
+| F27 | Notebook | ✅C | Código concluído; leitor nativo/WMI, mapeamento de formulário e diagnóstico cobertos com fakes; CI App 70,15% / 70,31% (47188116428). Validação real P-03 pendente |
+| F28 | Hardware universal e anti-cheat | ✅C | 633 CPUs e 550 pares PCI classificados, hardware desconhecido limitado ao nível 1, ADLX/IGCL pelos SDKs oficiais, 19 registros de anti-cheat. CI verde (47202502868). BUG-19 e BUG-20 corrigidos. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
+| F29 | Windows 10, ARM64 e edições | ✅C | Windows 10 22H2 somente leitura com aviso; `compat.os` obrigatório em 51 ajustes/reparos; PC gerenciado somente leitura; aviso de antivírus; build `win-arm64` na CI. Decisão sobre o Windows 10 (P-08), matriz de VMs (P-01) e Snapdragon real (P-03) pendentes |
 | F30 | Mais ganho real | ⏳ | |
 | F37 | Rede e entrada | ⏳ | |
 | F39 | Experiência e transparência | ⏳ | |

@@ -11,7 +11,8 @@
     "hardware": [
       "gpu-nvidia"
     ],
-    "antiCheat": []
+    "antiCheat": [],
+    "os": { "windows": ["win10", "win11"] }
   },
   "actions": [
     {

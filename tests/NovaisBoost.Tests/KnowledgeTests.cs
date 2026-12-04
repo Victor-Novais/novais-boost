@@ -51,6 +51,38 @@ public sealed class KnowledgeTests
         Assert.Equal([expected], cpuIds);
     }
 
+    [Theory]
+    [InlineData("AMD Ryzen 7 1800X", "cpu-zen1-3")]
+    [InlineData("AMD Ryzen 5 3600", "cpu-zen1-3")]
+    [InlineData("Intel(R) Core(TM) i7-6700K", "cpu-intel-6-11")]
+    [InlineData("Intel(R) Core(TM) i5-11400H", "cpu-intel-6-11")]
+    [InlineData("AMD Ryzen 7 7840HS", "cpu-amd-mobile")]
+    [InlineData("AMD Ryzen 7 8700G", "cpu-amd-apu")]
+    [InlineData("AMD Ryzen AI 7 350", "cpu-amd-ai300")]
+    [InlineData("Intel(R) Core(TM) Ultra 7 155H", "cpu-intel-ultra-mobile")]
+    [InlineData("Qualcomm Snapdragon X Elite X1E-78-100", "cpu-snapdragon-x")]
+    public void ExtendedCpuFamiliesHaveHardwareProfiles(string cpu, string expected)
+    {
+        var cpuIds = Ids(Pc(cpu, "NVIDIA GeForce RTX 3060", laptop: cpu.Contains("HS", StringComparison.Ordinal)
+            || cpu.Contains("11400H", StringComparison.Ordinal) || cpu.Contains("155H", StringComparison.Ordinal)
+            || cpu.Contains("Snapdragon", StringComparison.Ordinal))).Where(id => id.StartsWith("cpu-", StringComparison.Ordinal));
+        Assert.Contains(expected, cpuIds);
+    }
+
+    [Fact]
+    public void ExtendedCpuProfileTextIsPresentInBothLanguages()
+    {
+        var profiles = DataCatalog.Profiles().Where(profile => profile.Id is "cpu-zen1-3" or "cpu-intel-6-11"
+            or "cpu-amd-mobile" or "cpu-amd-apu" or "cpu-amd-ai300" or "cpu-intel-ultra-mobile" or "cpu-snapdragon-x");
+        var keys = profiles.SelectMany(profile => new[] { profile.Name }
+            .Concat(profile.Recommendations.SelectMany(advice => new[] { advice.Title, advice.Detail }))
+            .Concat(profile.Bios)).Distinct().ToArray();
+
+        Assert.NotEmpty(keys);
+        Assert.All(keys, key => Assert.Contains(key, Strings.Keys(Strings.Portuguese)));
+        Assert.All(keys, key => Assert.Contains(key, Strings.Keys(Strings.English)));
+    }
+
     [Fact]
     public void DualCcdX3dAvoidsThePowerPlan()
     {

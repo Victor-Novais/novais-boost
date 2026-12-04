@@ -27,14 +27,16 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             var grid = new Grid().AddColumn();
             foreach (var profile in group)
             {
-                grid.AddRow($"[bold #C084FC]{Markup.Escape(profile.Name)}[/]");
+                grid.AddRow($"[bold #C084FC]{Markup.Escape(Strings.T(profile.Name))}[/]");
                 foreach (var advice in profile.Recommendations)
-                    grid.AddRow($"  • [bold]{Markup.Escape(advice.Title)}[/] [grey]— {Markup.Escape(advice.Detail)}[/]");
+                    grid.AddRow($"  • [bold]{Markup.Escape(Strings.T(advice.Title))}[/] [grey]— {Markup.Escape(Strings.T(advice.Detail))}[/]");
             }
             AnsiConsole.Write(new Panel(grid).Header($"[bold] {Markup.Escape(group.Key)} [/]").Border(BoxBorder.Rounded).BorderColor(Purple));
         }
 
-        var bios = profiles.SelectMany(profile => profile.Bios).Distinct().ToArray();
+        var bios = profiles.SelectMany(profile => profile.Bios)
+            .Concat(app.Pc.Cpu?.Classification is { } cpu ? [cpu.BiosNote] : [])
+            .Select(Strings.T).Distinct().ToArray();
         if (bios.Length > 0)
         {
             AnsiConsole.MarkupLine("[bold]Checklist de BIOS[/] [grey](o NOVAIS boost não altera a BIOS; confira manualmente)[/]");
@@ -96,10 +98,11 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"  • {Markup.Escape(tip)}");
         }
 
+        DrawAntiCheat(games, DateOnly.FromDateTime(DateTime.Now));
         GamePresetsOffer(games);
         GpuProfilesOffer(games);
 
-        var gpu = app.Pc.Gpus.FirstOrDefault(item => !item.IsIntegrated) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
+        var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
         if (gpu is not null)
             AnsiConsole.MarkupLine($"[bold]Streaming com {Markup.Escape(gpu.Name)}:[/] {Markup.Escape(EncoderAdvice(gpu))}");
         if (games.Any(game => game.Game.Id == "obs"))
@@ -108,6 +111,24 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.DynamicTweaks.Where(tweak => tweak.Id is "games-gpu-preference" or "games-qos").ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawAntiCheat(IEnumerable<InstalledGame> games, DateOnly today)
+    {
+        var rules = games.SelectMany(game => AntiCheatCatalog.Embedded.ForGame(game.Game.Id, game.Release)).Distinct().ToArray();
+        if (rules.Length == 0)
+            return;
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(Strings.T("anticheat.requirements"))}[/]");
+        foreach (var rule in rules)
+        {
+            var requirements = rule.Requirements.Count == 0 ? Strings.T("anticheat.unknown")
+                : string.Join(", ", rule.Requirements.OrderBy(pair => pair.Key).Select(pair =>
+                    Strings.T("anticheat." + pair.Value, Strings.T("anticheat." + pair.Key))));
+            var entry = Strings.T("anticheat.rule", rule.Title, rule.Product, rule.Release, requirements, rule.CheckedOn);
+            AnsiConsole.MarkupLine(Markup.Escape(entry));
+            if (rule.NeedsReview(today))
+                AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("anticheat.review", rule.Sources[0]))}[/]");
+        }
     }
 
     /// <summary>15.1–15.3: competitive presets written into the game's own configuration file (game closed, full-file backup).</summary>
@@ -145,7 +166,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     /// <summary>16.1: per-game NVIDIA profiles; 16.2: Radeon settings when ADLX is available.</summary>
     private void GpuProfilesOffer(IReadOnlyList<InstalledGame> games)
     {
-        var discrete = app.Pc.Gpus.Where(gpu => !gpu.IsIntegrated).ToArray();
+        var discrete = app.Pc.Gpus.Where(gpu => gpu.IsDiscrete).ToArray();
         if (discrete.Any(gpu => gpu.Vendor == GpuVendor.Nvidia) && app.ViewTools.NvidiaProfilesAvailable && games.Any(game => game.Game.Id != "obs") &&
             ConsoleUi.Confirm("Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)?"))
         {
@@ -159,8 +180,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             if (app.ViewTools.AmdProfilesAvailable(app))
                 ui.ReviewAndApply([AmdProfiles.Competitive()]);
             else
-                AnsiConsole.MarkupLine("[grey]Radeon: ligue o Anti-Lag e desligue Chill, Boost, Enhanced Sync e HYPR-RX no AMD Software " +
-                    "(a aplicação automática pelo ADLX ainda não está disponível nesta versão).[/]");
+                AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("vendorGpu.adlxManual"))}[/]");
         }
     }
 
@@ -181,7 +201,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"[yellow]Não foi possível medir o upload: {Markup.Escape(error.Message)}[/]");
             }
         }
-        if (app.Pc.Cpu is { } cpu && (Compatibility.IsDualCcdX3d(cpu.Name) || cpu.Name.Contains("Core", StringComparison.OrdinalIgnoreCase)))
+        if (app.CpuTopology is { } topology && (topology.IsHybrid || topology.HasAsymmetricCache))
             AnsiConsole.MarkupLine("[grey]Dica: com `guardian.obsCpuSets: true` em settings.json, o Guardian põe o OBS nos E-cores / no CCD sem V-Cache " +
                 "durante o jogo, separado dos núcleos do jogo.[/]");
         AnsiConsole.MarkupLine("[bold]Dois PCs ou placa de captura:[/] [grey]PC do jogo sem OBS; placa de captura em porta USB de outro controlador " +

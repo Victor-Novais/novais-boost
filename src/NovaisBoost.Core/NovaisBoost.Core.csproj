@@ -8,8 +8,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="NovaisBoost.App.Tests" />
     <PackageReference Include="JsonSchema.Net" Version="9.5.0" />
-    <EmbeddedResource Include="../../data/tweaks/*.json" Exclude="../../data/tweaks/msi-mode*.json" LogicalName="Tweaks.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../data/tweaks/*.json" Exclude="../../data/tweaks/msi-mode*.json;../../data/tweaks/amd-competitive.json" LogicalName="Tweaks.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/tweaks/msi-mode*.json" LogicalName="DynamicTweaks.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../data/tweaks/amd-competitive.json" LogicalName="GpuTweaks.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/repairs/*.json" LogicalName="Repairs.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/games/*.json" LogicalName="Presets.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/*.json" LogicalName="Data.%(Filename)%(Extension)" />

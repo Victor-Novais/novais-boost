@@ -1,0 +1,318 @@
+[
+  {
+    "gameId": "cs2",
+    "title": "Counter-Strike 2",
+    "product": "VAC",
+    "release": "Counter-Strike 2",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": false,
+    "requirements": {},
+    "sources": [
+      "https://help.steampowered.com/en/faqs/view/647C-5CC1-7EA9-3C29",
+      "https://help.steampowered.com/en/faqs/view/7580-7BDB-1C9A-AC67"
+    ]
+  },
+  {
+    "gameId": "cs2",
+    "title": "Counter-Strike 2",
+    "product": "FACEIT",
+    "release": "FACEIT (2025-11-25+)",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": true,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "required",
+      "tpm2": "required",
+      "hvci": "conditional",
+      "vbs": "conditional",
+      "iommu": "conditional"
+    },
+    "sources": [
+      "https://support.faceit.com/hc/en-us/articles/23117181142556-Windows-Security-Requirements-FAQ",
+      "https://support.faceit.com/hc/en-us/articles/8546882512284-Enabling-Memory-Integrity-HVCI"
+    ]
+  },
+  {
+    "gameId": "valorant",
+    "title": "VALORANT",
+    "product": "Vanguard",
+    "release": "VALORANT PC",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "conditional",
+      "tpm2": "conditional",
+      "hvci": "conditional",
+      "vbs": "conditional"
+    },
+    "sources": [
+      "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements",
+      "https://support.riotgames.com/en-us/riot/performance/vanguard-error-codes"
+    ]
+  },
+  {
+    "gameId": "fortnite",
+    "title": "Fortnite",
+    "product": "Easy Anti-Cheat",
+    "release": "2026-02-19+",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "tournament",
+      "tpm2": "tournament",
+      "iommu": "tournament"
+    },
+    "sources": [
+      "https://www.fortnite.com/competitive/rules-guidelines/rules-library/new-fortnite-anti-cheat-pc-requirements-and-latest-legal-action",
+      "https://www.epicgames.com/help/c-34254770/c-37371353/a20611857?lang=en-US"
+    ]
+  },
+  {
+    "gameId": "fortnite",
+    "title": "Fortnite",
+    "product": "BattlEye",
+    "release": "2026-02-19+",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "tournament",
+      "tpm2": "tournament",
+      "iommu": "tournament"
+    },
+    "sources": [
+      "https://www.fortnite.com/competitive/rules-guidelines/rules-library/new-fortnite-anti-cheat-pc-requirements-and-latest-legal-action",
+      "https://www.epicgames.com/help/c-34254770/c-37371353/a12805602?lang=en-US"
+    ]
+  },
+  {
+    "gameId": "cod",
+    "title": "Call of Duty: Modern Warfare 4",
+    "product": "Ricochet",
+    "release": "Modern Warfare 4",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "required",
+      "tpm2": "required"
+    },
+    "sources": [
+      "https://support.activision.com/articles/trusted-platform-module-and-secure-boot/"
+    ]
+  },
+  {
+    "gameId": "cod",
+    "title": "Call of Duty: Warzone",
+    "product": "Ricochet",
+    "release": "Warzone",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "required",
+      "tpm2": "required"
+    },
+    "sources": [
+      "https://support.activision.com/articles/trusted-platform-module-and-secure-boot/"
+    ]
+  },
+  {
+    "gameId": "cod",
+    "title": "Call of Duty: Black Ops 7",
+    "product": "Ricochet",
+    "release": "Black Ops 7",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "conditional",
+      "tpm2": "conditional"
+    },
+    "sources": [
+      "https://support.activision.com/articles/trusted-platform-module-and-secure-boot/"
+    ]
+  },
+  {
+    "gameId": "apex",
+    "title": "Apex Legends",
+    "product": "Easy Anti-Cheat",
+    "release": "PC < 2026-09-29",
+    "checkedOn": "2026-12-03",
+    "historical": true,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://www.ea.com/games/apex-legends/apex-legends/news/javelin-anticheat-announcement"
+    ]
+  },
+  {
+    "gameId": "apex",
+    "title": "Apex Legends",
+    "product": "EA Javelin",
+    "release": "2026-09-29+",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://www.ea.com/games/apex-legends/apex-legends/news/javelin-anticheat-announcement"
+    ]
+  },
+  {
+    "gameId": "r6",
+    "title": "Rainbow Six Siege",
+    "product": "BattlEye / R6 ShieldGuard",
+    "release": "Y11",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "conditional"
+    },
+    "sources": [
+      "https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/7czNpwEkWYwtxFclCtso1F/player-protection-in-year-11",
+      "https://www.ubisoft.com/en-gb/game/rainbow-six/siege/news-updates/1JLAM9uc3HwK5N04IgR5pI"
+    ]
+  },
+  {
+    "gameId": "lol",
+    "title": "League of Legends",
+    "product": "Vanguard",
+    "release": "14.9+",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "conditional",
+      "tpm2": "conditional",
+      "hvci": "conditional",
+      "vbs": "conditional"
+    },
+    "sources": [
+      "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-9-notes/",
+      "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements"
+    ]
+  },
+  {
+    "gameId": "overwatch",
+    "title": "Overwatch 2",
+    "product": "Defense Matrix",
+    "release": "Overwatch 2 PC",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://news.blizzard.com/en-gb/article/24173281/defense-matrix-keeping-overwatch-2-fair-and-fun-for-every-player"
+    ]
+  },
+  {
+    "gameId": "pubg",
+    "title": "PUBG: BATTLEGROUNDS",
+    "product": "BattlEye / Zakynthos",
+    "release": "PUBG PC",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://www.pubg.com/en/news/10338"
+    ]
+  },
+  {
+    "gameId": "rocket-league",
+    "title": "Rocket League",
+    "product": "Easy Anti-Cheat",
+    "release": "PC online (2026-04-28+)",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://www.rocketleague.com/news/easy-anti-cheat-comes-to-rocket-league-on-pc-today/"
+    ]
+  },
+  {
+    "gameId": "dota2",
+    "title": "Dota 2",
+    "product": "VAC",
+    "release": "Dota 2 PC",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": false,
+    "requirements": {},
+    "sources": [
+      "https://help.steampowered.com/en/faqs/view/647C-5CC1-7EA9-3C29"
+    ]
+  },
+  {
+    "gameId": "marvel-rivals",
+    "title": "Marvel Rivals",
+    "product": "NetEase",
+    "release": "20261113",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://www.marvelrivals.com/gameupdate/20261111/41548_1319332.html",
+      "https://www.marvelrivals.com/20261015/41525_1316797.html"
+    ]
+  },
+  {
+    "gameId": "battlefield-6",
+    "title": "Battlefield 6",
+    "product": "EA Javelin",
+    "release": "Season 4+",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {
+      "secureBoot": "required",
+      "tpm2": "required",
+      "hvci": "capable",
+      "vbs": "capable"
+    },
+    "sources": [
+      "https://www.ea.com/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6",
+      "https://www.ea.com/games/battlefield/redsec/news/battlefield-6-anticheat-update-season-4"
+    ]
+  },
+  {
+    "gameId": "genshin",
+    "title": "Genshin Impact",
+    "product": "HoYoverse (mhyprot)",
+    "release": "PC launcher",
+    "checkedOn": "2026-12-03",
+    "historical": false,
+    "optional": false,
+    "protectProcess": true,
+    "requirements": {},
+    "sources": [
+      "https://genshin.hoyoverse.com/en/news/detail/103720",
+      "https://genshin.hoyoverse.com/m/en/news/detail/103839"
+    ]
+  }
+]

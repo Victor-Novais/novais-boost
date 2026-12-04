@@ -24,6 +24,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     private DateTimeOffset? _lastPurge;
     private DateTimeOffset _lastAlert = DateTimeOffset.MinValue;
     private Guid? _previousPlan;
+    private PowerSource? _lastPowerSource;
     private bool _gameRunning;
     private bool _warnedMemoryLists;
     private TelemetrySession? _measurements;
@@ -73,6 +74,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         var samples = Sample();
         var gameRunning = samples.Any(sample => policy.IsGame(sample.Name));
+        var powerSource = runtime.PowerSource;
         if (!gameRunning)
         {
             if (_gameRunning)
@@ -81,6 +83,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                 Say("Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados.");
             }
             _gameRunning = false;
+            _lastPowerSource = null;
             return;
         }
         if (!_gameRunning)
@@ -89,10 +92,28 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             Say(policy.MayTouchGame(game) ? $"Jogo detectado: {game}."
                 : $"Jogo detectado: {game} (anti-cheat protegido: o processo do jogo não é alterado).");
             SwitchPowerPlan(gameStarted: true);
+            if (powerSource != PowerSource.Ac)
+                Say(powerSource switch
+                {
+                    PowerSource.Battery => Strings.T("guardian.powerBattery"),
+                    _ => Strings.T("guardian.powerUnknown")
+                });
             if (policy.Settings.WifiScanOff && runtime.PauseWifi(log) > 0)
                 Say("Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.");
         }
+        else if (_lastPowerSource != powerSource)
+        {
+            SwitchPowerPlan(gameStarted: powerSource == PowerSource.Ac);
+            Say(powerSource switch
+            {
+                PowerSource.Battery => Strings.T("guardian.powerBattery"),
+                PowerSource.Ac => Strings.T("guardian.powerAc"),
+                _ => Strings.T("guardian.powerUnknown")
+            });
+        }
         _gameRunning = true;
+        _lastPowerSource = powerSource;
+        var onBattery = powerSource == PowerSource.Battery;
 
         foreach (var change in policy.Plan(samples))
             WithProcess(change.Id, process =>
@@ -103,7 +124,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             });
 
         var names = samples.ToDictionary(sample => sample.Id, sample => sample.Name);
-        foreach (var id in policy.EfficiencyTargets(samples).Where(id => !_efficiency.ContainsKey(id)))
+        foreach (var id in policy.EfficiencyTargets(samples, onBattery).Where(id => !_efficiency.ContainsKey(id)))
             if (runtime.SetEfficiency(id, true))
                 _efficiency[id] = names[id];
 
@@ -191,7 +212,10 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
     {
         if (gameStarted)
         {
-            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, runtime.DualCcdX3d, runtime.HasNovaisPlan()) ||
+            if (runtime.PowerSource != PowerSource.Ac)
+                return;
+            if (!GuardianRules.UseGamePowerPlan(policy.Settings, true, runtime.DualCcdX3d, runtime.HasNovaisPlan(),
+                    runtime.PowerSource == PowerSource.Battery) ||
                 !runtime.CanUseDesktopPlan)
                 return;
             _previousPlan = runtime.ActivePlan();

@@ -8,26 +8,34 @@ internal sealed record AppRuntime(
     Func<IReadOnlyList<InstalledGame>> DetectGames, Func<IReadOnlyList<TweakDefinition>> DetectDynamicTweaks,
     IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
     IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
-    IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null);
+    IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null,
+    IManagedPcSource? ManagedPcSource = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
 {
     private HardwareSnapshot? _pc;
+    private HardwareCoverage? _hardwareCoverage;
+    private ManagedPc? _managedPc;
     private IReadOnlyList<InstalledGame>? _games;
     private IReadOnlyList<TweakDefinition>? _dynamic;
     private IReadOnlyList<HardwareProfile>? _profiles;
     private LocalEvidence? _evidence;
     private IReadOnlyList<TweakDefinition>? _repairs;
+    private bool _cpuTopologyLoaded;
+    private CpuTopology? _cpuTopology;
+    private readonly Func<CpuTopology?> _cpuTopologyReader;
     private readonly AppRuntime _runtime;
     private TelemetrySession? _measurements;
 
-    internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime)
+    internal AppServices(string dataDirectory, IActionLog log, string owner, SnapshotManager snapshots, Func<AppServices, AppRuntime> runtime,
+        Func<CpuTopology?>? cpuTopologyReader = null)
     {
         DataDirectory = dataDirectory;
         Log = log;
         Owner = owner;
         Snapshots = snapshots;
+        _cpuTopologyReader = cpuTopologyReader ?? CpuTopologyReader.TryRead;
         _runtime = runtime(this);
     }
 
@@ -44,13 +52,15 @@ internal sealed class AppServices
         var repairCommands = WindowsRepairCommandSystem.Instance;
         var services = new WindowsServiceController(WindowsServiceStartupSystem.Instance);
         var engine = new TweakEngine(new WindowsRegistry(userSid), services, new WindowsPowerConfig(), Snapshots, Log,
-            new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc),
+            new WindowsScheduledTasks(Log), new WindowsPowerPlans(), compat => Compatibility.Check(compat, Pc, CpuTopology),
             nvidia, new WindowsDnsSettings(), new WindowsBcdStore(repairCommands), new WindowsPagefile(), new WindowsTcpSettings(repairCommands),
             new WindowsConfigFiles(),
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
-            new WindowsDirectXSettings(userSid), new WindowsDevices());
+            new WindowsDirectXSettings(userSid), new WindowsDevices(),
+            tweak => ManagedPc.BlockReason ?? (tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level)));
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
-            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)]);
+            [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)],
+            ManagedPcSource: WindowsManagedPcSource.Instance);
     }
 
     public string DataDirectory { get; }
@@ -77,6 +87,23 @@ internal sealed class AppServices
     public string Owner { get; }
 
     public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
+    public HardwareCoverage HardwareCoverage => _hardwareCoverage ??= Pc.Coverage;
+
+    /// <summary>F29.9: domain, Entra ID or MDM. A managed PC stays read-only (every tweak is blocked with the reason).</summary>
+    public ManagedPc ManagedPc => _managedPc ??= _runtime.ManagedPcSource is { } source ? ManagedPcReader.Read(source, Log) : ManagedPc.NotManaged;
+
+    public CpuTopology? CpuTopology
+    {
+        get
+        {
+            if (!_cpuTopologyLoaded)
+            {
+                _cpuTopology = _cpuTopologyReader();
+                _cpuTopologyLoaded = true;
+            }
+            return _cpuTopology;
+        }
+    }
 
     private HardwareSnapshot CaptureAndRecord()
     {
@@ -108,6 +135,8 @@ internal sealed class AppServices
     public void Refresh()
     {
         _pc = null;
+        _hardwareCoverage = null;
+        _managedPc = null;
         _games = null;
         _dynamic = null;
         _profiles = null;
