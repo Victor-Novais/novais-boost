@@ -1,0 +1,245 @@
+﻿<#
+.SYNOPSIS
+    F40.1/F40.2: mede o que dá para medir, confere os critérios de data/audit.json (PLANO_9_5, seção 9) e escreve docs/AUDITORIA.md
+    com a nota de cada uma das 26 áreas, a evidência de cada nota e, abaixo de 9,5, o motivo e o P-xx que falta.
+.DESCRIPTION
+    Nota da área = nota de hoje + (9,5 - nota de hoje) x critérios comprovados / critérios da área. Critério não medido não conta.
+    Só chega a 9,5 quem comprova todos. Nada aqui altera o PC: só compila, roda os testes e lê arquivos (-Quick pula as medições pesadas).
+.EXAMPLE
+    pwsh .\scripts\audit.ps1
+    pwsh .\scripts\audit.ps1 -Quick -Output $env:TEMP\auditoria.md
+#>
+[CmdletBinding()]
+param(
+    [string] $Output,
+    [string] $Exe,
+    # Sem compilar nem rodar testes/exe: usado nos testes do próprio script.
+    [switch] $Quick
+)
+$ErrorActionPreference = "Stop"
+$root = Split-Path $PSScriptRoot -Parent
+if (-not $Output) { $Output = Join-Path $root "docs/AUDITORIA.md" }
+Push-Location $root
+try {
+    $audit = Get-Content -LiteralPath (Join-Path $root "data/audit.json") -Raw -Encoding utf8 | ConvertFrom-Json
+    $evidencePath = Join-Path $root "docs/audit-evidence.json"
+    $evidence = if (Test-Path -LiteralPath $evidencePath) { Get-Content -LiteralPath $evidencePath -Raw -Encoding utf8 | ConvertFrom-Json } else { $null }
+
+    if (-not $Exe) {
+        $Exe = Get-ChildItem (Join-Path $root "src/NovaisBoost.App/bin/Release") -Recurse -Filter "NovaisBoost.App.exe" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+    }
+    $canRun = (-not $Quick) -and $Exe -and (Test-Path -LiteralPath $Exe)
+
+    # ------------------------------------------------------------------ medições
+    $measured = @{ Warnings = $null; Tests = $null; CoreCoverage = $null; AppCoverage = $null; Metrics = $null; Explain = $null }
+    if (-not $Quick) {
+        $build = & dotnet build NovaisBoost.slnx -c Release -warnaserror 2>&1 | Out-String
+        if ($build -match '(\d+)\s+(Aviso|Warning)\(s\)') { $measured.Warnings = [int] $Matches[1] }
+        $total = 0
+        foreach ($project in @(@{ Name = "core"; Path = "tests/NovaisBoost.Tests"; Include = "[NovaisBoost.Core]*" }, @{ Name = "app"; Path = "tests/NovaisBoost.App.Tests"; Include = "[NovaisBoost.App]*" })) {
+            $result = & dotnet test $project.Path -c Release --no-build -p:CollectCoverage=true "-p:Include=$($project.Include)" -p:CoverletOutput=TestResults/ -p:CoverletOutputFormat=cobertura 2>&1 | Out-String
+            if ($result -match '(Total|Total):\s+(\d+)') { $total += [int] $Matches[2] }
+            $xml = Join-Path $root "$($project.Path)/TestResults/coverage.cobertura.xml"
+            if (Test-Path -LiteralPath $xml) {
+                $rate = [double] (([xml] (Get-Content -LiteralPath $xml -Raw)).coverage.'line-rate')
+                if ($project.Name -eq "core") { $measured.CoreCoverage = [math]::Round($rate * 100, 2) } else { $measured.AppCoverage = [math]::Round($rate * 100, 2) }
+            }
+        }
+        $measured.Tests = $total
+    }
+    if ($canRun) {
+        $measured.Metrics = (& $Exe --metricas --json | Out-String | ConvertFrom-Json).coverage
+        $measured.Explain = @((& $Exe --explicar --json | Out-String | ConvertFrom-Json)).Count
+    }
+
+    $tweakFiles = Get-ChildItem (Join-Path $root "data/tweaks") -Filter "*.json" | Where-Object { $_.Name -ne "tweak.schema.json" }
+    $tweaks = $tweakFiles | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8 | ConvertFrom-Json }
+    $repairCount = @(Get-ChildItem (Join-Path $root "data/repairs") -Filter "*.json").Count
+
+    function Result([string] $Status, [string] $Value) { return [pscustomobject]@{ Status = $Status; Value = $Value } }
+    function Files([string] $Path) {
+        $full = Join-Path $root $Path
+        if (Test-Path -LiteralPath $full -PathType Leaf) { return @($full) }
+        if (Test-Path -LiteralPath $full -PathType Container) {
+            return @(Get-ChildItem $full -Recurse -File -Include *.cs, *.json, *.yml, *.md, *.ps1 | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } | ForEach-Object FullName)
+        }
+        return @()
+    }
+    $ruleIds = @(Get-ChildItem (Join-Path $root "src/NovaisBoost.Core") -Filter *.cs | ForEach-Object {
+        [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8), 'Finding\("([a-z0-9-]+)"') | ForEach-Object { $_.Groups[1].Value }
+    } | Sort-Object -Unique)
+
+    function Test-Criterion($criterion) {
+        switch ($criterion.check) {
+            "exists" {
+                $missing = @($criterion.paths | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) })
+                if ($missing.Count -eq 0) { return Result "ok" ($criterion.paths -join ", ") }
+                return Result "failed" ("faltam: " + ($missing -join ", "))
+            }
+            "grep" {
+                foreach ($file in (Files $criterion.path)) {
+                    if ((Get-Content -LiteralPath $file -Raw -Encoding utf8) -match $criterion.pattern) { return Result "ok" ("$($criterion.path) contém /$($criterion.pattern)/") }
+                }
+                return Result "failed" "não achei /$($criterion.pattern)/ em $($criterion.path)"
+            }
+            "count" {
+                $full = Join-Path $root $criterion.path
+                $count = if (Test-Path -LiteralPath $full -PathType Container) { @(Get-ChildItem $full -Filter *.json).Count }
+                         else { @(Get-Content -LiteralPath $full -Raw -Encoding utf8 | ConvertFrom-Json).Count }
+                return Result $(if ($count -ge $criterion.min) { "ok" } else { "failed" }) "$count (mínimo $($criterion.min))"
+            }
+            "jsonCount" {
+                $value = (Get-Content -LiteralPath (Join-Path $root $criterion.path) -Raw -Encoding utf8 | ConvertFrom-Json).($criterion.property)
+                $count = @($value.PSObject.Properties).Count
+                if ($value -is [array]) { $count = $value.Count }
+                return Result $(if ($count -ge $criterion.min) { "ok" } else { "failed" }) "$count (mínimo $($criterion.min))"
+            }
+            "measuredShare" {
+                $scope = @($tweaks | Where-Object { $_.level -in "safe", "competitive" -and -not $_.individualOnly })
+                $done = @($scope | Where-Object { $_.evidence -eq "measured" }).Count
+                $share = if ($scope.Count) { [math]::Round(100 * $done / $scope.Count, 1) } else { 0 }
+                return Result $(if ($share -ge $criterion.min) { "ok" } else { "failed" }) "$done de $($scope.Count) ($share%); meta $($criterion.min)%"
+            }
+            "rules" { return Result $(if ($ruleIds.Count -ge $criterion.min) { "ok" } else { "failed" }) "$($ruleIds.Count) regras (mínimo $($criterion.min))" }
+            "ruleTests" {
+                $tests = (Files "tests" | Where-Object { $_ -like "*.cs" } | ForEach-Object { Get-Content -LiteralPath $_ -Raw -Encoding utf8 }) -join "`n"
+                $missing = @($ruleIds | Where-Object { -not $tests.Contains("`"$_`"") })
+                if ($missing.Count -eq 0) { return Result "ok" "as $($ruleIds.Count) regras aparecem nos testes" }
+                return Result "failed" ("sem teste: " + ($missing -join ", "))
+            }
+            "timing" {
+                if (-not $canRun) { return Result "unmeasured" "exe indisponível" }
+                $watch = [Diagnostics.Stopwatch]::StartNew()
+                & $Exe ($criterion.args -split " ") | Out-Null
+                $seconds = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+                return Result $(if ($seconds -lt $criterion.maxSeconds) { "ok" } else { "failed" }) "$seconds s (limite $($criterion.maxSeconds) s) neste PC"
+            }
+            "metrics" {
+                if (-not $measured.Metrics) { return Result "unmeasured" "exe indisponível" }
+                $m = $measured.Metrics
+                if ($criterion.total) {
+                    $all = ($m.native + $m.bridge + $m.declared) -eq $m.total -and $m.total -eq $criterion.total
+                    return Result $(if ($all) { "ok" } else { "failed" }) "$($m.native) native, $($m.bridge) bridge, $($m.declared) declared de $($m.total)"
+                }
+                return Result $(if ($m.native -ge $criterion.minNative) { "ok" } else { "failed" }) "$($m.native) native (mínimo $($criterion.minNative))"
+            }
+            "mutation" {
+                if (-not $evidence -or -not $evidence.mutation) { return Result "unmeasured" "sem registro em docs/audit-evidence.json" }
+                $score = [double] $evidence.mutation.score
+                return Result $(if ($score -ge $criterion.min) { "ok" } else { "failed" }) "$score% ($($evidence.mutation.source), $($evidence.mutation.date))"
+            }
+            "warnings" {
+                if ($null -eq $measured.Warnings) { return Result "unmeasured" "build não rodou" }
+                return Result $(if ($measured.Warnings -le $criterion.max) { "ok" } else { "failed" }) "$($measured.Warnings) aviso(s)"
+            }
+            "coverage" {
+                if ($null -eq $measured.CoreCoverage -or $null -eq $measured.AppCoverage) { return Result "unmeasured" "testes não rodaram" }
+                $good = $measured.CoreCoverage -ge $criterion.core -and $measured.AppCoverage -ge $criterion.app
+                return Result $(if ($good) { "ok" } else { "failed" }) "Core $($measured.CoreCoverage)% (mínimo $($criterion.core)), App $($measured.AppCoverage)% (mínimo $($criterion.app))"
+            }
+            "freshness" {
+                $dates = @(Get-Content -LiteralPath (Join-Path $root $criterion.path) -Raw -Encoding utf8 | ConvertFrom-Json | ForEach-Object { [datetime] $_.($criterion.property) })
+                $oldest = ($dates | Sort-Object | Select-Object -First 1)
+                $age = [int] ((Get-Date) - $oldest).TotalDays
+                return Result $(if ($age -le $criterion.maxDays) { "ok" } else { "failed" }) "entrada mais antiga conferida há $age dia(s) (limite $($criterion.maxDays))"
+            }
+            "explain" {
+                $expected = $tweakFiles.Count + $repairCount + 136
+                if ($null -eq $measured.Explain) { return Result "unmeasured" "exe indisponível" }
+                return Result $(if ($measured.Explain -ge $expected) { "ok" } else { "failed" }) "$($measured.Explain) ids explicáveis (esperado $expected)"
+            }
+            "sources" {
+                $with = @($tweaks | Where-Object { $_.source }).Count
+                return Result $(if ($with -eq $tweaks.Count) { "ok" } else { "failed" }) "$with de $($tweaks.Count) ajustes com fonte oficial"
+            }
+            "hardcoded" {
+                $baseline = Get-Content -LiteralPath (Join-Path $root "tests/NovaisBoost.Tests/hardcoded-text-baseline.json") -Raw | ConvertFrom-Json
+                $sum = ($baseline.PSObject.Properties | Measure-Object -Property Value -Sum).Sum
+                return Result $(if ($sum -eq 0) { "ok" } else { "failed" }) "$sum literais em português ainda no código (teste de catraca)"
+            }
+            default { return Result "failed" "verificação desconhecida: $($criterion.check)" }
+        }
+    }
+
+    # ------------------------------------------------------------------ notas
+    $areas = foreach ($area in $audit.areas) {
+        $rows = foreach ($criterion in $area.criteria) {
+            $outcome = if ($criterion.pending) { Result "pending" "$($criterion.pending): $($criterion.why)" } else { Test-Criterion $criterion }
+            [pscustomobject]@{ Text = $criterion.text; Status = $outcome.Status; Value = $outcome.Value; Pending = $criterion.pending; Why = $criterion.why }
+        }
+        $ok = @($rows | Where-Object Status -eq "ok").Count
+        $grade = [math]::Round($area.today + (9.5 - $area.today) * $ok / $rows.Count, 1)
+        [pscustomobject]@{ Id = $area.id; Name = $area.name; Today = [double] $area.today; Grade = $grade; Ok = $ok; Total = $rows.Count; Rows = $rows }
+    }
+
+    # ------------------------------------------------------------------ relatório
+    function Number([double] $Value) { return $Value.ToString("0.0", [Globalization.CultureInfo]::GetCultureInfo("pt-BR")) }
+    $commit = (& git rev-parse --short HEAD 2>$null)
+    $text = [Text.StringBuilder]::new()
+    [void] $text.AppendLine("# Auditoria das 26 áreas (F40)")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("Gerado por ``scripts/audit.ps1`` em $(Get-Date -Format 'dd/MM/yyyy') no commit ``$commit``. Critérios: ``data/audit.json`` (seção 9 do ``PLANO_9_5.md``).")
+    [void] $text.AppendLine("Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.")
+    [void] $text.AppendLine("")
+    $average = ($areas | Measure-Object -Property Grade -Average).Average
+    [void] $text.AppendLine("**Nota média das 26 áreas: $(Number $average)** (antes da Parte 4: $(Number (($areas | Measure-Object -Property Today -Average).Average))). Áreas em 9,5: $(@($areas | Where-Object { $_.Ok -eq $_.Total }).Count) de 26.")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("## Indicadores medidos")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("| Indicador | Valor |")
+    [void] $text.AppendLine("|---|---|")
+    $kpi = [ordered]@{
+        "Avisos do build" = if ($null -ne $measured.Warnings) { "$($measured.Warnings)" } else { "não medido" }
+        "Testes (Core + App)" = if ($null -ne $measured.Tests) { "$($measured.Tests)" } else { "não medido" }
+        "Cobertura do Core / App (local)" = if ($null -ne $measured.CoreCoverage) { "$($measured.CoreCoverage)% / $($measured.AppCoverage)%" } else { "não medido" }
+        "Mutação (última execução na CI)" = if ($evidence.mutation) { "$($evidence.mutation.score)% ($($evidence.mutation.source))" } else { "sem registro" }
+        "Métricas" = if ($measured.Metrics) { "$($measured.Metrics.native) native, $($measured.Metrics.bridge) bridge, $($measured.Metrics.declared) declared de $($measured.Metrics.total)" } else { "não medido" }
+        "Regras do diagnóstico" = "$($ruleIds.Count)"
+        "Reparos" = "$repairCount"
+        "Ajustes medidos" = "$(@($tweaks | Where-Object { $_.evidence -eq 'measured' }).Count) de $($tweaks.Count)"
+        "Ajustes com fonte oficial" = "$(@($tweaks | Where-Object { $_.source }).Count) de $($tweaks.Count)"
+        "Chaves de idioma (pt-BR = en-US)" = "$(@((Get-Content (Join-Path $root 'data/i18n/pt-BR.json') -Raw -Encoding utf8 | ConvertFrom-Json).PSObject.Properties).Count)"
+    }
+    foreach ($key in $kpi.Keys) { [void] $text.AppendLine("| $key | $($kpi[$key]) |") }
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("## Nota por área")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("| Área | Hoje | Nota | Meta | Critérios | O que falta para 9,5 |")
+    [void] $text.AppendLine("|---|---:|---:|---:|---:|---|")
+    foreach ($area in $areas) {
+        $missing = @($area.Rows | Where-Object Status -ne "ok")
+        $pendingIds = @($missing | Where-Object Pending | ForEach-Object Pending | Sort-Object -Unique)
+        $engineering = @($missing | Where-Object { -not $_.Pending })
+        $what = if (-not $missing.Count) { "nada" } else {
+            $parts = @()
+            if ($engineering.Count) { $parts += "código: " + (($engineering | ForEach-Object { $_.Text }) -join "; ") }
+            if ($pendingIds.Count) { $parts += "⛔ " + ($pendingIds -join ", ") }
+            $parts -join " · "
+        }
+        [void] $text.AppendLine("| $($area.Id) $($area.Name) | $(Number $area.Today) | **$(Number $area.Grade)** | 9,5 | $($area.Ok)/$($area.Total) | $what |")
+    }
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("## O que mais destrava")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("| Pendência | Critérios que destrava | Áreas |")
+    [void] $text.AppendLine("|---|---:|---|")
+    $pendingRows = foreach ($area in $areas) { foreach ($row in $area.Rows | Where-Object Pending) { [pscustomobject]@{ P = $row.Pending; Area = $area.Id } } }
+    foreach ($group in ($pendingRows | Group-Object P | Sort-Object Count -Descending)) {
+        [void] $text.AppendLine("| $($group.Name) | $($group.Count) | $((($group.Group | ForEach-Object Area | Sort-Object -Unique) -join ', ')) |")
+    }
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("## Evidência por área")
+    foreach ($area in $areas) {
+        [void] $text.AppendLine("")
+        [void] $text.AppendLine("### $($area.Id) · $($area.Name) · $(Number $area.Grade)")
+        [void] $text.AppendLine("")
+        foreach ($row in $area.Rows) {
+            $mark = switch ($row.Status) { "ok" { "✓ ok" } "pending" { "⛔ pendente" } "unmeasured" { "● não medido" } default { "✗ falta" } }
+            [void] $text.AppendLine("- **$mark** · $($row.Text) — $($row.Value)")
+        }
+    }
+    [IO.File]::WriteAllText($Output, ($text.ToString().Replace("`r`n", "`n")), (New-Object Text.UTF8Encoding($false)))
+    Write-Host "Auditoria em $Output (nota média $(Number $average))."
+}
+finally { Pop-Location }

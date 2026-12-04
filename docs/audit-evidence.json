@@ -1,0 +1,4 @@
+{
+  "_comment": "Valores que só a CI mede (mutação com Stryker). Atualize depois de cada execução do workflow mutation.yml.",
+  "mutation": { "score": 81.91, "source": "CI, workflow mutation.yml, execução 47332134280", "date": "2026-12-04" }
+}

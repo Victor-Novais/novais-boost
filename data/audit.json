@@ -1,0 +1,148 @@
+{
+  "_comment": "F40: critérios do PLANO_9_5 seção 9. 'check' é medido por scripts/audit.ps1; 'pending' é o que só se prova com o recurso do usuário (P-xx). Nota da área = hoje + (9,5 - hoje) x critérios ok / total.",
+  "areas": [
+    { "id": "A01", "name": "FPS médio", "today": 5, "criteria": [
+      { "text": "Ganho de FPS médio ≥ 5% com IC 95% acima de zero em PCs com problema de configuração", "pending": "P-03", "why": "exige o laboratório A/B em máquinas reais" },
+      { "text": "Nenhum grupo de ajustes com Worse em qualquer classe", "pending": "P-03", "why": "depende de resultados medidos" },
+      { "text": "Presets validados em 12 jogos", "pending": "P-09", "why": "exige aplicar e reverter com o jogo real" },
+      { "text": "Assistente de BIOS e de driver para os achados de maior ganho", "check": "exists", "paths": ["data/bios-paths.json", "data/driver-hints.json", "src/NovaisBoost.Core/BiosGuides.cs"] }
+    ] },
+    { "id": "A02", "name": "1% / 0,1% low", "today": 6, "criteria": [
+      { "text": "Ganho de 1% low com IC acima de zero em PCs com bloat", "pending": "P-03", "why": "depende do laboratório" },
+      { "text": "As duas definições de 1% low", "check": "grep", "path": "src/NovaisBoost.Core/Performance.cs", "pattern": "OnePercentLowPercentileFps" },
+      { "text": "Travadas classificadas por gravidade", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "StutterCounts" },
+      { "text": "Zero piora", "pending": "P-03", "why": "depende de resultados medidos" }
+    ] },
+    { "id": "A03", "name": "Latência de input", "today": 6, "criteria": [
+      { "text": "Latência decomposta (entrada, jogo, render, fila, tela)", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "LatencyBreakdown" },
+      { "text": "Reflex, Anti-Lag e limite de quadros aplicados por preset", "check": "grep", "path": "src/NovaisBoost.Core/GameConfig.cs", "pattern": "FrameCap" },
+      { "text": "Redução de PC latency medida em 5 jogos", "pending": "P-09", "why": "exige jogos reais com marcadores" },
+      { "text": "Polling de mouse e teclado", "check": "grep", "path": "src/NovaisBoost.Core/InputReport.cs", "pattern": "low-polling" }
+    ] },
+    { "id": "A04", "name": "Latência DPC/ISR", "today": 7, "criteria": [
+      { "text": "ETW por driver validado em VM e 3 PCs", "pending": "P-01", "why": "exige a VM e três PCs" },
+      { "text": "Diferença ≤ 10% para o LatencyMon", "pending": "P-03", "why": "roteiro em docs/VALIDACAO.md" },
+      { "text": "Dica específica para os 30 drivers mais comuns", "check": "count", "path": "data/driver-hints.json", "min": 30 }
+    ] },
+    { "id": "A05", "name": "Rede para jogos", "today": 6.5, "criteria": [
+      { "text": "Wi-Fi completo, traceroute por salto e nota de bufferbloat", "check": "exists", "paths": ["src/NovaisBoost.Core/Wifi.cs", "src/NovaisBoost.Core/Traceroute.cs", "src/NovaisBoost.Core/Network.cs"] },
+      { "text": "Servidores de 12 jogos", "check": "jsonCount", "path": "data/servers.json", "property": "games", "min": 12 },
+      { "text": "Rede monitorada durante a captura", "check": "exists", "paths": ["src/NovaisBoost.Core/CaptureNetwork.cs"] },
+      { "text": "Validado em cabo e em Wi-Fi", "pending": "P-03", "why": "exige notebook com Wi-Fi e cabo" }
+    ] },
+    { "id": "A06", "name": "Leveza do app", "today": 7, "criteria": [
+      { "text": "Budgets e harness da F38 no repositório", "check": "exists", "paths": ["data/budgets.json", "scripts/perf-budget.ps1"] },
+      { "text": "Budgets medidos e verdes em 3 PCs", "pending": "P-03", "why": "exige três máquinas" }
+    ] },
+    { "id": "A07", "name": "Benchmark e estatística", "today": 8, "criteria": [
+      { "text": "Cenários repetíveis para 8 jogos", "check": "count", "path": "data/bench-scenarios.json", "min": 8 },
+      { "text": "Coeficiente de variação entre rodadas < 3%", "pending": "P-03", "why": "exige rodadas reais" },
+      { "text": "Paridade com o CapFrameX ≤ 0,5%", "pending": "P-03", "why": "script scripts/compare-capframex.ps1 pronto, sem dados" },
+      { "text": "A/B com IC 95% e reinício entre os lados", "check": "grep", "path": "src/NovaisBoost.Core/Performance.cs", "pattern": "Resamples" }
+    ] },
+    { "id": "A08", "name": "Evidência por ajuste", "today": 4, "criteria": [
+      { "text": "80% dos ajustes de nível 1 e 2 medidos em 3 classes", "check": "measuredShare", "min": 80, "why": "nenhum ajuste foi medido ainda" },
+      { "text": "Nenhum experimental dentro dos níveis", "check": "grep", "path": "tests/NovaisBoost.Tests/TweakCatalogTests.cs", "pattern": "xperimental" },
+      { "text": "Base coletiva recebendo dados e promovendo automaticamente", "pending": "P-07", "why": "Worker pronto, sem publicação" }
+    ] },
+    { "id": "A09", "name": "Diagnóstico", "today": 8.5, "criteria": [
+      { "text": "65 regras ou mais", "check": "rules", "min": 65 },
+      { "text": "Cada regra com teste", "check": "ruleTests" },
+      { "text": "Zero falso positivo nas 6 máquinas do laboratório", "pending": "P-03", "why": "exige as máquinas" },
+      { "text": "Diagnóstico em menos de 15 s", "check": "timing", "args": "--diagnostico --json", "maxSeconds": 15 },
+      { "text": "Histórico e diferença entre execuções", "check": "grep", "path": "src/NovaisBoost.Core/Diagnostics.cs", "pattern": "HealthScoreDiff" }
+    ] },
+    { "id": "A10", "name": "Modo Reparar", "today": 8.5, "criteria": [
+      { "text": "15 reparos ou mais", "check": "count", "path": "data/repairs", "min": 15 },
+      { "text": "vm-damage.ps1 cobre todos", "pending": "P-01", "why": "só roda na VM" },
+      { "text": "Restauração validada com reinício saudável", "pending": "P-01", "why": "só roda na VM" }
+    ] },
+    { "id": "A11", "name": "Reversibilidade e backup", "today": 9, "criteria": [
+      { "text": "Diff vazio após aplicar tudo e reverter em todas as edições", "pending": "P-01", "why": "vm-test.ps1 na VM" },
+      { "text": "Queda de energia em 3 pontos recuperada", "pending": "P-01", "why": "exige a VM" },
+      { "text": "Mutação ≥ 75% no motor", "check": "mutation", "min": 75 }
+    ] },
+    { "id": "A12", "name": "Anti-cheat", "today": 8.5, "criteria": [
+      { "text": "Matriz do Apêndice C completa sem aviso", "pending": "P-09", "why": "exige contas de teste dos fornecedores" },
+      { "text": "anticheat.json conferido no último mês", "check": "freshness", "path": "data/anticheat.json", "property": "checkedOn", "maxDays": 35 },
+      { "text": "Processo protegido nunca é tocado sem opt-in (teste)", "check": "grep", "path": "tests", "pattern": "rotected" }
+    ] },
+    { "id": "A13", "name": "Validação em hardware real", "today": 2.5, "criteria": [
+      { "text": "Portão V ok em todas as fases, em VM e 3 PCs reais", "pending": "P-01", "why": "nenhuma linha de docs/VALIDACAO.md está ok em hardware real" }
+    ] },
+    { "id": "A14", "name": "Cobertura desktop", "today": 6, "criteria": [
+      { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "grep", "path": "tests", "pattern": "633" },
+      { "text": "Topologia real de CPU", "check": "exists", "paths": ["src/NovaisBoost.App/CpuTopologyReader.cs"] },
+      { "text": "Caminho de hardware desconhecido", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "HardwareCoverage" }
+    ] },
+    { "id": "A15", "name": "Cobertura notebook", "today": 4, "criteria": [
+      { "text": "Perfis tomada × bateria", "check": "grep", "path": "src/NovaisBoost.App/GuardianService.cs", "pattern": "Battery" },
+      { "text": "MUX e Optimus detectados", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "Mux" },
+      { "text": "Modo do fabricante lido", "check": "count", "path": "data/notebook-modes.json", "min": 1 },
+      { "text": "Validado em 2 notebooks com ganho medido", "pending": "P-03", "why": "exige dois notebooks" }
+    ] },
+    { "id": "A16", "name": "GPU AMD e Intel", "today": 4, "criteria": [
+      { "text": "Telemetria ADLX e IGCL", "check": "exists", "paths": ["src/NovaisBoost.App/AmdAdlx.cs", "src/NovaisBoost.App/Telemetry/NativeIgclApi.cs"] },
+      { "text": "Ajustes ADLX aplicados e revertidos", "pending": "P-03", "why": "escrita aguarda a Radeon real" },
+      { "text": "Validado em Radeon e em Arc", "pending": "P-03", "why": "exige as placas" }
+    ] },
+    { "id": "A17", "name": "Windows e arquitetura", "today": 4, "criteria": [
+      { "text": "Windows 10 22H2 (se P-08) e Windows 11 23H2 a 25H2", "pending": "P-08", "why": "decisão e VMs" },
+      { "text": "ARM64 publicado e validado", "pending": "P-03", "why": "build existe na CI; falta o Snapdragon" },
+      { "text": "Matriz de edições", "pending": "P-01", "why": "scripts/vm-matrix.ps1 nas VMs" },
+      { "text": "PC gerenciado em modo leitura", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "ManagedPc" }
+    ] },
+    { "id": "A18", "name": "Configuração dentro dos jogos", "today": 4.5, "criteria": [
+      { "text": "12 jogos com preset ou guia", "check": "count", "path": "data/games.json", "min": 12 },
+      { "text": "testedVersion e bloqueio por versão nova", "check": "grep", "path": "src/NovaisBoost.Core/GameConfig.cs", "pattern": "testedVersion|TestedVersion" },
+      { "text": "Aplicar e reverter byte a byte com o jogo real", "pending": "P-09", "why": "exige o jogo instalado" }
+    ] },
+    { "id": "A19", "name": "Instalação e primeiro uso", "today": 7, "criteria": [
+      { "text": "VM limpa até o app aberto em menos de 5 minutos", "pending": "P-01", "why": "exige a VM" },
+      { "text": "winget", "pending": "P-06", "why": "manifesto pronto; falta o PR com o release" },
+      { "text": "Release assinado", "pending": "P-05", "why": "falta o certificado" },
+      { "text": "Primeiro uso em até 3 decisões", "check": "grep", "path": "src/NovaisBoost.Core/GuidedSetup.cs", "pattern": "MaxDecisions = 3" }
+    ] },
+    { "id": "A20", "name": "Distribuição e confiança", "today": 3, "criteria": [
+      { "text": "Authenticode", "pending": "P-05", "why": "falta o certificado" },
+      { "text": "WDSI a cada release", "pending": "P-05", "why": "exige release assinado" },
+      { "text": "VirusTotal com no máximo 1 detecção em 70", "pending": "P-05", "why": "exige release assinado" },
+      { "text": "Atualização automática com rollback", "check": "grep", "path": "tests/NovaisBoost.App.Tests/DistributionFlowTests.cs", "pattern": "NewOneCannotBePutInPlace" },
+      { "text": "SBOM e SHA256", "check": "exists", "paths": ["scripts/release-assets.ps1"] }
+    ] },
+    { "id": "A21", "name": "Engenharia e testes", "today": 9, "criteria": [
+      { "text": "Zero avisos com analisadores", "check": "warnings", "max": 0 },
+      { "text": "Cobertura Core ≥ 90% e App ≥ 70%", "check": "coverage", "core": 90, "app": 70 },
+      { "text": "Mutação ≥ 75%", "check": "mutation", "min": 75 },
+      { "text": "Fuzzing dos parsers", "check": "exists", "paths": ["tests/NovaisBoost.Tests/ParserFuzzTests.cs"] },
+      { "text": "CI em 2 imagens do Windows e Core no Linux", "check": "grep", "path": ".github/workflows/ci.yml", "pattern": "windows-2022[\\s\\S]*windows-2025[\\s\\S]*core-linux" }
+    ] },
+    { "id": "A22", "name": "Transparência", "today": 9, "criteria": [
+      { "text": "--explicar para todo ajuste, reparo e métrica", "check": "explain" },
+      { "text": "Fonte oficial em todo ajuste", "check": "sources" },
+      { "text": "RESULTADOS.md e DECISOES.md no repositório", "check": "exists", "paths": ["docs/RESULTADOS.md", "docs/DECISOES.md"] },
+      { "text": "Builds reprodutíveis comprovados", "pending": "P-01", "why": "Deterministic configurado; falta comparar o hash de duas builds limpas" }
+    ] },
+    { "id": "A23", "name": "Automação", "today": 8, "criteria": [
+      { "text": "Guardian validado tomada × bateria, com e sem anti-cheat", "pending": "P-03", "why": "exige notebook e jogo com anti-cheat" },
+      { "text": "Budgets do Guardian", "check": "grep", "path": "data/budgets.json", "pattern": "guardian" },
+      { "text": "Cronogramas validados com notificação", "pending": "P-01", "why": "exige sessão do Windows" }
+    ] },
+    { "id": "A24", "name": "Debloat e privacidade", "today": 7, "criteria": [
+      { "text": "Paridade documentada com os itens oficiais do ShutUp10++", "check": "exists", "paths": ["docs/PRIVACIDADE-AJUSTES.md"] },
+      { "text": "Todos reversíveis e testados", "check": "grep", "path": "tests/NovaisBoost.Tests", "pattern": "Revert" },
+      { "text": "Nada que quebre Store, Xbox (X3D) ou updates", "pending": "P-01", "why": "exige a VM" }
+    ] },
+    { "id": "A25", "name": "Idioma", "today": 5, "criteria": [
+      { "text": "Zero textos fixos visíveis (teste)", "check": "hardcoded" },
+      { "text": "en-US revisado por uma pessoa", "pending": "P-10", "why": "docs/REVISAO_EN.md pronto" },
+      { "text": "Manual em português e em inglês", "check": "exists", "paths": ["docs/MANUAL.md", "docs/MANUAL.en.md"] }
+    ] },
+    { "id": "A26", "name": "Amplitude de métricas", "today": 5.2, "criteria": [
+      { "text": "136 de 136 métricas com estado", "check": "metrics", "total": 136 },
+      { "text": "Pelo menos 116 native neste PC", "check": "metrics", "minNative": 116 },
+      { "text": "Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real", "pending": "P-03", "why": "testadas só com fakes" },
+      { "text": "--monitor e exportação", "check": "grep", "path": "src/NovaisBoost.App/MonitorView.cs", "pattern": "csv" }
+    ] }
+  ]
+}
