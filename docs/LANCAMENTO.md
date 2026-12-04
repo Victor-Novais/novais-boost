@@ -93,6 +93,45 @@
 - [ ] No teste de mouse, confira o `bInterval` do teclado e do mouse contra o USBView (Windows SDK).
 - [ ] No teste de DPC/ISR (administrador), confira a linha de agendamento e a do controlador USB.
 
+### Portão V da F27
+
+- [ ] Em um notebook com dGPU/MUX, na tomada e na bateria, rode `--diagnostico --json` e `--monitor --segundos 60 --csv bateria.csv`;
+      confira fonte, carga, descarga, autonomia, status, desgaste e ciclos, com `source` preenchido e sem alteração de energia.
+- [ ] Repita em um notebook somente com iGPU e confirme que campos não expostos aparecem como indisponíveis, nunca como zero inventado.
+- [ ] Com um jogo fictício e `powerPlanDuringGame: true`, desconecte a tomada: o plano salvo volta, EcoQoS é aplicado ao trabalho
+      em segundo plano e, ao reconectar, o perfil de jogo volta. Se a fonte ficar desconhecida, nenhum plano agressivo é ativado.
+- [ ] Confira a recomendação ASUS/Lenovo/HP/Dell/MSI sem que o app escreva no utilitário do fabricante.
+
+### Portão V da F28
+
+- [ ] Execute `pwsh .\scripts\f28-smoke.ps1 -Exe 'C:\NOVAIS\NOVAIS boost.exe'`. O script valida os relatórios de leitura e a disponibilidade dos níveis.
+- [ ] Rode `--diagnostico --json` em um Ryzen, um Intel e, quando disponível, um Snapdragon X. Confira `pc.cpu.classification`
+      com o modelo, a família e a fonte. No menu de perfil, confira a orientação de firmware para cada equipamento.
+- [ ] Em um Ryzen X3D, confira separadamente o resultado da leitura de L3 do Windows pelos efeitos exibidos em `--simular`.
+      Em um X3D com caches assimétricos, a simulação deve bloquear o plano personalizado.
+- [ ] Em um notebook com Radeon 780M e dGPU, confira os pares `pc.gpus[].pciId` com os IDs de hardware do Gerenciador
+      de Dispositivos. A classificação deve exibir a fonte, distinguir as duas GPUs e omitir o campo `pcie` na integrada.
+- [ ] Em VM com GPU fora do catálogo, confira `pc.coverage.safeOnly` em `--diagnostico --json` e `effectiveLevel: "safe"`
+      em `--simular --extremo --json`. Rode `--doctor --json` e confira os modelos em `system.cpuModels` e `system.gpuModels`.
+- [ ] Na Radeon e na Arc do P-03, rode `--monitor --segundos 60 --csv sensores.csv`. Confira origem ADLX ou IGCL nos sensores
+      disponíveis e compare clocks, temperatura, potência e VRAM com o painel oficial. Valide os quatro controles ADLX e o
+      backup numa sessão de laboratório antes de habilitar a escrita para usuários.
+- [ ] Rode `python3 scripts/check-anticheat.py` e confira os requisitos das entradas sinalizadas nas fontes listadas.
+      Na VM, simule ajustes com um jogo protegido na lista de jogos. Verifique os avisos da matriz e a disponibilidade do nível 1.
+      No laboratório, registre título, edição, modo, build do Windows, requisito informado pelo jogo e resultado em `docs/VALIDACAO.md` (P-09).
+
+### Portão V da F29
+
+- [ ] Em cada VM da matriz (`docs/MATRIZ_WINDOWS.md`), rode `pwsh .\scripts\vm-matrix.ps1 -IUnderstandThisIsAVm -Exe 'C:\NOVAIS\NOVAIS boost.exe'`
+      e guarde `artifacts\vm-matrix\<build>-<edição>-<arquitetura>.json`. Todas as células precisam terminar com "OK" (P-01).
+- [ ] No Windows 10 22H2: o aviso de fim de suporte aparece nos modos de leitura, `--json` não traz o aviso e `--aplicar 1 --confirmar`
+      termina com código 1 sem criar ponto de restauração.
+- [ ] Em `--simular --json` no Windows 11 23H2 (22631), `recall-off` aparece indisponível por build mínima 26100.
+- [ ] Numa VM ingressada em domínio de teste ou inscrita num MDM de teste: o menu mostra o aviso de PC gerenciado e nenhum nível aplica.
+- [ ] Com um antivírus de terceiros instalado na VM, `--diagnostico --json` traz `third-party-antivirus` com o nome do produto.
+- [ ] Num Snapdragon X (P-03), rode o exe `win-arm64` da CI: `--doctor` mostra a arquitetura em amarelo e o diagnóstico funciona
+      sem fontes NVIDIA/AMD/Intel.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

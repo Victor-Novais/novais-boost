@@ -137,9 +137,17 @@ internal sealed class ConsoleUi
 
     private void ShowUniversal()
     {
+        var coverage = _app.HardwareCoverage;
+        if (_app.ManagedPc.BlockReason is { } managed)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(managed)}[/]");
+        if (coverage.SafeOnly)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("hardware.safeOnly"))}[/]");
         AnsiConsole.MarkupLine(Item(1, "Nível 1 · Seguro — para qualquer PC"));
-        AnsiConsole.MarkupLine(Item(2, "Nível 2 · Competitivo — inclui o nível 1"));
-        AnsiConsole.MarkupLine(Item(3, "Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2"));
+        if (!coverage.SafeOnly)
+        {
+            AnsiConsole.MarkupLine(Item(2, "Nível 2 · Competitivo — inclui o nível 1"));
+            AnsiConsole.MarkupLine(Item(3, "Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2"));
+        }
         AnsiConsole.MarkupLine(Item(4, "Ajustes individuais"));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
         switch (ReadChoice())
@@ -147,10 +155,10 @@ internal sealed class ConsoleUi
             case "1":
                 ReviewAndApply(LevelTweaks(TweakLevel.Safe));
                 break;
-            case "2":
+            case "2" when !coverage.SafeOnly:
                 ReviewAndApply(LevelTweaks(TweakLevel.Competitive));
                 break;
-            case "3":
+            case "3" when !coverage.SafeOnly:
                 AnsiConsole.MarkupLine("[bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória) " +
                     "e desligam serviços úteis. Use só em PC dedicado a jogos.");
                 if (Confirm("Entendi os riscos. Continuar?"))
@@ -169,12 +177,14 @@ internal sealed class ConsoleUi
         // Per-machine tweaks for specific screens (DNS, startup apps) are offered there, not in the levels.
         // Experimental tweaks are never part of a level (unless measured as a real gain on this PC); tweaks measured as
         // worse on this PC are left out too.
-        return TweakLevels.Select(all, level, _app.LocalEvidence, _app.CommunityEvidence);
+        return TweakLevels.Select(all, _app.HardwareCoverage.Limit(level), _app.LocalEvidence, _app.CommunityEvidence);
     }
 
     /// <summary>Read-only preview of a level, used by the --simular command line option.</summary>
     public void Preview(TweakLevel level)
     {
+        if (_app.HardwareCoverage.BlockReason(level) is { } reason)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(reason)}[/]");
         var (pending, skipped, alreadyApplied) = Simulate(LevelTweaks(level));
         DrawSkipped(skipped);
         AnsiConsole.MarkupLine($"[green]{alreadyApplied} ajuste(s) já aplicados.[/]");
@@ -189,8 +199,9 @@ internal sealed class ConsoleUi
 
     public object PreviewReport(TweakLevel level)
     {
-        var scan = CollectSimulation(TweakLevels.Select(_app.AllTweaks, level, _app.LocalEvidence, _app.CommunityEvidence));
-        return ReadOnlyCommand.SimulationReport(level, scan, AntiCheatWarnings(scan.Pending));
+        var coverage = _app.HardwareCoverage;
+        var scan = CollectSimulation(TweakLevels.Select(_app.AllTweaks, coverage.Limit(level), _app.LocalEvidence, _app.CommunityEvidence));
+        return ReadOnlyCommand.SimulationReport(level, scan, AntiCheatWarnings(scan.Pending), coverage);
     }
 
     /// <summary>Simulates the tweaks, lets the user review and deselect, then applies them as one batch.</summary>
@@ -331,11 +342,10 @@ internal sealed class ConsoleUi
     private Dictionary<string, string> AntiCheatWarnings(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
     {
         var warnings = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (!pending.Any(item => item.Tweak.Compat.AntiCheat.Length > 0))
+        if (!pending.Any(item => item.Tweak.Id == "vbs-off" || item.Tweak.Compat.AntiCheat.Length > 0))
             return warnings;
-        var installed = _app.Games.Select(game => game.Game).ToArray();
         foreach (var (tweak, _) in pending)
-            if (Compatibility.AntiCheatWarning(tweak.Compat, installed) is { } warning)
+            if (AntiCheatCatalog.Embedded.TweakWarning(tweak, _app.Games) is { } warning)
                 warnings[tweak.Id] = warning;
         return warnings;
     }

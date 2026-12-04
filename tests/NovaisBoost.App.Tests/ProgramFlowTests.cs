@@ -46,13 +46,16 @@ public sealed class ProgramFlowTests
     {
         using var fixture = new MenuFixture();
         fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
-        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste [teste]")]));
+        var high = MenuFixture.Tweak("high", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var host = new Host(fixture.Create([MenuFixture.Tweak("safe", "Ajuste [teste]"), high]));
 
         var simulation = Invoke(host, "--simular", "--extremo", "--json");
         Assert.Equal(0, simulation.Code);
         using var simulated = JsonDocument.Parse(simulation.Json);
         Assert.Equal("extreme", simulated.RootElement.GetProperty("level").GetString());
-        Assert.Equal("safe", simulated.RootElement.GetProperty("pending")[0].GetProperty("id").GetString());
+        Assert.Equal("safe", simulated.RootElement.GetProperty("effectiveLevel").GetString());
+        Assert.Equal("safe", Assert.Single(simulated.RootElement.GetProperty("pending").EnumerateArray()).GetProperty("id").GetString());
+        Assert.Contains("--doctor --json", simulated.RootElement.GetProperty("limitation").GetString(), StringComparison.Ordinal);
         Assert.Contains("Ajuste [teste]", Invoke(host, "--simular").Screen);
 
         var repair = Invoke(host, "--reparar", "--json");
@@ -62,6 +65,56 @@ public sealed class ProgramFlowTests
         Assert.Contains("Somente leitura", Invoke(host, "--reparar").Screen);
         Assert.Empty(fixture.Events);
         Assert.Equal(0, host.OpenCalls);
+    }
+
+    [Fact]
+    public void UnknownHardwareKeepsDiagnosisAndBlocksAdvancedDirectApplicationBeforeBackup()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("Intel(R) Core(TM) i7-12700K", "GenuineIntel", 12, 20, 4900),
+            Gpus = [new GpuInfo("Future Radeon", null, null, null, null, PciId: new(0x1002, 0xFFFF))]
+        };
+        var tweak = MenuFixture.Tweak("high", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var app = fixture.Create([tweak], optimizationPolicy: item => fixture.Hardware.Coverage.BlockReason(item.Level));
+        var host = new Host(app);
+        var result = Invoke(host, "--diagnostico", "--json");
+        Assert.Equal(0, result.Code);
+        using var diagnostic = JsonDocument.Parse(result.Json);
+        var pc = diagnostic.RootElement.GetProperty("pc");
+        var coverage = pc.GetProperty("coverage");
+        Assert.True(coverage.GetProperty("cpuClassified").GetBoolean());
+        Assert.False(coverage.GetProperty("graphicsClassified").GetBoolean());
+        Assert.Equal("--doctor --json", coverage.GetProperty("profileReportCommand").GetString());
+        Assert.Equal("Intel Core i7-12700K", pc.GetProperty("cpu").GetProperty("classification").GetProperty("model").GetString());
+        // Wide console: the pt-BR message is longer than 140 columns and would wrap between "--doctor" and "--json".
+        Assert.Contains("--doctor --json", ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n0\n0\n", width: 240));
+
+        Assert.Throws<InvalidOperationException>(() => app.Engine.Apply(tweak, dryRun: false));
+        Assert.Empty(fixture.Events);
+        Assert.Null(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void KnownHardwareKeepsCompetitivePreviewAndShowsTheClassificationSource()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("AMD Ryzen 5 7600X", "AuthenticAMD", 6, 12, 4700),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null, PciId: new(0x10DE, 0x2786))]
+        };
+        var tweak = MenuFixture.Tweak("competitive", "Ajuste de nível 2") with { Level = TweakLevel.Competitive };
+        var host = new Host(fixture.Create([tweak]));
+        using var simulation = JsonDocument.Parse(Invoke(host, "--simular", "--json").Json);
+        Assert.Equal("competitive", simulation.RootElement.GetProperty("effectiveLevel").GetString());
+        Assert.Equal("competitive", Assert.Single(simulation.RootElement.GetProperty("pending").EnumerateArray()).GetProperty("id").GetString());
+        var output = Invoke(host, "--diagnostico").Screen;
+        Assert.Contains("Ryzen 7000 / Zen 4", output, StringComparison.Ordinal);
+        Assert.Contains("2786", output, StringComparison.Ordinal);
+        Assert.Contains("download.nvidia.com", output, StringComparison.Ordinal);
+        Assert.Empty(fixture.Events);
     }
 
     [Fact]
@@ -143,6 +196,31 @@ public sealed class ProgramFlowTests
         Assert.Equal("fixture provider failure", doctorError.RootElement.GetProperty("error").GetString());
     }
 
+    [Theory]
+    [InlineData(26200, null, true)]
+    [InlineData(19045, null, false)]
+    [InlineData(19045, "Diagnostic", true)]
+    [InlineData(19045, "Simulate", true)]
+    [InlineData(19045, "Laboratory", false)]
+    [InlineData(18363, "Diagnostic", false)]
+    [InlineData(18363, "Doctor", true)]
+    public void Windows10LastReleaseRunsOnlyModesThatNeverChangeTheSystem(int build, string? mode, bool allowed) =>
+        Assert.Equal(allowed, Program.Allows(mode is null ? null : Enum.Parse<ReadOnlyMode>(mode), build));
+
+    [Fact]
+    public void Windows10ReadOnlyModeShowsTheEndOfSupportNoticeButJsonStaysClean()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([])) { WindowsBuild = 19045 };
+        var screen = Invoke(host, "--metricas").Screen;
+        Assert.Contains("Windows 10:", screen, StringComparison.Ordinal);
+        var json = Invoke(host, "--metricas", "--json");
+        Assert.Equal(0, json.Code);
+        Assert.DoesNotContain("Windows 10", json.Json, StringComparison.Ordinal);
+        host.WindowsBuild = 26200;
+        Assert.DoesNotContain("Windows 10:", Invoke(host, "--metricas").Screen, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void CommandsRequireAdminAndExplicitConfirmationBeforeTheyReachTheFakeRegistry()
     {
@@ -201,6 +279,7 @@ public sealed class ProgramFlowTests
         public string UserReportsDirectory => Path.Combine(app.DataDirectory, "user-reports");
         public bool Admin { get; set; }
         public bool Supported { get; set; } = true;
+        public int WindowsBuild { get; set; } = 26200;
         public Exception? DoctorFailure { get; set; }
         public bool? DoctorWasAdmin { get; private set; }
         public int IdentityCalls { get; private set; }

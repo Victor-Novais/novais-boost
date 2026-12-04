@@ -9,7 +9,7 @@ public sealed class TweakCatalogTests
         {
           "id": "test-settings", "name": "Ajuste", "description": "Descrição do ajuste",
           "category": "Sistema", "level": "safe", "evidence": "documented", "risk": "Baixo", "requiresReboot": false,
-          "compat": { "hardware": [], "antiCheat": [] },
+          "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win10", "win11"] } },
           "actions": [
             { "path": "Software\\Example", "type": "registry", "hive": "currentUser",
               "valueName": "", "operation": "delete", "expected": null },
@@ -146,11 +146,11 @@ public sealed class TweakCatalogTests
     }
 
     [Fact]
-    public void PowerPlanIsNeverOfferedToDualCcdX3dOrLaptops()
+    public void PowerPlanIsOnlyOfferedOnAcForLaptopsAndNeverOnDualCcdX3d()
     {
         var plan = TweakCatalog.LoadEmbedded().Single(tweak => tweak.Id == "power-plan");
         Assert.Contains("not-dual-ccd-x3d", plan.Compat.Hardware);
-        Assert.Contains("desktop", plan.Compat.Hardware);
+        Assert.Contains("laptop-ac-only", plan.Compat.Hardware);
     }
 
     [Fact]

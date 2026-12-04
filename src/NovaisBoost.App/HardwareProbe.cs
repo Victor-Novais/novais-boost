@@ -23,7 +23,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         var memory = ReadMemory();
         var gpus = Try("GPU", ReadGpus) ?? [];
         var volumes = Try("Volumes", ReadVolumes) ?? [];
-        var deep = ReadDeep(volumes);
+        var deep = ReadDeep(volumes, gpus);
         return new HardwareSnapshot(
             DateTimeOffset.Now,
             ReadOs(),
@@ -89,18 +89,19 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             {
                 var name = ((string?)item["Name"] ?? "").Trim();
                 var pnp = (string?)item["PNPDeviceID"] ?? "";
-                if (!pnp.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) || name.Length == 0)
+                if (GpuPciId.FromWindowsId(pnp) is not { } pciId || name.Length == 0)
                     return null;
                 DateOnly? date = item["DriverDate"] is string text && text.Length > 0
                     ? DateOnly.FromDateTime(ManagementDateTimeConverter.ToDateTime(text)) : null;
-                bool? bar = GpuClassifier.Vendor(name) == GpuVendor.Nvidia && rebar is not null ? rebar.Value : null;
+                bool? bar = pciId.Vendor() == GpuVendor.Nvidia && rebar is not null ? rebar.Value : null;
                 return new GpuInfo(name, item["DriverVersion"] as string, date, vram.GetValueOrDefault(name), bar,
-                    ReadGpuPcie(name, () => Try("PCIe da GPU", () => ReadPcieLink(pnp))), sensors.GetValueOrDefault(name));
+                    ReadGpuPcie(pciId, () => Try("PCIe da GPU", () => ReadPcieLink(pnp))), sensors.GetValueOrDefault(name), pciId);
             })
             .OfType<GpuInfo>().ToArray();
     }
 
-    internal static PcieLink? ReadGpuPcie(string name, Func<PcieLink?> read) => GpuClassifier.IsIntegrated(name) ? null : read();
+    internal static PcieLink? ReadGpuPcie(GpuPciId id, Func<PcieLink?> read) =>
+        GpuCatalog.Embedded.Match(id)?.Kind == GpuKind.Discrete ? read() : null;
 
     private static Dictionary<string, long?> ReadVramByName()
     {

@@ -10,6 +10,7 @@ O NOVAIS boost inclui ou usa os componentes abaixo. Todos têm licença MIT.
 | JsonSchema.Net | 9.5.0 | Validação do catálogo de ajustes | https://github.com/json-everything/json-everything |
 | System.Management | 10.0.9 | Consultas WMI | https://github.com/dotnet/runtime |
 | System.Diagnostics.EventLog | 10.0.9 | Leitura do log do Sistema no diagnóstico | https://github.com/dotnet/runtime |
+| BenchmarkDotNet | 0.14.0 | Microbenchmarks do Core na F38 | https://github.com/dotnet/BenchmarkDotNet |
 
 ## Intel PresentMon
 
@@ -62,8 +63,9 @@ Patrik Svensson, Phil Scott, Nils Andresen e colaboradores (Spectre.Console), Gr
 
 ## SDKs de GPU consultados, não distribuídos
 
-O código não empacota DLL, driver ou binding binário de ADLX ou IGCL. A detecção é somente leitura e só fica ativa
-quando uma implementação versionada for disponibilizada pelo driver/SDK oficial. O ADLX é mantido pela AMD em
-[GPUOpen-LibrariesAndSDKs/ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX); o IGCL é mantido pela Intel em
-[drivers.gpu.control-library](https://github.com/intel/drivers.gpu.control-library). Portanto não há SHA256 ou
-licença de binário de fabricante a declarar neste pacote.
+O executável chama as bibliotecas já instaladas pelos drivers oficiais no System32. O repositório inclui apenas as declarações C# das chamadas usadas.
+
+| Interface | Versão consultada | Termos do fornecedor |
+|---|---|---|
+| AMD ADLX | 2.0.0.125, [tag v2.0](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX/tree/v2.0) | [AMD ADLX SDK License Agreement](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX/blob/v2.0/ADLX%20SDK%20License%20Agreement.pdf) |
+| Intel IGCL | 1.1, [commit 1db55c3](https://github.com/intel/drivers.gpu.control-library/tree/1db55c364b15649427a71a05d950ab9c1eaf9a07) | [Licença do SDK Intel](https://github.com/intel/drivers.gpu.control-library/blob/1db55c364b15649427a71a05d950ab9c1eaf9a07/LICENSE) |

@@ -13,7 +13,8 @@ public sealed class TweakEngine(
     INvidiaSettings? nvidia = null, IDnsSettings? dns = null,
     IBcdStore? bcd = null, IPagefile? pagefile = null, ITcpSettings? tcp = null, IConfigFiles? configs = null,
     INvidiaProfiles? nvidiaProfiles = null, IAmdSettings? amd = null, IDefenderExclusions? defender = null,
-    IAppxPackages? appx = null, ISystemFeatures? features = null, IDirectXSettings? directx = null, IDevices? devices = null)
+    IAppxPackages? appx = null, ISystemFeatures? features = null, IDirectXSettings? directx = null, IDevices? devices = null,
+    Func<TweakDefinition, string?>? optimizationPolicy = null)
 {
     private RestorePoint? _batchPoint;
     private bool _inBatch;
@@ -57,7 +58,9 @@ public sealed class TweakEngine(
     /// <remarks>"compat.antiCheat" does not block: it becomes a warning at review (<see cref="Compatibility.AntiCheatWarning"/>).</remarks>
     public string? CheckCompatibility(TweakDefinition tweak)
     {
-        if (tweak.Compat.Hardware.Length == 0)
+        if (optimizationPolicy?.Invoke(tweak) is { } blocked)
+            return blocked;
+        if (tweak.Compat.IsUnrestricted)
             return null;
         return compatibility is null ? "a verificação de hardware não está disponível" : compatibility(tweak.Compat);
     }

@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using NovaisBoost.Core;
 using NovaisBoost.Core.Telemetry;
 
@@ -6,17 +5,19 @@ namespace NovaisBoost.App.Telemetry;
 
 internal sealed record VendorGpuReading(string Adapter, double? UtilizationPercent = null, double? CoreClockMhz = null,
     double? MemoryClockMhz = null, double? TemperatureC = null, double? HotspotC = null, double? PowerWatts = null,
-    double? VramUsedBytes = null, double? FanPercent = null, double? VoltageMillivolts = null);
+    double? VramUsedBytes = null, double? VramTemperatureC = null, double? VoltageMillivolts = null);
 
 internal interface IAdlxApi
 {
     bool IsAvailable { get; }
+    bool StartTelemetry() => IsAvailable;
+    void StopTelemetry() { }
     IReadOnlyList<VendorGpuReading> ReadTelemetry();
     AmdSettingState ReadSetting(string feature);
     void WriteSetting(string feature, AmdSettingState state);
 }
 
-/// <summary>ADLX telemetry bridge. It is injected in tests and remains unavailable until the official binding is present.</summary>
+/// <summary>ADLX reads through the driver when its compatible interfaces are available.</summary>
 internal sealed class AdlxSource(IAdlxApi? api = null) : ITelemetrySource
 {
     private static readonly string[] MetricIds = ["GP-01", "GP-02", "GP-03", "GP-05", "GP-06", "GP-07", "GP-08", "GP-10", "GP-13"];
@@ -25,7 +26,7 @@ internal sealed class AdlxSource(IAdlxApi? api = null) : ITelemetrySource
     private readonly IAdlxApi _api = api ?? new NativeAdlxApi();
 
     public TelemetrySourceDescriptor Descriptor => Description;
-    public bool Start() => _api.IsAvailable;
+    public bool Start() => _api.StartTelemetry();
 
     public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
     {
@@ -36,19 +37,21 @@ internal sealed class AdlxSource(IAdlxApi? api = null) : ITelemetrySource
             yield return ExistingMetrics.Number("GP-03", timestamp, reading.MemoryClockMhz, "AMD ADLX memory clock", reading.Adapter);
             yield return ExistingMetrics.Number("GP-05", timestamp, reading.TemperatureC, "AMD ADLX GPU temperature", reading.Adapter);
             yield return ExistingMetrics.Number("GP-06", timestamp, reading.HotspotC, "AMD ADLX hotspot temperature", reading.Adapter);
-            yield return ExistingMetrics.Number("GP-07", timestamp, reading.FanPercent, "AMD ADLX fan speed", reading.Adapter);
-            yield return ExistingMetrics.Number("GP-08", timestamp, reading.PowerWatts, "AMD ADLX power", reading.Adapter);
-            yield return ExistingMetrics.Number("GP-10", timestamp, reading.VoltageMillivolts, "AMD ADLX voltage", reading.Adapter);
+            yield return ExistingMetrics.Number("GP-07", timestamp, reading.VramTemperatureC, "AMD ADLX VRAM temperature", reading.Adapter);
+            yield return ExistingMetrics.Number("GP-08", timestamp, reading.PowerWatts, "AMD ADLX total board power", reading.Adapter);
+            yield return ExistingMetrics.Number("GP-10", timestamp, reading.VoltageMillivolts / 1000, "AMD ADLX voltage", reading.Adapter);
             yield return ExistingMetrics.Number("GP-13", timestamp, reading.VramUsedBytes, "AMD ADLX VRAM usage", reading.Adapter);
         }
     }
 
-    public void Stop() { }
+    public void Stop() => _api.StopTelemetry();
 }
 
 internal interface IIgclApi
 {
     bool IsAvailable { get; }
+    bool StartTelemetry() => IsAvailable;
+    void StopTelemetry() { }
     IReadOnlyList<VendorGpuReading> ReadTelemetry();
 }
 
@@ -61,7 +64,7 @@ internal sealed class IgclSource(IIgclApi? api = null) : ITelemetrySource
     private readonly IIgclApi _api = api ?? new NativeIgclApi();
 
     public TelemetrySourceDescriptor Descriptor => Description;
-    public bool Start() => OperatingSystem.IsWindows() && Environment.Is64BitProcess && _api.IsAvailable;
+    public bool Start() => _api.StartTelemetry();
 
     public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
     {
@@ -76,53 +79,5 @@ internal sealed class IgclSource(IIgclApi? api = null) : ITelemetrySource
         }
     }
 
-    public void Stop() { }
-}
-
-/// <summary>
-/// Runtime ADLX boundary. The official SDK is a C/C++ ABI whose generated interfaces must match the SDK version;
-/// until a fixed generated binding is shipped, loading the DLL alone is not treated as an available provider.
-/// </summary>
-internal sealed class NativeAdlxApi : IAdlxApi
-{
-    public bool IsAvailable => false;
-    public IReadOnlyList<VendorGpuReading> ReadTelemetry() => [];
-    public AmdSettingState ReadSetting(string feature) => throw Unavailable();
-    public void WriteSetting(string feature, AmdSettingState state) => throw Unavailable();
-    internal static bool DriverDllPresent => TryLoad("amdadlx64.dll");
-
-    private static NotSupportedException Unavailable() => new("A versão do binding ADLX desta compilação não está disponível.");
-    private static bool TryLoad(string name)
-    {
-        if (!OperatingSystem.IsWindows())
-            return false;
-        try
-        {
-            if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, name), out var handle))
-                return false;
-            NativeLibrary.Free(handle);
-            return true;
-        }
-        catch (Exception error) when (error is not OutOfMemoryException) { return false; }
-    }
-}
-
-/// <summary>IGCL driver DLL detection only; telemetry remains unavailable without the official generated wrapper.</summary>
-internal sealed class NativeIgclApi : IIgclApi
-{
-    public bool IsAvailable => false;
-    public IReadOnlyList<VendorGpuReading> ReadTelemetry() => [];
-    internal static bool DriverDllPresent => OperatingSystem.IsWindows() && TryLoad("ControlLib.dll");
-
-    private static bool TryLoad(string name)
-    {
-        try
-        {
-            if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, name), out var handle))
-                return false;
-            NativeLibrary.Free(handle);
-            return true;
-        }
-        catch (Exception error) when (error is not OutOfMemoryException) { return false; }
-    }
+    public void Stop() => _api.StopTelemetry();
 }

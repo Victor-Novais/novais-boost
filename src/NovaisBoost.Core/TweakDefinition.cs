@@ -17,7 +17,21 @@ public enum TweakEvidence { Measured, Documented, Experimental }
 
 /// <param name="Hardware">Requirement tokens checked by <see cref="Compatibility.Check"/>; a failed one blocks the tweak.</param>
 /// <param name="AntiCheat">Anti-cheats that may refuse this tweak. Not a block: a warning at review when a game using one is installed.</param>
-public sealed record TweakCompatibility(string[] Hardware, string[] AntiCheat);
+/// <param name="Os">Windows families and minimum build where the tweak was verified; null (code-built tweaks) means any supported build.</param>
+public sealed record TweakCompatibility(string[] Hardware, string[] AntiCheat, OsCompatibility? Os = null)
+{
+    /// <summary>True when the tweak needs no check of the running Windows build or hardware.</summary>
+    [JsonIgnore]
+    public bool IsUnrestricted => Hardware.Length == 0 && (Os is null || Os.IsUniversal);
+}
+
+/// <param name="Windows">"win10" and/or "win11".</param>
+/// <param name="MinBuild">Lowest build (e.g. 26100) where the setting exists; null when the family is enough.</param>
+public sealed record OsCompatibility(string[] Windows, int? MinBuild = null)
+{
+    [JsonIgnore]
+    public bool IsUniversal => MinBuild is null && Windows.Contains("win10") && Windows.Contains("win11");
+}
 
 public sealed record TweakDefinition(
     string Id, string Name, string Description, string Category, TweakLevel Level, TweakEvidence Evidence,

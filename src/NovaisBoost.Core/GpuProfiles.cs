@@ -45,10 +45,9 @@ public static class NvidiaProfiles
 /// <summary>Radeon Software settings for competitive play (F16.2), applied only where ADLX is available.</summary>
 public static class AmdProfiles
 {
-    public static TweakDefinition Competitive() => new("amd-competitive", "AMD Radeon: ajustes competitivos",
-        "Liga o Radeon Anti-Lag e desliga Radeon Chill, Radeon Boost, Enhanced Sync e HYPR-RX, que trocam latência ou nitidez por FPS ou economia.",
-        "GPU", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. Pode ser revertido no Adrenalin ou em Reverter / Backups.", false,
-        new TweakCompatibility(["desktop", "gpu-discrete"], []),
-        [new AmdSettingAction("AntiLag", true), new AmdSettingAction("Chill", false), new AmdSettingAction("Boost", false),
-            new AmdSettingAction("EnhancedSync", false), new AmdSettingAction("HyprRx", false)]);
+    public static TweakDefinition Competitive()
+    {
+        var profile = TweakCatalog.LoadRadeonProfile();
+        return profile with { Name = Strings.T(profile.Name), Description = Strings.T(profile.Description), Risk = Strings.T(profile.Risk) };
+    }
 }

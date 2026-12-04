@@ -12,7 +12,8 @@
       "desktop",
       "ram-32gb"
     ],
-    "antiCheat": []
+    "antiCheat": [],
+    "os": { "windows": ["win10", "win11"] }
   },
   "actions": [
     {

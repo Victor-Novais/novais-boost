@@ -81,11 +81,21 @@ public sealed class DoctorTests
     [Fact]
     public void UnsupportedPlatformChecksumMismatchAndWmiFailureAreRed()
     {
-        var input = Ready() with { Architecture = "Arm64", Windows = Ready().Windows with { Build = 19045 },
+        var input = Ready() with { Architecture = "X86", Windows = Ready().Windows with { Build = 18363 },
             PresentMonSha256 = "mismatch", Wmi = [new("Win32_PhysicalMemory", 5000, false, "timeout")], Disks = [new("C:", Doctor.MinimumFreeBytes - 1)] };
         var report = Doctor.Evaluate(input, "test");
         Assert.Equal(new[] { "windows", "architecture", "wmi.Win32_PhysicalMemory", "presentmon", "disk.C:" },
             report.Checks.Where(check => check.Status == DoctorStatus.Red).Select(check => check.Id));
+    }
+
+    [Fact]
+    public void Windows10LastReleaseAndArm64AreYellowNotRed()
+    {
+        var report = Doctor.Evaluate(Ready() with { Architecture = "Arm64", Windows = Ready().Windows with { Build = 19045 } }, "test");
+        Assert.Equal(DoctorStatus.Yellow, report.Checks.Single(check => check.Id == "windows").Status);
+        var architecture = report.Checks.Single(check => check.Id == "architecture");
+        Assert.Equal(DoctorStatus.Yellow, architecture.Status);
+        Assert.Contains("NVML", architecture.Detail, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -34,7 +34,7 @@ public static class DriverCheck
     public const int MaxAgeDays = 180;
 
     public static IReadOnlyList<string> Outdated(HardwareSnapshot pc, DateOnly today) => pc.Gpus
-        .Where(gpu => !gpu.IsIntegrated && gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > MaxAgeDays)
+        .Where(gpu => gpu.IsDiscrete && gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > MaxAgeDays)
         .Select(gpu => $"{gpu.Name}: driver {gpu.DriverVersion ?? "?"} de {gpu.DriverDate!.Value:dd/MM/yyyy} ({today.DayNumber - gpu.DriverDate!.Value.DayNumber} dias). " +
             (gpu.Vendor switch
             {
@@ -88,7 +88,7 @@ public static partial class PowerSupply
     {
         if (settings.PsuWatts is not { } watts)
             return null;
-        var gpu = pc.Gpus.Where(item => !item.IsIntegrated).Select(item => (item.Name, Watts: Recommended(item.Name)))
+        var gpu = pc.Gpus.Where(item => item.IsDiscrete).Select(item => (item.Name, Watts: Recommended(item.Name)))
             .Where(item => item.Watts is not null).DefaultIfEmpty().MaxBy(item => item.Watts);
         if (gpu.Watts is not { } needed || watts >= needed)
             return null;

@@ -11,7 +11,8 @@
     "hardware": [],
     "antiCheat": [
       "Vanguard"
-    ]
+    ],
+    "os": { "windows": ["win10", "win11"] }
   },
   "actions": [
     {

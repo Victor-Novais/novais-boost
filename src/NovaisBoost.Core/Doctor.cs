@@ -5,10 +5,12 @@ public enum DoctorStatus { Green, Yellow, Red }
 public sealed record DoctorWindows(string Version, string? Release, string? Edition, int Build, int? Revision);
 public sealed record DoctorWmi(string Name, long ElapsedMilliseconds, bool Responded, string? Error = null);
 public sealed record DoctorDisk(string Drive, long? FreeBytes);
+public sealed record DoctorGpu(string Name, GpuPciId? PciId);
 public sealed record DoctorInput(DoctorWindows Windows, string Architecture, bool IsAdmin, IReadOnlyList<DoctorWmi> Wmi,
     bool? HasNvidia, bool? HasAmd, bool? Nvapi, bool? Nvml, bool? Adlx, string? PresentMonSha256, bool PresentMonExists,
     IReadOnlyList<DoctorDisk> Disks, IReadOnlyList<string>? Antivirus, bool? Domain, bool? Mdm, IReadOnlyList<string>? Optimizers,
-    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null, IReadOnlyList<OptimizerTrace>? OptimizerTraces = null);
+    MemoryStats? MemoryLists = null, long? MemoryListsElapsedMilliseconds = null, IReadOnlyList<OptimizerTrace>? OptimizerTraces = null,
+    IReadOnlyList<string>? CpuModels = null, IReadOnlyList<DoctorGpu>? GpuModels = null);
 public sealed record DoctorCheck(string Id, DoctorStatus Status, string Detail);
 public sealed record DoctorReport(string AppVersion, DoctorInput System, IReadOnlyList<DoctorCheck> Checks);
 
@@ -23,10 +25,17 @@ public static class Doctor
         void Add(string id, DoctorStatus status, string detail) => checks.Add(new(id, status, detail));
         var windows = input.Windows;
         var fullBuild = windows.Revision is { } revision ? $"{windows.Build}.{revision}" : $"{windows.Build}";
-        Add("windows", windows.Build >= 22000 ? DoctorStatus.Green : DoctorStatus.Red,
+        Add("windows", WindowsSupport.Level(windows.Build) switch
+            {
+                WindowsSupportLevel.Full => DoctorStatus.Green,
+                WindowsSupportLevel.ReadOnly => DoctorStatus.Yellow,
+                _ => DoctorStatus.Red
+            },
             Strings.T("doctor.windowsDetail", windows.Version, windows.Release ?? "—", windows.Edition ?? "—", fullBuild));
-        Add("architecture", input.Architecture.Equals("X64", StringComparison.OrdinalIgnoreCase) ? DoctorStatus.Green : DoctorStatus.Red,
-            input.Architecture);
+        var arm64 = input.Architecture.Equals("Arm64", StringComparison.OrdinalIgnoreCase);
+        Add("architecture", input.Architecture.Equals("X64", StringComparison.OrdinalIgnoreCase) ? DoctorStatus.Green
+                : arm64 ? DoctorStatus.Yellow : DoctorStatus.Red,
+            arm64 ? Strings.T("doctor.arm64", input.Architecture) : input.Architecture);
         Add("admin", input.IsAdmin ? DoctorStatus.Green : DoctorStatus.Yellow, Strings.T(input.IsAdmin ? "doctor.adminYes" : "doctor.adminNo"));
         foreach (var wmi in input.Wmi)
         {

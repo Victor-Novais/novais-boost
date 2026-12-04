@@ -15,6 +15,18 @@ internal static class Program
 
     public static int Main(string[] args) => Run(args, WindowsProgramHost.Instance);
 
+    /// <summary>
+    /// Windows 11 runs every mode. Windows 10 22H2 runs only modes that never change the system (F29.1, pending P-08);
+    /// the laboratory is excluded because its A/B runs apply profiles. Older builds run only the doctor.
+    /// </summary>
+    internal static bool Allows(ReadOnlyMode? mode, int build) => WindowsSupport.Level(build) switch
+    {
+        WindowsSupportLevel.Full => true,
+        WindowsSupportLevel.ReadOnly => mode is ReadOnlyMode.Doctor or ReadOnlyMode.Diagnostic or ReadOnlyMode.Metrics or ReadOnlyMode.Monitor
+            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv,
+        _ => mode == ReadOnlyMode.Doctor
+    };
+
     internal static int Run(string[] args, IProgramHost host)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
@@ -39,6 +51,8 @@ internal static class Program
         }
         if (!host.Supports(readOnly.Mode))
             return CommandError(Strings.T("cli.windowsRequired"), readOnly.Json, 1);
+        if (!readOnly.Json && !background && WindowsSupport.Notice(host.WindowsBuild) is { } windowsNotice)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(windowsNotice)}[/]");
 
         IActionLog? log = null;
         string? dataDirectoryForReports = null;
@@ -286,6 +300,8 @@ internal interface IProgramHost
     string PreviewDirectory { get; }
     string UserReportsDirectory { get; }
     bool Supports(ReadOnlyMode? mode);
+    /// <summary>Windows build of this PC; the default keeps hosts without one on the Windows 11 path.</summary>
+    int WindowsBuild => WindowsSupport.Windows11Build;
     (bool Admin, string Owner) Account();
     string OpenDirectory();
     AppServices CreateServices(string directory, IActionLog log, string owner, string? hardwareSettingsDirectory = null);
@@ -301,8 +317,8 @@ internal sealed class WindowsProgramHost : IProgramHost
     public string DefaultDirectory => AppStorage.DefaultDirectory;
     public string PreviewDirectory => Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
     public string UserReportsDirectory => DiagnosticHistoryStore.UserReportsDirectory;
-    public bool Supports(ReadOnlyMode? mode) =>
-        OperatingSystem.IsWindows() && (mode == ReadOnlyMode.Doctor || OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000));
+    public int WindowsBuild => Environment.OSVersion.Version.Build;
+    public bool Supports(ReadOnlyMode? mode) => OperatingSystem.IsWindows() && Program.Allows(mode, WindowsBuild);
 
     public (bool Admin, string Owner) Account()
     {

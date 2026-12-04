@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 14:44 (Bahia) · Branch `parte4-f36` · Último commit: `9d9780b` (BUG-17)
+Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
 
-Fase atual F27 — Notebook de primeira classe · Próxima ação — implementar F27.10–F27.12 (bateria, perfis tomada/bateria e recomendações do fabricante) no branch `parte4-f27`; F27.13 fica ⛔ P-03.
+Fase atual: integração na `main` concluída · Próxima ação — F30 (mais ganho real: jogos, BIOS, driver e debloat), seguida de F37, F39, F31, F32 e F40.
 
 ## Fases
 
@@ -10,12 +10,12 @@ Fase atual F27 — Notebook de primeira classe · Próxima ação — implementa
 |---|---|---|---|---|---|
 | F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
 | F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
-| F36 | ✅C | `parte4-f36` | `01c6ba8`, `9d9780b` | — | Portão V/AMD/Intel/PMC real: P-01/P-03; `main` contém o merge `fb9553c`, ausente no branch de trabalho; sem merge por orientação |
-| F26 | ✅C | `parte4-f26` | `aba39e1` | — | Execução A/B, VM e anti-cheat: P-01/P-02/P-03/P-09 |
-| F38 | ✅C | `parte4-f38` | `afdd7e2` | — | Medição em três máquinas e CI Windows: portão V |
-| F27 | 🛠 em andamento | `parte4-f27` | `913de21`, `ac3ac5c` | — | F27.10–F27.12 pendentes; F27.13 ⛔ P-03 |
-| F28 | ⏳ | — | — | — | — |
-| F29 | ⏳ | — | — | — | — |
+| F36 | ✅C | `parte4-f36` | `1bcd6db` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179397182): App 70,06% / 70,14% | P-01..P-11; P-03 e portão V pendentes |
+| F26 | ✅C | `parte4-f26` | `6e74ceb` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179371001): App 70,10% / 70,03% | P-01/P-03/P-09 e execução A/B real pendentes |
+| F38 | ✅C | `parte4-f38` | `3f694e8` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47179427371): App 70,02% / 70,18% | Medir monitor/Guardian em sessão Windows; três máquinas e CI ainda pendentes |
+| F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
+| F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
+| F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
@@ -97,12 +97,104 @@ Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e compar
 
 Métricas: **117 native, 15 bridge e 4 declared** de 136. CP-19/20 ficam declaradas por segurança; NW-09/10 pertencem à F37.
 
+## F36 — fechamento
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F36.15 | ok | `01c6ba8` | Boot, serviços, tarefas, VBS, Hyper-V, firewall, updates, reinício e dispositivos |
+| F36.14 | ok | `01c6ba8` | Teste rápido completo, PCIe de NVMe e driver do controlador |
+| F36.8 | ok | `01c6ba8` | Orçamento de VRAM por DXGI |
+| F36.2 | ok | `01c6ba8` | Threads do jogo |
+| F36.5 | ok | `01c6ba8` | Energy Meter/Power Meter |
+| F36.17 / F36.6 / F36.11 / F36.13 | ok | `01c6ba8` | Pontes HWiNFO/LHM, limites e sensores avançados |
+| F36.4 | declarado | `01c6ba8` | PMC por ETW sem perfil seguro validado; CP-19/CP-20 continuam `declared` |
+| F36.9 | estrutura | `01c6ba8` | Fronteira e fakes ADLX; leitura real depende de P-03 |
+| F36.10 | estrutura | `01c6ba8` | Fronteira e fakes IGCL; leitura real depende de P-03 |
+| F36.16 | ok | `01c6ba8` | 15 regras novas com disparo e não disparo cobertos |
+
+## F29 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F29.1 | ok (código) / ⛔ P-08 | — | Windows 10 22H2 (19045) e LTSC/IoT 2021 (19044) rodam doctor, diagnóstico, métricas, monitor, simulação, reparo em leitura e CSV com aviso de fim de suporte; menu, `--aplicar` e laboratório exigem Windows 11. Builds menores: só o doctor. Decisão de suporte pleno ⛔ P-08 |
+| F29.2 / F29.8 | ok (código) / ⛔ P-03 | — | Job `publish-arm64` na CI (terminal e GUI); `dotnet publish -r win-arm64` local gerou exe de 46 MB sem avisos. NVML só em x64; NVAPI/ADLX/IGCL já falhavam fechado. `--doctor` marca ARM64 em amarelo. PresentMon sem build ARM64 oficial: benchmark indisponível. Snapdragon real ⛔ P-03 |
+| F29.3 / F29.9 | ok | — | `ManagedPc` (domínio via `NetGetJoinInformation`, Entra via `CloudDomainJoin\JoinInfo`, MDM ativo via `Enrollments`) bloqueia todo ajuste antes de backup/escrita e aparece no menu. Falha de leitura é logada e não bloqueia |
+| F29.4 | ok | — | Regra `third-party-antivirus` (Info, categoria Software) com o produto do Security Center, sem o Defender; nunca sugere desligar |
+| F29.5 / F29.7 | ok (código) / ⛔ P-01 | — | `scripts/vm-matrix.ps1` (trava de VM, `-WhatIf`, roteiro por build, JSON por célula) e `docs/MATRIZ_WINDOWS.md` (10/11 × Home/Pro/Education/LTSC/IoT + ARM64). Execução ⛔ P-01 |
+| F29.6 | ok | — | `compat.os` obrigatório no schema; 51 ajustes/reparos preenchidos; 5 exclusivos do Windows 11 (`recall-off` ≥ 26100). Checagem de SO antes do hardware; build desconhecida bloqueia; motor sem verificador bloqueia ajustes restritos |
+
+## F29 concluída (código)
+
+| Medida | Antes (F28) | Depois |
+|---|---:|---:|
+| Testes Core / App (Linux; App com 11 pulados) | 675 / 350 | 701 / 363 |
+| Cobertura Core local | 91,89% | 91,97% (arquivos novos 100%) |
+| Ajustes/reparos com `compat.os` | 0 | 51 |
+| Regras de diagnóstico novas | — | `third-party-antivirus` |
+| Avisos | 0 | 0 |
+
+Testes executados em `pt_BR.UTF-8` e `en_US.UTF-8`. Cobertura da App e testes `[WindowsFact]` dependem da CI Windows depois do push.
+Pendências ⛔: P-08 (suporte ao Windows 10), P-01 (matriz de VMs), P-03 (Snapdragon X).
+
+## F28 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F28.1 | ok | `99da9ae` | CPU Sets preservados; núcleos/SMT e L3 mapeados por afinidade e grupo; X3D não depende do nome; desconhecido bloqueia ajustes dependentes de L3 |
+| F28.2 | ok | `e8833cd` | Perfis Zen 1–3, Intel Core 6ª–11ª, mobile/APUs, Ryzen AI 300, Core Ultra 100/200 mobile e Snapdragon X; textos pt-BR/en-US via `Strings.T`; 638 / 314 testes |
+| F28.3 | ok | `1508a43` | Terminal e GUI limitam recomendações, simulação indica nível efetivo e o motor bloqueia escrita acima do nível 1. |
+| F28.4 | ok | `d936eb8` | WMI extrai fabricante/dispositivo PCI. Integradas, dedicadas e desconhecidas são distintas e o PCIe só é lido nas dedicadas reconhecidas. |
+| F28.5 | ok (código) | `7b2df14` | ADLX 2.0 e IGCL 1.1 leem APIs oficiais dos drivers. As chamadas e liberação do SDK passam com fakes. Validação física ⛔ P-03. |
+| F28.6 / F28.10 | ok (código) | `188d8e2` | 19 registros por título/edição, avisos de conflito, fontes oficiais e revisão mensal em workflow. Validação com jogo real ⛔ P-09. |
+| F28.7 | ok | `c5fa3de` | 633 modelos distintos: 510 Intel, 104 AMD, 19 Qualcomm. Todos passam com nomes no formato do Windows. Fonte e família registradas no diagnóstico; topologia nominal separada da leitura do Windows. |
+| F28.8 | ok | `d936eb8` | 550 pares PCI AMD, NVIDIA e Intel testados. HAGS, ReBAR e AV1 têm estados publicados ou indisponíveis. |
+| F28.9 | ok (código) | `7b2df14` | Quatro ações declaradas, aplicação/reversão com fakes, IGCL somente leitura. Escrita real ⛔ P-03. Controle agregado HYPR-RX permanece orientação por falta de API oficial. BUG-19 corrigido. |
+| F28.11 | ok | `1508a43` | Diagnóstico informa a cobertura; doctor inclui modelos e pares PCI; testes das rotas conhecidas e desconhecidas. |
+| BUG-20 | ok (sem commit) | — | Teste de hardware desconhecido falhava em pt-BR pela quebra de linha a 140 colunas; tela do teste com 240 colunas |
+| Portão C | ok | — | Testes extras de falha ADLX (7 casos) e IGCL (sensores inválidos, contadores com erro). Core 91,89% local; App acima do mínimo de 70% da CI no `6ccdd71`; valor exato da CI não foi lido (log exige autenticação) |
+
+## F28 concluída (código)
+
+| Medida | Antes (F27) | Depois |
+|---|---:|---:|
+| Testes Core / App (Linux; App com 11 pulados) | 631 / 277 | 675 / 350 |
+| Cobertura Core local | não medida | 91,89% |
+| Modelos de CPU / pares PCI de GPU | — | 633 / 550 |
+| Anti-cheat por edição | — | 19 registros |
+| Avisos | 0 | 0 |
+
+Pendências ⛔: escrita ADLX e leitura IGCL em placas reais (P-03), matriz de anti-cheat com jogos (P-09), portão V (P-01).
+Mutação não foi rodada nesta sessão (Stryker roda no workflow `mutation.yml`).
+
+## F27 — fechamento do código
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F27.1–F27.9 | ok | histórico da `parte4-f27` | Fonte de energia, regras de notebook, iGPU/dGPU/MUX, térmica, fabricante e relatório de bateria já estavam implementados |
+| F27.10 | ok | `fb230a3` | `--monitor` lê fonte, carga, descarga em watts, autonomia, status, desgaste e ciclos; o painel e o CSV identificam a fonte. A leitura nativa + `Win32_Battery` não grava relatório nem altera energia |
+| F27.11 | ok | `fb230a3` | Guardian troca AC/bateria, reverte o plano salvo, aplica EcoQoS pelo estado atual e não ativa plano de jogo quando a fonte é desconhecida |
+| F27.12 | ok | histórico + `fb230a3` | Recomendação de modo do fabricante é somente leitura, com API de escrita explicitamente indisponível |
+| F27.13 | ⛔ P-03 | — | Faltam dois notebooks reais (dGPU/MUX e iGPU) e A/B de energia/preset |
+
 ## Números
 
 | Data | Fase | Avisos | Testes Core/App | Cobertura Core/App (local/CI) | Mutação | Métricas native | `--doctor` |
 |---|---|---:|---|---|---:|---:|---:|
 | 03/12/2026 | F36 código | 0 | 624 / 270 | 93,47% / 77,16% (última medida registrada) | 83,57% | 117 / 136 | 1,422 s (F33) |
+| 03/12/2026 | Início F28 | 0 | 631 / 277 (App: 9 pulados fora do Windows) | 91,79% / 52,58% (Linux local, antes dos novos testes; App Windows depende dos runners) | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | BUG-18 / F27 | 0 | 631 / 307 (App: 11 pulados fora do Windows) | Linux local: 91,79% / 54,17%; CI Windows App: 70,15% / 70,31% | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.1 | 0 | 628 / 314 (App: 11 pulados fora do Windows) | Linux local: 92,16% / 54,53%; CI pendente | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.2 | 0 | 638 / 314 (App: 11 pulados fora do Windows) | última medição local anterior: 92,16% / 54,53% (F28.1); cobertura desta tarefa pendente do fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.7 | 0 | 655 / 314 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.4/F28.8 | 0 | 671 / 315 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.3/F28.11 | 0 | 671 / 317 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.5/F28.9 | 0 | 671 / 340 (App: 11 pulados fora do Windows) | Medir no fechamento F28 | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F29 fechada (sem commit) | 0 | 701 / 363 (App: 11 pulados fora do Windows; pt-BR e en-US) | Core 91,97% local; App: CI pendente | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28 fechada | 0 | 675 / 350 (App: 11 pulados fora do Windows; pt-BR e en-US) | Core 91,89% local; App ≥ 70% na CI | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F28.6/F28.10 | 0 | 675 / 341 (App: 11 pulados fora do Windows) | Portão C em medição | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | F27 | 0 | 631 / 277 | não medido nesta sessão | — | 117 / 136 (15 bridge, 4 declared) | — |
+| 03/12/2026 | Partida F36 | 0 | 617 / 197* | 93,47% / 77,16% (última medida registrada) | 83,57% | 99 / 136 | 1,422 s (F33) |
 
-* A suíte local terminou com 270 App aprovados e 9 testes Windows pulados por plataforma; a CI Windows continua sendo a referência do portão V.
+\* No ambiente Linux desta retomada, os testes de App que usam WinRT/PackageManager e a fixture legada continuam dependentes da CI Windows; a confirmação final é feita em Windows.
 
 Build validado em Release com `-warnaserror`. O próximo trabalho é F27.10–F27.12 no branch já criado; F27.13 permanece ⛔ P-03.

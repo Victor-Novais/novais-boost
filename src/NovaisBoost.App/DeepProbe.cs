@@ -17,7 +17,7 @@ internal sealed partial class WindowsHardwareProbe
     /// <summary>Where each area of the snapshot comes from; saved in the JSON report.</summary>
     private static readonly DataSource[] AreaSources =
     [
-        new("Windows", "Win32_OperatingSystem, Win32_SystemEnclosure, Win32_Battery"),
+        new("Windows", "Win32_OperatingSystem, Win32_SystemEnclosure, Win32_Battery, GetSystemPowerStatus"),
         new("CPU", "Win32_Processor"),
         new("GPU", "Win32_VideoController, registro da classe de vídeo, nvidia-smi (BAR1)"),
         new("PCIe da GPU", "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
@@ -43,9 +43,10 @@ internal sealed partial class WindowsHardwareProbe
         new("Afinidade de interrupções", @"HKLM\SYSTEM\CurrentControlSet\Enum\...\Interrupt Management\Affinity Policy"),
         new("Controladores USB", "Win32_PnPEntity + CM_Get_Parent até o controlador PCI"),
         new("BypassIO", "fsutil bypassio state")
+        ,new("Notebook", "Win32_Battery, Win32_ComputerSystem, MSAcpi_ThermalZoneTemperature, QueryDisplayConfig")
     ];
 
-    private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes)
+    private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes, IReadOnlyList<GpuInfo> gpus)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
         var affinity = Try("Afinidade de interrupções", ReadAffinity);
@@ -65,7 +66,79 @@ internal sealed partial class WindowsHardwareProbe
             Try("Controladores USB", ReadUsb),
             Try("BypassIO", ReadBypassIo), traces,
             Try("Saúde do sistema", ReadSystemDiagnostics),
-            Try("Controlador de armazenamento", ReadStorageDiagnostics));
+            Try("Controlador de armazenamento", ReadStorageDiagnostics),
+            Try("Notebook", () => ReadNotebook(gpus, processes)));
+    }
+
+    private static NotebookDiagnostics ReadNotebook(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> processes)
+    {
+        var battery = Wmi.Query("SELECT BatteryStatus, EstimatedChargeRemaining, EstimatedRunTime, DesignCapacity, FullChargeCapacity, CycleCount FROM Win32_Battery",
+            item => WindowsBatteryTelemetryReader.MapHealth(name => item[name])).FirstOrDefault();
+        var graphics = ReadHybridGraphics(gpus);
+        var thermal = MaxThermalStatus(Wmi.Query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature",
+            item => AcpiTemperatureCelsius(item["CurrentTemperature"]), @"root\wmi"));
+        var computer = Wmi.Query("SELECT Manufacturer, Model, Product FROM Win32_ComputerSystem",
+            item => (Manufacturer: (item["Manufacturer"] as string)?.Trim(), Product: ((item["Model"] as string) ?? (item["Product"] as string))?.Trim())).FirstOrDefault();
+        var mode = DataCatalog.NotebookModes().FirstOrDefault(entry => computer.Manufacturer?.Contains(entry.Manufacturer, StringComparison.OrdinalIgnoreCase) == true);
+        var advice = ManufacturerAdvice(mode, computer.Manufacturer, computer.Product, processes);
+        return new NotebookDiagnostics(FormFactorProbe.ReadPowerSource(), battery, graphics, thermal, advice);
+    }
+
+    internal static double? AcpiTemperatureCelsius(object? value) => value is null
+        ? null
+        : Convert.ToDouble(value, CultureInfo.InvariantCulture) / 10 - 273.15;
+
+    internal static ThermalStatus? MaxThermalStatus(IEnumerable<double?> temperatures)
+    {
+        var maximum = temperatures.Where(value => value is > 0 and < 150).DefaultIfEmpty().Max();
+        return maximum > 0 ? new ThermalStatus(maximum, null, "MSAcpi_ThermalZoneTemperature") : null;
+    }
+
+    internal static ManufacturerModeAdvice? ManufacturerAdvice(NotebookModeDefinition? mode, string? manufacturer,
+        string? product, IReadOnlyList<string> processes)
+    {
+        if (mode is null || manufacturer is null)
+            return null;
+        var running = processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase));
+        return new ManufacturerModeAdvice(manufacturer, product,
+            mode.Recommendation + (running ? " O utilitário do fabricante está em execução." : " O estado exato do perfil não é exposto por API pública."),
+            mode.Source);
+    }
+
+    private static HybridGraphicsInfo ReadHybridGraphics(IReadOnlyList<GpuInfo> gpus)
+    {
+        var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => gpu.IsDiscrete);
+        if (!hasIntegrated || !hasDiscrete)
+            return ClassifyHybridGraphics(gpus, []);
+
+        var paths = ReadDisplayConnections();
+        var internalAdapters = new List<string>();
+        for (uint index = 0; ; index++)
+        {
+            var adapter = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+            if (!EnumDisplayDevices(null, index, ref adapter, 0))
+                break;
+            if (adapter.DeviceName is not { Length: > 0 } device || adapter.DeviceString is not { Length: > 0 } name ||
+                !paths.TryGetValue(device, out var connection) || connection != DisplayConnection.Internal)
+                continue;
+            internalAdapters.Add(name);
+        }
+
+        return ClassifyHybridGraphics(gpus, internalAdapters);
+    }
+
+    internal static HybridGraphicsInfo ClassifyHybridGraphics(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> internalAdapters)
+    {
+        var hasIntegrated = gpus.Any(gpu => gpu.IsIntegrated);
+        var hasDiscrete = gpus.Any(gpu => gpu.IsDiscrete);
+        if (!hasIntegrated || !hasDiscrete)
+            return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
+        if (internalAdapters.Count == 0)
+            return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", "painel interno não associado a um adaptador");
+        var discrete = gpus.Where(gpu => gpu.IsDiscrete).Select(gpu => gpu.Name).ToArray();
+        var onDiscrete = internalAdapters.Any(adapter => discrete.Any(name => adapter.Contains(name, StringComparison.OrdinalIgnoreCase) || name.Contains(adapter, StringComparison.OrdinalIgnoreCase)));
+        return new HybridGraphicsInfo(true, true, onDiscrete ? InternalDisplayPath.Discrete : InternalDisplayPath.Integrated, "QueryDisplayConfig + EnumDisplayDevices");
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
@@ -619,14 +692,14 @@ internal sealed partial class WindowsHardwareProbe
 }
 
 /// <summary>
-/// NVIDIA Management Library from the installed driver (System32\nvml.dll). Read-only sensors; loaded on demand so PCs
+/// NVIDIA Management Library from the installed driver (System32\nvml.dll). x64 only: NVIDIA ships no ARM64 NVML (F29.8). Read-only sensors; loaded on demand so PCs
 /// without an NVIDIA driver are unaffected.
 /// </summary>
 internal static class Nvml
 {
     public static bool IsAvailable()
     {
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return false;
         try
         {
@@ -672,7 +745,7 @@ internal static class Nvml
     public static Dictionary<string, (ulong Used, ulong Total, double UsedPercent)> ReadMemory()
     {
         var result = new Dictionary<string, (ulong Used, ulong Total, double UsedPercent)>(StringComparer.OrdinalIgnoreCase);
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return result;
         try
         {
@@ -716,7 +789,7 @@ internal static class Nvml
     public static Dictionary<string, GpuSensors> Read()
     {
         var result = new Dictionary<string, GpuSensors>(StringComparer.OrdinalIgnoreCase);
-        if (!NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
             return result;
         try
         {

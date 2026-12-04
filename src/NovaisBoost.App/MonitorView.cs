@@ -45,17 +45,19 @@ internal static class MonitorView
 
     internal static int Run(MonitorOptions options, IActionLog log) =>
         Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(), log, TimeProvider.System, KeyPressed, Thread.Sleep,
-            AnsiConsole.Profile.Capabilities.Interactive && !Console.IsOutputRedirected);
+            AnsiConsole.Profile.Capabilities.Interactive && !Console.IsOutputRedirected, new WindowsBatteryTelemetryReader());
 
     internal static int Run(MonitorOptions options, MetricCatalog catalog, IEnumerable<ITelemetrySource> sources, IActionLog log,
-        TimeProvider clock, Func<bool> stopRequested, Action<TimeSpan> wait, bool live)
+        TimeProvider clock, Func<bool> stopRequested, Action<TimeSpan> wait, bool live, IBatteryTelemetryReader? batteryReader = null)
     {
         using var host = new TelemetryHost(catalog, sources, TelemetryHost.MonitorBudget, log, clock, capacity: 600);
+        using var battery = new BatteryTelemetryMonitor(batteryReader ?? new WindowsBatteryTelemetryReader());
         using var csv = options.CsvPath is null ? null : OpenCsv(options.CsvPath);
         var written = new Dictionary<(string, string?), DateTimeOffset>();
         var started = clock.GetTimestamp();
         var ticks = 0;
         host.Start();
+        var batteryActive = battery.Start();
         if (host.States.Values.All(state => state != TelemetrySourceState.Active))
         {
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("monitor.noSources"))}[/]");
@@ -67,9 +69,15 @@ internal static class MonitorView
         void Tick()
         {
             host.Sample();
+            if (batteryActive)
+                battery.Sample();
             ticks++;
             if (csv is not null)
+            {
                 AppendCsv(csv, host.Session.Report(includeStatistics: false), written);
+                if (battery.Latest is { } reading)
+                    AppendBatteryCsv(csv, reading, clock.GetUtcNow());
+            }
         }
 
         AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("monitor.hint"))}[/]");
@@ -80,7 +88,7 @@ internal static class MonitorView
                 while (Running())
                 {
                     Tick();
-                    context.UpdateTarget(Render(catalog, host));
+                    context.UpdateTarget(Render(catalog, host, battery.Latest));
                     wait(Interval);
                 }
             });
@@ -92,7 +100,7 @@ internal static class MonitorView
                 Tick();
                 wait(Interval);
             }
-            AnsiConsole.Write(Render(catalog, host));
+            AnsiConsole.Write(Render(catalog, host, battery.Latest));
         }
 
         log.Info($"Monitor: {ticks} leitura(s), fontes {string.Join(", ", host.States.Select(item => $"{item.Key}={item.Value}"))}.");
@@ -104,7 +112,7 @@ internal static class MonitorView
     /// <summary>Console.KeyAvailable throws when input is redirected; then only --segundos or Ctrl+C ends the monitor.</summary>
     internal static bool KeyPressed() => !Console.IsInputRedirected && Console.KeyAvailable;
 
-    internal static IRenderable Render(MetricCatalog catalog, TelemetryHost host)
+    internal static IRenderable Render(MetricCatalog catalog, TelemetryHost host, BatteryTelemetryReading? battery = null)
     {
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Color.Purple)
             .AddColumn(Strings.T("metrics.area")).AddColumn(Strings.T("metrics.name"))
@@ -122,7 +130,28 @@ internal static class MonitorView
                 Markup.Escape(Format(statistics?.Minimum, metric.Unit)), Markup.Escape(Format(statistics?.Maximum, metric.Unit)));
         }
         var states = string.Join(" · ", host.States.Select(item => $"{item.Key}: {item.Value}"));
-        return new Rows(table, new Markup($"[grey]{Markup.Escape(states)}[/]"));
+        var status = new Markup($"[grey]{Markup.Escape(states)}[/]");
+        return battery is null ? new Rows(table, status) : new Rows(table, BatteryPanel(battery), status);
+    }
+
+    private static Panel BatteryPanel(BatteryTelemetryReading reading)
+    {
+        var grid = new Grid().AddColumn().AddColumn();
+        var source = reading.PowerSource switch
+        {
+            PowerSource.Ac => Strings.T("notebook.power.ac"),
+            PowerSource.Battery => Strings.T("notebook.power.battery"),
+            _ => Strings.T("notebook.power.unknown")
+        };
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.source")), Markup.Escape(source));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.status")), Markup.Escape(reading.BatteryStatus is { } status ? $"WMI {status}" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.charge")), Markup.Escape(reading.ChargePercent is { } charge ? $"{charge}%" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.discharge")), Markup.Escape(reading.DischargeWatts is { } watts ? $"{watts:0.0} W" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.runtime")), Markup.Escape(reading.EstimatedRuntimeMinutes is { } minutes ? $"{minutes} min" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.wear")), Markup.Escape(reading.WearPercent is { } wear ? $"{wear:0}%" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.cycles")), Markup.Escape(reading.CycleCount is { } cycles ? $"{cycles:N0}" : "—"));
+        grid.AddRow(Markup.Escape(Strings.T("monitor.battery.sourceApi")), Markup.Escape(reading.Source));
+        return new Panel(grid).Header($"[bold]{Markup.Escape(Strings.T("monitor.battery.title"))}[/]").BorderColor(Color.Purple);
     }
 
     internal static string Format(double? value, string unit)
@@ -160,5 +189,20 @@ internal static class MonitorView
             written[(report.MetricId, report.Dimension)] = sample.Timestamp;
             output.WriteLine(TelemetrySession.CsvRow(sample));
         }
+    }
+
+    private static void AppendBatteryCsv(TextWriter output, BatteryTelemetryReading reading, DateTimeOffset timestamp)
+    {
+        output.WriteLine(TelemetrySession.CsvRow(new MetricSample("battery.power-source", timestamp, null, reading.Source,
+            MetricQuality.Measured, Text: reading.PowerSource.ToString())));
+        Write("battery.charge-percent", reading.ChargePercent);
+        Write("battery.discharge-watts", reading.DischargeWatts);
+        Write("battery.estimated-runtime-minutes", reading.EstimatedRuntimeMinutes);
+        Write("battery.status", reading.BatteryStatus);
+        Write("battery.wear-percent", reading.WearPercent);
+        Write("battery.cycle-count", reading.CycleCount);
+
+        void Write(string id, double? value) => output.WriteLine(TelemetrySession.CsvRow(new MetricSample(id, timestamp, value, reading.Source,
+            value.HasValue ? MetricQuality.Measured : MetricQuality.Unavailable)));
     }
 }

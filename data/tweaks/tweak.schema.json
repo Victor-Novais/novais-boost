@@ -55,7 +55,8 @@
       "additionalProperties": false,
       "required": [
         "hardware",
-        "antiCheat"
+        "antiCheat",
+        "os"
       ],
       "properties": {
         "hardware": {
@@ -64,9 +65,11 @@
           "items": {
             "enum": [
               "desktop",
+              "laptop-ac-only",
               "gpu-discrete",
               "gpu-hags",
               "gpu-nvidia",
+              "gpu-amd",
               "not-dual-ccd-x3d",
               "ram-32gb",
               "not-home"
@@ -87,6 +90,31 @@
             ]
           },
           "uniqueItems": true
+        },
+        "os": {
+          "description": "Windows families (and optional minimum build) where the tweak was verified. Checked before hardware.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "windows"
+          ],
+          "properties": {
+            "windows": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "win10",
+                  "win11"
+                ]
+              }
+            },
+            "minBuild": {
+              "type": "integer",
+              "minimum": 19041
+            }
+          }
         }
       }
     },
