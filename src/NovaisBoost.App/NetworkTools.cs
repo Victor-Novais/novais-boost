@@ -20,6 +20,12 @@ internal interface INetworkDiagnostics
     IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter);
     IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId);
     PingStats Tcp(string host, int port);
+
+    /// <summary>Address of the Valve relay with the lowest ping, or null (default for fakes that do not measure).</summary>
+    string? ClosestValveRelay(int appId) => null;
+
+    /// <summary>ICMP traceroute to <paramref name="host"/>, or null when the implementation does not trace.</summary>
+    TracerouteReport? Trace(string host, CancellationToken cancel = default) => null;
 }
 
 internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
@@ -39,6 +45,8 @@ internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
     public IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter) => NetworkTools.BenchmarkDns(adapter?.DnsAddresses ?? [], NetworkTools.Query);
     public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) => GameNetwork.ValveRelays(appId);
     public PingStats Tcp(string host, int port) => GameNetwork.Tcp(host, port);
+    public string? ClosestValveRelay(int appId) => GameNetwork.ClosestRelay(appId);
+    public TracerouteReport? Trace(string host, CancellationToken cancel = default) => TracerouteRunner.Run(host, cancel: cancel);
 }
 
 internal static class LatencyProbe

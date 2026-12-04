@@ -758,6 +758,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.MarkupLine(ConsoleUi.Item(2, "Achar o DNS mais rápido"));
         AnsiConsole.MarkupLine(ConsoleUi.Item(3, "Ajustes da placa de rede e QoS"));
         AnsiConsole.MarkupLine(ConsoleUi.Item(4, "Ping até os servidores dos jogos (CS2, Fortnite, Apex...)"));
+        AnsiConsole.MarkupLine(ConsoleUi.Item(5, Strings.T("route.menu")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(0, "Voltar"));
         switch (ConsoleUi.ReadChoice())
         {
@@ -777,7 +778,64 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             case "4":
                 GameServersPing();
                 break;
+            case "5":
+                RouteTest();
+                break;
         }
+    }
+
+    /// <summary>F37.2: ICMP traceroute to the closest server of a game, with the segment (home, provider, server) of each hop.</summary>
+    private void RouteTest()
+    {
+        var catalog = DataCatalog.Servers();
+        var names = DataCatalog.Games().ToDictionary(game => game.Id, game => game.Name);
+        var entry = AnsiConsole.Prompt(new SelectionPrompt<GameServers>().Title("Qual jogo?")
+            .UseConverter(item => Markup.Escape(names.GetValueOrDefault(item.Game, item.Game))).AddChoices(catalog.Games));
+        var host = Spin(Strings.T("route.choosing"), () => entry.ValveSdrAppId is { } appId
+            ? app.Network.ClosestValveRelay(appId)
+            : entry.Regions.Select(id => catalog.Regions.First(region => region.Id == id))
+                .Select(region => (Region: region, Stats: app.Network.Tcp(region.Host, region.Port)))
+                .Where(item => item.Stats.Received > 0).OrderBy(item => item.Stats.AverageMs).Select(item => item.Region.Host).FirstOrDefault());
+        if (host is null)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("route.noTarget"))}[/]");
+            return;
+        }
+        TracerouteReport? report;
+        try
+        {
+            report = Spin(Strings.T("route.running", host), () => app.Network.Trace(host));
+        }
+        catch (InvalidOperationException error)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(error.Message)}[/]");
+            return;
+        }
+        app.Measurements.Record(ExistingMetrics.Route(report, DateTimeOffset.UtcNow));
+        if (report is not { Hops.Count: > 0 })
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("route.noHops"))}[/]");
+            return;
+        }
+        var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn(Strings.T("route.column.hop")).AddColumn(Strings.T("route.column.address"))
+            .AddColumn(Strings.T("route.column.segment")).AddColumn(new TableColumn(Strings.T("route.column.latency")).RightAligned())
+            .AddColumn(new TableColumn(Strings.T("route.column.loss")).RightAligned());
+        var culture = CultureInfo.GetCultureInfo(Strings.Language);
+        for (var index = 0; index < report.Hops.Count; index++)
+        {
+            var hop = report.Hops[index];
+            table.AddRow(hop.Ttl.ToString(CultureInfo.InvariantCulture), Markup.Escape(hop.Address ?? "*"),
+                Markup.Escape(Strings.T("route.segment." + TracerouteAnalysis.SegmentId(TracerouteAnalysis.SegmentOf(report, index)))),
+                hop.Responded ? hop.AverageMs.ToString("0.0", culture) + " ms" : "—", hop.LossPercent.ToString("0", culture) + "%");
+        }
+        AnsiConsole.Write(table);
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(TracerouteAnalysis.Summary(report))}[/]");
+        var findings = TracerouteAnalysis.Evaluate(report);
+        if (findings.Count == 0)
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("route.healthy"))}[/]");
+        foreach (var finding in findings)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Detail)} {Markup.Escape(finding.Recommendation)}");
+        app.Log.Info($"Rota até {host} ({entry.Game}): {TracerouteAnalysis.Summary(report)}.");
     }
 
     /// <summary>F19: latency to the real servers (Valve relays) or to the cloud region each game runs on.</summary>

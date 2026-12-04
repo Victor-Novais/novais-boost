@@ -19,6 +19,7 @@ public static class MetricCollectors
         ["quick-bench"] = Ids("DK-05"),
         ["startup"] = Ids("SY-08"),
         ["wifi"] = Ids("NW-09"),
+        ["route"] = Ids("NW-10"),
         ["pdh"] = Ids("CP-01 CP-15 CP-16 RM-17 RM-18 RM-20"),
         ["pdh-cpu"] = Ids("CP-02 CP-04 CP-05 CP-06 CP-07 CP-11 CP-14"),
         ["pdh-disk"] = Ids("DK-07 DK-08 DK-09 SY-12"),

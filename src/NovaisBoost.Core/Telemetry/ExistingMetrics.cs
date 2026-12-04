@@ -184,6 +184,10 @@ public static class ExistingMetrics
     public static MetricSample Wifi(WifiReport? report, DateTimeOffset timestamp) =>
         Text("NW-09", timestamp, report is null ? null : WifiAnalysis.Summary(report.Connection), "WlanQueryInterface + WlanGetNetworkBssList");
 
+    /// <summary>F37.2: the NW-10 text of a traceroute (hops, destination latency and persistent loss), or unavailable.</summary>
+    public static MetricSample Route(TracerouteReport? report, DateTimeOffset timestamp) =>
+        Text("NW-10", timestamp, report is { Hops.Count: > 0 } ? TracerouteAnalysis.Summary(report) : null, "ICMP traceroute", report?.Target);
+
     public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp) =>
         Number("NW-04", timestamp, idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null,
             "ICMP echo idle vs. during download");

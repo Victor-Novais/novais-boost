@@ -14,9 +14,9 @@ public sealed class MetricCollectorTests
         Assert.Empty(MetricCollectors.Problems(catalog));
         Assert.Equal(136, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
-        Assert.Equal(118, catalog.Coverage.Native);
+        Assert.Equal(119, catalog.Coverage.Native);
         Assert.Equal(15, catalog.Coverage.Bridge);
-        Assert.Equal(3, catalog.Coverage.Declared);
+        Assert.Equal(2, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
     }
 

@@ -150,6 +150,22 @@ internal static class GameNetwork
         return RankRelays(json, address => NetworkTools.Ping(address, 4, 150));
     }
 
+    /// <summary>The relay address with the lowest ping (3 probes each), for the route test.</summary>
+    public static string? ClosestRelay(int appId)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
+        return ClosestRelay(http.GetStringAsync(GameServerCatalog.SdrUrl(appId)).GetAwaiter().GetResult(), address => NetworkTools.Ping(address, 3, 150));
+    }
+
+    internal static string? ClosestRelay(string json, Func<string, PingStats> probe)
+    {
+        var results = new System.Collections.Concurrent.ConcurrentBag<(string Address, PingStats Stats)>();
+        Parallel.ForEach(GameServerCatalog.ParseSdr(json), new ParallelOptions { MaxDegreeOfParallelism = 8 }, pop => results.Add((pop.Address, probe(pop.Address))));
+        return results.Where(result => result.Stats.Received > 0).OrderBy(result => result.Stats.AverageMs).ThenBy(result => result.Address, StringComparer.Ordinal)
+            .Select(result => result.Address).FirstOrDefault();
+    }
+
     internal static IReadOnlyList<(string Name, PingStats Stats)> RankRelays(string json, Func<string, PingStats> probe)
     {
         var pops = GameServerCatalog.ParseSdr(json);
