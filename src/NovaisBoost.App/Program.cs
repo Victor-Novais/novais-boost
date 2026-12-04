@@ -141,7 +141,11 @@ internal static class Program
                         telemetry = DiagnosticView.Telemetry(pc) });
                 }
                 else
-                    DiagnosticView.Run(probe.Capture, log, reports, settings, history);
+                {
+                    var diagnostic = DiagnosticView.Run(probe.Capture, log, reports, settings, history);
+                    if (Has("--html"))
+                        DiagnosticView.SaveHtml(diagnostic, probe.Capture(), history);
+                }
                 return 0;
             }
 
@@ -274,6 +278,7 @@ internal static class Program
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
         table.AddRow("--assistente", Markup.Escape(Strings.T("cli.guidedHelp")));
+        table.AddRow("--diagnostico --html", Markup.Escape(Strings.T("cli.htmlHelp")));
         table.AddRow("--explicar [[<id>]]", Markup.Escape(Strings.T("cli.explainHelp")));
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));

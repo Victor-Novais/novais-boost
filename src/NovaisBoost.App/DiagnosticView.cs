@@ -73,6 +73,24 @@ internal static class DiagnosticView
         return historyDirectory is null ? report : DiagnosticHistoryStore.Record(historyDirectory, pc.CapturedAt, report, log);
     }
 
+    /// <summary>F39.6: writes the shareable page next to the history and prints where it went.</summary>
+    internal static string SaveHtml(DiagnosticReport report, HardwareSnapshot pc, string directory, DateTimeOffset? now = null)
+    {
+        var when = now ?? DateTimeOffset.Now;
+        var lines = new List<string>();
+        if (pc.Cpu is { } cpu)
+            lines.Add($"CPU: {cpu.Name}");
+        lines.AddRange(pc.Gpus.Select(gpu => $"GPU: {gpu.Name}"));
+        if (pc.Memory is { } memory)
+            lines.Add($"RAM: {Math.Round(memory.TotalBytes / 1_073_741_824d)} GB");
+        lines.Add($"Windows: {pc.Os.Caption} {pc.Os.DisplayVersion} (build {pc.Os.Build})");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, DiagnosticHtml.FileName(when));
+        File.WriteAllText(path, DiagnosticHtml.Html(report, lines, Program.Version, when));
+        AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("cli.htmlSaved", path))}[/]");
+        return path;
+    }
+
     internal static void DrawChanges(HealthScoreDiff changes)
     {
         AnsiConsole.WriteLine(Strings.T("history.summary", changes.PreviousScore, changes.CurrentScore, changes.ScoreDelta));

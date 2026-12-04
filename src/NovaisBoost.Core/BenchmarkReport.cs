@@ -77,6 +77,10 @@ public static class BenchmarkReport
             .table { overflow-x: auto; }
             ul { margin: 6px 0 0; padding-left: 20px; }
             svg { width: 100%; height: auto; display: block; }
+            .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+            .tile { flex: 1 1 200px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+            .tile .big { font-size: 30px; font-weight: 800; }
+            .share a { color: var(--purple); }
             .legend span { display: inline-block; width: 12px; height: 3px; margin: 0 6px 3px 12px; vertical-align: middle; }
             </style>
             </head>
@@ -92,6 +96,7 @@ public static class BenchmarkReport
             de cada rodada descartados. Intervalo de confiança de 95% por bootstrap ({{N(BenchmarkSession.Resamples, "N0")}} reamostragens).</div>
             </section>
 
+            {{SummaryCard(input)}}
             <section class="card table">
             <table>
             <tr><th>Métrica</th><th>Antes</th><th>Depois</th><th>Diferença</th><th>IC 95%</th><th>Veredito</th></tr>
@@ -138,9 +143,36 @@ public static class BenchmarkReport
             html.Append(PtBr, $"<li>{E(tweak)}</li>\n");
         if (input.Tweaks.Count == 0)
             html.Append("<li class=\"muted\">nenhum</li>\n");
-        html.Append("</ul>\n</section>\n</main>\n</body>\n</html>\n");
+        html.Append("</ul>\n</section>\n").Append(ShareCard()).Append("</main>\n</body>\n</html>\n");
         return html.ToString();
     }
+
+    /// <summary>Public page where measured results are published (F39.6).</summary>
+    public const string ResultsUrl = "https://github.com/Victor-Novais/novais-boost/blob/main/docs/RESULTADOS.md";
+
+    /// <summary>F39.6: the two numbers people ask about first, each with an arrow and a word so color is never the only signal.</summary>
+    internal static string SummaryCard(BenchmarkReportInput input)
+    {
+        static string E(string text) => WebUtility.HtmlEncode(text);
+        var html = new StringBuilder("<section class=\"card summary\">\n<div class=\"tiles\">\n");
+        foreach (var metric in new[] { BenchmarkMetric.AverageFps, BenchmarkMetric.OnePercentLowFps })
+        {
+            if (input.Result.Metrics.FirstOrDefault(item => item.Metric == metric) is not { } result)
+                continue;
+            var (css, glyph) = result.Verdict switch { Verdict.RealGain => ("gain", "▲"), Verdict.Worse => ("worse", "▼"), _ => ("noise", "≈") };
+            html.Append(PtBr, $"<div class=\"tile\"><div class=\"muted\">{E(BenchmarkSession.Name(metric))}</div>" +
+                $"<div class=\"big {css}\">{glyph} {result.ChangePercent.ToString("+0.0;-0.0;0.0", PtBr)}%</div>" +
+                $"<div class=\"{css}\">{E(BenchmarkSession.Describe(result.Verdict))}</div>" +
+                $"<div class=\"muted\">{result.Before.Mean.ToString("0", PtBr)} → {result.After.Mean.ToString("0", PtBr)}</div></div>\n");
+        }
+        return html.Append("</div>\n</section>\n").ToString();
+    }
+
+    /// <summary>F39.6: how to share the file safely and where to compare with public results.</summary>
+    internal static string ShareCard() =>
+        "<section class=\"card share\">\n<div><b>" + WebUtility.HtmlEncode(Strings.T("report.shareTitle")) + "</b></div>\n<p>" +
+        WebUtility.HtmlEncode(Strings.T("report.shareText")) + "</p>\n<p><a href=\"" + ResultsUrl + "\">" +
+        WebUtility.HtmlEncode(Strings.T("report.shareLink")) + "</a></p>\n</section>\n";
 
     /// <summary>F35.11: distribution, pacing, dropped frames, render queue and the latency breakdown of each side.</summary>
     private static void AppendInsights(StringBuilder html, FrameInsights? before, FrameInsights? after)

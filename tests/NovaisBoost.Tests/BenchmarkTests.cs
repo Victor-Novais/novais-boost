@@ -353,8 +353,22 @@ public sealed class BenchmarkTests
         Assert.Contains("processador ou sistema", html);
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("http://", html);
-        Assert.DoesNotContain("https://", html);
         Assert.DoesNotContain("<link", html);
+        Assert.DoesNotContain(" src=", html);
+        // The only address is the clickable link to the public results; nothing is loaded from the internet.
+        Assert.Equal(1, html.Split("https://").Length - 1);
+        Assert.Contains($"href=\"{BenchmarkReport.ResultsUrl}\"", html);
+    }
+
+    [Fact]
+    public void ReportOpensWithASummaryCardAndAShareSection()
+    {
+        var html = BenchmarkReport.Html(Report());
+        var summary = html.IndexOf("class=\"card summary\"", StringComparison.Ordinal);
+        Assert.InRange(summary, 1, html.IndexOf("<table>", StringComparison.Ordinal));
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(BenchmarkSession.Name(BenchmarkMetric.AverageFps)), html[summary..]);
+        Assert.Contains("▲ +", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("report.shareTitle")), html);
     }
 
     [Fact]
