@@ -175,8 +175,7 @@ internal sealed class ConsoleUi
         IReadOnlyList<TweakDefinition> all = [];
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).Start("Analisando hardware, dispositivos e jogos...", _ => all = _app.AllTweaks);
         // Per-machine tweaks for specific screens (DNS, startup apps) are offered there, not in the levels.
-        // Experimental tweaks are never part of a level (unless measured as a real gain on this PC); tweaks measured as
-        // worse on this PC are left out too.
+        // Experimental tweaks and tweaks that proved worse on this PC stay out of the levels.
         return TweakLevels.Select(all, _app.HardwareCoverage.Limit(level), _app.LocalEvidence, _app.CommunityEvidence);
     }
 
@@ -257,7 +256,7 @@ internal sealed class ConsoleUi
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start("Simulando os ajustes...", _ => CollectSimulation(candidates));
 
-    private SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
+    internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
     {
         var ordered = candidates.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture)
             .ThenBy(tweak => tweak.Name, StringComparer.CurrentCulture).ToArray();
@@ -339,7 +338,7 @@ internal sealed class ConsoleUi
     }
 
     /// <summary>Tweak id → warning, for tweaks whose "compat.antiCheat" matches a game installed on this PC.</summary>
-    private Dictionary<string, string> AntiCheatWarnings(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
+    internal Dictionary<string, string> AntiCheatWarnings(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
     {
         var warnings = new Dictionary<string, string>(StringComparer.Ordinal);
         if (!pending.Any(item => item.Tweak.Id == "vbs-off" || item.Tweak.Compat.AntiCheat.Length > 0))

@@ -33,6 +33,8 @@ internal static class Program
         Strings.Use(LanguageSetting(host.DefaultDirectory));
         bool Has(string flag) => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
         var readOnly = ReadOnlyCommand.Parse(args);
+        var optimization = readOnly.Mode is ReadOnlyMode.Optimize or ReadOnlyMode.Game;
+        var confirmed = optimization && Has("--confirmar");
         if (readOnly.ErrorKey is { } errorKey)
             return CommandError(Strings.T(errorKey), readOnly.Json, 2);
 
@@ -59,6 +61,12 @@ internal static class Program
         try
         {
             var (isAdmin, owner) = host.Account();
+
+            if (optimization && !confirmed)
+            {
+                var preview = host.CreateServices(host.PreviewDirectory, new NullLog(), owner, host.DefaultDirectory);
+                return OptimizationView.Run(preview, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: false, readOnly.Json);
+            }
 
             if (readOnly.Mode == ReadOnlyMode.Monitor)
             {
@@ -165,6 +173,8 @@ internal static class Program
                 return BootProtection.OnBoot(dataDirectory, log);
 
             var app = host.CreateServices(dataDirectory, log, owner);
+            if (optimization)
+                return OptimizationView.Run(app, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: true, readOnly.Json);
 
             if (Has("--voltar-versao"))
             {
@@ -253,6 +263,8 @@ internal static class Program
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
+        table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));
+        table.AddRow("--jogo <<id>> [[--confirmar]] [[--vrr]]", Markup.Escape(Strings.T("optimization.gameHelp")));
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));
         table.AddRow("--guardian", "Roda o Process Guardian (usado pela tarefa de logon).");

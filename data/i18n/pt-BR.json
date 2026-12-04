@@ -1,4 +1,12 @@
 {
+  "optimization.missingGame": "Informe um ID depois de --jogo.",
+  "optimization.unknownGame": "Jogo sem guia para o ID {0}.",
+  "optimization.help": "Diagnostica e simula recomendações. --confirmar aplica com backup e grava o relatório.",
+  "optimization.gameHelp": "Abre o guia e revisa um preset compatível. --vrr confirma VRR no monitor.",
+  "optimization.preview": "Diagnóstico inicial {0}/100. Simulação dos ajustes pendentes.",
+  "optimization.report": "Relatório de otimização salvo em {0}.",
+  "optimization.reboot": "Reinicie para concluir. Rode --diagnostico depois de entrar no Windows e use Provar ajustes para medir desempenho.",
+  "optimization.proof": "Use Provar ajustes ou o laboratório para medir a diferença de desempenho na mesma cena.",
   "drivers.guide.installed": "{0} · Driver instalado {1} (Win32_VideoController)",
   "drivers.hintSource": "Fonte da orientação para {0}: {1}",
   "drivers.guide.unknown": "indisponível",

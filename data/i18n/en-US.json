@@ -1,4 +1,12 @@
 {
+  "optimization.missingGame": "Specify a game ID after --jogo.",
+  "optimization.unknownGame": "No guide for game ID {0}.",
+  "optimization.help": "Diagnose and preview recommendations. --confirmar applies them with a backup and saves the report.",
+  "optimization.gameHelp": "Open the guide and preview a compatible preset. --vrr confirms VRR on the display.",
+  "optimization.preview": "Initial diagnostic score {0}/100. Preview of pending tweaks.",
+  "optimization.report": "Optimization report saved to {0}.",
+  "optimization.reboot": "Restart to finish. Run --diagnostico after signing in to Windows and use Prove tweaks to measure performance.",
+  "optimization.proof": "Use Prove tweaks or the lab to measure the performance difference in the same scene.",
   "drivers.guide.installed": "{0} · Installed driver {1} (Win32_VideoController)",
   "drivers.hintSource": "Guidance source for {0}: {1}",
   "drivers.guide.unknown": "unavailable",

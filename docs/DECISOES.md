@@ -1,5 +1,11 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.14 · Otimização confirmada
+
+`--otimizar` simula Game Mode e as recomendações compatíveis dos perfis de hardware até o nível competitivo. A seleção exige evidência no catálogo e usa as mesmas exclusões e verificações do menu. `--confirmar` usa o motor de backup e protege alterações que pedem reinício. O relatório registra a detecção antes e depois, os ajustes aplicados e a verificação por releitura. A prova de desempenho continua no fluxo A/B, que possui controle de cenário e de rodadas.
+
+`--jogo <id>` mostra o guia e tem o mesmo portão de versão do menu. A edição de arquivos exige `--confirmar`. O cálculo de cap usa a frequência detectada com VRR informado por `--vrr`.
+
 ## 04/12/2026 · F30.13 e F26.8 · Referências de drivers
 
 O assistente usa a versão do `Win32_VideoController` e compara com a edição publicada conferida na data do catálogo. A comparação exige família conhecida no desktop com Windows 11. Notebooks e famílias sem referência compatível recebem o seletor oficial. A referência registra a fonte, a data e o guia de instalação limpa. [NVIDIA 621.47](https://www.nvidia.com/en-us/geforce/drivers/details/288950/) · [AMD 26.11.2](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html) · [Intel 32.0.101.9175](https://www.intel.com/content/www/us/en/download/785597/932449/intel-arc-graphics-windows.html)

@@ -108,6 +108,27 @@ public sealed class ViewFlowTests
         Assert.Empty(fixture.Events);
     }
 
+    [Theory]
+    [InlineData(FormFactor.Desktop)]
+    [InlineData(FormFactor.Laptop)]
+    public void DriverGuideShowsOnlyReferencesAppropriateForThisPc(FormFactor form)
+    {
+        using var fixture = new MenuFixture();
+        var pc = fixture.Hardware with
+        {
+            Os = fixture.Hardware.Os with { FormFactor = form },
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", "32.0.16.2140", null, null, null),
+                new GpuInfo("Unknown Adapter", null, null, null, null, PciId: new(0x1234, 0x5678))]
+        };
+        var screen = ConsoleReviewTests.Draw(_ => Views.DrawDriverGuide(pc), fixture.Create([]), "", width: 260);
+        Assert.Contains("32.0.16.2140", screen);
+        Assert.Contains("nvidia.com/en-us/drivers", screen);
+        Assert.Contains("nvidia.custhelp.com", screen);
+        Assert.Equal(form == FormFactor.Desktop, screen.Contains("621.47", StringComparison.Ordinal));
+        Assert.DoesNotContain("Unknown Adapter", screen);
+        Assert.Empty(fixture.Events);
+    }
+
     [Fact]
     public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
     {

@@ -3,17 +3,19 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory }
+internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory, Optimize, Game }
 
 internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel Level, string? ErrorKey);
 
 internal static class ReadOnlyCommand
 {
+    private static readonly string[] OtherWriteModes = ["--aplicar", "--reverter-tudo", "--voltar-versao", "--desinstalar", "--guardian", "--tarefa"];
     private static readonly (string Flag, ReadOnlyMode Mode)[] Modes =
     [
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
         ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor),
-        ("--analisar-csv", ReadOnlyMode.AnalyzeCsv), ("--laboratorio", ReadOnlyMode.Laboratory)
+        ("--analisar-csv", ReadOnlyMode.AnalyzeCsv), ("--laboratorio", ReadOnlyMode.Laboratory),
+        ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game)
     ];
 
     internal static ReadOnlyRequest Parse(string[] args)
@@ -21,15 +23,24 @@ internal static class ReadOnlyCommand
         var flags = args.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var json = flags.Contains("--json");
         var matches = Modes.Where(command => flags.Contains(command.Flag)).ToArray();
+        if (matches.Any(command => command.Mode == ReadOnlyMode.Game))
+            matches = matches.Where(command => command.Mode != ReadOnlyMode.Optimize).ToArray();
         var level = flags.Contains("--extremo") ? TweakLevel.Extreme : TweakLevel.Competitive;
         var error = json && matches.Length != 1 ? "cli.jsonUsage" : matches.Length > 1 ? "cli.readOnlyConflict" : null;
-        return new(matches.Length == 1 ? matches[0].Mode : null, json, level, error);
+        var mode = matches.Length == 1 ? matches[0].Mode : (ReadOnlyMode?)null;
+        if (mode is ReadOnlyMode.Optimize or ReadOnlyMode.Game && flags.Overlaps(OtherWriteModes))
+            error = "cli.readOnlyConflict";
+        if (mode == ReadOnlyMode.Game && ValueAfter(args, "--jogo") is null)
+            error = "optimization.missingGame";
+        return new(mode, json, level, error);
     }
 
     /// <summary>F35.10: the file after --analisar-csv, or null when it is missing.</summary>
-    internal static string? CsvPath(string[] args)
+    internal static string? CsvPath(string[] args) => ValueAfter(args, "--analisar-csv");
+
+    internal static string? ValueAfter(string[] args, string option)
     {
-        var index = Array.FindIndex(args, arg => arg.Equals("--analisar-csv", StringComparison.OrdinalIgnoreCase));
+        var index = Array.FindIndex(args, arg => arg.Equals(option, StringComparison.OrdinalIgnoreCase));
         return index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith("--", StringComparison.Ordinal) ? args[index + 1] : null;
     }
 
