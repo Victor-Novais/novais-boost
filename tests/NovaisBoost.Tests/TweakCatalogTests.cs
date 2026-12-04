@@ -34,7 +34,7 @@ public sealed class TweakCatalogTests
     }
 
     [Fact]
-    public void LevelsOnlyContainProvenTweaks()
+    public void NoExperimentalTweakInsideLevels()
     {
         var tweaks = TweakCatalog.LoadEmbedded();
         foreach (var level in Enum.GetValues<TweakLevel>())

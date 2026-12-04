@@ -214,12 +214,12 @@ public sealed class BenchmarkTests
         new(id, "CPU", "Counter-Strike 2", verdict, 1, 2, 0.5, 3.5, new DateTimeOffset(2026, 11, day, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void LocalGainPromotesAnExperimentalTweakIntoTheLevels()
+    public void LocalGainMeasuresAnExperimentalTweakInTheIndividualList()
     {
         var tweaks = TweakCatalog.LoadEmbedded();
         var local = new LocalEvidence([Entry("priority-separation", Verdict.RealGain, 2)]);
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Competitive), tweak => tweak.Id == "priority-separation");
-        Assert.Contains(TweakLevels.Select(tweaks, TweakLevel.Competitive, local), tweak => tweak.Id == "priority-separation");
+        Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Competitive, local), tweak => tweak.Id == "priority-separation");
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Safe, local), tweak => tweak.Id == "priority-separation");
         Assert.Equal(TweakEvidence.Measured, local.Effective(tweaks.Single(tweak => tweak.Id == "priority-separation")));
     }
