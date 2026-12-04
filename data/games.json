@@ -1,6 +1,7 @@
 [
   {
     "id": "cs2",
+    "guide": { "text": "guides.cs2", "source": "https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/" },
     "name": "Counter-Strike 2",
     "executables": [
       "cs2.exe"
@@ -19,6 +20,7 @@
   },
   {
     "id": "valorant",
+    "guide": { "text": "guides.valorant", "source": "https://playvalorant.com/en-gb/news/game-updates/valorant-patch-notes-1-01/" },
     "name": "VALORANT",
     "executables": [
       "VALORANT-Win64-Shipping.exe"
@@ -39,6 +41,7 @@
   },
   {
     "id": "fortnite",
+    "guide": { "text": "guides.fortnite", "source": "https://www.epicgames.com/help/c-34254770/c-38015632/a17266354" },
     "name": "Fortnite",
     "executables": [
       "FortniteClient-Win64-Shipping.exe"
@@ -56,6 +59,7 @@
   },
   {
     "id": "cod",
+    "guide": { "text": "guides.cod", "source": "https://support.activision.com/no/black-ops-7/articles/pc-system-requirements-for-black-ops-7" },
     "name": "Call of Duty",
     "executables": [
       "cod.exe",
@@ -77,6 +81,7 @@
   },
   {
     "id": "apex",
+    "guide": { "text": "guides.apex", "source": "https://help.ea.com/en/articles/apex-legends/best-settings-pc/" },
     "name": "Apex Legends",
     "executables": [
       "r5apex.exe",
@@ -94,6 +99,7 @@
   },
   {
     "id": "r6",
+    "guide": { "text": "guides.r6", "source": "https://www.ubisoft.com/en-gb/help/rainbow-six-siege/connectivity-and-performance" },
     "name": "Rainbow Six Siege",
     "executables": [
       "RainbowSix.exe",
@@ -113,6 +119,7 @@
   },
   {
     "id": "lol",
+    "guide": { "text": "guides.lol", "source": "https://support-leagueoflegends.riotgames.com/hc/pt-br/articles/201752684-Resolver-problemas-de-FPS-baixo" },
     "name": "League of Legends",
     "executables": [
       "League of Legends.exe"
@@ -129,6 +136,7 @@
   },
   {
     "id": "overwatch",
+    "guide": { "text": "guides.overwatch", "source": "https://overwatch.blizzard.com/en-us/news/24173128/" },
     "name": "Overwatch 2",
     "executables": [
       "Overwatch.exe"
@@ -145,6 +153,7 @@
   },
   {
     "id": "pubg",
+    "guide": { "text": "guides.pubg", "source": "https://pubg.com/en-asia/news/6616?category=patch_notes" },
     "name": "PUBG: Battlegrounds",
     "executables": [
       "TslGame.exe"
@@ -161,6 +170,7 @@
   },
   {
     "id": "rocket-league",
+    "guide": { "text": "guides.rocket-league", "source": "https://www.epicgames.com/help/c-37599050/c-32343914/how-do-i-change-my-fps-settings-in-rocket-league-a10445751" },
     "name": "Rocket League",
     "executables": [
       "RocketLeague.exe"
@@ -177,6 +187,7 @@
   },
   {
     "id": "dota2",
+    "guide": { "text": "guides.dota2", "source": "https://www.dota2.com/news/updates/9016/" },
     "name": "Dota 2",
     "executables": [
       "dota2.exe"
@@ -192,6 +203,7 @@
   },
   {
     "id": "marvel-rivals",
+    "guide": { "text": "guides.marvel-rivals", "source": "https://www.marvelrivals.com/announcements/20260319/40955_1292055.html" },
     "name": "Marvel Rivals",
     "executables": [
       "Marvel-Win64-Shipping.exe"

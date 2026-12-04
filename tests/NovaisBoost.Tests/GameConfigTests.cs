@@ -230,4 +230,37 @@ public sealed partial class TweakEngineTests
         var games = DataCatalog.Games().Select(game => game.Id).ToHashSet();
         Assert.All(ids, id => Assert.Contains(id, games));
     }
+
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData(null, "1.2.3.4", false)]
+    [InlineData("1.2.3.4", null, false)]
+    [InlineData("1.2.3.4", "1.2.3.4", true)]
+    [InlineData("1.2.3.4", "1.2.3.5", false)]
+    [InlineData("1.2.3.4", "invalid", false)]
+    [InlineData("0.0.0.0", "0.0.0.0", false)]
+    public void PresetRequiresKnownMatchingExecutableVersion(string? tested, string? installed, bool expected) =>
+        Assert.Equal(expected, GamePresets.MatchesVersion(Preset("cs2") with { TestedVersion = tested }, installed));
+
+    [Theory]
+    [InlineData("cs2")]
+    [InlineData("fortnite")]
+    [InlineData("r6")]
+    [InlineData("apex")]
+    [InlineData("marvel-rivals")]
+    [InlineData("pubg")]
+    [InlineData("rocket-league")]
+    [InlineData("overwatch")]
+    [InlineData("valorant")]
+    [InlineData("cod")]
+    [InlineData("dota2")]
+    [InlineData("lol")]
+    public void CompetitiveGameHasAnOfficialGuideInBothLanguages(string id)
+    {
+        var game = DataCatalog.Games().Single(game => game.Id == id);
+        var guide = Assert.IsType<GameGuide>(game.Guide);
+        Assert.True(Uri.TryCreate(guide.Source, UriKind.Absolute, out var source) && source.Scheme == Uri.UriSchemeHttps);
+        foreach (var language in Strings.Languages)
+            Assert.NotEqual(guide.Text, Strings.In(language, guide.Text));
+    }
 }

@@ -96,6 +96,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"  Opções de inicialização: [bold]{Markup.Escape(launch)}[/]");
             foreach (var tip in game.Tips)
                 AnsiConsole.MarkupLine($"  • {Markup.Escape(tip)}");
+            if (game.Guide is { } guide)
+                DrawGameGuide(guide);
         }
 
         DrawAntiCheat(games, DateOnly.FromDateTime(DateTime.Now));
@@ -111,6 +113,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.DynamicTweaks.Where(tweak => tweak.Id is "games-gpu-preference" or "games-qos").ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawGameGuide(GameGuide guide)
+    {
+        AnsiConsole.WriteLine(Strings.T(guide.Text));
+        AnsiConsole.WriteLine(Strings.T("guides.source", guide.Source));
     }
 
     internal static void DrawAntiCheat(IEnumerable<InstalledGame> games, DateOnly today)
@@ -136,7 +144,11 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var found = app.ViewTools.GamePresets(games);
         if (found.Count == 0)
+        {
+            if (games.Any(item => item.Game.Guide is not null))
+                AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
             return;
+        }
         AnsiConsole.MarkupLine($"[bold]Preset competitivo nos arquivos do jogo:[/] {Markup.Escape(string.Join(", ", found.Select(item => item.Preset.Name)))} " +
             "[grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/]");
         if (!ConsoleUi.Confirm("Revisar os presets dos jogos?"))

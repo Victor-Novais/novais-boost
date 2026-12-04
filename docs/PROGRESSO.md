@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
+Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — confirmar a matriz da CI e mesclar a etapa Q. Depois, iniciar F30 na `main` atualizada.
+Fase atual: F30 🛠 em andamento · Próxima ação — F30.4/F30.12 (assistente de BIOS).
 
 ## Fases
 
@@ -16,8 +16,8 @@ Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — con
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
-| Q | ✅C | `parte4-q` | Q1–Q5 | Matriz do PR | ⛔ P-01 |
-| F30 | ⏳ | — | — | — | — |
+| Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
+| F30 | 🛠 em andamento | `parte4-f30` | — | — | ⛔ P-01, P-03 e P-09 |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
@@ -36,7 +36,23 @@ Partida em `0c3ff03`: build Release com 0 avisos, 701 testes Core e 374 App na C
 | Q4 | Pronto | KPIs de 04/12/2026 na seção 11. |
 | Q5 | Pronto | 701 testes Core e 397 App passaram em cada cultura. O inicializador temporário foi removido. |
 
-Cobertura local da App após Q2: 76,98%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01).
+Cobertura local da App após Q2: 77,29%. Mutação 81,91%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01). [CI da mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47332134280).
+
+## F30 — tarefas
+
+Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33% / 72,38% na CI, 117 métricas `native`, 15 `bridge` e 4 `declared`.
+
+| ID | Estado | Evidência e pendências |
+|---|---|---|
+| F30.1 / F30.2 / F30.10 / F30.11 | Código pronto | 12 guias com fonte oficial. Seleção de presets exige versão validada. Jogo real ⛔ P-03 / P-09. |
+| F30.4 / F30.12 | Pendente | Assistente de BIOS. |
+| F30.5 / F30.13 | Pendente | Assistente de driver e notas DPC/ISR de A04.3. |
+| F30.6 / F30.14 | Pendente | Otimização revisável e comprovação. |
+| F30.7 | Programada | Wi-Fi na F37.1. |
+| F30.8 / F30.15 | Pendente | Catálogo de privacidade e paridade. |
+| F30.9 | Código anterior | PresentMon coleta click-to-photon quando a captura tem marcadores (F35). Validação ⛔ P-03. |
+| F30.16 | Pendente | Catálogo com 15 reparos. |
+| F30.3 / F30.17 | Pendente | Cache de shader após troca de driver e com jogos fechados. |
 
 ## F34 — tarefas
 

@@ -1,5 +1,11 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.10 e F30.11 · Guias e versão dos presets
+
+O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em `data/games.json`. Black Ops 7 tem guia beta por título. Valorant, Overwatch 2 e LoL têm instruções pelo menu do jogo. [Riot](https://playvalorant.com/en-gb/news/game-updates/valorant-patch-notes-1-01/) · [Blizzard](https://overwatch.blizzard.com/en-us/news/24173128/) · [Activision](https://support.activision.com/no/black-ops-7/articles/pc-system-requirements-for-black-ops-7)
+
+Os quatro presets de arquivo são candidatos. Editar configuração requer a versão de arquivo de quatro componentes no `testedVersion` e a mesma versão em todas as instalações detectadas do título. Versão ausente, corrompida, vazia ou divergente mantém o guia disponível. Para preencher `testedVersion`, o Portão V exige aplicar e reverter em jogo real e comparar os bytes. Limite calculado por `FrameCap.For` é usado quando o preset conhece a chave do arquivo. Reflex e Anti-Lag são orientados pelo menu quando a chave do título segue sem documentação pública. [NVIDIA sobre Reflex no CS2](https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/) · [Epic sobre o limite no Fortnite](https://www.epicgames.com/help/c-34254770/c-38015632/a17266354)
+
 ## 04/12/2026 · Q1 · Ajustes experimentais nos níveis
 
 A seleção de nível exige evidência no catálogo. Os resultados de uma máquina aparecem em Ajustes individuais e podem retirar de um nível um ajuste que piorou o desempenho. Os agregados coletivos também podem indicar piora na ausência de um resultado local. A promoção por evidência coletiva fica na F32. Os oito ajustes foram revisados com este critério:

@@ -116,8 +116,10 @@ public sealed class ProcessCatalog(IEnumerable<ProcessEntry> entries)
 
 // ---------------------------------------------------------------- Games (F8)
 
+public sealed record GameGuide(string Text, string Source);
+
 public sealed record GameDefinition(
-    string Id, string Name, string[] Executables, string AntiCheat, string? LaunchOptions, string[] Tips, string[] Folders)
+    string Id, string Name, string[] Executables, string AntiCheat, string? LaunchOptions, string[] Tips, string[] Folders, GameGuide? Guide = null)
 {
     /// <summary>
     /// Kernel or protected anti-cheat (everything except VAC and none): the Guardian never opens the game process
