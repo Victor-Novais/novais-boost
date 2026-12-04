@@ -171,7 +171,7 @@ internal static class DiagnosticView
         const int width = 40;
         var filled = (int)Math.Round(report.Score / 100d * width);
         AnsiConsole.WriteLine();
-        AnsiConsole.MarkupLine($"  [bold]Nota de saúde:[/] [bold {color}]{report.Score}/100[/]");
+        AnsiConsole.MarkupLine($"  [bold]Nota de saúde:[/] [bold {color}]{report.Score}/100[/] [grey]({Markup.Escape(Accessibility.Mark(Accessibility.ScoreBand(report.Score)))})[/]");
         AnsiConsole.MarkupLine($"  [{color}]{new string('█', filled)}[/][grey]{new string('░', width - filled)}[/]");
         if (report.Categories.Count > 0)
             AnsiConsole.MarkupLine("  [grey]Pontos perdidos: " + Markup.Escape(string.Join(" · ", report.Categories

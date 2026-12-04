@@ -590,8 +590,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             .AddColumn(new TableColumn("Total (ms)").RightAligned()).AddColumn(new TableColumn("Chamadas").RightAligned());
         foreach (var driver in report.ByMax)
         {
-            var color = KernelLatencyAnalysis.Classify(driver.MaxMicroseconds) switch { Severity.Critical => "red", Severity.Warning => "yellow", _ => "green" };
-            table.AddRow($"[{color}]{Markup.Escape(driver.Module)}[/]", driver.MaxDpcMicroseconds.ToString("0", CultureInfo.CurrentCulture),
+            var severity = KernelLatencyAnalysis.Classify(driver.MaxMicroseconds);
+            var color = severity switch { Severity.Critical => "red", Severity.Warning => "yellow", _ => "green" };
+            table.AddRow($"[{color}]{Markup.Escape(driver.Module)}[/] [grey]({Markup.Escape(Accessibility.Mark(severity))})[/]", driver.MaxDpcMicroseconds.ToString("0", CultureInfo.CurrentCulture),
                 driver.MaxIsrMicroseconds.ToString("0", CultureInfo.CurrentCulture), (driver.TotalMicroseconds / 1000).ToString("0.0", CultureInfo.CurrentCulture),
                 (driver.DpcCount + driver.IsrCount).ToString("N0", CultureInfo.CurrentCulture));
         }
@@ -607,7 +608,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (report.Findings.Count == 0)
             AnsiConsole.MarkupLine("[green]Nenhum driver passou de 500 µs: latência de DPC/ISR saudável.[/]");
         foreach (var finding in report.Findings)
-            AnsiConsole.MarkupLine($"[{(finding.Severity == Severity.Critical ? "red" : "yellow")}]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+            AnsiConsole.MarkupLine($"[{(finding.Severity == Severity.Critical ? "red" : "yellow")}]{Markup.Escape(Accessibility.Mark(finding.Severity))}: {Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
         foreach (var driver in report.ByMax.Where(driver => KernelLatencyAnalysis.Classify(driver.MaxMicroseconds) is not null))
             if (KernelLatencyAnalysis.FindHint(driver.Module) is { } hint)
                 AnsiConsole.WriteLine(Strings.T("drivers.hintSource", driver.Module, hint.Source.AbsoluteUri));
@@ -736,7 +737,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 var change = FrameAnalysis.ChangePercent(a, b);
                 var good = higherIsBetter ? change >= 0 : change <= 0;
                 table.AddRow(metric, a.ToString(format, CultureInfo.InvariantCulture), b.ToString(format, CultureInfo.InvariantCulture),
-                    $"[{(good ? "green" : "red")}]{change:+0.0;-0.0}%[/]");
+                    $"[{(good ? "green" : "red")}]{Markup.Escape(Accessibility.Direction(good))} {change:+0.0;-0.0}%[/]");
             }
             Row("FPS médio", before.Stats.AverageFps, after!.Stats.AverageFps, true, "0");
             Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps), before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");

@@ -38,12 +38,14 @@ internal sealed class ConsoleUi
         new(168, 85, 247), new(182, 113, 250), new(192, 132, 252)
     ];
 
-    private static string[] Menu =>
+    /// <summary>i18n keys of the terminal menu, in order; <see cref="GuiScreens"/> must cover each one (F39.3).</summary>
+    internal static readonly string[] MenuKeys =
     [
-        Strings.T("menu.diagnostic"), Strings.T("menu.universal"), Strings.T("menu.hardware"), Strings.T("menu.games"), Strings.T("menu.guardian"),
-        Strings.T("menu.schedules"), Strings.T("menu.benchmark"), Strings.T("menu.backups"), Strings.T("menu.network"), Strings.T("menu.repair"),
-        Strings.T("menu.settings")
+        "menu.diagnostic", "menu.universal", "menu.hardware", "menu.games", "menu.guardian", "menu.schedules", "menu.benchmark", "menu.backups",
+        "menu.network", "menu.repair", "menu.settings"
     ];
+
+    private static string[] Menu => [.. MenuKeys.Select(key => Strings.T(key))];
 
     private readonly AppServices _app;
     private readonly Views _views;

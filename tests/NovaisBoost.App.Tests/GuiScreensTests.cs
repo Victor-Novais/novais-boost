@@ -1,0 +1,51 @@
+using NovaisBoost.App;
+using NovaisBoost.Core;
+
+namespace NovaisBoost.App.Tests;
+
+[Collection("Console")]
+public sealed class GuiScreensTests : IDisposable
+{
+    private readonly string _language = Strings.Language;
+
+    public GuiScreensTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_language);
+
+    [Fact]
+    public void EveryTerminalMenuEntryHasAScreenInTheWindow()
+    {
+        var covered = GuiScreens.All.Select(screen => screen.MenuKey).ToHashSet(StringComparer.Ordinal);
+        Assert.All(ConsoleUi.MenuKeys, key => Assert.Contains(key, covered));
+        Assert.Equal(GuiScreens.All.Count, GuiScreens.All.Select(screen => screen.Id).Distinct(StringComparer.Ordinal).Count());
+        foreach (var language in Strings.Languages)
+            Assert.All(GuiScreens.All, screen => Assert.NotEqual(screen.MenuKey, Strings.In(language, screen.MenuKey)));
+    }
+
+    [Fact]
+    public void EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([MenuFixture.Tweak("first", "A [Primeiro]")]);
+        foreach (var screen in GuiScreens.All)
+        {
+            var text = ScreenCapture.Screen(screen.Id, app);
+            if (screen.Access == GuiAccess.Terminal)
+            {
+                Assert.Null(text);
+                continue;
+            }
+            Assert.False(string.IsNullOrWhiteSpace(text), screen.Id);
+            Assert.DoesNotContain('\u001b', text);
+        }
+        Assert.Contains("first", ScreenCapture.Screen("repair", app) + ScreenCapture.Screen("universal", app), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CaptureRestoresTheConsoleEvenWhenTheViewThrows()
+    {
+        var before = Spectre.Console.AnsiConsole.Console;
+        Assert.Throws<InvalidOperationException>(() => ScreenCapture.Render(() => throw new InvalidOperationException()));
+        Assert.Same(before, Spectre.Console.AnsiConsole.Console);
+    }
+}
