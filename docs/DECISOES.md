@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.12 · Assistente de BIOS
+
+`data/bios-paths.json` usa exemplos dos manuais por fabricante e chipset. O assistente só seleciona caminhos quando reconhece um fabricante e uma plataforma no modelo SMBIOS. Os menus variam conforme a versão da BIOS e o modelo. O assistente mostra o caminho e a fonte para conferência manual. [ASUS](https://www.asus.com/uk/support/faq/1042256/) · [MSI](https://www.msi.com/Landing/msi-click-bios-intel-amd-motherboard) · [Gigabyte](https://download.gigabyte.com/FileList/Manual/mb_manual_intel800-bios_e_v2.pdf) · [ASRock](https://download.asrock.com/Manual/Software/Intel%20Z890/Software_BIOS%20Setup%20Guide_English.pdf)
+
 ## 04/12/2026 · F30.10 e F30.11 · Guias e versão dos presets
 
 O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em `data/games.json`. Black Ops 7 tem guia beta por título. Valorant, Overwatch 2 e LoL têm instruções pelo menu do jogo. [Riot](https://playvalorant.com/en-gb/news/game-updates/valorant-patch-notes-1-01/) · [Blizzard](https://overwatch.blizzard.com/en-us/news/24173128/) · [Activision](https://support.activision.com/no/black-ops-7/articles/pc-system-requirements-for-black-ops-7)

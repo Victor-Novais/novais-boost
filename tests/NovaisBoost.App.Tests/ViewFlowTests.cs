@@ -96,6 +96,19 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void BiosGuideShowsTheExampleManualAndRemainsReadOnly()
+    {
+        using var fixture = new MenuFixture();
+        var board = new BoardInfo("ASUS", "PRIME B550M-A", "3607", null);
+        var app = fixture.Create([]);
+        var output = ConsoleReviewTests.Draw(_ => Views.DrawBiosGuide(board), app, "", width: 260);
+        Assert.Contains("PRIME B550M-A (AM4)", output);
+        Assert.Contains("Advanced > PCI Subsystem Settings", output);
+        Assert.Contains("dlcdnets.asus.com", output);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
     {
         using var fixture = new MenuFixture();

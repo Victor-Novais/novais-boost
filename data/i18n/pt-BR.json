@@ -1,4 +1,13 @@
 {
+  "bios.guide.title": "Assistente de BIOS para {0} ({1})",
+  "bios.guide.setting": "{0} · {1}",
+  "bios.guide.memory": "Perfil de memória EXPO/XMP",
+  "bios.guide.rebar": "Resizable BAR",
+  "bios.guide.above4g": "Above 4G Decoding",
+  "bios.guide.igpu": "Gráficos integrados",
+  "bios.guide.cstates": "Estados de repouso da CPU",
+  "bios.guide.pbo": "Precision Boost Overdrive",
+  "bios.guide.example": "Os caminhos são exemplos por família. Confirme no manual do modelo e da versão de BIOS. Registre o estado atual antes de qualquer mudança manual.",
   "guides.cs2": "Em Vídeo > Vídeo avançado, ajuste Reflex em uma GPU compatível. Compare o 1% low e a latência no mesmo trecho de uma demo.",
   "guides.valorant": "Em Vídeo > Qualidade de gráficos, compare a renderização multithread quando a opção aparecer. Use o mesmo treino para comparar FPS e latência.",
   "guides.fortnite": "Em Vídeo, ajuste o limite de FPS. Compare o modo Desempenho com o modo de renderização atual usando o mesmo replay.",

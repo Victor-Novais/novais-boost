@@ -19,6 +19,7 @@ public static partial class DataCatalog
     public static IReadOnlyList<Baseline> Baselines() => Load<Baseline[]>("baselines.json");
     public static IReadOnlyList<CriticalService> CriticalServices() => Load<CriticalService[]>("critical-services.json");
     public static IReadOnlyList<NotebookModeDefinition> NotebookModes() => Load<NotebookModeDefinition[]>("notebook-modes.json");
+    public static BiosGuides Bios() => Load<BiosGuides>("bios-paths.json");
 
     /// <summary>Per-game presets for configuration files (data/games/*.json).</summary>
     public static IReadOnlyList<GamePreset> Presets() => typeof(DataCatalog).Assembly.GetManifestResourceNames()

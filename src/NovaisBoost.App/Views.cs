@@ -16,6 +16,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var profiles = Spin("Identificando o hardware...", () => app.Profiles);
         AskPowerSupply();
+        DrawBiosGuide(app.Pc.Board);
         if (profiles.Count == 0)
         {
             AnsiConsole.MarkupLine("[grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/]");
@@ -50,6 +51,18 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.AllTweaks.Where(tweak => recommended.Contains(tweak.Id)).ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes recomendados para este hardware?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawBiosGuide(BoardInfo? board)
+    {
+        if (DataCatalog.Bios().For(board) is not { } menu)
+            return;
+
+        AnsiConsole.WriteLine(Strings.T("bios.guide.title", board!.Product, menu.Socket));
+        foreach (var (setting, path) in menu.Paths)
+            AnsiConsole.WriteLine(Strings.T("bios.guide.setting", Strings.T("bios.guide." + setting), path));
+        AnsiConsole.WriteLine(Strings.T("bios.guide.example"));
+        AnsiConsole.WriteLine(Strings.T("guides.source", menu.Source.AbsoluteUri));
     }
 
     /// <summary>23.5: the PSU cannot be detected; an optional answer improves the stability and overclock advice.</summary>

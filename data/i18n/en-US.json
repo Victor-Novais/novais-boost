@@ -1,4 +1,13 @@
 {
+  "bios.guide.title": "BIOS guide for {0} ({1})",
+  "bios.guide.setting": "{0} · {1}",
+  "bios.guide.memory": "EXPO/XMP memory profile",
+  "bios.guide.rebar": "Resizable BAR",
+  "bios.guide.above4g": "Above 4G Decoding",
+  "bios.guide.igpu": "Integrated graphics",
+  "bios.guide.cstates": "CPU idle states",
+  "bios.guide.pbo": "Precision Boost Overdrive",
+  "bios.guide.example": "These are example paths for the board family. Check the manual for your model and BIOS version. Record the current setting before making manual changes.",
   "guides.cs2": "Under Video > Advanced Video, set Reflex on a supported GPU. Compare 1% low and latency in the same demo segment.",
   "guides.valorant": "Under Video > Graphics Quality, compare multithreaded rendering when the option is available. Use the same practice drill to compare FPS and latency.",
   "guides.fortnite": "Set the frame cap under Video. Compare Performance Mode with your current rendering mode using the same replay.",
