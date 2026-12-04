@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
+Atualizado em 04/12/2026 · Branch `parte4-f37` · F30 mesclada na `main` (PR #11).
 
-Fase atual: F30 🛠 em andamento · Próxima ação — abrir o PR da F30, esperar a CI e mesclar; depois F37.
+Fase atual: F37 🛠 em andamento (branch `parte4-f37`) · Próxima ação — F37.1 Wi-Fi (WlanQueryInterface e BSS list).
 
 ## Fases
 
@@ -17,8 +17,8 @@ Fase atual: F30 🛠 em andamento · Próxima ação — abrir o PR da F30, espe
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
 | Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
-| F30 | ✅C | `parte4-f30` | — | — | ⛔ P-01, P-03 e P-09 |
-| F37 | ⏳ | — | — | — | — |
+| F30 | ✅C | `parte4-f30` | 7 | PR #11 mesclado (CI verde) | ⛔ P-01, P-03 e P-09 |
+| F37 | 🛠 em andamento | `parte4-f37` | — | — | — |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
 | F32 | ⏳ | — | — | — | — |
