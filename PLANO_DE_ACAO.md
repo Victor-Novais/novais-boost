@@ -843,18 +843,13 @@ As regras de P2.0 continuam valendo. Detalhes de cada fase estão na seção 7 d
 
 ## P3.2 Status da Parte 3
 
+Histórico de F24 a F25b. O status vigente de F26 a F32 está na tabela P4.2.
+
 | Fase | Status | Observações |
 |---|---|---|
 | F24 | Implementada, validação na VM pendente | Instalador em PowerShell 5.1 e 7, SDK local, publicação e `--doctor` somente leitura com JSON. Smoke test no caminho do OneDrive. Download de release assinado previsto na F31. |
 | F25 | Implementada | RAM com `GetPerformanceInfo`, nova tentativa WMI e reserva SMBIOS tipo 17. MSI preserva o valor do driver e separa USB/HDC. Compatibilidade de notebook, JSON da CLI e testes adicionais do App. |
 | F25b | Implementada, Sandbox pendente | SMBIOS primeiro com orçamento de 6 s, leitura nativa de standby no Guardian e no `--doctor`, tipo de PC por sinais e teste forçado do SDK local na CI. |
-| F26 | Pendente | — |
-| F27 | Pendente | — |
-| F28 | Pendente | — |
-| F29 | Pendente | — |
-| F30 | Pendente | — |
-| F31 | Pendente | — |
-| F32 | Pendente | — |
 
 ---
 
