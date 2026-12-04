@@ -90,4 +90,12 @@ public sealed class ExplainTests
         Assert.Empty(Explainer.Suggest("zzz", ids));
         Assert.Empty(Explainer.Suggest("  ", ids));
     }
+
+    [Fact]
+    public void EverySourceIsAnHttpsPageAndOnlyAKnownShortListStillLacksOne()
+    {
+        Assert.All(Tweaks.Where(tweak => tweak.Source is not null), tweak => Assert.Equal("https", tweak.Source!.Scheme));
+        // Ratchet: tweaks without a verified official page. Add a source instead of raising this number.
+        Assert.True(Tweaks.Count(tweak => tweak.Source is null) <= 18, string.Join(", ", Tweaks.Where(tweak => tweak.Source is null).Select(tweak => tweak.Id)));
+    }
 }

@@ -3,6 +3,7 @@
   "name": "Desligar ID de anúncios e experiências personalizadas",
   "description": "Para de usar seus dados de diagnóstico para anúncios e dicas personalizadas.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#allowadvertisingid",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum.",

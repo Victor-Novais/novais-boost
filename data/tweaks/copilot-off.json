@@ -3,6 +3,7 @@
   "name": "Desligar o Copilot do Windows",
   "description": "Desativa o Copilot integrado ao Windows por política.",
   "category": "Sistema",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. O Copilot do sistema deixa de abrir.",

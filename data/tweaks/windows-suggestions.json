@@ -3,6 +3,7 @@
   "name": "Desligar sugestões e apps promovidos",
   "description": "Impede dicas, anúncios no Iniciar e a instalação silenciosa de apps promovidos pela Microsoft.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures",
   "level": "safe",
   "evidence": "experimental",
   "risk": "Nenhum.",

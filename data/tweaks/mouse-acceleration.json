@@ -3,6 +3,7 @@
   "name": "Desligar a aceleração do mouse",
   "description": "Desativa Aprimorar precisão do ponteiro para a conta atual. Encerre e reabra a sessão do Windows para atualizar o ponteiro.",
   "category": "Entrada",
+  "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. Altera a sensação do ponteiro no Windows.",

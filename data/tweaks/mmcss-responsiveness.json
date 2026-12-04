@@ -3,6 +3,7 @@
   "name": "Agendador multimídia: menos CPU reservada para o fundo",
   "description": "Ajusta o agendador multimídia (MMCSS): reserva 10% da CPU para tarefas de baixa prioridade em vez de 20% (SystemResponsiveness) e tira o limite de pacotes de rede durante a reprodução de mídia (NetworkThrottlingIndex).",
   "category": "CPU",
+  "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
   "level": "competitive",
   "evidence": "documented",
   "risk": "Baixo.",

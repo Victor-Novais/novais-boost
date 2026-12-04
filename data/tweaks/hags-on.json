@@ -3,6 +3,7 @@
   "name": "Ligar o agendamento de GPU por hardware (HAGS)",
   "description": "A GPU gerencia a própria memória de vídeo. Necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU.",
   "category": "GPU",
+  "source": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. Reinicie o PC para ativar.",

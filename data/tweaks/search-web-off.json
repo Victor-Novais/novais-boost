@@ -3,6 +3,7 @@
   "name": "Tirar a pesquisa na web do Iniciar",
   "description": "A busca do Iniciar passa a procurar só no PC, sem enviar o que você digita ao Bing. Fica mais rápida.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. Resultados da web somem do Iniciar.",

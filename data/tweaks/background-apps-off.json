@@ -3,6 +3,7 @@
   "name": "Bloquear apps da Store em segundo plano",
   "description": "Impede apps da Microsoft Store de rodar em segundo plano.",
   "category": "Sistema",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground",
   "level": "competitive",
   "evidence": "documented",
   "risk": "Médio. Apps da Store (como Phone Link) param de notificar com a janela fechada.",

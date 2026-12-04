@@ -3,6 +3,7 @@
   "name": "Telemetria no mínimo",
   "description": "Reduz a telemetria ao nível obrigatório (o mínimo permitido no Windows Pro/Home). Se já estiver em 0, é mantido.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system#allowtelemetry",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum.",

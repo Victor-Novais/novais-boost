@@ -3,6 +3,7 @@
   "name": "Edge sem segundo plano",
   "description": "Impede que o Microsoft Edge continue aberto em segundo plano depois de fechado e que abra escondido junto com o Windows (Inicialização otimizada). O Edge continua instalado e funcionando.",
   "category": "Debloat",
+  "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/backgroundmodeenabled",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum. O Edge pode demorar um pouco mais para abrir a primeira vez.",

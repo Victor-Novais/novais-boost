@@ -3,6 +3,7 @@
   "name": "Desligar Widgets",
   "description": "Remove o painel de Widgets (notícias e clima), que roda em segundo plano consumindo RAM e rede.",
   "category": "Sistema",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. O painel de Widgets deixa de existir.",

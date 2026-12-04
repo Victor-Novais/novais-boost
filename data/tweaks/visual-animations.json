@@ -3,6 +3,7 @@
   "name": "Reduzir animações do Windows",
   "description": "Desliga animações de minimizar e da barra de tarefas e remove o atraso dos menus. Reabra a sessão para ver o efeito.",
   "category": "Visual",
+  "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum. Muda só a aparência.",
