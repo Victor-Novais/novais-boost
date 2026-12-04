@@ -93,8 +93,7 @@ public sealed class NetworkAndWifiTests
         Assert.Contains("placa de rede já está ajustada", output);
         Assert.Equal(["192.0.2.1", "recorded-under-load", "recorded-upload"], probe.Requests);
         Assert.Contains(Strings.T("bufferbloat.underUpload"), output);
-        Assert.Contains("Download: nota B", output);
-        Assert.Contains("Upload: nota C", output);
+        Assert.Contains(Strings.T("bufferbloat.directions", "B", 47d, "C", 147d, 8d), output);
         Assert.Contains("Bufferbloat: C", output);
         Assert.Empty(fixture.Events);
     }

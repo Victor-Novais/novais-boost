@@ -92,10 +92,10 @@ public sealed class TracerouteTests
     public void SummaryReportsHopsDestinationAndLoss()
     {
         var clean = Route(true, Hop(1, "192.168.0.1", 0, 2), Hop(2, "52.1.1.1", 0, 28));
-        Assert.Equal(["2 saltos", "destino 28 ms", "sem perda persistente (máx. 0%)"], Summary(clean));
+        Assert.Equal([Strings.T("route.hops", 2), Strings.T("route.destination", 28d), Strings.T("route.noLoss", 0d)], Summary(clean));
         var lossy = Route(true, Hop(1, "192.168.0.1", 20, 2), Hop(2, "52.1.1.1", 30, 28));
-        Assert.EndsWith("perda persistente no salto 1", TracerouteAnalysis.Summary(lossy), StringComparison.Ordinal);
-        Assert.Equal(["1 saltos"], Summary(Route(false, Hop(1, "192.168.0.1", 0, 2)))[..1]);
+        Assert.EndsWith(Strings.T("route.persistentLoss", 1), TracerouteAnalysis.Summary(lossy), StringComparison.Ordinal);
+        Assert.Equal([Strings.T("route.hops", 1)], Summary(Route(false, Hop(1, "192.168.0.1", 0, 2)))[..1]);
     }
 
     private static string[] Summary(TracerouteReport report) => TracerouteAnalysis.Summary(report).Split(" · ");
@@ -104,7 +104,8 @@ public sealed class TracerouteTests
     public void HopsDescribeTheirSegmentLatencyAndLoss()
     {
         var hop = Hop(3, "177.1.1.1", 10, 12.34);
-        Assert.Equal("3 · 177.1.1.1 · provedor/rota · 12,3 ms · 10%", TracerouteAnalysis.Describe(hop, NetworkSegment.Provider));
-        Assert.Equal("4 · * · servidor · — · 100%", TracerouteAnalysis.Describe(Hop(4, null, 100, 0), NetworkSegment.Server));
+        var latency = 12.34.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo(Strings.Language));
+        Assert.Equal($"3 · 177.1.1.1 · {Strings.T("route.segment.provider")} · {latency} ms · 10%", TracerouteAnalysis.Describe(hop, NetworkSegment.Provider));
+        Assert.Equal($"4 · * · {Strings.T("route.segment.server")} · — · 100%", TracerouteAnalysis.Describe(Hop(4, null, 100, 0), NetworkSegment.Server));
     }
 }
