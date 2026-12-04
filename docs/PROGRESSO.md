@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: F30 🛠 em andamento · Próxima ação — F30.16 (ampliar o catálogo de reparos).
+Fase atual: F30 🛠 em andamento · Próxima ação — F30.3/F30.17 (cache de shader após troca de driver) e fechamento da F30.
 
 ## Fases
 
@@ -51,7 +51,7 @@ Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33%
 | F30.7 | Programada | Wi-Fi na F37.1. |
 | F30.8 / F30.15 | Código pronto | 29 políticas individuais com documentação e reversão simulada. Matriz de equivalências registra o alcance de cada categoria. Validação ⛔ P-01. |
 | F30.9 | Código anterior | PresentMon coleta click-to-photon quando a captura tem marcadores (F35). Validação ⛔ P-03. |
-| F30.16 | Pendente | Catálogo com 15 reparos. |
+| F30.16 | Código pronto | 15 reparos (8 novos: integridade e limites de boot, DEP, SmartScreen, UAC, firewall, Segurança do Windows, manutenção agendada), todos `documented` com fonte. `BcdAction.Accept` evita agir em valores válidos. Neste PC o `--reparar` achou 2 dos novos (ScheduledDefrag desativada e SmartScreen em 0). Validação ⛔ P-01. |
 | F30.3 / F30.17 | Pendente | Cache de shader após troca de driver e com jogos fechados. |
 
 ## F34 — tarefas

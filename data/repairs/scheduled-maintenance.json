@@ -1,0 +1,48 @@
+{
+  "id": "repair-scheduled-maintenance",
+  "name": "repair.scheduled-maintenance.name",
+  "description": "repair.scheduled-maintenance.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.now",
+  "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/defrag",
+  "requiresReboot": false,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "scheduledTask",
+      "path": "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag",
+      "expected": "enabled"
+    },
+    {
+      "type": "scheduledTask",
+      "path": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+      "expected": "enabled"
+    },
+    {
+      "type": "scheduledTask",
+      "path": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+      "expected": "enabled"
+    },
+    {
+      "type": "scheduledTask",
+      "path": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
+      "expected": "enabled"
+    },
+    {
+      "type": "scheduledTask",
+      "path": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Verification",
+      "expected": "enabled"
+    }
+  ]
+}

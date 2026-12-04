@@ -1,0 +1,47 @@
+{
+  "id": "repair-firewall-policies",
+  "name": "repair.firewall-policies.name",
+  "description": "repair.firewall-policies.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.now",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/firewall-csp",
+  "requiresReboot": false,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\DomainProfile",
+      "valueName": "EnableFirewall",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\StandardProfile",
+      "valueName": "EnableFirewall",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  ]
+}

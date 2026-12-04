@@ -231,7 +231,7 @@ public sealed partial class TweakEngineTests
     public void RepairCatalogLoadsAndStaysOutOfTheOptimization()
     {
         var repairs = AllRepairs;
-        Assert.Equal(7 + DataCatalog.CriticalServices().Count, repairs.Count);
+        Assert.Equal(15 + DataCatalog.CriticalServices().Count, repairs.Count);
         Assert.All(repairs, repair =>
         {
             Assert.Equal(Repairs.Category, repair.Category);
@@ -273,6 +273,7 @@ public sealed partial class TweakEngineTests
             _windows.Services[service.Name] = service.Startup;
         foreach (var action in Repair("repair-latency-values").Actions.Cast<RegistryAction>().Where(action => action.Expected is not null))
             _windows.Seed(action, action.Expected!);
+        SeedDword("repair-uac", "EnableLUA", 1); // every Windows install has EnableLUA = 1
         Assert.All(AllRepairs, repair => Assert.Empty(Engine.Detect(repair)));
     }
 

@@ -590,7 +590,7 @@
         },
         "element": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9]{2,40}$"
+          "pattern": "^[a-z][a-z0-9]{1,40}$"
         },
         "expected": {
           "anyOf": [
@@ -602,6 +602,16 @@
               "pattern": "^[A-Za-z0-9]{1,20}$"
             }
           ]
+        },
+        "accept": {
+          "description": "Values that already satisfy the repair (e.g. \"no\" for a boolean element). Compared without case.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,20}$"
+          }
         }
       }
     },

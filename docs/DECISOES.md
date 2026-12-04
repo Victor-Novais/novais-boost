@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.16 · Oito reparos novos (15 no total)
+
+Cada reparo só age em valor fora do padrão e tem fonte oficial: bcdedit /set (testsigning, nointegritychecks, disableelamdrivers, numproc, maxproc, onecpu, truncatememory, removememory, nx), as políticas do SmartScreen, do Firewall e da Segurança do Windows conferidas nos ADMX instalados, o EnableLUA do UAC e as tarefas ScheduledDefrag e do Defender. A política de firewall cobre só os perfis de domínio e padrão porque o ADMX do Windows não traz o perfil público. `BcdAction` ganhou `accept` para deixar como está um valor válido (por exemplo `nx OptOut` ou `testsigning No`). Todos os textos usam chaves de idioma. O PC de empresa não é alvo: a F29 já o deixa somente leitura.
+
 ## 04/12/2026 · F30.15 · Políticas individuais de privacidade
 
 Os valores de App Privacy foram conferidos no AppPrivacy.admx instalado e no Policy CSP. Clipboard, Pesquisa, Spotlight e Edge seguem a política documentada de cada recurso. Os ajustes novos são individuais para que a pessoa revise separadamente cada permissão. A compatibilidade bloqueia edições ausentes ou desconhecidas. Os itens do O&O sem equivalência confirmada estão registrados na tabela de privacidade. [Microsoft Privacy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy) · [Microsoft Experience CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience) · [Políticas do Edge](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies) · [Tabela de equivalências](PRIVACIDADE-AJUSTES.md)

@@ -168,7 +168,8 @@ public sealed record NumberRange(long Min, long Max);
 /// One element of the boot entry of the running Windows ({current}), through bcdedit. Expected null = element removed
 /// (the Windows default). Boolean values are kept as "yes"/"no" whatever the language of Windows.
 /// </summary>
-public sealed record BcdAction(string Element, string? Expected) : TweakAction
+public sealed record BcdAction(string Element, string? Expected,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? Accept = null) : TweakAction
 {
     internal override string Target => $"Inicialização (BCD): {Element}";
     internal override string Identity => $"bcd:{Element.ToLowerInvariant()}";

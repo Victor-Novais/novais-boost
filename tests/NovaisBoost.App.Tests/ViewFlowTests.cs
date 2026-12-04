@@ -285,6 +285,7 @@ public sealed class ViewFlowTests
         fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
         fixture.Values["Win32PrioritySeparation"] = RegistryValue.From(RegistryValueType.Dword, 2);
         fixture.Values["SystemResponsiveness"] = RegistryValue.From(RegistryValueType.Dword, 20);
+        fixture.Values["EnableLUA"] = RegistryValue.From(RegistryValueType.Dword, 1);
         var scheduler = new Scheduler();
         var app = fixture.Create([], bootSystem: scheduler, viewTools: new Tools());
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n0\n");
