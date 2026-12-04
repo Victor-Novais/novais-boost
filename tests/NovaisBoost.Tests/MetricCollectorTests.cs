@@ -116,6 +116,11 @@ public sealed class MetricCollectorTests
             .. ExistingMetrics.Dns([new DnsResult("Cloudflare", "1.1.1.1", 12.5, 0)], At),
             .. ExistingMetrics.GameServers([("São Paulo", ping)], At)]);
         Assert.Equal(35, ExistingMetrics.Bufferbloat(ping, loaded, At).Value);
+        var upload = NetworkAnalysis.Ping([120, 130]);
+        var worst = ExistingMetrics.Bufferbloat(ping, loaded, At, upload);
+        Assert.Equal(105, worst.Value);
+        Assert.Contains("upload", worst.Source, StringComparison.Ordinal);
+        Assert.Equal(35, ExistingMetrics.Bufferbloat(ping, loaded, At, NetworkAnalysis.Ping([null])).Value);
         Assert.Equal(10, ExistingMetrics.Ping(ping, "1.1.1.1", At).Single(sample => sample.MetricId == "NW-03").Value!.Value, 6);
         AssertOwned("input", [ExistingMetrics.Polling(new PollingResult(998, 97, 4000), At)]);
         AssertOwned("quick-bench", [ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, 3200), At)]);

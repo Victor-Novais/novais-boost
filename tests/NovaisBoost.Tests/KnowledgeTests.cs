@@ -237,6 +237,25 @@ public sealed class KnowledgeTests
     [Fact]
     public void TooFewFramesIsAnError() => Assert.Throws<InvalidDataException>(() => FrameAnalysis.Compute([5, 5, 5]));
 
+    [Theory]
+    [InlineData("A", "C", "C")]
+    [InlineData("F", "A+", "F")]
+    [InlineData("B", null, "B")]
+    [InlineData(null, null, null)]
+    [InlineData("A+", "x", "A+")]
+    public void OverallBufferbloatGradeIsTheWorstDirection(string? download, string? upload, string? expected) =>
+        Assert.Equal(expected, NetworkAnalysis.WorstGrade(download, upload));
+
+    [Fact]
+    public void AddedLatencyIsTheIncreaseAndNeverNegativeOrGuessed()
+    {
+        var idle = NetworkAnalysis.Ping([10, 12]);
+        Assert.Equal(40, NetworkAnalysis.AddedLatencyMs(idle, NetworkAnalysis.Ping([50, 52])));
+        Assert.Equal(0, NetworkAnalysis.AddedLatencyMs(idle, NetworkAnalysis.Ping([5, 6])));
+        Assert.Null(NetworkAnalysis.AddedLatencyMs(idle, NetworkAnalysis.Ping([null, null])));
+        Assert.Null(NetworkAnalysis.AddedLatencyMs(NetworkAnalysis.Ping([null]), idle));
+    }
+
     [Fact]
     public void PingStatsAndBufferbloatGrade()
     {

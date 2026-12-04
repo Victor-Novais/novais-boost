@@ -865,12 +865,15 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var gateway = adapter?.Gateway;
         var router = gateway is null ? null : Spin("Medindo o roteador...", () => app.Network.Ping(gateway.ToString(), 20, 100));
         var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", app.Network.Bufferbloat);
-        var grade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
+        var downloadGrade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
+        var upload = Spin(Strings.T("bufferbloat.uploadRunning"), () => app.Network.BufferbloatUpload(idle));
+        var uploadGrade = upload is { } up && up.Loaded.Received > 0 ? NetworkAnalysis.BufferbloatGrade(idle.AverageMs, up.Loaded.AverageMs) : null;
+        var grade = NetworkAnalysis.WorstGrade(downloadGrade, uploadGrade) ?? downloadGrade;
         var measuredAt = DateTimeOffset.UtcNow;
         if (router is not null)
             RecordAll(ExistingMetrics.Ping(router, "gateway", measuredAt));
         RecordAll(ExistingMetrics.Ping(idle, "1.1.1.1", measuredAt));
-        app.Measurements.Record(ExistingMetrics.Bufferbloat(idle, loaded, measuredAt));
+        app.Measurements.Record(ExistingMetrics.Bufferbloat(idle, loaded, measuredAt, upload?.Loaded));
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Destino").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
@@ -878,8 +881,13 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             table.AddRow($"Roteador ({gateway})", $"{router.AverageMs:0.0} ms", $"{router.JitterMs:0.0} ms", $"{router.LossPercent:0.#}%");
         table.AddRow("Internet (1.1.1.1)", $"{idle.AverageMs:0.0} ms", $"{idle.JitterMs:0.0} ms", $"{idle.LossPercent:0.#}%");
         table.AddRow("Internet sob download", $"{loaded.AverageMs:0.0} ms", $"{loaded.JitterMs:0.0} ms", $"{loaded.LossPercent:0.#}%");
+        if (upload is { } measured)
+            table.AddRow(Strings.T("bufferbloat.underUpload"), $"{measured.Loaded.AverageMs:0.0} ms", $"{measured.Loaded.JitterMs:0.0} ms", $"{measured.Loaded.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"Bufferbloat: [bold]{grade}[/] (+{Math.Max(0, loaded.AverageMs - idle.AverageMs):0} ms sob carga) · download medido: {mbps:0} Mbps");
+        if (upload is { } result && uploadGrade is not null)
+            AnsiConsole.MarkupLine(Markup.Escape(Strings.T("bufferbloat.directions", downloadGrade, Math.Max(0, loaded.AverageMs - idle.AverageMs),
+                uploadGrade, Math.Max(0, result.Loaded.AverageMs - idle.AverageMs), result.UploadMbps)));
         if (adapter?.Wireless == true)
         {
             AnsiConsole.MarkupLine("[yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/]");

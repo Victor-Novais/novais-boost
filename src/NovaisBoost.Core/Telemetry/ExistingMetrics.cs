@@ -188,9 +188,14 @@ public static class ExistingMetrics
     public static MetricSample Route(TracerouteReport? report, DateTimeOffset timestamp) =>
         Text("NW-10", timestamp, report is { Hops.Count: > 0 } ? TracerouteAnalysis.Summary(report) : null, "ICMP traceroute", report?.Target);
 
-    public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp) =>
-        Number("NW-04", timestamp, idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null,
-            "ICMP echo idle vs. during download");
+    /// <summary>NW-04: the larger latency increase of the download and (when measured) upload loads.</summary>
+    public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp, PingStats? uploadLoaded = null)
+    {
+        var increases = new[] { NetworkAnalysis.AddedLatencyMs(idle, loaded), uploadLoaded is null ? null : NetworkAnalysis.AddedLatencyMs(idle, uploadLoaded) }
+            .OfType<double>().ToArray();
+        return Number("NW-04", timestamp, increases.Length == 0 ? null : increases.Max(),
+            uploadLoaded is null ? "ICMP echo idle vs. during download" : "ICMP echo idle vs. during download and upload (worst)");
+    }
 
     public static IEnumerable<MetricSample> Dns(IEnumerable<DnsResult> results, DateTimeOffset timestamp) =>
         results.Select(result => Number("NW-05", timestamp, double.IsFinite(result.MedianMs) ? result.MedianMs : null,

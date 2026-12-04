@@ -33,6 +33,16 @@ public static class NetworkAnalysis
         _ => "F"
     };
 
+    private static readonly string[] GradeOrder = ["A+", "A", "B", "C", "D", "F"];
+
+    /// <summary>The worst of the given grades (download and upload). Unknown or missing grades are ignored; null when none is known.</summary>
+    public static string? WorstGrade(params string?[] grades) => grades.Where(grade => grade is not null && GradeOrder.Contains(grade))
+        .MaxBy(grade => Array.IndexOf(GradeOrder, grade));
+
+    /// <summary>Latency added by the load, in ms; null when either measurement got no reply.</summary>
+    public static double? AddedLatencyMs(PingStats idle, PingStats loaded) =>
+        idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null;
+
     public static IReadOnlyList<Finding> Evaluate(PingStats ping, string? grade)
     {
         var findings = new List<Finding>();

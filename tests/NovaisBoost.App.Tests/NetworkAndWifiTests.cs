@@ -91,7 +91,11 @@ public sealed class NetworkAndWifiTests
         Assert.Contains("25 Mbps", output);
         Assert.Contains("Você está no Wi-Fi", output);
         Assert.Contains("placa de rede já está ajustada", output);
-        Assert.Equal(["192.0.2.1", "recorded-under-load"], probe.Requests);
+        Assert.Equal(["192.0.2.1", "recorded-under-load", "recorded-upload"], probe.Requests);
+        Assert.Contains(Strings.T("bufferbloat.underUpload"), output);
+        Assert.Contains("Download: nota B", output);
+        Assert.Contains("Upload: nota C", output);
+        Assert.Contains("Bufferbloat: C", output);
         Assert.Empty(fixture.Events);
     }
 
@@ -205,6 +209,11 @@ public sealed class NetworkAndWifiTests
         {
             Requests.Add(host);
             return NetworkAnalysis.Ping([9, null, 12]);
+        }
+        public (PingStats Loaded, double UploadMbps)? BufferbloatUpload(PingStats idle)
+        {
+            Requests.Add("recorded-upload");
+            return (NetworkAnalysis.Ping([150, 160, 170]), 8);
         }
         public (PingStats Idle, PingStats Loaded, double DownloadMbps) Bufferbloat()
         {
