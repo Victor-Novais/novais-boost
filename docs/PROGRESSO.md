@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f39` · F37 mesclada (PR #12).
 
-Fase atual: F39 ✅C (branch `parte4-f39`, PR aberto) · Próxima ação — F31 (distribuição confiável, só código) e F32.
+**Parte 4 concluída em código.** Todas as fases têm `✅C` na P4.2. O que resta depende do usuário (P-01 a P-11, ordem em `docs/PENDENCIAS_USUARIO.md`) e da extração dos 778 textos fixos (F32.5). Nota por área em `docs/AUDITORIA.md`.
 
 ## Fases
 
@@ -22,7 +22,7 @@ Fase atual: F39 ✅C (branch `parte4-f39`, PR aberto) · Próxima ação — F31
 | F39 | ✅C | `parte4-f39` | 8 | PR em revisão | ⛔ P-01 (Portão V) |
 | F31 | ✅C (código) | `parte4-f31` | — | — | ⛔ P-04, P-05, P-06, P-11 |
 | F32 | ✅C (código, extração de textos parcial) | `parte4-f32` | — | — | ⛔ P-07, P-10 |
-| F40 | ⏳ | — | — | — | — |
+| F40 | ✅C | `parte4-f40` | — | — | Notas 9,5 dependem de P-01, P-03, P-05, P-09 |
 
 ## Q — correções da reta final
 

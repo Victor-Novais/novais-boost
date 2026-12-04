@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- F40: `scripts/audit.ps1` mede avisos, testes, cobertura, métricas, regras e fontes e gera `docs/AUDITORIA.md` com a nota das 26 áreas, a evidência de cada critério e o P-xx que falta (nota média 6,2 → 7,8; 2 áreas em 9,5).
+- F40: testes de fuzzing dos parsers (Wi-Fi, manifesto, configurações, evidência, CSV do PresentMon) e testes das três regras do diagnóstico que não tinham teste.
+
 - F32.8: a base coletiva só promove um ajuste a `measured` com N ≥ 30, intervalo acima de zero e nenhuma rodada pior (`worse` no `/v1/evidence`).
 - F32.7: `/v1/summary` e a página `backend/public/index.html` mostram agregados por classe de hardware (fabricantes, nunca modelos); testes locais do Worker rodam na CI.
 - F32.5: teste que impede texto visível em português novo no código (baseline de 778 literais, que só desce) e teste de paridade de chaves e marcadores entre `pt-BR` e `en-US`.

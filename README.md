@@ -87,6 +87,10 @@ O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou L
   mesmo para o diagnóstico. Sem scripts, sem internet, sem nome, e-mail, IP ou nome do PC.
 - **Manual completo:** [docs/MANUAL.md](docs/MANUAL.md) · [docs/MANUAL.en.md](docs/MANUAL.en.md).
 
+## Auditoria
+
+`pwsh scripts/audit.ps1` mede o que dá para medir e escreve [docs/AUDITORIA.md](docs/AUDITORIA.md): nota das 26 áreas, evidência de cada critério e a pendência (P-xx) que falta.
+
 ## Distribuição
 
 Os arquivos de uma release (SHA256, `latest.json`, SBOM, manifestos do winget e do Scoop) saem de `scripts/release-assets.ps1`, e o workflow

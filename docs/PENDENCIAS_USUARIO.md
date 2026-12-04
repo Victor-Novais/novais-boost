@@ -4,8 +4,8 @@ Esta lista contém somente ações que dependem de acesso, decisão ou validaç�
 
 | Prioridade | ID | O que fazer | Tempo estimado | Comando/ação exata | Destrava |
 |---:|---|---|---|---|---|
-| 1 | P-01 | Disponibilizar uma VM Windows 11 limpa com Hyper-V e Windows Sandbox | 1–2 h | Executar `scripts/vm-smoke.ps1` e `scripts/vm-test.ps1` na VM, sem `-WhatIf` | Portão V de todas as fases, F26 |
-| 2 | P-03 | Disponibilizar notebook dGPU, notebook iGPU, Radeon RX 6000+, Intel Arc e PC de 8 GB | 1–3 dias | Em cada máquina, executar `NOVAIS boost.exe --laboratorio --json` e guardar em `lab/<maquina>/<data>/`. Na Radeon e na Arc, executar também `NOVAIS boost.exe --monitor --segundos 60 --csv sensores.csv` e seguir o Portão V da F28. | Validação F36/F27/F28, escrita ADLX e promoção para `measured` |
+| 1 | P-03 | Disponibilizar notebook dGPU, notebook iGPU, Radeon RX 6000+, Intel Arc e PC de 8 GB | 1–3 dias | Em cada máquina, executar `NOVAIS boost.exe --laboratorio --json` e guardar em `lab/<maquina>/<data>/`. Na Radeon e na Arc, executar também `NOVAIS boost.exe --monitor --segundos 60 --csv sensores.csv` e seguir o Portão V da F28. | Validação F36/F27/F28, escrita ADLX e promoção para `measured` |
+| 2 | P-01 | Disponibilizar uma VM Windows 11 limpa com Hyper-V e Windows Sandbox | 1–2 h | Executar `scripts/vm-smoke.ps1` e `scripts/vm-test.ps1` na VM, sem `-WhatIf` | Portão V de todas as fases, F26 |
 | 3 | P-02 | Limpar o PC de laboratório pelo Modo Reparar e remover restos do SilvaBoostFps | 30–60 min | Abrir `NOVAIS boost.exe --reparar`, revisar e confirmar `Reverter tudo` | Linha de base F26 |
 | 4 | P-09 | Disponibilizar contas de teste aceitas pelo fornecedor para a matriz de jogos/anti-cheat | 1–2 h | Conferir `data/anticheat.json`, rodar `NOVAIS boost.exe --simular --extremo --json` e registrar o resultado do jogo conforme o Portão V da F28. | F26.11 e F28.10 |
 | 5 | P-08 | Decidir suporte a Windows 10 22H2 | 15 min | Registrar “suportar” ou “não suportar” em `docs/DECISOES.md`. Hoje o Windows 10 roda só os modos de leitura; “suportar” libera o nível 1 com os ajustes `win10` de `compat.os` | Fechamento da F29 (A17) |
@@ -14,6 +14,10 @@ Esta lista contém somente ações que dependem de acesso, decisão ou validaç�
 | 8 | P-06 / P-11 | Definir hospedagem de releases, domínio e e-mail de suporte | 1–2 h | Preencher as URLs em `latest.json`, manifestos e `docs/PRIVACIDADE.md` | Publicação F31 |
 | 9 | P-07 | Criar conta Cloudflare Worker + D1 | 1–2 h | Rodar os testes locais de `backend/` e configurar segredos na CI | Deploy da base coletiva F32 |
 | 10 | P-10 | Revisar o inglês por profissional/nativo | 2–4 h | Revisar `data/i18n/en-US.json` e `docs/MANUAL.en.md` | Nota 9,5 de idioma F32 |
+
+## Ordem pelo que mais destrava
+
+A ordem acima vem de `docs/AUDITORIA.md` (seção "O que mais destrava"): P-03 destrava 16 critérios em 12 áreas, P-01 destrava 11 em 9, P-05 e P-09 destravam 4 cada, e P-06, P-07, P-08 e P-10 destravam 1 cada. P-01 é o menor esforço e já abre o Portão V de todas as fases; faça P-01 e P-03 primeiro.
 
 ## Estado atual
 
