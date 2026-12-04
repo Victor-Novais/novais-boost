@@ -18,6 +18,9 @@ internal static class ReadOnlyCommand
         ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game), ("--entrada", ReadOnlyMode.Input), ("--explicar", ReadOnlyMode.Explain)
     ];
 
+    /// <summary>Every read-only flag, for the manual test (F39.5).</summary>
+    internal static IEnumerable<string> Flags => Modes.Select(mode => mode.Flag);
+
     internal static ReadOnlyRequest Parse(string[] args)
     {
         var flags = args.ToHashSet(StringComparer.OrdinalIgnoreCase);
