@@ -686,6 +686,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.WriteLine(Strings.T("benchmark.stutters", stutters.Mild, stutters.Moderate, stutters.Severe));
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
+        if (run.Network is { } network)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("capture.network", network.AveragePingMs, network.JitterMs, network.LossPercent, network.MaxPingMs))}[/]");
+            foreach (var finding in CaptureNetwork.Evaluate(network))
+                AnsiConsole.MarkupLine($"  [yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+        }
         var details = new List<string>();
         if (stats.Bottleneck != Bottleneck.Unknown)
             details.Add($"gargalo: {BenchmarkReport.Describe(stats.Bottleneck)}");

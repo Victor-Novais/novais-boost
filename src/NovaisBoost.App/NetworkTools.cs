@@ -178,6 +178,40 @@ internal static class NetworkTools
         return (idle, loaded, Interlocked.Read(ref bytes) * 8 / 1_000_000d / Math.Max(seconds, 0.1));
     }
 
+    /// <summary>F37.5: one echo every 500 ms for <paramref name="duration"/>; a lost probe is kept (null) so loss and spikes stay visible.</summary>
+    public static IReadOnlyList<NetworkProbeSample> PingTrace(string host, TimeSpan duration, CancellationToken cancel) =>
+        PingTrace(duration, () => SinglePing(host), TimeSpan.FromMilliseconds(500), TimeProvider.System, cancel);
+
+    internal static IReadOnlyList<NetworkProbeSample> PingTrace(TimeSpan duration, Func<double?> probe, TimeSpan interval, TimeProvider clock,
+        CancellationToken cancel)
+    {
+        var samples = new List<NetworkProbeSample>();
+        var start = clock.GetTimestamp();
+        while (!cancel.IsCancellationRequested && clock.GetElapsedTime(start) < duration)
+        {
+            var offset = clock.GetElapsedTime(start).TotalSeconds;
+            samples.Add(new NetworkProbeSample(offset, probe()));
+            var wait = interval - (clock.GetElapsedTime(start) - TimeSpan.FromSeconds(offset));
+            if (wait > TimeSpan.Zero)
+                cancel.WaitHandle.WaitOne(wait);
+        }
+        return samples;
+    }
+
+    private static double? SinglePing(string host)
+    {
+        try
+        {
+            using var ping = new System.Net.NetworkInformation.Ping();
+            var reply = ping.Send(host, 1000);
+            return reply.Status == System.Net.NetworkInformation.IPStatus.Success ? reply.RoundtripTime : null;
+        }
+        catch (System.Net.NetworkInformation.PingException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>F37.3: pings while three streams upload to Cloudflare's speed test endpoint (random bytes, nothing personal).</summary>
     public static (PingStats Loaded, double UploadMbps) BufferbloatUpload(PingStats idle)
     {

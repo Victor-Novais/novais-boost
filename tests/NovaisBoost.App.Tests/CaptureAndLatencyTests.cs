@@ -50,6 +50,32 @@ public sealed class CaptureAndLatencyTests
     }
 
     [Fact]
+    public void PingTraceKeepsLostProbesAndStopsWhenTheDurationEnds()
+    {
+        var clock = new StepClock();
+        var answers = new Queue<double?>([12, null, 15, 14]);
+        var samples = NetworkTools.PingTrace(TimeSpan.FromSeconds(2), () =>
+        {
+            clock.Advance(TimeSpan.FromMilliseconds(500));
+            return answers.Dequeue();
+        }, TimeSpan.Zero, clock, CancellationToken.None);
+        Assert.Equal([12d, null, 15d, 14d], samples.Select(sample => sample.RttMs));
+        Assert.Equal([0d, 0.5, 1, 1.5], samples.Select(sample => sample.OffsetSeconds));
+
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        Assert.Empty(NetworkTools.PingTrace(TimeSpan.FromSeconds(5), () => 1, TimeSpan.Zero, clock, cancelled.Token));
+    }
+
+    private sealed class StepClock : TimeProvider
+    {
+        private long _ticks;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => _ticks;
+        public void Advance(TimeSpan step) => _ticks += step.Ticks;
+    }
+
+    [Fact]
     public void LatencySummarizesAllReadingsAfterTheQueryWarmup()
     {
         var stats = LatencyProbe.Summarize([(1, 2, 3, 4), (2, 4, 6, 8)], () => 5_000);

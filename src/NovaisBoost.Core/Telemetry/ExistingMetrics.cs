@@ -184,6 +184,15 @@ public static class ExistingMetrics
     public static MetricSample Wifi(WifiReport? report, DateTimeOffset timestamp) =>
         Text("NW-09", timestamp, report is null ? null : WifiAnalysis.Summary(report.Connection), "WlanQueryInterface + WlanGetNetworkBssList");
 
+    /// <summary>F37.5: ping, jitter and loss measured while the frames were captured (dimension "capture").</summary>
+    public static IEnumerable<MetricSample> CaptureNetwork(NetworkDuringCapture capture, DateTimeOffset timestamp)
+    {
+        const string source = "ICMP echo during the frame capture";
+        yield return Number("NW-01", timestamp, capture.Probes > capture.LossPercent ? capture.AveragePingMs : null, source, "capture");
+        yield return Number("NW-02", timestamp, capture.JitterMs, source, "capture");
+        yield return Number("NW-03", timestamp, capture.LossPercent, source, "capture");
+    }
+
     /// <summary>F37.2: the NW-10 text of a traceroute (hops, destination latency and persistent loss), or unavailable.</summary>
     public static MetricSample Route(TracerouteReport? report, DateTimeOffset timestamp) =>
         Text("NW-10", timestamp, report is { Hops.Count: > 0 } ? TracerouteAnalysis.Summary(report) : null, "ICMP traceroute", report?.Target);
