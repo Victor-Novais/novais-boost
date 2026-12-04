@@ -25,7 +25,9 @@ public sealed class CompatibilityTests
         var compatibility = new TweakCompatibility(["desktop", "not-dual-ccd-x3d"], []);
         Assert.Null(Compatibility.Check(compatibility, Pc("AMD Ryzen 9 7950X3D 16-Core Processor"), HomogeneousTopology()));
         Assert.Contains("CCDs", Compatibility.Check(compatibility, Pc("AMD Ryzen 7 7800X3D 8-Core Processor"), DualCacheTopology()));
-        Assert.Contains("não pôde ser confirmada", Compatibility.Check(compatibility, Pc(), topology: null));
+        var unknown = Compatibility.Check(compatibility, Pc(), topology: null);
+        Assert.Contains(unknown, new[] { Strings.In(Strings.Portuguese, "compatibility.cacheTopologyUnknown"),
+            Strings.In(Strings.English, "compatibility.cacheTopologyUnknown") });
     }
 
     [Fact]

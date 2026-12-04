@@ -35,6 +35,9 @@ public static class Strings
 
     public static IReadOnlyCollection<string> Keys(string language) => Tables.Value[language].Keys.ToArray();
 
+    /// <summary>The text of one language, without changing the language in use (tests and reports in a fixed language).</summary>
+    public static string In(string language, string key) => Tables.Value[language].GetValueOrDefault(key) ?? key;
+
     private static IReadOnlyDictionary<string, string> Load(string language)
     {
         using var stream = typeof(Strings).Assembly.GetManifestResourceStream($"I18n.{language}.json")

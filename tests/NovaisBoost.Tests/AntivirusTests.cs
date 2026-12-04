@@ -32,6 +32,7 @@ public sealed class AntivirusTests
     [Fact]
     public void AdviceNeverSuggestsTurningTheAntivirusOff()
     {
-        Assert.Contains("Nunca desligue", Strings.T("antivirus.advice"), StringComparison.Ordinal);
+        Assert.Contains("Nunca desligue", Strings.In(Strings.Portuguese, "antivirus.advice"), StringComparison.Ordinal);
+        Assert.Contains("Never turn the antivirus off", Strings.In(Strings.English, "antivirus.advice"), StringComparison.Ordinal);
     }
 }
