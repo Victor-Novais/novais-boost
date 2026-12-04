@@ -30,6 +30,13 @@ O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em
 
 Os quatro presets de arquivo são candidatos. Editar configuração requer a versão de arquivo de quatro componentes no `testedVersion` e a mesma versão em todas as instalações detectadas do título. Versão ausente, corrompida, vazia ou divergente mantém o guia disponível. Para preencher `testedVersion`, o Portão V exige aplicar e reverter em jogo real e comparar os bytes. Limite calculado por `FrameCap.For` é usado quando o preset conhece a chave do arquivo. Reflex e Anti-Lag são orientados pelo menu quando a chave do título segue sem documentação pública. [NVIDIA sobre Reflex no CS2](https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/) · [Epic sobre o limite no Fortnite](https://www.epicgames.com/help/c-34254770/c-38015632/a17266354)
 
+## 04/12/2026 · F32 · Base coletiva e idioma (código)
+
+- **Sem deploy:** o Worker ganhou testes que rodam em Node com um D1 de mentira (`backend/test/worker.test.js`) e um job `backend` na CI. Nada foi publicado: ⛔ P-07 (conta Cloudflare).
+- **Promoção sem rodada pior:** `worse` conta os resultados com veredito `Worse`. Basta um para o ajuste não ser promovido pela base coletiva, como pede o plano (N ≥ 30, IC acima de zero, sem `Worse`). Respostas sem o campo contam como zero.
+- **Painel público:** a classe de hardware é o par de fabricantes (por exemplo, "AMD CPU + NVIDIA GPU"). O painel nunca mostra modelo de CPU ou GPU, e ajustes com menos de 3 resultados na classe não aparecem.
+- **Idioma:** a extração total de textos (F32.5) **não terminou**. O teste `HardcodedTextTests` conta 778 literais em português visíveis em 57 arquivos e só deixa o número descer. O que falta é trabalho mecânico de extração arquivo por arquivo, e a revisão humana do inglês é P-10.
+
 ## 04/12/2026 · F31 · Distribuição confiável (código)
 
 - **Sem publicar:** o workflow `release.yml` nunca rodou. Ele só roda em tag `v*` e recusa publicar sem assinatura Authenticode válida, então sem o certificado (P-05) nenhuma release sai por engano.

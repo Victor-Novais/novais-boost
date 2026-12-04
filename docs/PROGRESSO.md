@@ -21,7 +21,7 @@ Fase atual: F39 ✅C (branch `parte4-f39`, PR aberto) · Próxima ação — F31
 | F37 | ✅C | `parte4-f37` | 9 | PR #12 mesclado (CI verde) | ⛔ P-01 e P-03 |
 | F39 | ✅C | `parte4-f39` | 8 | PR em revisão | ⛔ P-01 (Portão V) |
 | F31 | ✅C (código) | `parte4-f31` | — | — | ⛔ P-04, P-05, P-06, P-11 |
-| F32 | ⏳ | — | — | — | — |
+| F32 | ✅C (código, extração de textos parcial) | `parte4-f32` | — | — | ⛔ P-07, P-10 |
 | F40 | ⏳ | — | — | — | — |
 
 ## Q — correções da reta final
@@ -219,6 +219,16 @@ Mutação não foi rodada nesta sessão (Stryker roda no workflow `mutation.yml`
 | F37.6 | ok | `327c6b2` | `--entrada`: polling, controladores USB e aceleração. |
 
 Números: 861 testes Core + 428 App (1.289), 0 avisos, 119 native / 15 bridge / 2 declared. Cobertura medida pela CI no PR.
+
+## F32 — tarefas
+
+| ID | Estado | Observação |
+|---|---|---|
+| F32.1 | ⛔ P-07 | Worker e testes locais prontos; falta conta Cloudflare, `database_id` e `DefaultEndpoint`. |
+| F32.5 | parcial | Ratchet de textos fixos (778 literais em 57 arquivos); extração em andamento. Paridade pt/en testada: 650 chaves. |
+| F32.6 | ⛔ P-10 | `docs/REVISAO_EN.md` pronto para a pessoa que revisa. |
+| F32.7 | código pronto | `/v1/summary` e `backend/public/index.html`. Publicação ⛔ P-07. |
+| F32.8 | código pronto | N ≥ 30, IC > 0 e sem `Worse` no Core e no Worker. Dados reais ⛔ P-07. |
 
 ## F31 — tarefas
 

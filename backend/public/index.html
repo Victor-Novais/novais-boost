@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVAIS boost · evidências</title>
+<style>
+:root { color-scheme: dark; --bg: #0f0a1a; --card: #1a1229; --text: #f5f3ff; --muted: #a39cb8; --purple: #a855f7; --line: #2e2345; --ok: #22c55e; --bad: #ef4444; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 32px; font-weight: 900; letter-spacing: 2px; margin: 0; }
+h1 span { background: linear-gradient(90deg, #7c3aed, #a855f7, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.muted { color: var(--muted); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 16px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: right; padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+.proven { color: var(--ok); font-weight: 700; }
+.worse { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<h1><span>NOVAIS</span> boost</h1>
+<p class="muted">Resultados anônimos de "Provar ajustes", por classe de hardware. Só agregados: cada ajuste aparece com pelo menos 3 resultados, e só vira
+"medido" com 30 ou mais, intervalo de confiança de 95% acima de zero e nenhuma rodada pior. Nenhum nome, e-mail, IP ou nome de PC é guardado.</p>
+<div id="panel"><p class="muted">Carregando…</p></div>
+</main>
+<script>
+(async () => {
+  const panel = document.getElementById("panel");
+  const sign = (value) => (value > 0 ? "+" : "") + value.toFixed(1).replace(".", ",");
+  const text = (value) => document.createTextNode(String(value));
+  try {
+    const response = await fetch("v1/summary");
+    const classes = await response.json();
+    panel.replaceChildren();
+    if (!classes.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Ainda não há resultados suficientes para publicar.";
+      panel.append(empty);
+      return;
+    }
+    for (const item of classes) {
+      const section = document.createElement("section");
+      const title = document.createElement("h2");
+      title.append(text(item.class), text(" · " + item.results + " resultados"));
+      const table = document.createElement("table");
+      const header = table.insertRow();
+      for (const name of ["Ajuste", "Resultados", "1% low", "IC 95%", "Pior", "Estado"]) header.insertCell().append(text(name));
+      for (const tweak of item.tweaks) {
+        const row = table.insertRow();
+        row.insertCell().append(text(tweak.tweak));
+        row.insertCell().append(text(tweak.samples));
+        row.insertCell().append(text(sign(tweak.onePercentLowChange) + "%"));
+        row.insertCell().append(text(sign(tweak.ciLowPercent) + " a " + sign(tweak.ciHighPercent)));
+        row.insertCell().append(text(tweak.worse));
+        const state = row.insertCell();
+        state.className = tweak.proven ? "proven" : tweak.worse > 0 ? "worse" : "muted";
+        state.append(text(tweak.proven ? "▲ medido" : tweak.worse > 0 ? "▼ com piora" : "● coletando"));
+      }
+      section.append(title, table);
+      panel.append(section);
+    }
+  } catch {
+    panel.replaceChildren(text("Não foi possível carregar os resultados agora."));
+  }
+})();
+</script>
+</body>
+</html>

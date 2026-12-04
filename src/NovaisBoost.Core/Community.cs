@@ -18,7 +18,8 @@ public sealed record CommunityResult(string Cpu, string Gpu, int RamGb, int RamM
     double CiLowPercent, double CiHighPercent, string AppVersion);
 
 /// <summary>Aggregate for one tweak on one hardware class, as returned by GET /v1/evidence.</summary>
-public sealed record CommunityEvidence(string Tweak, int Samples, double OnePercentLowChange, double CiLowPercent, double CiHighPercent);
+/// <param name="Worse">How many of the results came out worse (verdict "Worse"). Absent in older answers, which count as zero.</param>
+public sealed record CommunityEvidence(string Tweak, int Samples, double OnePercentLowChange, double CiLowPercent, double CiHighPercent, int Worse = 0);
 
 public static partial class Community
 {
@@ -57,8 +58,8 @@ public static partial class Community
     public static IReadOnlyList<CommunityEvidence> ParseEvidence(string json) =>
         JsonSerializer.Deserialize<CommunityEvidence[]>(json, TweakCatalog.JsonOptions) ?? [];
 
-    /// <summary>...and a 95% interval of the 1% low change entirely above zero.</summary>
-    public static bool IsProven(CommunityEvidence evidence) => evidence.Samples >= MinSamples && evidence.CiLowPercent > 0;
+    /// <summary>...a 95% interval of the 1% low change entirely above zero, and no result that came out worse (F32.8).</summary>
+    public static bool IsProven(CommunityEvidence evidence) => evidence.Samples >= MinSamples && evidence.CiLowPercent > 0 && evidence.Worse == 0;
 
     public static bool IsProvenWorse(CommunityEvidence evidence) => evidence.Samples >= MinSamples && evidence.CiHighPercent < 0;
 

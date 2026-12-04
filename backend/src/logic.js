@@ -42,9 +42,11 @@ export function validateResult(body) {
  */
 export function aggregate(rows) {
   const byTweak = new Map();
-  for (const { tweak, change } of rows) {
+  const worse = new Map();
+  for (const { tweak, change, verdict } of rows) {
     if (!byTweak.has(tweak)) byTweak.set(tweak, []);
     byTweak.get(tweak).push(change);
+    if (verdict === "Worse") worse.set(tweak, (worse.get(tweak) ?? 0) + 1);
   }
   const result = [];
   for (const [tweak, values] of byTweak) {
@@ -54,9 +56,36 @@ export function aggregate(rows) {
     const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
     const margin = 1.96 * Math.sqrt(variance / n);
     const round = (value) => Math.round(value * 100) / 100;
-    result.push({ tweak, samples: n, onePercentLowChange: round(mean), ciLowPercent: round(mean - margin), ciHighPercent: round(mean + margin) });
+    result.push({ tweak, samples: n, onePercentLowChange: round(mean), ciLowPercent: round(mean - margin), ciHighPercent: round(mean + margin), worse: worse.get(tweak) ?? 0 });
   }
   return result.sort((a, b) => a.tweak.localeCompare(b.tweak));
 }
 
-export const isProven = (item) => item.samples >= MIN_SAMPLES && item.ciLowPercent > 0;
+/** F32.8: promotion to "measured" needs N >= 30, a 95% interval entirely above zero and no run that came out worse. */
+export const isProven = (item) => item.samples >= MIN_SAMPLES && item.ciLowPercent > 0 && (item.worse ?? 0) === 0;
+
+const vendor = (text, names) => names.find(([, pattern]) => pattern.test(text))?.[0] ?? "Outro";
+
+/** F32.7: "AMD CPU + NVIDIA GPU": a coarse class, so the public panel never singles out one PC. */
+export function hardwareClass(cpu, gpu) {
+  const cpuVendor = vendor(cpu, [["Intel", /intel|core|xeon|pentium|celeron/i], ["AMD", /amd|ryzen|athlon|epyc/i], ["Qualcomm", /qualcomm|snapdragon/i]]);
+  const gpuVendor = vendor(gpu, [["NVIDIA", /nvidia|geforce|rtx|gtx/i], ["AMD", /amd|radeon|rx\s?\d/i], ["Intel", /intel|arc|iris|uhd/i]]);
+  return `${cpuVendor} CPU + ${gpuVendor} GPU`;
+}
+
+/**
+ * F32.7: aggregates per hardware class and tweak, for the public page. rows: [{ cpu, gpu, tweak, change, verdict }].
+ * Only aggregates leave this function: a tweak needs at least 3 results in a class to appear.
+ */
+export function summarize(rows) {
+  const byClass = new Map();
+  for (const row of rows) {
+    const key = hardwareClass(row.cpu, row.gpu);
+    if (!byClass.has(key)) byClass.set(key, []);
+    byClass.get(key).push(row);
+  }
+  return [...byClass.entries()]
+    .map(([name, items]) => ({ class: name, results: items.length, tweaks: aggregate(items).map((item) => ({ ...item, proven: isProven(item) })) }))
+    .filter((entry) => entry.tweaks.length > 0)
+    .sort((a, b) => a.class.localeCompare(b.class));
+}

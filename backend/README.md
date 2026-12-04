@@ -23,6 +23,13 @@ Depois, no app, o endereço publicado (ex.: `https://novais-boost-results.<conta
 `CommunityClient.DefaultEndpoint` (para todos) ou em `community.endpoint` no `settings.json` (só neste PC).
 Enquanto não houver endereço, o app não mostra a tela de consentimento e não envia nada.
 
+## Painel público e promoção (F32)
+
+- `GET /v1/summary`: agregados por classe de hardware (par de fabricantes), nunca modelos. Ajustes com menos de 3 resultados na classe não aparecem.
+- `backend/public/index.html`: a página que lê `/v1/summary` (publicada junto com o Worker por `[assets]` no `wrangler.toml`).
+- `worse` em `/v1/evidence`: quantos resultados vieram `Worse`. Um ajuste só é promovido a `measured` com N ≥ 30, IC acima de zero e `worse` igual a zero.
+- Testes locais, sem deploy: `npm test` (usam um D1 de mentira).
+
 ## Privacidade
 
 Nenhuma coluna guarda IP, nome, e-mail, número de série, nome do PC ou lista de programas; a data é só o mês.

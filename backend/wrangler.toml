@@ -8,6 +8,10 @@ binding = "DB"
 database_name = "novais-boost-results"
 database_id = "COLE-AQUI-O-ID-DO-D1"
 
+# F32.7: painel público de evidências (página estática em public/, lê /v1/summary).
+[assets]
+directory = "./public"
+
 # Logs do Cloudflare guardam IP por padrão; mantenha "observability" desligado para não guardar IP nenhum.
 [observability]
 enabled = false
