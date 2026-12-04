@@ -96,6 +96,40 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void BiosGuideShowsTheExampleManualAndRemainsReadOnly()
+    {
+        using var fixture = new MenuFixture();
+        var board = new BoardInfo("ASUS", "PRIME B550M-A", "3607", null);
+        var app = fixture.Create([]);
+        var output = ConsoleReviewTests.Draw(_ => Views.DrawBiosGuide(board), app, "", width: 260);
+        Assert.Contains("PRIME B550M-A (AM4)", output);
+        Assert.Contains("Advanced > PCI Subsystem Settings", output);
+        Assert.Contains("dlcdnets.asus.com", output);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Theory]
+    [InlineData(FormFactor.Desktop)]
+    [InlineData(FormFactor.Laptop)]
+    public void DriverGuideShowsOnlyReferencesAppropriateForThisPc(FormFactor form)
+    {
+        using var fixture = new MenuFixture();
+        var pc = fixture.Hardware with
+        {
+            Os = fixture.Hardware.Os with { FormFactor = form },
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", "32.0.16.2140", null, null, null),
+                new GpuInfo("Unknown Adapter", null, null, null, null, PciId: new(0x1234, 0x5678))]
+        };
+        var screen = ConsoleReviewTests.Draw(_ => Views.DrawDriverGuide(pc), fixture.Create([]), "", width: 260);
+        Assert.Contains("32.0.16.2140", screen);
+        Assert.Contains("nvidia.com/en-us/drivers", screen);
+        Assert.Contains("nvidia.custhelp.com", screen);
+        Assert.Equal(form == FormFactor.Desktop, screen.Contains("621.47", StringComparison.Ordinal));
+        Assert.DoesNotContain("Unknown Adapter", screen);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void BenchmarkMenuShowsDriverLatencyPollingQuickBenchAndCaptureFromFakes()
     {
         using var fixture = new MenuFixture();
@@ -251,6 +285,7 @@ public sealed class ViewFlowTests
         fixture.Values["FeatureSettingsOverride"] = RegistryValue.From(RegistryValueType.Dword, 3);
         fixture.Values["Win32PrioritySeparation"] = RegistryValue.From(RegistryValueType.Dword, 2);
         fixture.Values["SystemResponsiveness"] = RegistryValue.From(RegistryValueType.Dword, 20);
+        fixture.Values["EnableLUA"] = RegistryValue.From(RegistryValueType.Dword, 1);
         var scheduler = new Scheduler();
         var app = fixture.Create([], bootSystem: scheduler, viewTools: new Tools());
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n0\n");

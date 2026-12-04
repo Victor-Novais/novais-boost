@@ -1,0 +1,21 @@
+{
+  "id": "privacy-cloud-search",
+  "name": "privacy-cloud-search.name",
+  "description": "privacy.setting.description",
+  "category": "Privacidade",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "privacy.setting.risk",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#allowcloudsearch",
+  "individualOnly": true,
+  "requiresReboot": false,
+  "compat": { "hardware": [], "antiCheat": [], "os": {"windows":["win10","win11"],"editions":["Pro","Education","Enterprise"]} },
+  "actions": [{
+    "type": "registry",
+    "hive": "localMachine",
+    "path": "Software\\Policies\\Microsoft\\Windows\\Windows Search",
+    "valueName": "AllowCloudSearch",
+    "operation": "set",
+    "expected": { "kind": "dword", "value": 0 }
+  }]
+}

@@ -1,0 +1,116 @@
+using System.Text.Json;
+using NovaisBoost.Core;
+using Spectre.Console;
+
+namespace NovaisBoost.App;
+
+internal static class OptimizationView
+{
+    internal static IReadOnlyList<TweakDefinition> Recommended(AppServices app)
+    {
+        var recommended = app.Profiles.SelectMany(profile => profile.Tweaks).Append("game-mode").ToHashSet(StringComparer.Ordinal);
+        return TweakLevels.Select(app.StaticTweaks.Where(tweak => recommended.Contains(tweak.Id)),
+            app.HardwareCoverage.Limit(TweakLevel.Competitive), app.LocalEvidence, app.CommunityEvidence);
+    }
+
+    internal static int Run(AppServices app, string? gameId, bool vrr, bool confirm, bool json)
+    {
+        var before = Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
+        var game = gameId is null ? null : DataCatalog.Games().FirstOrDefault(item => item.Id.Equals(gameId, StringComparison.OrdinalIgnoreCase));
+        if (gameId is not null && game?.Guide is null)
+        {
+            var error = Strings.T("optimization.unknownGame", gameId);
+            if (json)
+                ReadOnlyCommand.WriteJson(Console.Out, new { error });
+            else
+                AnsiConsole.WriteLine(error);
+            return 2;
+        }
+
+        var tweaks = game is null ? Recommended(app) : GameTweaks(app, game, vrr);
+        var ui = new ConsoleUi(app);
+        var scan = ui.CollectSimulation(tweaks);
+        var warnings = ui.AntiCheatWarnings(scan.Pending);
+        var plan = ReadOnlyCommand.SimulationReport(TweakLevel.Competitive, scan, warnings, app.HardwareCoverage);
+        var guide = game?.Guide is { } reference ? new { text = Strings.T(reference.Text), source = reference.Source } : null;
+        if (!confirm || scan.Pending.Count == 0)
+        {
+            if (json)
+                ReadOnlyCommand.WriteJson(Console.Out, new { applied = false, game = game?.Id, guide, before, plan });
+            else
+            {
+                if (game?.Guide is { } manual)
+                    Views.DrawGameGuide(manual);
+                if (game is not null && tweaks.Count == 0)
+                    AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
+                DrawPlan(before, scan, warnings);
+            }
+            return confirm && game is not null && tweaks.Count == 0 ? 2 : 0;
+        }
+
+        var reviewed = scan.Pending.ToDictionary(item => item.Tweak.Id, item => item.Changes, StringComparer.Ordinal);
+        var results = app.Engine.ApplyBatch(scan.Pending.Select(item => item.Tweak).ToArray(), reviewed);
+        var reboot = results.Any(result => result.Error is null && result.Changes.Count > 0 && result.Tweak.RequiresReboot);
+        if (reboot)
+            ArmBootProtection(app);
+
+        app.Refresh();
+        var after = reboot ? null : Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
+        var checks = ui.CollectSimulation(results.Where(result => result.Error is null).Select(result => result.Tweak));
+        var report = new
+        {
+            applied = results.Any(result => result.Error is null && result.Changes.Count > 0),
+            game = game?.Id, guide, before, after, requiresReboot = reboot, plan,
+            results = results.Select(result => new { result.Tweak.Id, result.Changes, result.Error }),
+            verified = checks.AlreadyApplied,
+            pendingVerification = checks.Pending.Select(item => item.Tweak.Id),
+            unreadableVerification = checks.Skipped.Select(item => new { item.Tweak.Id, item.Reason }),
+            performance = "benchmark-required", backup = app.Snapshots.GetActive()
+        };
+        var directory = Directory.CreateDirectory(Path.Combine(app.DataDirectory, "reports"));
+        var path = Path.Combine(directory.FullName, $"otimizacao-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportStore.Json));
+        app.Log.Info(Strings.T("optimization.report", path));
+        if (json)
+            ReadOnlyCommand.WriteJson(Console.Out, new { path, report });
+        else
+        {
+            AnsiConsole.WriteLine(Strings.T("optimization.report", path));
+            AnsiConsole.WriteLine(Strings.T(reboot ? "optimization.reboot" : "optimization.proof"));
+            foreach (var failure in results.Where(result => result.Error is not null))
+                AnsiConsole.WriteLine($"{failure.Tweak.Id} · {failure.Error}");
+        }
+        return results.Any(result => result.Error is not null) ? 3 : 0;
+    }
+
+    private static TweakDefinition[] GameTweaks(AppServices app, GameDefinition game, bool vrr)
+    {
+        var installed = app.Games.Where(item => item.Game.Id == game.Id).ToArray();
+        var hz = app.Pc.Displays.Select(display => display.MaxHz).DefaultIfEmpty().Max();
+        return app.ViewTools.GamePresets(installed).SelectMany(item =>
+            GamePresets.Build(item.Preset, item.Files, FrameCap.For(hz, vrr, item.Preset.Reflex))).ToArray();
+    }
+
+    private static void DrawPlan(DiagnosticReport before, SimulationScan scan, Dictionary<string, string> warnings)
+    {
+        AnsiConsole.WriteLine(Strings.T("optimization.preview", before.Score));
+        foreach (var (tweak, changes) in scan.Pending)
+        {
+            AnsiConsole.WriteLine(tweak.DisplayName);
+            if (warnings.TryGetValue(tweak.Id, out var warning))
+                AnsiConsole.WriteLine(warning);
+            ConsoleUi.DrawPreview(changes);
+        }
+        foreach (var (tweak, reason) in scan.Skipped)
+            AnsiConsole.WriteLine($"{tweak.DisplayName} · {reason}");
+    }
+
+    private static void ArmBootProtection(AppServices app)
+    {
+        try { BootProtection.Arm(app, app.Owner); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            app.Log.Warning(error.Message);
+        }
+    }
+}

@@ -204,6 +204,11 @@ public static class GamePresets
 {
     public const string FrameCapToken = "{frameCap}";
 
+    public static bool MatchesVersion(GamePreset preset, string? fileVersion) =>
+        !string.IsNullOrWhiteSpace(fileVersion) && !string.IsNullOrWhiteSpace(preset.TestedVersion) &&
+        Version.TryParse(fileVersion, out var installed) && installed > new Version(0, 0, 0, 0) &&
+        Version.TryParse(preset.TestedVersion, out var tested) && tested == installed;
+
     /// <summary>Replaces %VAR% and {token} placeholders. Null when a token is unknown on this PC.</summary>
     public static string? Resolve(string template, IReadOnlyDictionary<string, string> tokens)
     {

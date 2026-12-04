@@ -1,0 +1,83 @@
+{
+  "id": "repair-security-center-hidden",
+  "name": "repair.security-center-hidden.name",
+  "description": "repair.security-center-hidden.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.now",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter",
+  "requiresReboot": false,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Systray",
+      "valueName": "HideSystray",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+      "valueName": "DisableNotifications",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+      "valueName": "DisableEnhancedNotifications",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Virus and threat protection",
+      "valueName": "UILockdown",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Firewall and network protection",
+      "valueName": "UILockdown",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ]
+}

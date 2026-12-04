@@ -282,7 +282,7 @@ public sealed class BenchmarkTests
         Assert.Equal(30, nvidia.MaxIsrMicroseconds);
         Assert.Equal((201, 50), (nvidia.DpcCount, nvidia.IsrCount));
         Assert.Equal(8400 + 1250.5 + 1500, nvidia.TotalMicroseconds, 3);
-        Assert.Contains("vídeo NVIDIA", nvidia.Hint);
+        Assert.Equal(Strings.T("driverHint.nvlddmkm"), nvidia.Hint);
         Assert.Equal(1250.5, report.MaxMicroseconds);
     }
 
@@ -301,7 +301,7 @@ public sealed class BenchmarkTests
             {
                 Assert.Equal(Severity.Warning, finding.Severity);
                 Assert.StartsWith("ndis.sys", finding.Title);
-                Assert.Contains("rede", finding.Recommendation);
+                Assert.StartsWith(Strings.T("driverHint.ndis"), finding.Recommendation, StringComparison.OrdinalIgnoreCase);
             });
     }
 
@@ -318,7 +318,7 @@ public sealed class BenchmarkTests
         Assert.Equal("rt640x64.sys", KernelLatencyAnalysis.ModuleName(@"\SystemRoot\System32\drivers\rt640x64.sys"));
         Assert.Contains("Realtek", KernelLatencyAnalysis.Hint("rt640x64.sys"));
         Assert.Contains("BIOS", KernelLatencyAnalysis.Hint("ACPI.sys"));
-        Assert.Contains("disco", KernelLatencyAnalysis.Hint("storport.sys"));
+        Assert.Equal(Strings.T("driverHint.storport"), KernelLatencyAnalysis.Hint("storport.sys"));
         Assert.Null(KernelLatencyAnalysis.Hint("mydriver.sys"));
     }
 

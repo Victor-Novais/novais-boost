@@ -7,7 +7,7 @@ public static partial class Compatibility
 {
     public static string? Check(TweakCompatibility compat, HardwareSnapshot pc, CpuTopology? topology = null)
     {
-        if (compat.Os is { } os && CheckOs(os, pc.Os.Build) is { } osReason)
+        if (compat.Os is { } os && CheckOs(os, pc.Os.Build, pc.Os.Caption) is { } osReason)
             return osReason;
         foreach (var token in compat.Hardware)
         {
@@ -39,14 +39,19 @@ public static partial class Compatibility
     }
 
     /// <summary>Null when the running Windows build matches "compat.os"; otherwise the reason (unknown builds are blocked).</summary>
-    public static string? CheckOs(OsCompatibility os, string? build)
+    public static string? CheckOs(OsCompatibility os, string? build, string? caption = null)
     {
         if (!int.TryParse(build, out var number) || number <= 0)
             return Strings.T("compatibility.osUnknown");
         var family = WindowsSupport.Family(number);
         if (!os.Windows.Contains(family, StringComparer.Ordinal))
             return Strings.T(family == "win10" ? "compatibility.osWindows11Only" : "compatibility.osWindows10Only");
-        return os.MinBuild is { } minimum && number < minimum ? Strings.T("compatibility.osMinBuild", minimum, number) : null;
+        if (os.MinBuild is { } minimum && number < minimum)
+            return Strings.T("compatibility.osMinBuild", minimum, number);
+        if (os.Editions is { } editions && (caption is null || !editions.Any(edition =>
+            caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(edition, StringComparer.OrdinalIgnoreCase))))
+            return Strings.T("compatibility.osEdition", string.Join(", ", editions));
+        return null;
     }
 
     /// <summary>

@@ -159,9 +159,10 @@ public sealed class AdapterReplayTests
             new("%USERPROFILE%/missing/*/video.ini", ConfigFormat.Ini, []),
             new("{unresolved}/absent", ConfigFormat.Cfg, [])
         ];
-        var preset = new GamePreset(game.Id, game.Name, [], false, TweakEvidence.Documented, null, "2026-12-03", [], "", files);
+        var preset = new GamePreset(game.Id, game.Name, [], false, TweakEvidence.Documented, "1.2.3.4", "2026-12-03", [], "", files);
         var found = GamePresetFiles.Find([new InstalledGame(game, "cs2.exe")], [preset, preset with { Id = "unknown" }],
-            new Dictionary<string, string> { ["%USERPROFILE%"] = fixture.Directory }, [("10", steam.FullName), ("11", fixture.Directory)]);
+            new Dictionary<string, string> { ["%USERPROFILE%"] = fixture.Directory }, [("10", steam.FullName), ("11", fixture.Directory)],
+            _ => "1.2.3.4");
         var entries = Assert.Single(found).Files;
         Assert.Equal(["10", "profile1", null, null, null, null], entries.Select(item => item.Account));
         Assert.Equal("plain.cfg", Path.GetFileName(entries[2].Path));
@@ -169,6 +170,19 @@ public sealed class AdapterReplayTests
         Assert.EndsWith("literal*.cfg", entries[3].Path, StringComparison.Ordinal);
         Assert.EndsWith("accounts/*/", entries[4].Path, StringComparison.Ordinal);
         Assert.EndsWith("accounts/*/nested/*.ini", entries[5].Path, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("1.2.3.5")]
+    [InlineData("unknown")]
+    public void ASecondUnverifiedInstallationBlocksTheSharedPreset(string? version)
+    {
+        var game = DataCatalog.Games().Single(item => item.Id == "cs2");
+        var preset = DataCatalog.Presets().Single(item => item.Id == game.Id) with { TestedVersion = "1.2.3.4" };
+        var files = GamePresetFiles.Find([new InstalledGame(game, "first.exe"), new InstalledGame(game, "second.exe")],
+            [preset], new Dictionary<string, string>(), [], path => path == "first.exe" ? "1.2.3.4" : version);
+        Assert.Empty(files);
     }
 
     private static byte[] RecycleHeader(DateTime deleted)

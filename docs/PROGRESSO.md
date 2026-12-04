@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
+Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — confirmar a matriz da CI e mesclar a etapa Q. Depois, iniciar F30 na `main` atualizada.
+Fase atual: F30 🛠 em andamento · Próxima ação — abrir o PR da F30, esperar a CI e mesclar; depois F37.
 
 ## Fases
 
@@ -16,8 +16,8 @@ Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — con
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
-| Q | ✅C | `parte4-q` | Q1–Q5 | Matriz do PR | ⛔ P-01 |
-| F30 | ⏳ | — | — | — | — |
+| Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
+| F30 | ✅C | `parte4-f30` | — | — | ⛔ P-01, P-03 e P-09 |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
@@ -36,7 +36,23 @@ Partida em `0c3ff03`: build Release com 0 avisos, 701 testes Core e 374 App na C
 | Q4 | Pronto | KPIs de 04/12/2026 na seção 11. |
 | Q5 | Pronto | 701 testes Core e 397 App passaram em cada cultura. O inicializador temporário foi removido. |
 
-Cobertura local da App após Q2: 76,98%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01).
+Cobertura local da App após Q2: 77,29%. Mutação 81,91%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01). [CI da mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47332134280).
+
+## F30 — tarefas
+
+Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33% / 72,38% na CI, 117 métricas `native`, 15 `bridge` e 4 `declared`.
+
+| ID | Estado | Evidência e pendências |
+|---|---|---|
+| F30.1 / F30.2 / F30.10 / F30.11 | Código pronto | 12 guias com fonte oficial. Seleção de presets exige versão validada. Jogo real ⛔ P-03 / P-09. |
+| F30.4 / F30.12 | Código pronto | Exemplos para quatro fabricantes e quatro plataformas com fonte e identificação pela placa. |
+| F30.5 / F30.13 / F26.8 | Código pronto | Assistente de driver, dicas DPC/ISR por módulo e comparador LatencyMon. Registros reais ⛔ P-01 / P-03. |
+| F30.6 / F30.14 | Código pronto | Simulação padrão, aplicação confirmada, backup, verificação por releitura e relatório. Prova de desempenho real ⛔ P-03. |
+| F30.7 | Programada | Wi-Fi na F37.1. |
+| F30.8 / F30.15 | Código pronto | 29 políticas individuais com documentação e reversão simulada. Matriz de equivalências registra o alcance de cada categoria. Validação ⛔ P-01. |
+| F30.9 | Código anterior | PresentMon coleta click-to-photon quando a captura tem marcadores (F35). Validação ⛔ P-03. |
+| F30.16 | Código pronto | 15 reparos (8 novos: integridade e limites de boot, DEP, SmartScreen, UAC, firewall, Segurança do Windows, manutenção agendada), todos `documented` com fonte. `BcdAction.Accept` evita agir em valores válidos. Neste PC o `--reparar` achou 2 dos novos (ScheduledDefrag desativada e SmartScreen em 0). Validação ⛔ P-01. |
+| F30.3 / F30.17 | Código pronto | A limpeza espera enquanto um jogo conhecido estiver aberto e só grava o driver novo depois de limpar. `ShaderCacheWaitsForTheGameToCloseAndIsCleanedOnlyOnce`. |
 
 ## F34 — tarefas
 

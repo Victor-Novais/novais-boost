@@ -16,6 +16,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var profiles = Spin("Identificando o hardware...", () => app.Profiles);
         AskPowerSupply();
+        DrawBiosGuide(app.Pc.Board);
+        DrawDriverGuide(app.Pc);
         if (profiles.Count == 0)
         {
             AnsiConsole.MarkupLine("[grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/]");
@@ -50,6 +52,41 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.AllTweaks.Where(tweak => recommended.Contains(tweak.Id)).ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes recomendados para este hardware?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawBiosGuide(BoardInfo? board)
+    {
+        if (DataCatalog.Bios().For(board) is not { } menu)
+            return;
+
+        AnsiConsole.WriteLine(Strings.T("bios.guide.title", board!.Product, menu.Socket));
+        foreach (var (setting, path) in menu.Paths)
+            AnsiConsole.WriteLine(Strings.T("bios.guide.setting", Strings.T("bios.guide." + setting), path));
+        AnsiConsole.WriteLine(Strings.T("bios.guide.example"));
+        AnsiConsole.WriteLine(Strings.T("guides.source", menu.Source.AbsoluteUri));
+    }
+
+    internal static void DrawDriverGuide(HardwareSnapshot pc)
+    {
+        var releases = DataCatalog.DriverReleases();
+        foreach (var gpu in pc.Gpus)
+        {
+            if (DriverGuides.For(gpu, pc.Os, releases) is not { } advice)
+                continue;
+
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.installed", gpu.Name, gpu.DriverVersion ?? Strings.T("drivers.guide.unknown")));
+            AnsiConsole.WriteLine(Strings.T(advice.Comparison switch
+            {
+                < 0 => "drivers.guide.older",
+                0 => "drivers.guide.same",
+                > 0 => "drivers.guide.newer",
+                _ => "drivers.guide.checkModel"
+            }, advice.Reference.Version, advice.Reference.CheckedOn));
+            if (advice.Comparable)
+                AnsiConsole.WriteLine(Strings.T("guides.source", advice.Reference.Source.AbsoluteUri));
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.download", advice.Reference.Downloads.AbsoluteUri));
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.cleanInstall", advice.Reference.Install.AbsoluteUri));
+        }
     }
 
     /// <summary>23.5: the PSU cannot be detected; an optional answer improves the stability and overclock advice.</summary>
@@ -96,6 +133,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.MarkupLine($"  Opções de inicialização: [bold]{Markup.Escape(launch)}[/]");
             foreach (var tip in game.Tips)
                 AnsiConsole.MarkupLine($"  • {Markup.Escape(tip)}");
+            if (game.Guide is { } guide)
+                DrawGameGuide(guide);
         }
 
         DrawAntiCheat(games, DateOnly.FromDateTime(DateTime.Now));
@@ -111,6 +150,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var tweaks = app.DynamicTweaks.Where(tweak => tweak.Id is "games-gpu-preference" or "games-qos").ToArray();
         if (tweaks.Length > 0 && ConsoleUi.Confirm("Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)?"))
             ui.ReviewAndApply(tweaks);
+    }
+
+    internal static void DrawGameGuide(GameGuide guide)
+    {
+        AnsiConsole.WriteLine(Strings.T(guide.Text));
+        AnsiConsole.WriteLine(Strings.T("guides.source", guide.Source));
     }
 
     internal static void DrawAntiCheat(IEnumerable<InstalledGame> games, DateOnly today)
@@ -136,7 +181,11 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var found = app.ViewTools.GamePresets(games);
         if (found.Count == 0)
+        {
+            if (games.Any(item => item.Game.Guide is not null))
+                AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
             return;
+        }
         AnsiConsole.MarkupLine($"[bold]Preset competitivo nos arquivos do jogo:[/] {Markup.Escape(string.Join(", ", found.Select(item => item.Preset.Name)))} " +
             "[grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/]");
         if (!ConsoleUi.Confirm("Revisar os presets dos jogos?"))
@@ -559,6 +608,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.MarkupLine("[green]Nenhum driver passou de 500 µs: latência de DPC/ISR saudável.[/]");
         foreach (var finding in report.Findings)
             AnsiConsole.MarkupLine($"[{(finding.Severity == Severity.Critical ? "red" : "yellow")}]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+        foreach (var driver in report.ByMax.Where(driver => KernelLatencyAnalysis.Classify(driver.MaxMicroseconds) is not null))
+            if (KernelLatencyAnalysis.FindHint(driver.Module) is { } hint)
+                AnsiConsole.WriteLine(Strings.T("drivers.hintSource", driver.Module, hint.Source.AbsoluteUri));
     }
 
     private static void DrawLatency(LatencySample sample)

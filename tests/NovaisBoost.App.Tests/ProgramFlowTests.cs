@@ -11,6 +11,103 @@ public sealed class ProgramFlowTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void OptimizePreviewsOnlyRecommendedProvenChangesWithoutBackup(bool admin)
+    {
+        using var fixture = new MenuFixture();
+        var recommended = MenuFixture.Tweak("game-mode", "Game Mode");
+        var custom = MenuFixture.Tweak("custom", "Custom") with { Evidence = TweakEvidence.Experimental };
+        var host = new Host(fixture.Create([recommended, custom])) { Admin = admin };
+        var output = Invoke(host, "--otimizar", "--json");
+
+        Assert.Equal(0, output.Code);
+        using var report = JsonDocument.Parse(output.Json);
+        Assert.False(report.RootElement.GetProperty("applied").GetBoolean());
+        Assert.Equal("game-mode", report.RootElement.GetProperty("plan").GetProperty("pending")[0].GetProperty("id").GetString());
+        Assert.Empty(fixture.Events);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Equal(0, host.ElevationRequests);
+    }
+
+    [Fact]
+    public void ConfirmedOptimizationCreatesTheBackupAndVerifiesTheFakeWrite()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([MenuFixture.Tweak("game-mode", "Game Mode")]);
+        var host = new Host(app);
+        Invoke(host, "--otimizar", "--confirmar");
+        Assert.Equal(1, host.ElevationRequests);
+        Assert.Empty(fixture.Events);
+
+        host.Admin = true;
+        var output = Invoke(host, "--otimizar", "--confirmar", "--json");
+        Assert.Equal(0, output.Code);
+        using var report = JsonDocument.Parse(output.Json);
+        Assert.Equal(1, report.RootElement.GetProperty("report").GetProperty("verified").GetInt32());
+        Assert.Equal("benchmark-required", report.RootElement.GetProperty("report").GetProperty("performance").GetString());
+        Assert.True(File.Exists(report.RootElement.GetProperty("path").GetString()));
+        Assert.Equal(["restore-point", "write:game-mode"], fixture.Events);
+        Assert.NotNull(app.Snapshots.GetActive());
+    }
+
+    [Fact]
+    public void OptimizationRecordsRebootAndDefersTheAfterDiagnosis()
+    {
+        using var fixture = new MenuFixture();
+        var scheduler = new ViewFlowTests.Scheduler();
+        var tweak = MenuFixture.Tweak("game-mode", "Game Mode") with { RequiresReboot = true };
+        var host = new Host(fixture.Create([tweak], bootSystem: scheduler)) { Admin = true };
+        var output = Invoke(host, "--otimizar", "--confirmar", "--json");
+
+        Assert.Equal(0, output.Code);
+        using var json = JsonDocument.Parse(output.Json);
+        var report = json.RootElement.GetProperty("report");
+        Assert.True(report.GetProperty("requiresReboot").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, report.GetProperty("after").ValueKind);
+        Assert.Contains(Schedules.BootGuard.Id, scheduler.Registered);
+        Assert.Equal(["restore-point", "write:game-mode"], fixture.Events);
+    }
+
+    [Fact]
+    public void OptimizationPreviewShowsPendingChangesAndReasonsForSkippedItems()
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("AMD Ryzen 7 7800X3D", "AuthenticAMD", 8, 16, 4200),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null, PciId: new(0x10DE, 0x2786))]
+        };
+        var pending = MenuFixture.Tweak("game-mode", "Game Mode");
+        var skipped = MenuFixture.Tweak("power-plan", "Power plan");
+        var app = fixture.Create([pending, skipped], optimizationPolicy: tweak => tweak.Id == skipped.Id ? "fixture policy" : null);
+
+        var screen = Invoke(new Host(app), "--otimizar").Screen;
+
+        Assert.Contains("Game Mode", screen);
+        Assert.Contains("Power plan · fixture policy", screen);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Theory]
+    [InlineData("--jogo", "valorant", 0)]
+    [InlineData("--jogo", "invalid", 2)]
+    [InlineData("--jogo", "--otimizar", 2)]
+    [InlineData("--otimizar", "--aplicar", 2)]
+    public void GameGuidesAndConflictingCommandsNeverWriteWindows(string mode, string arg, int expected)
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+        var output = Invoke(host, mode, arg, "--json");
+        Assert.Equal(expected, output.Code);
+        using var report = JsonDocument.Parse(output.Json);
+        if (expected == 0)
+            Assert.Contains("playvalorant.com", report.RootElement.GetProperty("guide").GetProperty("source").GetString());
+        Assert.Empty(fixture.Events);
+        Assert.Equal(0, host.OpenCalls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void ReadOnlyModesUseTheCorrectHistoryDirectoryAndNeverRequestElevation(bool admin)
     {
         using var fixture = new MenuFixture();

@@ -1,0 +1,38 @@
+{
+  "id": "repair-uac",
+  "name": "repair.uac.name",
+  "description": "repair.uac.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.reboot",
+  "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration",
+  "requiresReboot": true,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+      "valueName": "EnableLUA",
+      "operation": "set",
+      "expected": {
+        "kind": "dword",
+        "value": 1
+      },
+      "acceptRange": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  ]
+}

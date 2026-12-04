@@ -1,0 +1,54 @@
+{
+  "id": "repair-boot-limits",
+  "name": "repair.boot-limits.name",
+  "description": "repair.boot-limits.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.reboot",
+  "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set",
+  "requiresReboot": true,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "bcd",
+      "element": "numproc",
+      "expected": null
+    },
+    {
+      "type": "bcd",
+      "element": "maxproc",
+      "expected": null,
+      "accept": [
+        "no"
+      ]
+    },
+    {
+      "type": "bcd",
+      "element": "onecpu",
+      "expected": null,
+      "accept": [
+        "no"
+      ]
+    },
+    {
+      "type": "bcd",
+      "element": "truncatememory",
+      "expected": null
+    },
+    {
+      "type": "bcd",
+      "element": "removememory",
+      "expected": null
+    }
+  ]
+}

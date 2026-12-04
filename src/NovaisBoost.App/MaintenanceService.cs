@@ -279,6 +279,9 @@ internal interface IMaintenanceSystem
     void CleanDeliveryOptimization(IActionLog log);
     void CreateRestorePoint();
     void Notify(string title, string message, IActionLog log);
+
+    /// <summary>Names (without extension) of the processes running now.</summary>
+    IReadOnlyList<string> RunningProcessNames();
 }
 
 internal sealed class WindowsMaintenanceSystem : IMaintenanceSystem
@@ -292,6 +295,20 @@ internal sealed class WindowsMaintenanceSystem : IMaintenanceSystem
     public void CleanDeliveryOptimization(IActionLog log) => Cleaner.CleanDeliveryOptimization(log);
     public void CreateRestorePoint() => new WindowsRestorePoints().Ensure();
     public void Notify(string title, string message, IActionLog log) => Notifier.Show(title, message, log);
+
+    public IReadOnlyList<string> RunningProcessNames()
+    {
+        var processes = System.Diagnostics.Process.GetProcesses();
+        try
+        {
+            return processes.Select(process => process.ProcessName).ToArray();
+        }
+        finally
+        {
+            foreach (var process in processes)
+                process.Dispose();
+        }
+    }
 }
 
 /// <summary>What each scheduled task does when Windows starts "NovaisBoost.App.exe --tarefa &lt;id&gt;".</summary>
@@ -430,15 +447,27 @@ internal static class MaintenanceTasks
         return reapplied;
     }
 
-    private static void CheckDriverChange(AppServices app)
+    /// <summary>
+    /// F30.3/F30.17: the shader caches are cleaned once after the GPU driver changes, and only with every known game closed
+    /// (a running game holds those files). With a game open the new driver stays unrecorded, so the next run tries again.
+    /// </summary>
+    internal static void CheckDriverChange(AppServices app)
     {
         var file = Path.Combine(app.DataDirectory, "gpu-driver.txt");
         var current = string.Join(";", app.Pc.Gpus.Select(gpu => $"{gpu.Name}={gpu.DriverVersion}"));
         var previous = File.Exists(file) ? File.ReadAllText(file) : null;
         if (previous is not null && previous != current)
         {
+            var policy = app.GuardianPolicy();
+            var open = app.Maintenance.RunningProcessNames().Where(policy.IsGame).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (open.Length > 0)
+            {
+                app.Log.Info(Strings.T("maintenance.shaderPostponed", string.Join(", ", open)));
+                return;
+            }
             app.Maintenance.Clean(CleanupTargets.All.Where(target => target.Kind == CleanupKind.ShaderCache), app.Log);
-            app.Log.Info("Driver de vídeo mudou: cache de shader antigo removido (os jogos recompilam na primeira partida).");
+            app.Log.Info(Strings.T("maintenance.shaderCleaned"));
         }
         File.WriteAllText(file, current);
     }

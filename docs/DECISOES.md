@@ -1,5 +1,35 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.16 · Oito reparos novos (15 no total)
+
+Cada reparo só age em valor fora do padrão e tem fonte oficial: bcdedit /set (testsigning, nointegritychecks, disableelamdrivers, numproc, maxproc, onecpu, truncatememory, removememory, nx), as políticas do SmartScreen, do Firewall e da Segurança do Windows conferidas nos ADMX instalados, o EnableLUA do UAC e as tarefas ScheduledDefrag e do Defender. A política de firewall cobre só os perfis de domínio e padrão porque o ADMX do Windows não traz o perfil público. `BcdAction` ganhou `accept` para deixar como está um valor válido (por exemplo `nx OptOut` ou `testsigning No`). Todos os textos usam chaves de idioma. O PC de empresa não é alvo: a F29 já o deixa somente leitura.
+
+## 04/12/2026 · F30.15 · Políticas individuais de privacidade
+
+Os valores de App Privacy foram conferidos no AppPrivacy.admx instalado e no Policy CSP. Clipboard, Pesquisa, Spotlight e Edge seguem a política documentada de cada recurso. Os ajustes novos são individuais para que a pessoa revise separadamente cada permissão. A compatibilidade bloqueia edições ausentes ou desconhecidas. Os itens do O&O sem equivalência confirmada estão registrados na tabela de privacidade. [Microsoft Privacy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy) · [Microsoft Experience CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience) · [Políticas do Edge](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies) · [Tabela de equivalências](PRIVACIDADE-AJUSTES.md)
+
+## 04/12/2026 · F30.14 · Otimização confirmada
+
+`--otimizar` simula Game Mode e as recomendações compatíveis dos perfis de hardware até o nível competitivo. A seleção exige evidência no catálogo e usa as mesmas exclusões e verificações do menu. `--confirmar` usa o motor de backup e protege alterações que pedem reinício. O relatório registra a detecção antes e depois, os ajustes aplicados e a verificação por releitura. A prova de desempenho continua no fluxo A/B, que possui controle de cenário e de rodadas.
+
+`--jogo <id>` mostra o guia e tem o mesmo portão de versão do menu. A edição de arquivos exige `--confirmar`. O cálculo de cap usa a frequência detectada com VRR informado por `--vrr`.
+
+## 04/12/2026 · F30.13 e F26.8 · Referências de drivers
+
+O assistente usa a versão do `Win32_VideoController` e compara com a edição publicada conferida na data do catálogo. A comparação exige família conhecida no desktop com Windows 11. Notebooks e famílias sem referência compatível recebem o seletor oficial. A referência registra a fonte, a data e o guia de instalação limpa. [NVIDIA 621.47](https://www.nvidia.com/en-us/geforce/drivers/details/288950/) · [AMD 26.11.2](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html) · [Intel 32.0.101.9175](https://www.intel.com/content/www/us/en/download/785597/932449/intel-arc-graphics-windows.html)
+
+`data/driver-hints.json` identifica famílias de drivers recorrentes e vincula cada orientação à documentação do componente. A identificação pelo nome do módulo ajuda a escolher o próximo teste. A medição cruzada de máximos é feita pela coluna `max_us` do roteiro do laboratório. [Microsoft WPA](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/cpu-analysis) · [Resplendence LatencyMon](https://www.resplendence.com/latencymon_using)
+
+## 04/12/2026 · F30.12 · Assistente de BIOS
+
+`data/bios-paths.json` usa exemplos dos manuais por fabricante e chipset. O assistente só seleciona caminhos quando reconhece um fabricante e uma plataforma no modelo SMBIOS. Os menus variam conforme a versão da BIOS e o modelo. O assistente mostra o caminho e a fonte para conferência manual. [ASUS](https://www.asus.com/uk/support/faq/1042256/) · [MSI](https://www.msi.com/Landing/msi-click-bios-intel-amd-motherboard) · [Gigabyte](https://download.gigabyte.com/FileList/Manual/mb_manual_intel800-bios_e_v2.pdf) · [ASRock](https://download.asrock.com/Manual/Software/Intel%20Z890/Software_BIOS%20Setup%20Guide_English.pdf)
+
+## 04/12/2026 · F30.10 e F30.11 · Guias e versão dos presets
+
+O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em `data/games.json`. Black Ops 7 tem guia beta por título. Valorant, Overwatch 2 e LoL têm instruções pelo menu do jogo. [Riot](https://playvalorant.com/en-gb/news/game-updates/valorant-patch-notes-1-01/) · [Blizzard](https://overwatch.blizzard.com/en-us/news/24173128/) · [Activision](https://support.activision.com/no/black-ops-7/articles/pc-system-requirements-for-black-ops-7)
+
+Os quatro presets de arquivo são candidatos. Editar configuração requer a versão de arquivo de quatro componentes no `testedVersion` e a mesma versão em todas as instalações detectadas do título. Versão ausente, corrompida, vazia ou divergente mantém o guia disponível. Para preencher `testedVersion`, o Portão V exige aplicar e reverter em jogo real e comparar os bytes. Limite calculado por `FrameCap.For` é usado quando o preset conhece a chave do arquivo. Reflex e Anti-Lag são orientados pelo menu quando a chave do título segue sem documentação pública. [NVIDIA sobre Reflex no CS2](https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/) · [Epic sobre o limite no Fortnite](https://www.epicgames.com/help/c-34254770/c-38015632/a17266354)
+
 ## 04/12/2026 · Q1 · Ajustes experimentais nos níveis
 
 A seleção de nível exige evidência no catálogo. Os resultados de uma máquina aparecem em Ajustes individuais e podem retirar de um nível um ajuste que piorou o desempenho. Os agregados coletivos também podem indicar piora na ausência de um resultado local. A promoção por evidência coletiva fica na F32. Os oito ajustes foram revisados com este critério:

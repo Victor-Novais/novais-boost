@@ -19,6 +19,10 @@ public static partial class DataCatalog
     public static IReadOnlyList<Baseline> Baselines() => Load<Baseline[]>("baselines.json");
     public static IReadOnlyList<CriticalService> CriticalServices() => Load<CriticalService[]>("critical-services.json");
     public static IReadOnlyList<NotebookModeDefinition> NotebookModes() => Load<NotebookModeDefinition[]>("notebook-modes.json");
+    public static BiosGuides Bios() => Load<BiosGuides>("bios-paths.json");
+    public static IReadOnlyList<DriverRelease> DriverReleases() => Load<DriverRelease[]>("driver-releases.json");
+    public static IReadOnlyList<DriverHint> DriverHints() => Load<DriverHint[]>("driver-hints.json");
+    public static IReadOnlyList<PrivacyMapping> Privacy() => Load<PrivacyMapping[]>("privacy.json");
 
     /// <summary>Per-game presets for configuration files (data/games/*.json).</summary>
     public static IReadOnlyList<GamePreset> Presets() => typeof(DataCatalog).Assembly.GetManifestResourceNames()
@@ -50,6 +54,7 @@ public static partial class DataCatalog
 }
 
 public sealed record NotebookModeDefinition(string Manufacturer, string[] ProcessNames, string Recommendation, string Source);
+public sealed record PrivacyMapping(string Id, string Policy, Uri Source);
 
 // ---------------------------------------------------------------- Hardware profiles (F4)
 
@@ -116,8 +121,10 @@ public sealed class ProcessCatalog(IEnumerable<ProcessEntry> entries)
 
 // ---------------------------------------------------------------- Games (F8)
 
+public sealed record GameGuide(string Text, string Source);
+
 public sealed record GameDefinition(
-    string Id, string Name, string[] Executables, string AntiCheat, string? LaunchOptions, string[] Tips, string[] Folders)
+    string Id, string Name, string[] Executables, string AntiCheat, string? LaunchOptions, string[] Tips, string[] Folders, GameGuide? Guide = null)
 {
     /// <summary>
     /// Kernel or protected anti-cheat (everything except VAC and none): the Guardian never opens the game process

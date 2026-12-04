@@ -1,0 +1,21 @@
+{
+  "id": "privacy-app-diagnostic-info",
+  "name": "privacy-app-diagnostic-info.name",
+  "description": "privacy.policy.description",
+  "category": "Privacidade",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "privacy.policy.risk",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsgetdiagnosticinfo",
+  "individualOnly": true,
+  "requiresReboot": false,
+  "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win10", "win11"], "editions": ["Pro", "Education", "Enterprise"] } },
+  "actions": [{
+    "type": "registry",
+    "hive": "localMachine",
+    "path": "Software\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "valueName": "LetAppsGetDiagnosticInfo",
+    "operation": "set",
+    "expected": { "kind": "dword", "value": 2 }
+  }]
+}

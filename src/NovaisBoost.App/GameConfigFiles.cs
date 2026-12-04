@@ -48,6 +48,8 @@ internal static class GamePresetFiles
     /// <summary>Presets for the installed games, with their files resolved (one per Steam account for Steam games).</summary>
     public static IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> Find(IReadOnlyList<InstalledGame> installed)
     {
+        if (installed.Count == 0)
+            return [];
         var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["%LOCALAPPDATA%"] = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -56,16 +58,16 @@ internal static class GamePresetFiles
             // Documents can be redirected (OneDrive), so it is not always %USERPROFILE%\Documents.
             ["{documents}"] = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
-        return Find(installed, DataCatalog.Presets(), tokens, SteamUserdata());
+        return Find(installed, DataCatalog.Presets(), tokens, SteamUserdata(), ReadVersion);
     }
 
     internal static IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> Find(
         IReadOnlyList<InstalledGame> installed, IEnumerable<GamePreset> presets, IReadOnlyDictionary<string, string> tokens,
-        (string Account, string Folder)[] steamAccounts)
+        (string Account, string Folder)[] steamAccounts, Func<string, string?> readVersion)
     {
-        var ids = installed.Select(game => game.Game.Id).ToHashSet(StringComparer.Ordinal);
+        var versions = installed.ToLookup(game => game.Game.Id, game => readVersion(game.ExecutablePath), StringComparer.Ordinal);
         var result = new List<(GamePreset, IReadOnlyList<ResolvedPresetFile>)>();
-        foreach (var preset in presets.Where(preset => ids.Contains(preset.Id)))
+        foreach (var preset in presets.Where(preset => versions.Contains(preset.Id) && versions[preset.Id].All(version => GamePresets.MatchesVersion(preset, version))))
         {
             var files = new List<ResolvedPresetFile>();
             foreach (var file in preset.Files)
@@ -96,6 +98,19 @@ internal static class GamePresetFiles
                 result.Add((preset, files));
         }
         return result;
+    }
+
+    private static string? ReadVersion(string file)
+    {
+        try
+        {
+            var version = FileVersionInfo.GetVersionInfo(file);
+            return new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart, version.FilePrivatePart).ToString();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>Splits a single directory wildcard without assuming the host's path separator.</summary>

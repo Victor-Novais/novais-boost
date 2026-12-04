@@ -882,7 +882,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F28 | Hardware universal e anti-cheat | ✅C | 633 CPUs e 550 pares PCI classificados, hardware desconhecido limitado ao nível 1, ADLX/IGCL pelos SDKs oficiais, 19 registros de anti-cheat. CI verde (47202502868). BUG-19 e BUG-20 corrigidos. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
 | F29 | Windows 10, ARM64 e edições | ✅C | Windows 10 22H2 somente leitura com aviso; `compat.os` obrigatório em 51 ajustes/reparos; PC gerenciado somente leitura; aviso de antivírus; build `win-arm64` na CI. Decisão sobre o Windows 10 (P-08), matriz de VMs (P-01) e Snapdragon real (P-03) pendentes |
 | Q | Correções da reta final | ✅C | Oito experimentais só em Ajustes individuais, limite de 72% na CI, P4.2 vigente, KPIs de partida e 1.098 testes em pt-BR e en-US. Portão V ⛔ P-01. |
-| F30 | Mais ganho real | ⏳ | |
+| F30 | Mais ganho real | ✅C | 12 guias de jogos, assistentes de BIOS e driver, `--otimizar`, 29 políticas de privacidade, 15 reparos e cache de shader com jogos fechados. Wi-Fi (F30.7) na F37. Validação real ⛔ P-01, P-03 e P-09. |
 | F37 | Rede e entrada | ⏳ | |
 | F39 | Experiência e transparência | ⏳ | |
 | F31 | Distribuição confiável | ⏳ | Depende de P-04, P-05, P-06, P-11 |

@@ -1,0 +1,21 @@
+{
+  "id": "privacy-app-camera",
+  "name": "privacy-app-camera.name",
+  "description": "privacy.policy.description",
+  "category": "Privacidade",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "privacy.policy.risk",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesscamera",
+  "individualOnly": true,
+  "requiresReboot": false,
+  "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win10", "win11"], "editions": ["Pro", "Education", "Enterprise"] } },
+  "actions": [{
+    "type": "registry",
+    "hive": "localMachine",
+    "path": "Software\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "valueName": "LetAppsAccessCamera",
+    "operation": "set",
+    "expected": { "kind": "dword", "value": 2 }
+  }]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "privacy-spotlight",
+  "name": "privacy-spotlight.name",
+  "description": "privacy.setting.description",
+  "category": "Privacidade",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "privacy.setting.risk",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsspotlight",
+  "individualOnly": true,
+  "requiresReboot": false,
+  "compat": { "hardware": [], "antiCheat": [], "os": {"windows":["win10","win11"],"editions":["Pro","Education","Enterprise"]} },
+  "actions": [{
+    "type": "registry",
+    "hive": "currentUser",
+    "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "valueName": "DisableWindowsSpotlightFeatures",
+    "operation": "set",
+    "expected": { "kind": "dword", "value": 1 }
+  }]
+}

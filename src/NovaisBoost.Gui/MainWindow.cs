@@ -131,7 +131,7 @@ internal sealed class MainWindow : Window
             _content.Children.Add(new TextBlock { Text = T("gui.nothingToDo") });
         foreach (var (tweak, changes) in found.OrderBy(item => item.Tweak.Level).ThenBy(item => item.Tweak.Category, StringComparer.CurrentCulture))
         {
-            var box = new CheckBox { IsChecked = true, Content = Card(tweak.Name, $"{tweak.Category} · {T("gui.level", (int)tweak.Level + 1)}\n{tweak.Description}" +
+            var box = new CheckBox { IsChecked = true, Content = Card(tweak.DisplayName, $"{tweak.Category} · {T("gui.level", (int)tweak.Level + 1)}\n{tweak.DisplayDescription}" +
                 (_app.CommunityEvidence.GetValueOrDefault(tweak.Id) is { } shared ? $"\n{Community.Describe(shared)}" : ""), Lilac) };
             box.IsCheckedChanged += (_, _) => UpdateSelection();
             _recommended.Add((box, tweak, changes));
@@ -152,7 +152,7 @@ internal sealed class MainWindow : Window
         _content.Children.Clear();
         _content.Children.Add(new TextBlock { Text = T("gui.changes"), FontWeight = FontWeight.Bold });
         foreach (var (_, tweak, changes) in _recommended.Where(item => item.Box.IsChecked == true))
-            _content.Children.Add(Card(tweak.Name, string.Join("\n", changes.Select(change => $"{change.Target}: {change.Current} → {change.Expected}")), Purple));
+            _content.Children.Add(Card(tweak.DisplayName, string.Join("\n", changes.Select(change => $"{change.Target}: {change.Current} → {change.Expected}")), Purple));
     }
 
     private async Task ApplyAsync()
@@ -177,7 +177,7 @@ internal sealed class MainWindow : Window
         _status.Text = T("gui.applied", results.Count - failed, failed);
         _content.Children.Clear();
         foreach (var result in results)
-            _content.Children.Add(Card(result.Tweak.Name, result.Error ?? string.Join("\n", result.Changes.Select(change => $"{change.Target} → {change.Expected}")),
+            _content.Children.Add(Card(result.Tweak.DisplayName, result.Error ?? string.Join("\n", result.Changes.Select(change => $"{change.Target} → {change.Expected}")),
                 result.Error is null ? Brushes.LimeGreen : Brushes.OrangeRed));
         if (results.Any(result => result.Error is null && result.Tweak.RequiresReboot))
         {

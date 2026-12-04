@@ -1,0 +1,35 @@
+{
+  "id": "repair-smartscreen-policy",
+  "name": "repair.smartscreen-policy.name",
+  "description": "repair.smartscreen-policy.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.risk.now",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen",
+  "requiresReboot": false,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": {
+      "windows": [
+        "win10",
+        "win11"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "registry",
+      "hive": "localMachine",
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "valueName": "EnableSmartScreen",
+      "operation": "delete",
+      "expected": null,
+      "acceptRange": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "platforms": [
+    {"socket":"AM4","modelPattern":"\\b(?:A320|A520|A300|B350|B450|B550|X370|X470|X570)[A-Z]?(?![0-9])"},
+    {"socket":"AM5","modelPattern":"\\b(?:A620|B650|B840|B850|X670|X870)[A-Z]?(?![0-9])"},
+    {"socket":"LGA1700","modelPattern":"\\b(?:H610|B660|H670|Q670|Z690|B760|H770|Z790|W680)[A-Z]?(?![0-9])"},
+    {"socket":"LGA1851","modelPattern":"\\b(?:H810|B860|Q870|W880|Z890)[A-Z]?(?![0-9])"}
+  ],
+  "vendors": [
+    {
+      "name": "ASUS",
+      "aliases": ["ASUS","ASUSTeK COMPUTER INC."],
+      "menus": [
+        {"socket":"AM4","source":"https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM4/PRIME_X570-P/E15829_PRIME_PRO_TUF_GAMING_X570_Series_BIOS_EM_WEB.pdf","paths":{"memory":"Ai Tweaker > Ai Overclock Tuner > D.O.C.P.","rebar":"Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Advanced > NB Configuration > Integrated Graphics","cstates":"Advanced > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Advanced > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"AM5","source":"https://dlcdnets.asus.com/pub/ASUS/mb/13MANUAL/PRIME_PROART_TUF_GAMING_AMD_AM5_Series_BIOS_EM_WEB_EN.pdf","paths":{"memory":"Ai Tweaker > Ai Overclock Tuner > EXPO","rebar":"Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Advanced > NB Configuration > Integrated Graphics","cstates":"Advanced > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Advanced > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"LGA1700","source":"https://www.asus.com/uk/support/faq/1042256/","paths":{"memory":"Ai Tweaker > Ai Overclock Tuner > XMP","rebar":"Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Advanced > System Agent (SA) Configuration > Graphics Configuration","cstates":"Advanced > CPU Configuration > CPU Power Management Control > CPU C-states"}},
+        {"socket":"LGA1851","source":"https://www.asus.com/uk/support/faq/1042256/","paths":{"memory":"Ai Tweaker > Ai Overclock Tuner > XMP","rebar":"Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Advanced > System Agent (SA) Configuration > Graphics Configuration","cstates":"Advanced > CPU Configuration > CPU Power Management Control > CPU C-states"}}
+      ]
+    },
+    {
+      "name": "MSI",
+      "aliases": ["MSI","Micro-Star International Co., Ltd."],
+      "menus": [
+        {"socket":"AM4","source":"https://download.msi.com/manual/mb/AMDX570BIOS.pdf","paths":{"memory":"OC > A-XMP","rebar":"Settings > Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Settings > Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Settings > Advanced > Integrated Graphics Configuration","cstates":"OC > Advanced CPU Configuration > AMD CBS > Global C-state Control","pbo":"OC > Advanced CPU Configuration > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"AM5","source":"https://ca.msi.com/Motherboard/MAG-B650-TOMAHAWK-WIFI/support","paths":{"memory":"OC > EXPO","rebar":"Settings > Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Settings > Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Settings > Advanced > Integrated Graphics Configuration","cstates":"OC > Advanced CPU Configuration > AMD CBS > Global C-state Control","pbo":"OC > Advanced CPU Configuration > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"LGA1700","source":"https://download.msi.com/archive/mnu_exe/mb/Intel600BIOS.pdf","paths":{"memory":"OC > Extreme Memory Profile (XMP)","rebar":"Settings > Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Settings > Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Settings > Advanced > Integrated Graphics Configuration","cstates":"OC > Advanced CPU Configuration > CPU Features > Intel C-State"}},
+        {"socket":"LGA1851","source":"https://www.msi.com/Landing/msi-click-bios-intel-amd-motherboard","paths":{"memory":"OC > Extreme Memory Profile (XMP)","rebar":"Settings > Advanced > PCI Subsystem Settings > Re-Size BAR Support","above4g":"Settings > Advanced > PCI Subsystem Settings > Above 4G Decoding","igpu":"Settings > Advanced > Integrated Graphics Configuration","cstates":"OC > Advanced CPU Configuration > CPU Features > Intel C-State"}}
+      ]
+    },
+    {
+      "name": "Gigabyte",
+      "aliases": ["Gigabyte","Gigabyte Technology Co., Ltd."],
+      "menus": [
+        {"socket":"AM4","source":"https://www.gigabyte.com/FileUpload/Global/WebPage/940/images/AMD-AM4-BIOS_e.pdf","paths":{"memory":"Tweaker > Extreme Memory Profile (X.M.P.)","rebar":"Settings > IO Ports > Re-Size BAR Support","above4g":"Settings > IO Ports > Above 4G Decoding","igpu":"Settings > IO Ports > Integrated Graphics","cstates":"Settings > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Settings > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"AM5","source":"https://download.gigabyte.com/FileList/Manual/mb_manual_amd800-bios_e_20260512.pdf","paths":{"memory":"Tweaker > EXPO/XMP","rebar":"Settings > IO Ports > Re-Size BAR Support","above4g":"Settings > IO Ports > Above 4G Decoding","igpu":"Settings > IO Ports > Integrated Graphics","cstates":"Settings > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Settings > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"LGA1700","source":"https://download.gigabyte.com/FileList/Manual/mb_manual_600series-bios_e_v3.pdf","paths":{"memory":"Tweaker > Extreme Memory Profile (X.M.P.)","rebar":"Settings > IO Ports > Re-Size BAR Support","above4g":"Settings > IO Ports > Above 4G Decoding","igpu":"Settings > IO Ports > Internal Graphics","cstates":"Tweaker > Advanced CPU Settings > C-States Control"}},
+        {"socket":"LGA1851","source":"https://download.gigabyte.com/FileList/Manual/mb_manual_intel800-bios_e_v2.pdf","paths":{"memory":"Tweaker > Extreme Memory Profile (X.M.P.)","rebar":"Settings > IO Ports > Re-Size BAR Support","above4g":"Settings > IO Ports > Above 4G Decoding","igpu":"Settings > IO Ports > Internal Graphics","cstates":"Tweaker > Advanced CPU Settings > C-States Control"}}
+      ]
+    },
+    {
+      "name": "ASRock",
+      "aliases": ["ASRock"],
+      "menus": [
+        {"socket":"AM4","source":"https://download.asrock.com/Manual/B550%20Taichi.pdf","paths":{"memory":"OC Tweaker > DRAM Configuration > Load XMP Setting","rebar":"Advanced > PCI Configuration > Re-Size BAR Support","above4g":"Advanced > PCI Configuration > Above 4G Decoding","igpu":"Advanced > AMD CBS > NBIO Common Options > GFX Configuration","cstates":"Advanced > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Advanced > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"AM5","source":"https://download.asrock.com/Manual/Software/AMD%20B650/Software_BIOS%20Setup%20Guide_English.pdf","paths":{"memory":"OC Tweaker > DRAM Configuration > DRAM Profile Configuration > EXPO","rebar":"Advanced > PCI Configuration > Re-Size BAR Support","above4g":"Advanced > PCI Configuration > Above 4G Decoding","igpu":"Advanced > AMD CBS > NBIO Common Options > GFX Configuration","cstates":"Advanced > AMD CBS > CPU Common Options > Global C-state Control","pbo":"Advanced > AMD Overclocking > Precision Boost Overdrive"}},
+        {"socket":"LGA1700","source":"https://www.asrock.com/mb/Intel/Z690%20Taichi/index.asp","paths":{"memory":"OC Tweaker > DRAM Configuration > Load XMP Setting","rebar":"Advanced > PCI Configuration > Re-Size BAR Support","above4g":"Advanced > PCI Configuration > Above 4G Decoding","igpu":"Advanced > Chipset Configuration > iGPU Multi-Monitor","cstates":"Advanced > CPU Configuration > CPU C States Support"}},
+        {"socket":"LGA1851","source":"https://download.asrock.com/Manual/Software/Intel%20Z890/Software_BIOS%20Setup%20Guide_English.pdf","paths":{"memory":"OC Tweaker > DRAM Configuration > Load XMP Setting","rebar":"Advanced > PCI Configuration > Re-Size BAR Support","above4g":"Advanced > PCI Configuration > Above 4G Decoding","igpu":"Advanced > Chipset Configuration > iGPU Multi-Monitor","cstates":"Advanced > CPU Configuration > CPU C States Support"}}
+      ]
+    }
+  ]
+}

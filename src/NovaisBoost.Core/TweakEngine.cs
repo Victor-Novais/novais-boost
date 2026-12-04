@@ -264,6 +264,8 @@ public sealed class TweakEngine(
             PowerPlanAction powerPlan => new PowerPlanState(true, powerPlan.Settings),
             NvidiaSettingAction setting => new NvidiaSettingState(true, setting.Expected),
             DnsAction servers => new DnsState(servers.Servers),
+            BcdAction { Accept: { } accepted } when before is BcdState { Value: { } value } &&
+                accepted.Contains(value, StringComparer.OrdinalIgnoreCase) => before,
             BcdAction element => new BcdState(element.Expected),
             // A manual paging file that exists is the user's choice; only "no paging file at all" is repaired.
             PagefileAction when before is PagefileState { SystemManaged: false, Files.Length: > 0 } => before,
