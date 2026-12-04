@@ -11,6 +11,13 @@
     { "game": "dota2", "valveSdrAppId": 570, "regions": [], "note": "Relays oficiais da Valve (Steam Datagram Relay)." },
     { "game": "fortnite", "regions": [ "aws-sa-east-1", "aws-us-east-1", "aws-us-east-2" ], "note": "Os servidores do Fortnite rodam na AWS; a latência até a região é uma boa aproximação." },
     { "game": "apex", "regions": [ "aws-sa-east-1", "aws-us-east-1", "aws-us-west-2" ], "note": "Aproximação: o Apex usa vários provedores de nuvem por região." },
-    { "game": "pubg", "regions": [ "aws-sa-east-1", "aws-us-east-1", "aws-eu-central-1" ], "note": "Aproximação pela região da AWS." }
+    { "game": "pubg", "regions": [ "aws-sa-east-1", "aws-us-east-1", "aws-eu-central-1" ], "note": "Aproximação pela região da AWS." },
+    {"game": "valorant", "regions": ["aws-sa-east-1", "aws-us-east-1", "aws-us-west-2"], "note": "Aproximação: a Riot não publica o endereço dos servidores. A lista oficial de regiões está na fonte; confira o ping dentro do jogo.", "source": "https://support-valorant.riotgames.com/hc/en-us/articles/360055678634-Server-Select"},
+    {"game": "lol", "regions": ["aws-sa-east-1", "aws-us-east-1", "aws-eu-central-1"], "note": "Aproximação: a Riot não publica o endereço dos servidores. A lista oficial de regiões está na fonte; confira o ping dentro do jogo.", "source": "https://support-leagueoflegends.riotgames.com/hc/en-us/articles/201751684-League-of-Legends-Regional-Servers"},
+    {"game": "rocket-league", "regions": ["aws-sa-east-1", "aws-us-east-1", "aws-us-west-2", "aws-eu-central-1"], "note": "Aproximação pelas regiões da nuvem. As 12 regiões oficiais (US-East, US-Central, US-West, Europe, South America e outras) estão na fonte; o jogo mostra o ping de cada uma no botão Regiões.", "source": "https://www.epicgames.com/help/c-37599050/a12490976"},
+    {"game": "overwatch", "regions": ["aws-us-east-1", "aws-us-east-2", "aws-sa-east-1"], "note": "Aproximação: o Overwatch escolhe o servidor sozinho, pela latência do grupo. Não há seleção manual de região.", "source": "https://us.support.blizzard.com/en/article/10390"},
+    {"game": "cod", "regions": ["aws-us-east-1", "aws-us-east-2", "aws-sa-east-1"], "note": "Aproximação: o Call of Duty usa vários provedores de nuvem e escolhe o datacenter pelo matchmaking. Confira o ping dentro do jogo."},
+    {"game": "r6", "regions": ["aws-sa-east-1", "aws-us-east-1", "aws-us-east-2"], "note": "Aproximação pela região da nuvem; a Ubisoft escolhe o datacenter pelo matchmaking."},
+    {"game": "marvel-rivals", "regions": ["aws-sa-east-1", "aws-us-east-1", "aws-us-west-2"], "note": "Aproximação pela região da nuvem; o jogo escolhe o servidor pelo matchmaking."}
   ]
 }

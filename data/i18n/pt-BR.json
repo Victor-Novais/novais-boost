@@ -418,6 +418,7 @@
   "bufferbloat.uploadRunning": "Medindo internet sob upload...",
   "bufferbloat.underUpload": "Internet sob upload",
   "bufferbloat.directions": "Download: nota {0} (+{1:0} ms) · Upload: nota {2} (+{3:0} ms, {4:0} Mbps). A nota geral é a pior das duas.",
+  "servers.source": "Fonte oficial: {0}",
   "cli.jsonHelp": "Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv.",
   "cli.windowsRequired": "O NOVAIS boost requer Windows 11. No Windows 10 22H2 funcionam só os modos de leitura (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar e --analisar-csv).",
   "cli.tcpUnreadable": "O estado atual de {0} não pôde ser lido.",

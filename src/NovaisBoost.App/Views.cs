@@ -856,6 +856,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             table.AddRow(Markup.Escape(name), stats.Received == 0 ? "-" : $"{stats.AverageMs:0} ms", stats.Received == 0 ? "-" : $"{stats.JitterMs:0.0} ms", $"{stats.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"[grey]{Markup.Escape(entry.Note)}[/]");
+        if (entry.Source is not null)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("servers.source", entry.Source.AbsoluteUri))}[/]");
         app.Log.Info($"Ping de servidores ({entry.Game}): {string.Join("; ", results.Select(item => $"{item.Name} {item.Stats.AverageMs:0} ms"))}.");
     }
 
