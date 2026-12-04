@@ -82,7 +82,8 @@ O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou L
 - Não desliga Secure Boot, TPM, assinatura de drivers nem o Defender, e não injeta nada em jogos
   (Vanguard, FACEIT, EAC, BattlEye e Ricochet). O nível 3 desliga a Integridade de memória (HVCI), que a Riot
   pode exigir de algumas contas: com o Valorant instalado, a revisão mostra um aviso antes de aplicar.
-- Os níveis só têm ajustes com efeito documentado ou medido. Os experimentais ficam em "Ajustes individuais".
+- Os níveis só incluem ajustes classificados como `documented` ou `measured` no catálogo. A lista "Ajustes individuais"
+  mostra os experimentais e os resultados da prova local.
 - MSI preserva os valores definidos pelo driver. USB e HDC ficam em um ajuste experimental separado. Ajustes que
   aumentam o consumo de energia, como os de rede e o plano de energia, exigem desktop.
 - Logs diários em `C:\ProgramData\NOVAIS boost\logs`.
@@ -310,8 +311,8 @@ para informar a **fonte (PSU)**: com uma fonte abaixo do recomendado para a plac
 
 Com o opt-in, cada "Provar ajustes" envia o resultado relativo (modelo de CPU/GPU, RAM, build do Windows, ajustes testados) e
 a revisão mostra "Testado em 214 PCs parecidos com o seu: +3,1% no 1% low (IC 95%: +1,8 a +4,4)". Com N ≥ 30 e o intervalo
-acima de zero, o ajuste conta como `measured` para esse hardware; com o intervalo abaixo de zero, sai dos níveis. O que foi
-medido neste PC sempre vale mais. Nada é enviado sem o aceite, e o backend (`backend/`) precisa estar publicado.
+abaixo de zero, o filtro pode retirar o ajuste dos níveis. Um resultado deste PC tem prioridade. O envio depende do aceite
+e de um endereço configurado para o backend.
 Política: [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md).
 
 ## Configurações

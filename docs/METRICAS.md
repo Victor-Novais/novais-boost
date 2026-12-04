@@ -10,6 +10,9 @@ O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um e
 A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
+Os rótulos de limite PPT e junção de memória são classificados como CP-12 e GP-07. Testes com leituras simuladas
+verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a segunda ponte está disponível.
+
 | Coletor | Métricas | Quando lê |
 |---|---|---|
 | `hardware` | GPU (NVML, cfgmgr32), RAM (GetPerformanceInfo, SMBIOS), disco (MSFT_StorageReliabilityCounter, fsutil), sistema, rede | A cada diagnóstico |

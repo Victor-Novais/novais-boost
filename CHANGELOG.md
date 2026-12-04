@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Q1: os ajustes experimentais ficam em Ajustes individuais, inclusive quando há resultado positivo na prova local.
+- Q2: testes de retomada da prova A/B e de leitura pela ponte de sensores. A cobertura mínima da App passou a 72% na CI.
+- BUG-21: a ponte de sensores distingue limite PPT de potência da CPU e temperatura da VRAM de hotspot da GPU.
+
 - F29: Windows 10 22H2 roda os modos de leitura com aviso de fim de suporte; menu e aplicação seguem exigindo Windows 11 (P-08).
 - F29: todo ajuste e reparo declara `compat.os` (Windows 10/11 e build mínima). Recall, Widgets, otimizações de jogos em janela,
   resolução de timer e Copilot ficam restritos ao Windows 11; a checagem vem antes da de hardware.

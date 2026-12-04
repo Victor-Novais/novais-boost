@@ -37,16 +37,19 @@ public sealed class TweakCatalogTests
     public void NoExperimentalTweakInsideLevels()
     {
         var tweaks = TweakCatalog.LoadEmbedded();
+        var experimental = tweaks.Where(tweak => tweak.Evidence == TweakEvidence.Experimental).Select(tweak => tweak.Id).ToArray();
+        var local = new LocalEvidence([new(experimental[0], "Fixture", "Fixture", Verdict.RealGain, 2, 4, 1, 7, DateTimeOffset.UnixEpoch)]);
+        var community = experimental.ToDictionary(id => id, id => new CommunityEvidence(id, 40, 4, 1, 7), StringComparer.Ordinal);
+
         foreach (var level in Enum.GetValues<TweakLevel>())
         {
-            var selected = TweakLevels.Select(tweaks, level);
+            var selected = TweakLevels.Select(tweaks, level, local, community);
             Assert.NotEmpty(selected);
             Assert.All(selected, tweak => Assert.Contains(tweak.Evidence, new[] { TweakEvidence.Measured, TweakEvidence.Documented }));
             Assert.All(selected, tweak => Assert.True(tweak.Level <= level));
         }
 
         // Experimental tweaks exist, but only in the individual (custom) list.
-        var experimental = tweaks.Where(tweak => tweak.Evidence == TweakEvidence.Experimental).Select(tweak => tweak.Id).ToArray();
         Assert.Equal(["memory-compression-off", "mmcss-games-task", "mpo-off", "priority-separation", "sysmain-off", "timer-resolution", "windows-suggestions"], experimental);
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme), tweak => experimental.Contains(tweak.Id));
 

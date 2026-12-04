@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
 
-Fase atual: Q 🛠 em andamento no branch `parte4-q` · Próxima ação — Q5 (suítes em pt-BR e en-US) e Portão C, seguida de F30.
+Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — confirmar a matriz da CI e mesclar a etapa Q. Depois, iniciar F30 na `main` atualizada.
 
 ## Fases
 
@@ -16,7 +16,7 @@ Fase atual: Q 🛠 em andamento no branch `parte4-q` · Próxima ação — Q5 (
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
-| Q | 🛠 em andamento | `parte4-q` | — | — | — |
+| Q | ✅C | `parte4-q` | Q1–Q5 | Matriz do PR | ⛔ P-01 |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
@@ -34,7 +34,9 @@ Partida em `0c3ff03`: build Release com 0 avisos, 701 testes Core e 374 App na C
 | Q2 | Código pronto | Testes de retomada, erro e reinício da prova A/B e leitura das pontes com fakes. BUG-21 corrigido. Limite de 72% configurado nos dois Windows da CI. |
 | Q3 | Pronto | P4.2 concentra o status vigente de F26–F32. |
 | Q4 | Pronto | KPIs de 04/12/2026 na seção 11. |
-| Q5 | Em andamento | Suítes completas forçando pt-BR e en-US. |
+| Q5 | Pronto | 701 testes Core e 393 App passaram em cada cultura. O inicializador temporário foi removido. |
+
+Cobertura local da App após Q2: 76,98%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01).
 
 ## F34 — tarefas
 
