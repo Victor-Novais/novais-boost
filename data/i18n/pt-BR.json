@@ -368,6 +368,8 @@
   "repair.security-center-hidden.description": "Remove as políticas que escondem o ícone, calam os avisos e bloqueiam as telas de vírus e firewall da Segurança do Windows. Sem elas você volta a ver quando a proteção falha. Em PC de empresa, não aplique.",
   "repair.scheduled-maintenance.name": "Manutenção agendada do Windows desativada",
   "repair.scheduled-maintenance.description": "Liga de novo a otimização semanal de unidades (retrim do SSD) e as quatro tarefas de manutenção do Microsoft Defender. Otimizadores desligam essas tarefas para \"ganhar FPS\", mas elas rodam fora do jogo e mantêm o SSD e a proteção em dia. Tarefas que não existem neste Windows são ignoradas.",
+  "maintenance.shaderPostponed": "Driver de vídeo mudou, mas {0} está aberto. O cache de shader fica para a próxima execução, com o jogo fechado.",
+  "maintenance.shaderCleaned": "Driver de vídeo mudou: cache de shader antigo removido (os jogos recompilam na primeira partida).",
   "cli.jsonHelp": "Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv.",
   "cli.windowsRequired": "O NOVAIS boost requer Windows 11. No Windows 10 22H2 funcionam só os modos de leitura (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar e --analisar-csv).",
   "cli.tcpUnreadable": "O estado atual de {0} não pôde ser lido.",

@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: F30 🛠 em andamento · Próxima ação — F30.3/F30.17 (cache de shader após troca de driver) e fechamento da F30.
+Fase atual: F30 🛠 em andamento · Próxima ação — abrir o PR da F30, esperar a CI e mesclar; depois F37.
 
 ## Fases
 
@@ -17,7 +17,7 @@ Fase atual: F30 🛠 em andamento · Próxima ação — F30.3/F30.17 (cache de 
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
 | Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
-| F30 | 🛠 em andamento | `parte4-f30` | — | — | ⛔ P-01, P-03 e P-09 |
+| F30 | ✅C | `parte4-f30` | — | — | ⛔ P-01, P-03 e P-09 |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
@@ -52,7 +52,7 @@ Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33%
 | F30.8 / F30.15 | Código pronto | 29 políticas individuais com documentação e reversão simulada. Matriz de equivalências registra o alcance de cada categoria. Validação ⛔ P-01. |
 | F30.9 | Código anterior | PresentMon coleta click-to-photon quando a captura tem marcadores (F35). Validação ⛔ P-03. |
 | F30.16 | Código pronto | 15 reparos (8 novos: integridade e limites de boot, DEP, SmartScreen, UAC, firewall, Segurança do Windows, manutenção agendada), todos `documented` com fonte. `BcdAction.Accept` evita agir em valores válidos. Neste PC o `--reparar` achou 2 dos novos (ScheduledDefrag desativada e SmartScreen em 0). Validação ⛔ P-01. |
-| F30.3 / F30.17 | Pendente | Cache de shader após troca de driver e com jogos fechados. |
+| F30.3 / F30.17 | Código pronto | A limpeza espera enquanto um jogo conhecido estiver aberto e só grava o driver novo depois de limpar. `ShaderCacheWaitsForTheGameToCloseAndIsCleanedOnlyOnce`. |
 
 ## F34 — tarefas
 

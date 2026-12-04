@@ -293,6 +293,22 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
   `scripts\compare-capframex.ps1` compara o resultado com o CapFrameX (tolerância de 0,5%).
 - O relatório HTML do benchmark ganhou distribuição, ritmo, quadros perdidos e a barra de latência de cada lado.
 
+## Mais ganho real (F30)
+
+- **`--otimizar [--confirmar]`**: diagnostica, escolhe só os ajustes com evidência (`documented` ou `measured`) compatíveis com
+  este PC, mostra o que mudaria e, com `--confirmar`, aplica com backup e verifica relendo cada valor. Sem `--confirmar`, nada muda.
+- **`--jogo <id> [--confirmar] [--vrr]`**: guia e preset do jogo. Há guia com fonte oficial para 12 jogos; o preset só aplica
+  quando a versão instalada é a que foi validada.
+- **Assistentes de BIOS e de driver**: caminho do menu da BIOS por fabricante de placa (ASUS, MSI, Gigabyte, ASRock) e plataforma
+  (AM4, AM5, LGA1700, LGA1851) para EXPO/XMP, Resizable BAR, iGPU, PBO e C-states; versão do driver da GPU contra a referência oficial,
+  com link e guia de instalação limpa. O app nunca baixa nem instala driver ou BIOS.
+- **Privacidade**: 29 políticas individuais (permissões de apps, Área de Transferência, Pesquisa, Spotlight, Edge), cada uma com a
+  fonte oficial e reversão. Ficam fora dos níveis: você escolhe uma a uma. A tabela de equivalências está em `docs/PRIVACIDADE-AJUSTES.md`.
+- **Modo Reparar com 15 reparos**: além dos anteriores, integridade e limites de inicialização (BCD), DEP, SmartScreen, UAC, firewall,
+  Segurança do Windows escondida por política e manutenção agendada. Cada um age só em valor fora do padrão e cita a fonte.
+- **Cache de shader**: depois que o driver da GPU muda, a limpeza roda uma vez e só com todos os jogos conhecidos fechados.
+  Com um jogo aberto ela espera a próxima execução.
+
 ## Manutenção
 
 | Tarefa | Quando | O que faz |

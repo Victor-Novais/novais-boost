@@ -82,6 +82,34 @@ public sealed class MaintenanceFlowTests
     }
 
     [Fact]
+    public void ShaderCacheWaitsForTheGameToCloseAndIsCleanedOnlyOnce()
+    {
+        using var fixture = new MenuFixture();
+        var system = new MaintenanceDouble();
+        var app = fixture.Create([], maintenance: system);
+        var marker = Path.Combine(fixture.Directory, "gpu-driver.txt");
+        File.WriteAllText(marker, "GPU de teste=1");
+        fixture.Hardware = fixture.Hardware with { Gpus = [new("GPU de teste", "2", null, null, null)] };
+        app.Refresh();
+
+        system.Running.AddRange(["explorer", "CS2", "cs2"]);
+        Assert.Equal(0, MaintenanceTasks.Run("reaplicar", app));
+        Assert.DoesNotContain("clean", system.Calls);
+        Assert.Equal("GPU de teste=1", File.ReadAllText(marker));
+        Assert.Contains(fixture.Messages, item => item.Contains("CS2", StringComparison.Ordinal) && !item.Contains("explorer", StringComparison.Ordinal));
+
+        system.Running.Clear();
+        system.Running.Add("explorer");
+        Assert.Equal(0, MaintenanceTasks.Run("reaplicar", app));
+        Assert.Equal(1, system.Calls.Count(call => call == "clean"));
+        Assert.All(system.Targets, target => Assert.Equal(CleanupKind.ShaderCache, target.Kind));
+        Assert.Equal("GPU de teste=2", File.ReadAllText(marker));
+
+        Assert.Equal(0, MaintenanceTasks.Run("reaplicar", app));
+        Assert.Equal(1, system.Calls.Count(call => call == "clean"));
+    }
+
+    [Fact]
     public void AFailureOutsideIntegrityStopsTheTaskAndReturnsAnError()
     {
         using var fixture = new MenuFixture();
@@ -112,4 +140,6 @@ internal sealed class MaintenanceDouble : IMaintenanceSystem
     public void CleanDeliveryOptimization(IActionLog log) => Calls.Add("delivery");
     public void CreateRestorePoint() => Calls.Add("restore-point");
     public void Notify(string title, string message, IActionLog log) => Notifications.Add(message);
+    public List<string> Running { get; } = [];
+    public IReadOnlyList<string> RunningProcessNames() => Running;
 }

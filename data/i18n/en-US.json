@@ -368,6 +368,8 @@
   "repair.security-center-hidden.description": "Removes the policies that hide the tray icon, silence notifications and lock the virus and firewall pages of Windows Security. Without them you see again when protection fails. On a company PC, do not apply.",
   "repair.scheduled-maintenance.name": "Scheduled Windows maintenance turned off",
   "repair.scheduled-maintenance.description": "Turns back on the weekly drive optimization (SSD retrim) and the four Microsoft Defender maintenance tasks. Optimizers turn these tasks off to \"gain FPS\", but they run outside the game and keep the SSD and protection up to date. Tasks that do not exist on this Windows are ignored.",
+  "maintenance.shaderPostponed": "The video driver changed, but {0} is open. The shader cache waits for the next run, with the game closed.",
+  "maintenance.shaderCleaned": "The video driver changed: the old shader cache was removed (games rebuild it on the first match).",
   "cli.jsonHelp": "Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv.",
   "cli.windowsRequired": "NOVAIS boost requires Windows 11. On Windows 10 22H2 only the read-only modes run (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar and --analisar-csv).",
   "cli.tcpUnreadable": "The current state of {0} could not be read.",

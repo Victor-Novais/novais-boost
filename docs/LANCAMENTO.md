@@ -132,6 +132,17 @@
 - [ ] Num Snapdragon X (P-03), rode o exe `win-arm64` da CI: `--doctor` mostra a arquitetura em amarelo e o diagnóstico funciona
       sem fontes NVIDIA/AMD/Intel.
 
+### Portão V da F30
+
+- [ ] Em uma VM com snapshot, rode `--otimizar` (simulação) e `--otimizar --confirmar`; confira o relatório, o backup e
+      `Reverter tudo` voltando ao estado original.
+- [ ] Rode `scripts\vm-damage.ps1 -IUnderstandThisIsAVm` e confirme que `--reparar` acha cada um dos 15 reparos e que aplicar zera
+      a lista. Reinicie e confira que o Windows sobe saudável.
+- [ ] Em Windows Pro e em Home, confira que as políticas de privacidade com `editions` só aparecem nas edições que as aceitam.
+- [ ] Troque o driver da GPU na VM com um jogo aberto: a tarefa `reaplicar` não pode limpar o cache; feche o jogo e rode de novo:
+      limpa uma vez.
+- [ ] Para cada preset de jogo: aplicar e reverter com o jogo real e comparar o arquivo byte a byte (P-03 e P-09).
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
