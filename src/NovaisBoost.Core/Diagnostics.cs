@@ -1,4 +1,5 @@
 using System.Globalization;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Core;
 
@@ -54,6 +55,7 @@ public static class Diagnostics
         Stability(pc, findings);
         Software(pc, findings);
         DeviceRules.Evaluate(pc, findings);
+        F36Diagnostics.Evaluate(pc, ExistingMetrics.Hardware(pc, "unknown").ToArray(), findings);
 
         var ordered = findings.OrderBy(finding => finding.Severity).ThenBy(finding => finding.Id, StringComparer.Ordinal).ToArray();
         var lost = ordered.Where(finding => finding.Penalty > 0).GroupBy(finding => finding.Category)
@@ -65,7 +67,10 @@ public static class Diagnostics
     {
         "whea-fatal" or "whea-corrected" or "crashes" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
         "memory-unreadable" or "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
-        "hybrid-gpu" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" => FindingCategory.Graphics,
+        "hybrid-gpu" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
+        "ram-rank-mixed" or "page-faults-high" or "hard-faults-high" => FindingCategory.Memory,
+        "nvme-link-reduced" or "storage-driver-missing" or "disk-queue-high" => FindingCategory.Storage,
+        "e-core-bound" or "cstate-latency" => FindingCategory.Power,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
         "refresh-rate" or "display-hdmi" or "vrr-off" => FindingCategory.Display,
         "on-battery" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,

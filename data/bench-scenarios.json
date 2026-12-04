@@ -1,0 +1,10 @@
+[
+  { "id": "cs2-demo", "game": "Counter-Strike 2", "executable": "cs2.exe", "scene": "demo fixa, mesmo ponto e mesmas opções", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "fortnite-replay", "game": "Fortnite", "executable": "FortniteClient-Win64-Shipping.exe", "scene": "replay fixa, câmera e qualidade fixas", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "rainbow-six-benchmark", "game": "Rainbow Six Siege", "executable": "RainbowSix.exe", "scene": "benchmark interno, preset fixo", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "apex-firing-range", "game": "Apex Legends", "executable": "r5apex.exe", "scene": "Firing Range, rota fixa", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "rocket-league-replay", "game": "Rocket League", "executable": "RocketLeague.exe", "scene": "replay fixa, arena e câmera fixas", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "synthetic-f1", "game": "F1", "executable": "F1_*.exe", "scene": "benchmark interno, volta fixa", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "synthetic-sottr", "game": "Shadow of the Tomb Raider", "executable": "SOTTR.exe", "scene": "benchmark interno, preset fixo", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false },
+  { "id": "synthetic-cyberpunk", "game": "Cyberpunk 2077", "executable": "Cyberpunk2077.exe", "scene": "benchmark interno, preset fixo", "durationSeconds": 60, "warmupSeconds": 10, "rounds": 5, "requiresReboot": false }
+]

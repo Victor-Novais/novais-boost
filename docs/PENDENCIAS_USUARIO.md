@@ -1,0 +1,20 @@
+# Pendências do usuário
+
+Esta lista contém somente ações que dependem de acesso, decisão ou validação fora do código. Nenhuma delas impede a trilha de implementação; o estado é refletido na P4.2 e no `docs/PROGRESSO.md`.
+
+| Prioridade | ID | O que fazer | Tempo estimado | Comando/ação exata | Destrava |
+|---:|---|---|---|---|---|
+| 1 | P-01 | Disponibilizar uma VM Windows 11 limpa com Hyper-V e Windows Sandbox | 1–2 h | Executar `scripts/vm-smoke.ps1` e `scripts/vm-test.ps1` na VM, sem `-WhatIf` | Portão V de todas as fases, F26 |
+| 2 | P-03 | Disponibilizar notebook dGPU, notebook iGPU, Radeon RX 6000+, Intel Arc e PC de 8 GB | 1–3 dias | Em cada máquina, executar `NOVAIS boost.exe --laboratorio --json` e guardar em `lab/<maquina>/<data>/` | Validação F36/F27/F28 e promoção para `measured` |
+| 3 | P-02 | Limpar o PC de laboratório pelo Modo Reparar e remover restos do SilvaBoostFps | 30–60 min | Abrir `NOVAIS boost.exe --reparar`, revisar e confirmar `Reverter tudo` | Linha de base F26 |
+| 4 | P-09 | Criar contas secundárias para a matriz de jogos/anti-cheat | 1–2 h | Usar contas que não sejam as principais; não fornecer credenciais ao app | F26.11 e F28.10 |
+| 5 | P-08 | Decidir suporte a Windows 10 22H2 | 15 min | Registrar “suportar” ou “não suportar” em `docs/DECISOES.md` | Fechamento da F29 |
+| 6 | P-04 | Decidir modelo de negócio e licença | 30 min | Registrar a decisão em `docs/DECISOES.md` | Termos e F31/F32 |
+| 7 | P-05 | Obter certificado de assinatura elegível | 1–5 dias | Configurar o segredo de assinatura somente na CI, nunca no repositório | Assinatura real e F31 |
+| 8 | P-06 / P-11 | Definir hospedagem de releases, domínio e e-mail de suporte | 1–2 h | Preencher as URLs em `latest.json`, manifestos e `docs/PRIVACIDADE.md` | Publicação F31 |
+| 9 | P-07 | Criar conta Cloudflare Worker + D1 | 1–2 h | Rodar os testes locais de `backend/` e configurar segredos na CI | Deploy da base coletiva F32 |
+| 10 | P-10 | Revisar o inglês por profissional/nativo | 2–4 h | Revisar `data/i18n/en-US.json` e `docs/MANUAL.en.md` | Nota 9,5 de idioma F32 |
+
+## Estado atual
+
+Em 03/12/2026, P-01 a P-11 continuam pendentes. O código, fixtures, fakes, scripts `-WhatIf` e documentação que não dependem desses recursos devem continuar avançando. Não criar contas, aceitar termos, comprar recursos, publicar ou fazer deploy em nome do usuário.

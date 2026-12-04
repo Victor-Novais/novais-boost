@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace NovaisBoost.Core;
 
 /// <summary>Embedded JSON knowledge bases under data/*.json.</summary>
-public static class DataCatalog
+public static partial class DataCatalog
 {
     public static IReadOnlyList<HardwareProfile> Profiles() => Load<HardwareProfile[]>("profiles.json");
     public static IReadOnlyList<ProcessEntry> Processes() => Load<ProcessEntry[]>("processes.json");

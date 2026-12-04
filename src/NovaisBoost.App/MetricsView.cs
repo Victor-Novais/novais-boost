@@ -71,6 +71,7 @@ internal static class MetricsView
         }
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("metrics.legend"))}[/]");
+        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("metrics.sensorsHint"))}[/]");
     }
 
     /// <summary>Share of metrics the app reads itself or through a bridge.</summary>

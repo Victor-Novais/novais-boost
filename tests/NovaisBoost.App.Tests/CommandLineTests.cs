@@ -23,6 +23,26 @@ public sealed class CommandLineTests
         }
     }
 
+    [Fact]
+    public void LaboratoryPlanParsesScenarioGroupAndRounds()
+    {
+        var request = ReadOnlyCommand.Parse(["--laboratorio", "cs2-demo", "--grupo", "Energia", "--rodadas", "4", "--json"]);
+        var options = LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "Energia", "--rodadas", "4"], request.Json);
+
+        Assert.Equal(ReadOnlyMode.Laboratory, request.Mode);
+        Assert.Null(request.ErrorKey);
+        Assert.Equal(("cs2-demo", "Energia", 4), (options.ScenarioId, options.Group, options.Rounds));
+        Assert.Null(options.ErrorKey);
+    }
+
+    [Fact]
+    public void LaboratoryPlanRejectsMissingOrInvalidArguments()
+    {
+        Assert.Equal("lab.missingScenario", LaboratoryOptions.Parse(["--laboratorio"], false).ErrorKey);
+        Assert.Equal("lab.missingGroup", LaboratoryOptions.Parse(["--laboratorio", "cs2-demo"], false).ErrorKey);
+        Assert.Equal("lab.badRounds", LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "x", "--rodadas", "2"], false).ErrorKey);
+    }
+
     [Theory]
     [InlineData("--aplicar")]
     [InlineData("--reverter-tudo")]

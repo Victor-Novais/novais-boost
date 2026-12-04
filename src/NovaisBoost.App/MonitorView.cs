@@ -39,7 +39,9 @@ internal static class MonitorView
     internal static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
     internal static IReadOnlyList<ITelemetrySource> DefaultSources() =>
-        [new PerfCounterSource(), new MemorySource(), new CpuCoresSource(), new DiskCountersSource(), new GpuEngineSource(), new NvmlSource()];
+        [new PerfCounterSource(), new MemorySource(), new CpuCoresSource(), new DiskCountersSource(), new GpuEngineSource(),
+            new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new AdlxSource(), new IgclSource(),
+            new SensorBridgeSource()];
 
     internal static int Run(MonitorOptions options, IActionLog log) =>
         Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(), log, TimeProvider.System, KeyPressed, Thread.Sleep,

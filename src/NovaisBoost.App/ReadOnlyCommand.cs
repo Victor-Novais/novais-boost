@@ -3,7 +3,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv }
+internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory }
 
 internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel Level, string? ErrorKey);
 
@@ -12,7 +12,8 @@ internal static class ReadOnlyCommand
     private static readonly (string Flag, ReadOnlyMode Mode)[] Modes =
     [
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
-        ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor), ("--analisar-csv", ReadOnlyMode.AnalyzeCsv)
+        ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor),
+        ("--analisar-csv", ReadOnlyMode.AnalyzeCsv), ("--laboratorio", ReadOnlyMode.Laboratory)
     ];
 
     internal static ReadOnlyRequest Parse(string[] args)

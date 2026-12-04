@@ -76,6 +76,11 @@ public sealed class StorePackageTests
         system.InstallError = new TimeoutException();
         Assert.Same(system.InstallError, Assert.Throws<InvalidOperationException>(() => packages.Install(AppName, StoreId)).InnerException);
         Assert.Equal(0, system.Enumerations);
+
+        system.InstallError = new System.ComponentModel.Win32Exception(5, "access denied");
+        var error = Assert.Throws<InvalidOperationException>(() => packages.Install(AppName, StoreId));
+        Assert.Same(system.InstallError, error.InnerException);
+        Assert.Contains("access denied", error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     private sealed class StoreFixture : IStorePackageSystem

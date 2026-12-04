@@ -63,10 +63,264 @@ internal sealed partial class WindowsHardwareProbe
             Try("Placas de rede (RSS/buffers)", ReadNics),
             affinity,
             Try("Controladores USB", ReadUsb),
-            Try("BypassIO", ReadBypassIo), traces);
+            Try("BypassIO", ReadBypassIo), traces,
+            Try("Saúde do sistema", ReadSystemDiagnostics),
+            Try("Controlador de armazenamento", ReadStorageDiagnostics));
     }
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
+
+    private static SystemDiagnostics ReadSystemDiagnostics() => new(
+        ReadBootDuration(),
+        ReadServices(out var serviceMismatches, out var serviceCount) ? serviceCount : null,
+        serviceMismatches,
+        ReadThirdPartyTasks(out var enabledTasks),
+        enabledTasks,
+        ReadVbsRunning(),
+        ReadHypervisorPresent(),
+        ReadFirewall(out var firewallProfiles),
+        firewallProfiles,
+        ReadUpdatesPending(),
+        ReadRestartPending(),
+        ReadDeviceErrors(out var deviceHealth),
+        deviceHealth);
+
+    /// <summary>Event 100's BootDuration is an event-data field, not a registry value.</summary>
+    internal static double? ParseBootDuration(string xml)
+    {
+        var match = Regex.Match(xml, "<Data\\s+Name=[\"']BootDuration[\"']\\s*>(?<value>\\d+)</Data>", RegexOptions.IgnoreCase);
+        return match.Success && double.TryParse(match.Groups["value"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+            ? value : null;
+    }
+
+    private static double? ReadBootDuration()
+    {
+        try
+        {
+            var query = new EventLogQuery("Microsoft-Windows-Diagnostics-Performance/Operational", PathType.LogName,
+                "*[System[(EventID=100)]]") { ReverseDirection = true };
+            using var reader = new EventLogReader(query);
+            using var record = reader.ReadEvent();
+            return record is null ? null : ParseBootDuration(record.ToXml());
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static bool ReadServices(out int mismatches, out int count)
+    {
+        mismatches = 0;
+        count = 0;
+        try
+        {
+            var expected = DataCatalog.CriticalServices().ToDictionary(service => service.Name, StringComparer.OrdinalIgnoreCase);
+            var services = Wmi.Query("SELECT Name, StartMode, DelayedAutoStart FROM Win32_Service", item =>
+                (Name: (string?)item["Name"] ?? "", Mode: (string?)item["StartMode"] ?? "", Delayed: item["DelayedAutoStart"] as bool?),
+                timeout: TimeSpan.FromSeconds(4));
+            count = services.Length;
+            foreach (var service in services)
+            {
+                if (!expected.TryGetValue(service.Name, out var baseline))
+                    continue;
+                var actual = service.Mode switch
+                {
+                    "Auto" when service.Delayed == true => ServiceStartup.AutomaticDelayed,
+                    "Auto" => ServiceStartup.Automatic,
+                    "Manual" => ServiceStartup.Manual,
+                    "Disabled" => ServiceStartup.Disabled,
+                    _ => (ServiceStartup?)null
+                };
+                if (actual is null || actual != baseline.Startup)
+                    mismatches++;
+            }
+            return true;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return false;
+        }
+    }
+
+    private static int? ReadThirdPartyTasks(out int? enabled)
+    {
+        enabled = null;
+        try
+        {
+            var csv = WindowsCommand.Run(TimeSpan.FromSeconds(4), "schtasks.exe", "/query", "/fo", "csv", "/v", "/nh");
+            var rows = csv.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries)
+                .Select(ParseCsvRow).Where(row => row.Count > 1)
+                .Where(row => row[0] is { Length: > 0 } name && !name.StartsWith("\\Microsoft\\Windows\\", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            enabled = rows.Count(row => row.Any(cell => cell.Equals("Ready", StringComparison.OrdinalIgnoreCase)));
+            return rows.Length;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    internal static IReadOnlyList<string> ParseCsvRow(string line)
+    {
+        var values = new List<string>();
+        var value = new System.Text.StringBuilder();
+        var quoted = false;
+        for (var index = 0; index < line.Length; index++)
+        {
+            var character = line[index];
+            if (character == '"' && quoted && index + 1 < line.Length && line[index + 1] == '"')
+            {
+                value.Append('"');
+                index++;
+            }
+            else if (character == '"')
+                quoted = !quoted;
+            else if (character == ',' && !quoted)
+            {
+                values.Add(value.ToString().Trim());
+                value.Clear();
+            }
+            else
+                value.Append(character);
+        }
+        values.Add(value.ToString().Trim());
+        return values;
+    }
+
+    private static bool? ReadVbsRunning()
+    {
+        try
+        {
+            return Wmi.Query("SELECT VirtualizationBasedSecurityStatus FROM Win32_DeviceGuard", item =>
+                Convert.ToInt32(item["VirtualizationBasedSecurityStatus"] ?? 0, CultureInfo.InvariantCulture),
+                @"root\Microsoft\Windows\DeviceGuard", TimeSpan.FromSeconds(3)).FirstOrDefault() == 2;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static bool? ReadHypervisorPresent()
+    {
+        try
+        {
+            return Wmi.Query("SELECT HypervisorPresent FROM Win32_ComputerSystem", item => item["HypervisorPresent"] as bool?,
+                timeout: TimeSpan.FromSeconds(3)).FirstOrDefault();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static int? ReadFirewall(out int? profiles)
+    {
+        profiles = null;
+        try
+        {
+            var values = Wmi.Query("SELECT Enabled FROM MSFT_NetFirewallProfile", item => item["Enabled"] as bool?,
+                @"root\StandardCimv2", TimeSpan.FromSeconds(3)).Where(value => value.HasValue).Select(value => value!.Value).ToArray();
+            profiles = values.Length;
+            return values.Count(value => value);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static bool? ReadUpdatesPending()
+    {
+        try
+        {
+            var type = Type.GetTypeFromProgID("Microsoft.Update.Session");
+            if (type is null)
+                return null;
+            dynamic session = Activator.CreateInstance(type)!;
+            dynamic searcher = session.CreateUpdateSearcher();
+            dynamic result = searcher.Search("IsInstalled=0 and IsHidden=0");
+            return (int)result.Updates.Count > 0;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static bool ReadRestartPending()
+    {
+        static bool KeyExists(RegistryHive hive, string path)
+        {
+            using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
+            using var key = root.OpenSubKey(path);
+            return key is not null;
+        }
+
+        static bool ValueExists(RegistryHive hive, string path, string valueName)
+        {
+            using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
+            using var key = root.OpenSubKey(path);
+            return key?.GetValue(valueName) is not null;
+        }
+
+        try
+        {
+            return KeyExists(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") ||
+                KeyExists(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") ||
+                ValueExists(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager", "PendingFileRenameOperations");
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return false;
+        }
+    }
+
+    private static StorageDiagnostics ReadStorageDiagnostics()
+    {
+        var drivers = WindowsCommand.Run(TimeSpan.FromSeconds(3), "driverquery.exe", "/fo", "csv", "/nh")
+            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries)
+            .Select(ParseCsvRow)
+            .Where(row => row.Count > 0)
+            .Select(row => row[0])
+            .Where(name => name.Contains("stor", StringComparison.OrdinalIgnoreCase) || name.Contains("nvme", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var deviceDrivers = Wmi.Query("SELECT DeviceID, Service FROM Win32_PnPSignedDriver", item =>
+                (Id: (string?)item["DeviceID"] ?? "", Service: (string?)item["Service"]), timeout: TimeSpan.FromSeconds(4))
+            .Where(item => item.Id.Length > 0)
+            .ToDictionary(item => item.Id, item => item.Service, StringComparer.OrdinalIgnoreCase);
+        var devices = Wmi.Query("SELECT Model, PNPDeviceID, InterfaceType FROM Win32_DiskDrive", item =>
+            (Name: (string?)item["Model"] ?? "Disco", Id: (string?)item["PNPDeviceID"] ?? "", Interface: (string?)item["InterfaceType"] ?? ""),
+            timeout: TimeSpan.FromSeconds(4))
+            .Where(device => device.Interface.Equals("SCSI", StringComparison.OrdinalIgnoreCase) ||
+                device.Name.Contains("NVMe", StringComparison.OrdinalIgnoreCase))
+            .Select(device => new StorageDeviceHealth(device.Name,
+                device.Id.StartsWith("PCI\\", StringComparison.OrdinalIgnoreCase) ? ReadPcieLink(device.Id) : null,
+                deviceDrivers.GetValueOrDefault(device.Id) ?? drivers.FirstOrDefault()))
+            .ToArray();
+        return new StorageDiagnostics(devices);
+    }
+
+    private static int? ReadDeviceErrors(out IReadOnlyList<DeviceHealth>? devices)
+    {
+        devices = null;
+        try
+        {
+            var rows = Wmi.Query("SELECT Name, PNPDeviceID, ConfigManagerErrorCode, Status, ErrorDescription FROM Win32_PnPEntity",
+                item => new DeviceHealth((string?)item["Name"] ?? "?", item["PNPDeviceID"] as string,
+                    Convert.ToUInt32(item["ConfigManagerErrorCode"] ?? 0u, CultureInfo.InvariantCulture), item["ErrorDescription"] as string),
+                timeout: TimeSpan.FromSeconds(5)).Where(device => device.ErrorCode != 0).ToArray();
+            devices = rows;
+            return rows.Length;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
 
     internal static IReadOnlyList<string> OptimizerNames(IEnumerable<OptimizerTrace> traces) =>
         traces.Select(trace => trace.Optimizer).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToArray();

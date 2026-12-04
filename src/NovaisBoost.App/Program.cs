@@ -55,6 +55,8 @@ internal static class Program
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog());
             }
+            if (readOnly.Mode == ReadOnlyMode.Laboratory)
+                return LaboratoryView.Run(LaboratoryOptions.Parse(args, readOnly.Json));
             if (readOnly.Mode == ReadOnlyMode.AnalyzeCsv)
             {
                 if (ReadOnlyCommand.CsvPath(args) is not { } csvPath || !File.Exists(csvPath))
@@ -235,6 +237,7 @@ internal static class Program
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
+        table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));

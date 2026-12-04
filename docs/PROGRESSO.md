@@ -1,8 +1,8 @@
 # Progresso da Parte 4
 
-Atualizado em 03/12/2026 08:39 (Bahia) · Branch `parte4-f36` · Último commit registrado pela tarefa F34.4
+Atualizado em 03/12/2026 14:44 (Bahia) · Branch `parte4-f36` · Último commit: `9d9780b` (BUG-17)
 
-Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 (sistema: boot, serviços, tarefas, VBS, Hyper-V, firewall, reinício pendente, dispositivos com erro em DeepInfo), depois F36.14 teste rápido (escrita/4K, NVMe PCIe, driver), F36.17 pontes HWiNFO/LHM, F36.4 PMC, F36.9/10 ADLX/IGCL, F36.16 regras.
+Fase atual F27 — Notebook de primeira classe · Próxima ação — implementar F27.10–F27.12 (bateria, perfis tomada/bateria e recomendações do fabricante) no branch `parte4-f27`; F27.13 fica ⛔ P-03.
 
 ## Fases
 
@@ -10,10 +10,10 @@ Fase atual F36 — CPU, GPU, RAM, disco e sistema · Próxima ação — F36.15 
 |---|---|---|---|---|---|
 | F34 | ✅C | `parte4-f34` | 13 | [47101209739](https://github.com/Victor-Novais/novais-boost/actions/runs/47101209739) | Portão V (P-01) |
 | F35 | ✅C | `parte4-f35` | 14 | verde (47104738016) | Portão V (P-01), jogo real e CapFrameX (P-03) |
-| F36 | 🛠 em andamento | `parte4-f36` | 5 | — | — |
-| F26 | ⏳ | — | — | — | — |
-| F38 | ⏳ | — | — | — | — |
-| F27 | ⏳ | — | — | — | — |
+| F36 | ✅C | `parte4-f36` | `01c6ba8`, `9d9780b` | — | Portão V/AMD/Intel/PMC real: P-01/P-03; `main` contém o merge `fb9553c`, ausente no branch de trabalho; sem merge por orientação |
+| F26 | ✅C | `parte4-f26` | `aba39e1` | — | Execução A/B, VM e anti-cheat: P-01/P-02/P-03/P-09 |
+| F38 | ✅C | `parte4-f38` | `afdd7e2` | — | Medição em três máquinas e CI Windows: portão V |
+| F27 | 🛠 em andamento | `parte4-f27` | `913de21`, `ac3ac5c` | — | F27.10–F27.12 pendentes; F27.13 ⛔ P-03 |
 | F28 | ⏳ | — | — | — | — |
 | F29 | ⏳ | — | — | — | — |
 | F30 | ⏳ | — | — | — | — |
@@ -78,22 +78,31 @@ Portão V da F34: roteiro em `docs/LANCAMENTO.md` (precisa de P-01). Teste de 10
 
 Pendências ⛔: portão V (P-01); captura com Reflex, frame generation e comparação com CapFrameX em jogo real (P-03).
 
-## F36 — feito até agora
+## F36 — tarefas concluídas (código)
 
 | ID | Estado | Commit | Observação |
 |---|---|---|---|
-| F36.1 / F36.3 | ok | `da3da00` | PDH por núcleo, P×E, clocks, limite, C-states |
-| F36.8 (GP-18) | ok | `da3da00` | Motores da GPU por PDH; GP-14 (DXGI) pendente |
-| F36.14 (DK-07..09, SY-12) | parcial | `da3da00` | Teste rápido de escrita/4K, NVMe PCIe e driver pendentes |
-| F36.7 | ok | `c16d5d3` | NVML completo |
-| F36.12 / BUG-16 | parcial | `e7a19b0` | Commit, comprimida, rank, CL; timings ficam para a ponte |
+| F36.1 / F36.3 | ok | `da3da00` | PDH por núcleo, P×E, clocks, limite, C-states e contadores do sistema |
+| F36.2 | ok | `01c6ba8` | Threads do processo em primeiro plano por tempo de CPU |
+| F36.4 | ok (declared) | `01c6ba8` | PMC não é ativado sem perfil seguro por CPU/VBS; CP-19/20 têm motivo bilíngue |
+| F36.5 | ok | `01c6ba8` | Energy/Power Meter PDH opcional; ausência vira indisponível |
+| F36.6 / F36.11 / F36.13 / F36.17 | ok (bridge) | `01c6ba8` | HWiNFO Shared Memory e LHM WMI somente leitura, com fallback declarado |
+| F36.7 / F36.9 / F36.10 | ok | `c16d5d3`, `01c6ba8` | NVML completo; fronteiras/fakes ADLX e IGCL sem DLL/driver empacotado |
+| F36.8 | ok | `01c6ba8` | DXGI `QueryVideoMemoryInfo` e PDH GPU Engine |
+| F36.12 / BUG-16 | ok | `e7a19b0`, `01c6ba8` | Commit, compressão, rank, CL nominal, page faults e paginação |
+| F36.14 | ok | `01c6ba8` | Teste sequencial/4K temporário, PCIe NVMe e driver do controlador |
+| F36.15 | ok | `01c6ba8` | Boot, serviços × padrão, tarefas de terceiros, VBS, Hyper-V, firewall, updates, reinício e dispositivos |
+| F36.16 | ok | `01c6ba8` | 15 regras novas com teste de disparo/não disparo |
+| BUG-17 | ok | `9d9780b` | Presets com `/` e `\\`, App portátil fora do Windows e ajuda com markup seguro |
 
-Métricas native: 99 de 136 (eram 73 no fim da F35).
+Métricas: **117 native, 15 bridge e 4 declared** de 136. CP-19/20 ficam declaradas por segurança; NW-09/10 pertencem à F37.
 
 ## Números
 
 | Data | Fase | Avisos | Testes Core/App | Cobertura Core/App (local/CI) | Mutação | Métricas native | `--doctor` |
 |---|---|---:|---|---|---:|---:|---:|
-| 03/12/2026 | Partida F34 | 0 | 555 / 232 | 92,48% / 75,24% (local), ≥ 92,48% / ≥ 70,35% (CI F33) | 83,57% | 53 / 136 (inventário anterior) | 1,422 s (F33) |
+| 03/12/2026 | F36 código | 0 | 624 / 270 | 93,47% / 77,16% (última medida registrada) | 83,57% | 117 / 136 | 1,422 s (F33) |
 
-O build e os testes foram repetidos no commit `5d8ee31`. As demais medidas na linha de partida vêm do fechamento da F33 e do inventário informado no roteiro.
+* A suíte local terminou com 270 App aprovados e 9 testes Windows pulados por plataforma; a CI Windows continua sendo a referência do portão V.
+
+Build validado em Release com `-warnaserror`. O próximo trabalho é F27.10–F27.12 no branch já criado; F27.13 permanece ⛔ P-03.

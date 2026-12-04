@@ -59,3 +59,11 @@ SOFTWARE.
 
 Copyright de cada componente: Microsoft Corporation (TraceEvent), .NET Foundation e colaboradores (System.Management),
 Patrik Svensson, Phil Scott, Nils Andresen e colaboradores (Spectre.Console), Greg Dennis (JsonSchema.Net).
+
+## SDKs de GPU consultados, não distribuídos
+
+O código não empacota DLL, driver ou binding binário de ADLX ou IGCL. A detecção é somente leitura e só fica ativa
+quando uma implementação versionada for disponibilizada pelo driver/SDK oficial. O ADLX é mantido pela AMD em
+[GPUOpen-LibrariesAndSDKs/ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX); o IGCL é mantido pela Intel em
+[drivers.gpu.control-library](https://github.com/intel/drivers.gpu.control-library). Portanto não há SHA256 ou
+licença de binário de fabricante a declarar neste pacote.

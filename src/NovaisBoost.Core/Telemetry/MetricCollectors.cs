@@ -22,7 +22,18 @@ public static class MetricCollectors
         ["pdh-cpu"] = Ids("CP-02 CP-04 CP-05 CP-06 CP-07 CP-11 CP-14"),
         ["pdh-disk"] = Ids("DK-07 DK-08 DK-09 SY-12"),
         ["pdh-gpu"] = Ids("GP-18"),
-        ["memory"] = Ids("RM-03 RM-04 RM-19")
+        ["memory"] = Ids("RM-03 RM-04 RM-19"),
+        ["quick-bench-extended"] = Ids("DK-01 DK-02 DK-03 DK-04 DK-06"),
+        ["cfgmgr-storage"] = Ids("DK-13 DK-14 DK-16"),
+        ["system-health"] = Ids("SY-04 SY-07 SY-09 SY-16 SY-18 SY-21 SY-22 SY-23"),
+        ["dxgi"] = Ids("GP-14"),
+        ["game-threads"] = Ids("CP-03")
+    };
+
+    /// <summary>Bridge metrics are tracked separately because they improve coverage but are not native measurements.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> Bridges { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    {
+        ["sensor-bridge"] = Ids("CP-08 CP-09 CP-10 CP-12 CP-13 GP-06 GP-07 GP-10 RM-07 RM-09 RM-10 RM-11 RM-12 RM-15 RM-16")
     };
 
     /// <summary>Returns the problems that keep the catalog from matching the collectors (empty when complete).</summary>
@@ -34,6 +45,14 @@ public static class MetricCollectors
             foreach (var id in ids)
                 if (!owners.TryAdd(id, collector))
                     problems.Add($"{id} is published by {owners[id]} and {collector}.");
+
+        foreach (var (collector, ids) in Bridges)
+            foreach (var id in ids)
+            {
+                var metric = catalog.Find(id);
+                if (metric is not { State: MetricState.Bridge } || metric.Collector != collector)
+                    problems.Add($"{id} is a bridge with collector '{collector}' but the catalog says '{metric?.Collector ?? "nothing"}'.");
+            }
 
         foreach (var metric in catalog.Entries)
         {
@@ -48,8 +67,9 @@ public static class MetricCollectors
             }
             else if (metric.State == MetricState.Native && (!owned || owner != metric.Collector))
                 problems.Add($"{metric.Id} is native with collector '{metric.Collector}' but published by '{owner ?? "nothing"}'.");
-            else if (metric.State == MetricState.Bridge && string.IsNullOrWhiteSpace(metric.Collector))
-                problems.Add($"{metric.Id} is a bridge without a collector.");
+            else if (metric.State == MetricState.Bridge &&
+                (!Bridges.TryGetValue(metric.Collector ?? string.Empty, out var bridgeIds) || !bridgeIds.Contains(metric.Id, StringComparer.Ordinal)))
+                problems.Add($"{metric.Id} is a bridge without a registered collector.");
         }
 
         problems.AddRange(owners.Keys.Where(id => catalog.Find(id) is null).Select(id => $"{id} is published but missing from the catalog."));

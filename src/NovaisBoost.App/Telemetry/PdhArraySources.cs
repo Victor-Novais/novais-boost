@@ -87,3 +87,34 @@ internal sealed class GpuEngineSource(IPdhApi? api = null) : PdhQuerySource(api)
     protected override IEnumerable<MetricSample> Map(PdhCounterQuery? query, DateTimeOffset timestamp) =>
         GpuEngineMetrics.Samples(Array(query, Engines), timestamp);
 }
+
+/// <summary>F36.5: optional Windows Power Meter counter. A missing object is a normal unavailable reading.</summary>
+internal sealed class EnergyMeterSource(IPdhApi? api = null) : ITelemetrySource
+{
+    internal const string Power = @"\Power Meter(_Total)\Power";
+    private static readonly string[] CandidatePaths = [Power, @"\Power Meter(*)\Power"];
+    public static readonly TelemetrySourceDescriptor Description = new("energy-meter", ["CP-08"],
+        new(TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(1)));
+    private readonly IPdhApi? _api = api;
+    private PdhCounterQuery? _query;
+
+    public TelemetrySourceDescriptor Descriptor => Description;
+    public bool Start()
+    {
+        _query ??= PdhCounterQuery.Open(CandidatePaths, _api);
+        return _query is not null;
+    }
+
+    public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
+    {
+        _query?.Collect();
+        var value = CandidatePaths.Select(path => _query?.Read(path)).FirstOrDefault(item => item.HasValue);
+        yield return ExistingMetrics.Number("CP-08", timestamp, value, "PDH Power Meter\\Power");
+    }
+
+    public void Stop()
+    {
+        _query?.Dispose();
+        _query = null;
+    }
+}

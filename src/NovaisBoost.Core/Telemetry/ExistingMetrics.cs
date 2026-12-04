@@ -59,6 +59,27 @@ public static class ExistingMetrics
             yield return Number("DK-12", timestamp, disk.ReadErrorsUncorrected, "MSFT_StorageReliabilityCounter.ReadErrorsUncorrected", disk.Name);
         }
         yield return Number("DK-15", timestamp, Flag(pc.Deep?.TrimEnabled), "fsutil behavior query DisableDeleteNotify");
+        foreach (var device in pc.Deep?.Storage?.Devices ?? [])
+        {
+            if (device.Pcie is { } pcie)
+            {
+                yield return Number("DK-13", timestamp, pcie.CurrentGeneration, "CfgMgr32 DEVPKEY_PciDevice_CurrentLinkSpeed", device.Name);
+                yield return Number("DK-14", timestamp, pcie.CurrentWidth, "CfgMgr32 DEVPKEY_PciDevice_CurrentLinkWidth", device.Name);
+            }
+            yield return Text("DK-16", timestamp, device.Driver, "Win32_SystemDriver / driverquery", device.Name);
+        }
+
+        var system = pc.Deep?.System;
+        yield return Number("SY-04", timestamp, system?.BootDurationMs, "Diagnostics-Performance Event ID 100 BootDuration");
+        yield return Number("SY-07", timestamp, system?.ServiceCount, "Win32_Service StartMode/DelayedAutoStart × data/critical-services.json");
+        yield return Number("SY-09", timestamp, system?.ThirdPartyScheduledTaskCount, "Task Scheduler schtasks /query XML (third-party tasks)");
+        yield return Number("SY-16", timestamp, Flag(system?.VbsRunning), "Win32_DeviceGuard.VirtualizationBasedSecurityStatus");
+        yield return Number("SY-18", timestamp, Flag(system?.HypervisorPresent), "Win32_ComputerSystem.HypervisorPresent");
+        yield return Number("SY-21", timestamp, system?.FirewallProfiles is { } total && system.FirewallEnabledProfiles is { } firewallEnabled
+            ? firewallEnabled : null, "MSFT_NetFirewallProfile.Enabled", "enabled profiles");
+        yield return Number("SY-22", timestamp, Flag(system?.UpdatesPending is true || system?.RestartPending is true),
+            "Windows Update pending markers + reboot-required registry keys");
+        yield return Number("SY-23", timestamp, system?.DevicesWithErrors, "Win32_PnPEntity.ConfigManagerErrorCode");
 
         yield return Text("SY-01", timestamp, pc.Os.DisplayVersion is { Length: > 0 } version ? $"{version} ({pc.Os.Build})" : pc.Os.Build,
             "DisplayVersion + Environment.OSVersion");
@@ -182,6 +203,17 @@ public static class ExistingMetrics
     public static MetricSample QuickBench(QuickBenchResult result, DateTimeOffset timestamp) =>
         Number("DK-05", timestamp, result.DiskMbps > 0 && double.IsFinite(result.DiskMbps) ? result.DiskMbps : null,
             "Quick bench uncached sequential read (FILE_FLAG_NO_BUFFERING)", "C:");
+
+    public static IEnumerable<MetricSample> QuickBenchStorage(QuickBenchResult result, DateTimeOffset timestamp)
+    {
+        yield return Number("DK-01", timestamp, Positive(result.DiskMbps), "Quick bench sequential read (temporary file, FILE_FLAG_NO_BUFFERING)", "C:");
+        yield return Number("DK-02", timestamp, Positive(result.DiskWriteMbps), "Quick bench sequential write (temporary file, FILE_FLAG_NO_BUFFERING)", "C:");
+        yield return Number("DK-03", timestamp, Positive(result.RandomReadIops), "Quick bench 4 KiB random read (FILE_FLAG_NO_BUFFERING)", "C:");
+        yield return Number("DK-04", timestamp, Positive(result.RandomWriteIops), "Quick bench 4 KiB random write (FILE_FLAG_NO_BUFFERING)", "C:");
+        yield return Number("DK-06", timestamp, Positive(result.DiskWriteMbps), "Quick bench sequential write (temporary file, FILE_FLAG_NO_BUFFERING)", "C:");
+
+        static double? Positive(double? value) => value is > 0 and var number && double.IsFinite(number) ? number : null;
+    }
 
     public static MetricSample Startup(int enabledEntries, DateTimeOffset timestamp) =>
         Number("SY-08", timestamp, enabledEntries, "Run keys, Startup folders and StartupApproved");

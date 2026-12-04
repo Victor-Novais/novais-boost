@@ -26,6 +26,32 @@ A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal.
 `max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center
 (`root\SecurityCenter2`), com o Microsoft Defender incluído.
 
+## Métricas acrescentadas na F36
+
+| Métrica | Fórmula / unidade | Fonte e ausência |
+|---|---|---|
+| CP-03 | `100 × tempo de CPU da thread ÷ tempo de parede`, percentual por thread | `ProcessThread.TotalProcessorTime` do processo em primeiro plano; threads que desapareceram ficam ausentes |
+| CP-08 | watts do contador `Power Meter\\Power` | PDH Energy/Power Meter quando o firmware expõe o objeto; ponte HWiNFO/LHM como reserva |
+| CP-09/10 | temperatura de CPU e do pacote, °C | HWiNFO Shared Memory ou LHM WMI; sem sensor fica `Unavailable` |
+| CP-12/13 | limite de potência e limite de corrente, % | HWiNFO/LHM; sem leitura não se grava zero |
+| GP-06/07/10 | hotspot °C, temperatura de memória °C e tensão mV | ADLX quando AMD; ponte para os demais fabricantes |
+| GP-14 | orçamento de memória local em bytes | `IDXGIAdapter3::QueryVideoMemoryInfo(node 0, LOCAL)`; cada adaptador tem sua dimensão |
+| RM-07, RM-09..12, RM-15/16 | timings, ciclos e modo de memória, conforme unidade do catálogo | HWiNFO/LHM; sem ponte permanecem `bridge` sem valor |
+| DK-01/02/06 | MB/s de leitura, escrita e escrita sequencial | arquivo temporário de 1 GiB, acesso sem cache; o arquivo é apagado em `finally` |
+| DK-03/04 | IOPS de leitura/escrita aleatória de 4 KiB | operações aleatórias sem cache durante a janela do teste |
+| DK-13/14 | geração e largura atuais do link PCIe | propriedades PCI do cfgmgr32; ausência de PNPDeviceID deixa o valor nulo |
+| DK-16 | nome do driver do controlador | `driverquery`/`Win32_SystemDriver`; não é inferido a partir da marca do disco |
+| SY-04 | milissegundos do `BootDuration` | Diagnostics-Performance, evento 100 |
+| SY-07 | quantidade de serviços terceiros cujo tipo de início difere do padrão | `Win32_Service` cruzado com `data/critical-services.json` |
+| SY-09 | tarefas agendadas de terceiros e habilitadas | saída CSV de `schtasks`; tarefas Microsoft são excluídas |
+| SY-16/18 | estado 1/0 de VBS e presença do hypervisor | `Win32_DeviceGuard` e `Win32_ComputerSystem.HypervisorPresent` |
+| SY-21 | perfis de firewall habilitados / perfis encontrados | `MSFT_NetFirewallProfile.Enabled` |
+| SY-22 | estado 1 quando há update ou reinício pendente | Windows Update COM e marcadores documentados de reboot |
+| SY-23 | contagem de `ConfigManagerErrorCode != 0` | `Win32_PnPEntity`; os dispositivos também ficam no diagnóstico profundo |
+
+`GP-14` é um orçamento de memória do WDDM, não a VRAM física total. A regra de VRAM agrupa por adaptador e só
+compara `GP-13 > GP-14` quando ambas as leituras existem.
+
 ## Frames e latência da F35
 
 Colunas confirmadas em `PresentMon/CsvOutput.cpp` da tag v2.6.0. No modo padrão (sem `--v2_metrics`), a 2.6 grava
