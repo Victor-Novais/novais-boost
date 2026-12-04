@@ -23,7 +23,7 @@ internal static class Program
     {
         WindowsSupportLevel.Full => true,
         WindowsSupportLevel.ReadOnly => mode is ReadOnlyMode.Doctor or ReadOnlyMode.Diagnostic or ReadOnlyMode.Metrics or ReadOnlyMode.Monitor
-            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv,
+            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input,
         _ => mode == ReadOnlyMode.Doctor
     };
 
@@ -76,6 +76,15 @@ internal static class Program
                 if (options.ErrorKey is { } monitorError)
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog());
+            }
+            if (readOnly.Mode == ReadOnlyMode.Input)
+            {
+                var inputReport = InputReportView.Build(host.CreateServices(host.PreviewDirectory, new NullLog(), owner));
+                if (readOnly.Json)
+                    ReadOnlyCommand.WriteJson(Console.Out, InputReportView.Json(inputReport));
+                else
+                    InputReportView.Draw(inputReport);
+                return 0;
             }
             if (readOnly.Mode == ReadOnlyMode.Laboratory)
                 return LaboratoryView.Run(LaboratoryOptions.Parse(args, readOnly.Json));
@@ -259,6 +268,7 @@ internal static class Program
         table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
+        table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
         table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
