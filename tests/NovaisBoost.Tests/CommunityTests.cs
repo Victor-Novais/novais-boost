@@ -56,13 +56,12 @@ public sealed class CommunityTests
         var experimental = tweaks.Single(tweak => tweak.Id == "timer-resolution");
         var proven = new Dictionary<string, CommunityEvidence> { ["timer-resolution"] = new("timer-resolution", 120, 2.5, 1.1, 3.9) };
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme), tweak => tweak.Id == experimental.Id);
-        Assert.Contains(TweakLevels.Select(tweaks, TweakLevel.Extreme, LocalEvidence.Empty, proven), tweak => tweak.Id == experimental.Id);
-
-        var worseHere = LocalEvidence.Empty.With([Entry("timer-resolution") with { Verdict = Verdict.Worse }]);
-        Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme, worseHere, proven), tweak => tweak.Id == experimental.Id);
+        Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme, LocalEvidence.Empty, proven), tweak => tweak.Id == experimental.Id);
 
         var worse = new Dictionary<string, CommunityEvidence> { ["power-plan"] = new("power-plan", 60, -4, -6, -2) };
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme, LocalEvidence.Empty, worse), tweak => tweak.Id == "power-plan");
+        Assert.Contains(TweakLevels.Select(tweaks, TweakLevel.Extreme, LocalEvidence.Empty.With([Entry("power-plan")]), worse),
+            tweak => tweak.Id == "power-plan");
     }
 
     [Fact]

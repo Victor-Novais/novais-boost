@@ -126,6 +126,62 @@ public sealed class VendorTelemetryTests
         Assert.Null(SensorBridgeSource.Map(new SensorBridgeReading("GPU", "Mystery Reading", "", 1, "test")));
     }
 
+    [Theory]
+    [InlineData("CPU", "CPU Package", "°C", "CP-10")]
+    [InlineData("CPU", "Socket", "°C", "CP-09")]
+    [InlineData("CPU", "PPT Limit", "%", "CP-12")]
+    [InlineData("CPU", "EDC Limit", "%", "CP-13")]
+    [InlineData("Radeon", "Junction", "°C", "GP-06")]
+    [InlineData("GPU", "Memory Junction", "°C", "GP-07")]
+    [InlineData("GPU", "GPU Core Voltage", "V", "GP-10")]
+    [InlineData("RAM", "Memory Timing", "", "RM-07")]
+    [InlineData("RAM", "tRCD", "", "RM-09")]
+    [InlineData("RAM", "tRP", "", "RM-10")]
+    [InlineData("RAM", "tRAS", "", "RM-11")]
+    [InlineData("RAM", "IMC Clock", "MHz", "RM-15")]
+    [InlineData("RAM", "Memory Gear", "", "RM-16")]
+    public void BridgePublishesSupportedDimensionsWithTheirOriginalSource(string group, string name, string unit, string id)
+    {
+        var time = DateTimeOffset.UnixEpoch;
+        var unavailable = new FakeBridge(false, []);
+        var available = new FakeBridge(true, [new(group, name, unit, 42, "recorded LHM"), new("GPU", "unknown", "", 23, "recorded LHM")]);
+        var source = new SensorBridgeSource(unavailable, available);
+
+        Assert.True(source.Start());
+        var sample = Assert.Single(source.Sample(time));
+        Assert.Equal(id, sample.MetricId);
+        Assert.Equal(time, sample.Timestamp);
+        Assert.Equal(42, sample.Value);
+        Assert.Equal("recorded LHM", sample.Source);
+        Assert.Equal(group + " / " + name, sample.Dimension);
+        Assert.Equal(0, unavailable.Reads);
+        Assert.Equal(1, available.Reads);
+        source.Stop();
+        Assert.Empty(source.Sample(time));
+    }
+
+    [Fact]
+    public void NoBridgeDoesNotInventSamples()
+    {
+        var bridge = new FakeBridge(false, []);
+        var source = new SensorBridgeSource(bridge, bridge);
+        Assert.False(source.Start());
+        Assert.Empty(source.Sample(DateTimeOffset.UnixEpoch));
+        Assert.Equal(0, bridge.Reads);
+    }
+
+    private sealed class FakeBridge(bool available, IReadOnlyList<SensorBridgeReading> readings) : ISensorBridge
+    {
+        public string Name => "fixture";
+        public bool IsAvailable => available;
+        public int Reads { get; private set; }
+        public IReadOnlyList<SensorBridgeReading> Read()
+        {
+            Reads++;
+            return readings;
+        }
+    }
+
     private sealed class FakeAdlx : IAdlxApi
     {
         private readonly Dictionary<string, AmdSettingState> _settings = new(StringComparer.Ordinal);

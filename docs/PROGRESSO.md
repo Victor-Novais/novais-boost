@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
 
-Fase atual: integração na `main` concluída · Próxima ação — F30 (mais ganho real: jogos, BIOS, driver e debloat), seguida de F37, F39, F31, F32 e F40.
+Fase atual: Q com código pronto no branch `parte4-q` · Próxima ação — confirmar a matriz da CI e mesclar a etapa Q. Depois, iniciar F30 na `main` atualizada.
 
 ## Fases
 
@@ -16,12 +16,27 @@ Fase atual: integração na `main` concluída · Próxima ação — F30 (mais g
 | F27 | ✅C | `parte4-f27` | `82e2152` | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47188116428): App 70,15% / 70,31% nos dois Windows runners | P-03: dois notebooks reais e A/B de energia/preset |
 | F28 | ✅C | `parte4-f28` | `99da9ae`…`6ccdd71` + BUG-20 | [47202502868](https://github.com/Victor-Novais/novais-boost/actions/runs/47202502868) verde em `6ccdd71` | P-01, P-03, P-09 |
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
+| Q | ✅C | `parte4-q` | Q1–Q5 | Matriz do PR | ⛔ P-01 |
 | F30 | ⏳ | — | — | — | — |
 | F37 | ⏳ | — | — | — | — |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
 | F32 | ⏳ | — | — | — | — |
 | F40 | ⏳ | — | — | — | — |
+
+## Q — correções da reta final
+
+Partida em `0c3ff03`: build Release com 0 avisos, 701 testes Core e 374 App na CI, Core 92,03% / 92,09% e App 71,60% / 71,48% na integração. O catálogo retorna 117 `native`, 15 `bridge` e 4 `declared`. [CI da integração](https://github.com/Victor-Novais/novais-boost/actions/runs/47301432945).
+
+| ID | Estado | Observação |
+|---|---|---|
+| Q1 | Código pronto | Os oito ajustes experimentais seguem em Ajustes individuais. Testes cobrem a seleção padrão e os resultados locais e coletivos. |
+| Q2 | Código pronto | Testes de retomada, erro e reinício da prova A/B, leitura das pontes e consentimento da base coletiva com fakes. BUG-21 corrigido. Limite de 72% configurado nos dois Windows da CI. |
+| Q3 | Pronto | P4.2 concentra o status vigente de F26–F32. |
+| Q4 | Pronto | KPIs de 04/12/2026 na seção 11. |
+| Q5 | Pronto | 701 testes Core e 397 App passaram em cada cultura. O inicializador temporário foi removido. |
+
+Cobertura local da App após Q2: 76,98%. O Portão V tem roteiro em `docs/LANCAMENTO.md` (P-01).
 
 ## F34 — tarefas
 

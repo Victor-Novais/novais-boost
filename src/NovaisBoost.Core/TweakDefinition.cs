@@ -46,13 +46,12 @@ public static class TweakLevels
 {
     /// <summary>
     /// The tweaks a level offers: everything up to that level, except experimental ones (those stay in the custom list).
-    /// With <paramref name="local"/>, a tweak measured as a real gain on this PC counts as proven, and one measured
-    /// as worse on this PC is left out.
+    /// Local evidence can exclude a tweak that proved worse on this PC.
     /// </summary>
-    /// <param name="community">F21: aggregates of similar PCs; a tweak proven there counts as measured, one proven worse is left out.</param>
+    /// <param name="community">An aggregate that proves a loss can exclude a tweak when there is no local result.</param>
     public static IReadOnlyList<TweakDefinition> Select(IEnumerable<TweakDefinition> tweaks, TweakLevel level, LocalEvidence? local = null,
         IReadOnlyDictionary<string, CommunityEvidence>? community = null) =>
-        tweaks.Where(tweak => tweak.Level <= level && IsProven(tweak, local, community) && local?.IsWorse(tweak.Id) != true &&
+        tweaks.Where(tweak => tweak.Level <= level && tweak.IsProven && local?.IsWorse(tweak.Id) != true &&
             !(community?.GetValueOrDefault(tweak.Id) is { } shared && Community.IsProvenWorse(shared) && local?.Latest(tweak.Id) is null)).ToArray();
 
     /// <summary>Local evidence wins (it is this PC); then the community aggregate; then the catalog.</summary>

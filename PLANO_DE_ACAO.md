@@ -843,18 +843,13 @@ As regras de P2.0 continuam valendo. Detalhes de cada fase estão na seção 7 d
 
 ## P3.2 Status da Parte 3
 
+Histórico de F24 a F25b. O status vigente de F26 a F32 está na tabela P4.2.
+
 | Fase | Status | Observações |
 |---|---|---|
 | F24 | Implementada, validação na VM pendente | Instalador em PowerShell 5.1 e 7, SDK local, publicação e `--doctor` somente leitura com JSON. Smoke test no caminho do OneDrive. Download de release assinado previsto na F31. |
 | F25 | Implementada | RAM com `GetPerformanceInfo`, nova tentativa WMI e reserva SMBIOS tipo 17. MSI preserva o valor do driver e separa USB/HDC. Compatibilidade de notebook, JSON da CLI e testes adicionais do App. |
 | F25b | Implementada, Sandbox pendente | SMBIOS primeiro com orçamento de 6 s, leitura nativa de standby no Guardian e no `--doctor`, tipo de PC por sinais e teste forçado do SDK local na CI. |
-| F26 | Pendente | — |
-| F27 | Pendente | — |
-| F28 | Pendente | — |
-| F29 | Pendente | — |
-| F30 | Pendente | — |
-| F31 | Pendente | — |
-| F32 | Pendente | — |
 
 ---
 
@@ -886,6 +881,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F27 | Notebook | ✅C | Código concluído; leitor nativo/WMI, mapeamento de formulário e diagnóstico cobertos com fakes; CI App 70,15% / 70,31% (47188116428). Validação real P-03 pendente |
 | F28 | Hardware universal e anti-cheat | ✅C | 633 CPUs e 550 pares PCI classificados, hardware desconhecido limitado ao nível 1, ADLX/IGCL pelos SDKs oficiais, 19 registros de anti-cheat. CI verde (47202502868). BUG-19 e BUG-20 corrigidos. Validação física e com jogos pendente (P-03/P-09), portão V pendente (P-01) |
 | F29 | Windows 10, ARM64 e edições | ✅C | Windows 10 22H2 somente leitura com aviso; `compat.os` obrigatório em 51 ajustes/reparos; PC gerenciado somente leitura; aviso de antivírus; build `win-arm64` na CI. Decisão sobre o Windows 10 (P-08), matriz de VMs (P-01) e Snapdragon real (P-03) pendentes |
+| Q | Correções da reta final | ✅C | Oito experimentais só em Ajustes individuais, limite de 72% na CI, P4.2 vigente, KPIs de partida e 1.098 testes em pt-BR e en-US. Portão V ⛔ P-01. |
 | F30 | Mais ganho real | ⏳ | |
 | F37 | Rede e entrada | ⏳ | |
 | F39 | Experiência e transparência | ⏳ | |

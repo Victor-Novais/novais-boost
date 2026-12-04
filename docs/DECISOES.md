@@ -1,5 +1,20 @@
 # Decisões de engenharia
 
+## 04/12/2026 · Q1 · Ajustes experimentais nos níveis
+
+A seleção de nível exige evidência no catálogo. Os resultados de uma máquina aparecem em Ajustes individuais e podem retirar de um nível um ajuste que piorou o desempenho. Os agregados coletivos também podem indicar piora na ausência de um resultado local. A promoção por evidência coletiva fica na F32. Os oito ajustes foram revisados com este critério:
+
+| Ajuste | Motivo para manter experimental |
+|---|---|
+| `memory-compression-off` | O comando é documentado, mas a recomendação generalizada para desktops com 32 GB depende de medição. [Microsoft Disable-MMAgent](https://learn.microsoft.com/en-us/powershell/module/mmagent/disable-mmagent) |
+| `mmcss-games-task` | A descrição do MMCSS registra que o Windows ignora GPU Priority e SFIO Priority e interpreta Priority como 2 com categoria High. [Microsoft MMCSS](https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service) |
+| `mpo-off` | A orientação é específica para sintomas de imagem com drivers NVIDIA. [NVIDIA KB 5157](https://nvidia.custhelp.com/app/answers/detail/a_id/5157) |
+| `msi-mode-other` | A documentação indica o INF do driver para habilitar MSI e não valida forçar o valor em controladores USB/HDC de forma abrangente. [Microsoft WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/enabling-message-signaled-interrupts-in-the-registry) |
+| `priority-separation` | A prioridade de primeiro plano é documentada. O valor 0x26 como melhoria sobre o padrão do Windows cliente exige medição. [Microsoft Priority Boosts](https://learn.microsoft.com/en-us/windows/win32/procthread/priority-boosts) |
+| `sysmain-off` | A orientação para VDI descreve um cenário distinto de um PC para jogos. [Microsoft VDI](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration) |
+| `timer-resolution` | A referência pública explica a API por processo e o comportamento em segundo plano no Windows 11. A chave usada pelo ajuste segue sem confirmação oficial. [Microsoft timeBeginPeriod](https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod) |
+| `windows-suggestions` | As políticas públicas para sugestões usam CloudContent e variam por edição. As chaves ContentDeliveryManager do ajuste seguem sem confirmação oficial. [Microsoft Experience CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience) |
+
 ## Catálogo de CPUs da F28.7
 
 O catálogo contém 633 modelos distintos. Cada grupo registra a fonte, os gráficos integrados esperados e uma referência ao checklist de BIOS traduzido. As classes híbridas da Intel vêm das colunas de núcleos de desempenho e de eficiência. Na AMD, os modelos com núcleos compactos e as variantes X3D têm grupos próprios. A topologia nominal ajuda a interpretar o diagnóstico. Decisões de afinidade e energia continuam usando a topologia medida pelo Windows.

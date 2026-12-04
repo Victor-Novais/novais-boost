@@ -208,6 +208,7 @@ Todos entram na **F33**, exceto onde indicado. Cada correção vem com um teste 
 | BUG-18 | Média | Cobertura App no Windows CI; F26/F27 e branches F36/F38 | F26/F36/F38 e F27 ficaram abaixo de 70% depois das mudanças de laboratório, notebook e bateria | Cobrir planos/fallbacks com fakes; injetar leituras nativas/WMI e testar projeções de notebook; confirmar >=70% nos dois runners Windows. Resolvido: F26 70,10/70,03; F36 70,06/70,14; F38 70,02/70,18; F27 70,15/70,31 (CI 47188116428) | `LaboratoryViewTests`, `PortableFallbackReportsUnsupportedOperationsWithoutCallingWindowsApis`, `BatteryTelemetryTests`, `FormFactorProbeTests`, `NotebookProbeTests` |
 | BUG-19 | Média | `Telemetry/VendorGpuSources.cs` | A fonte ADLX simulada enviava velocidade de ventoinha como temperatura da VRAM e milivolts em uma métrica em volts | Ler `GPUMemoryTemperature` e converter a tensão para volts antes de publicar | `AdlxSourcePublishesOnlyItsDeclaredReadings`, `ReadsTheLatestRadeonSampleAndFreesEveryReferenceBeforeTerminating` |
 | BUG-20 | Baixa | `ProgramFlowTests.UnknownHardwareKeepsDiagnosisAndBlocksAdvancedDirectApplicationBeforeBackup` | O aviso pt-BR de hardware desconhecido tem 194 caracteres; no console de teste de 140 colunas a quebra caía entre `--doctor` e `--json`, então o teste falhava em máquinas pt-BR e passava na CI (en-US) | Desenhar a tela do teste com 240 colunas; o texto ao usuário não muda | O próprio teste, executado com `LANG=pt_BR.UTF-8` e `en_US.UTF-8` |
+| BUG-21 | Média | `SensorBridgeSource.Map` | O limite PPT era publicado como potência da CPU, e a temperatura de junção da memória como hotspot da GPU | Conferir rótulos de limite e VRAM antes dos mais genéricos | `BridgePublishesSupportedDimensionsWithTheirOriginalSource` |
 
 ---
 
@@ -676,17 +677,19 @@ Status possíveis na P4.2: `⏳ pendente`, `🛠 em andamento`, `✅C implementa
 
 ### 11.3 Métricas do projeto (acompanhamento semanal)
 
-| Indicador | Hoje | Meta v3.0 |
-|---|---|---|
-| Métricas `native` | 51 / 136 | ≥ 116 (até 123) |
-| Ajustes `measured` | 0 | ≥ 80% dos níveis 1–2 |
-| Testes | 487 | ≥ 1.200 |
-| Cobertura Core / App | (medir na F33) | ≥ 90% / ≥ 70% |
-| Mutação (Core crítico) | (medir na F33) | ≥ 75% |
-| Fases validadas (portão V) | 0 | todas |
-| Regras de diagnóstico | ~50 | ≥ 65 |
-| Reparos | 7 + serviços | ≥ 15 + serviços |
-| Jogos com preset validado | 0 | 12 |
+| Indicador | Base do plano | 04/12/2026 | Meta v3.0 |
+|---|---|---|---|
+| Métricas `native` | 51 / 136 | 117 `native`, 15 `bridge`, 4 `declared` | ≥ 116 `native` (até 123) |
+| Ajustes por evidência | 0 `measured` | 44 ajustes, 36 `documented`, 8 `experimental`, 0 `measured` | ≥ 80% `measured` nos níveis 1–2 |
+| Testes | 487 | 1.075 (701 Core, 374 App) | ≥ 1.200 |
+| Avisos | — | 0 | 0 |
+| Cobertura Core / App | (medir na F33) | ~92% / 70,02%–70,31% nas CIs das fases; 71,60% / 71,48% na App na integração | ≥ 90% / ≥ 72% |
+| Mutação (Core crítico) | (medir na F33) | 83,6% | ≥ 75% |
+| Fases validadas (portão V) | 0 | 0 | todas |
+| Regras de diagnóstico | ~50 | ~69 | ≥ 65 |
+| Reparos | 7 + serviços | 7 + serviços | ≥ 15 + serviços |
+| Jogos com preset ou guia | 0 | 4 presets (CS2, Fortnite, Apex, R6) | 12 |
+| Notas da seção 9 | Média 6,2 | Média 7,0; A14 e A21 em 9,5 | 26 áreas em 9,5 com evidência |
 
 ---
 
