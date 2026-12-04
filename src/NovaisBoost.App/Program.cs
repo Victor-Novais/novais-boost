@@ -218,7 +218,9 @@ internal static class Program
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
             HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
-            new ConsoleUi(app).Run();
+            var ui = new ConsoleUi(app);
+            GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));
+            ui.Run();
             log.Info("NOVAIS boost encerrado.");
             return 0;
         }
@@ -271,6 +273,7 @@ internal static class Program
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
+        table.AddRow("--assistente", Markup.Escape(Strings.T("cli.guidedHelp")));
         table.AddRow("--explicar [[<<id>>]]", Markup.Escape(Strings.T("cli.explainHelp")));
         table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));

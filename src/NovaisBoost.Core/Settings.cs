@@ -49,10 +49,11 @@ public sealed record ErrorReportSettings(bool Enabled = false, string? Endpoint 
 
 public sealed record BenchmarkSettings(double StutterMinimumMs = FrameAnalysis.DefaultStutterMinimumMs);
 
+/// <param name="GuidedSetupDone">F39.1: the guided first run was finished or declined; it is not offered again (--assistente repeats it).</param>
 /// <param name="TermsAccepted">Version of the terms of use the user accepted (<see cref="Terms.Version"/>).</param>
 public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSettings? Cleanup = null, PcSettings? Pc = null,
     string? TermsAccepted = null, UpdateSettings? Updates = null, ErrorReportSettings? ErrorReports = null, CommunitySettings? Community = null,
-    string? Language = null, BenchmarkSettings? Benchmark = null)
+    string? Language = null, BenchmarkSettings? Benchmark = null, bool? GuidedSetupDone = null)
 {
     public const string FileName = "settings.json";
 

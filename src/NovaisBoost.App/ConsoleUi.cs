@@ -170,6 +170,25 @@ internal sealed class ConsoleUi
         }
     }
 
+    /// <summary>F39.1: simulates and shows the recommended level, then asks once (instead of the A/P/D review) before applying it.</summary>
+    internal IReadOnlyList<BatchResult> ApplyRecommended(Func<string, bool> confirm)
+    {
+        var (pending, skipped, alreadyApplied) = Simulate(LevelTweaks(GuidedSetup.RecommendedLevel));
+        DrawSkipped(skipped);
+        if (alreadyApplied > 0)
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("guided.alreadyApplied", alreadyApplied))}[/]");
+        if (pending.Count == 0)
+        {
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("guided.nothingToDo"))}[/]");
+            return [];
+        }
+        DrawPending(pending, AntiCheatWarnings(pending), _app.LocalEvidence, _app.CommunityEvidence);
+        if (confirm(Strings.T("guided.applyAsk", pending.Count)))
+            return RunBatch(pending);
+        Log.Info("Plano recomendado recusado no assistente.");
+        return [];
+    }
+
     private IReadOnlyList<TweakDefinition> LevelTweaks(TweakLevel level)
     {
         IReadOnlyList<TweakDefinition> all = [];
