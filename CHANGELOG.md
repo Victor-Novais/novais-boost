@@ -33,6 +33,8 @@
 - F35: colunas completas do PresentMon 2.6 (BUG-14), variância, distribuição, pacing, quadros perdidos e gerados, fila de
   render, latência decomposta, polling USB por `bInterval`, agendamento e migração por ETW, `--analisar-csv`,
   `compare-capframex.ps1` e relatório v2. 73 métricas `native`. BUG-15: uma amostra lenta não desliga mais a telemetria.
+- F37: Wi-Fi completo (NW-09), traceroute por salto com o trecho do problema (NW-10), nota de bufferbloat por download e upload,
+  servidores dos 12 jogos, rede medida durante a captura e alinhada com as travadas, e `--entrada`. 119 métricas `native`.
 - F30: `--otimizar` e `--jogo` com simulação por padrão, guias de 12 jogos com versão validada, assistentes de BIOS e de driver,
   dicas de DPC/ISR por driver, 29 políticas individuais de privacidade, 15 reparos (8 novos) e limpeza do cache de shader só com
   os jogos fechados. `BcdAction` aceita valores válidos. Validação em jogo real e na VM pendente (P-01, P-03, P-09).

@@ -60,6 +60,22 @@ internal sealed class MemorySource(Func<MemoryUsage>? usage = null, Func<MemoryS
     }
 }
 
+/// <summary>F37.1: signal, standard, band and channel of the connected Wi-Fi adapter (NW-09). Inactive on a PC without Wi-Fi.</summary>
+internal sealed class WifiSource(IWifiReader? reader = null) : ITelemetrySource
+{
+    public static readonly TelemetrySourceDescriptor Description = new("wifi", Array.AsReadOnly(new[] { "NW-09" }),
+        new(TimeSpan.FromMilliseconds(30), TimeSpan.FromMilliseconds(5)));
+    private readonly IWifiReader _reader = reader ?? WindowsWifiReader.Instance;
+
+    public TelemetrySourceDescriptor Descriptor => Description;
+
+    public bool Start() => _reader.ConnectedAdapters().Count > 0;
+
+    public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp) => [ExistingMetrics.Wifi(WifiProbe.Read(_reader), timestamp)];
+
+    public void Stop() { }
+}
+
 /// <summary>NVIDIA sensors through NVML. Inactive without an NVIDIA driver.</summary>
 internal sealed class NvmlSource(Func<IReadOnlyDictionary<string, GpuSensors>>? read = null) : ITelemetrySource
 {

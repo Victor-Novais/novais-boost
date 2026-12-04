@@ -9,7 +9,7 @@ internal sealed record AppRuntime(
     IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
     IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
     IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null,
-    IManagedPcSource? ManagedPcSource = null);
+    IManagedPcSource? ManagedPcSource = null, IWifiReader? WifiReader = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -75,6 +75,7 @@ internal sealed class AppServices
     public IViewTools ViewTools => _runtime.ViewTools ?? WindowsViewTools.Instance;
     public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance);
     public IUninstallSystem UninstallSystem => _runtime.UninstallSystem ?? WindowsUninstallSystem.Instance;
+    public IWifiReader WifiReader => _runtime.WifiReader ?? WindowsWifiReader.Instance;
     public IBenchmarkCaptureSystem BenchmarkCapture => _runtime.BenchmarkCapture ?? WindowsBenchmarkCapture.Instance;
     public IReadOnlyList<TweakDefinition> StaticTweaks => _runtime.Catalog;
     public TelemetrySession Measurements => _measurements ??= new(MetricCatalog.LoadEmbedded(), DateTimeOffset.UnixEpoch, capacity: 60);

@@ -20,6 +20,15 @@ internal interface INetworkDiagnostics
     IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter);
     IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId);
     PingStats Tcp(string host, int port);
+
+    /// <summary>Latency and speed under an upload load, compared with the idle ping of <see cref="Bufferbloat"/>; null when not measured.</summary>
+    (PingStats Loaded, double UploadMbps)? BufferbloatUpload(PingStats idle) => null;
+
+    /// <summary>Address of the Valve relay with the lowest ping, or null (default for fakes that do not measure).</summary>
+    string? ClosestValveRelay(int appId) => null;
+
+    /// <summary>ICMP traceroute to <paramref name="host"/>, or null when the implementation does not trace.</summary>
+    TracerouteReport? Trace(string host, CancellationToken cancel = default) => null;
 }
 
 internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
@@ -39,6 +48,9 @@ internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
     public IReadOnlyList<DnsResult> BenchmarkDns(NetworkProbeAdapter? adapter) => NetworkTools.BenchmarkDns(adapter?.DnsAddresses ?? [], NetworkTools.Query);
     public IReadOnlyList<(string Name, PingStats Stats)> ValveRelays(int appId) => GameNetwork.ValveRelays(appId);
     public PingStats Tcp(string host, int port) => GameNetwork.Tcp(host, port);
+    public (PingStats Loaded, double UploadMbps)? BufferbloatUpload(PingStats idle) => NetworkTools.BufferbloatUpload(idle);
+    public string? ClosestValveRelay(int appId) => GameNetwork.ClosestRelay(appId);
+    public TracerouteReport? Trace(string host, CancellationToken cancel = default) => TracerouteRunner.Run(host, cancel: cancel);
 }
 
 internal static class LatencyProbe
@@ -164,6 +176,66 @@ internal static class NetworkTools
         cancel.Cancel();
         download.Wait(TimeSpan.FromSeconds(5));
         return (idle, loaded, Interlocked.Read(ref bytes) * 8 / 1_000_000d / Math.Max(seconds, 0.1));
+    }
+
+    /// <summary>F37.5: one echo every 500 ms for <paramref name="duration"/>; a lost probe is kept (null) so loss and spikes stay visible.</summary>
+    public static IReadOnlyList<NetworkProbeSample> PingTrace(string host, TimeSpan duration, CancellationToken cancel) =>
+        PingTrace(duration, () => SinglePing(host), TimeSpan.FromMilliseconds(500), TimeProvider.System, cancel);
+
+    internal static IReadOnlyList<NetworkProbeSample> PingTrace(TimeSpan duration, Func<double?> probe, TimeSpan interval, TimeProvider clock,
+        CancellationToken cancel)
+    {
+        var samples = new List<NetworkProbeSample>();
+        var start = clock.GetTimestamp();
+        while (!cancel.IsCancellationRequested && clock.GetElapsedTime(start) < duration)
+        {
+            var offset = clock.GetElapsedTime(start).TotalSeconds;
+            samples.Add(new NetworkProbeSample(offset, probe()));
+            var wait = interval - (clock.GetElapsedTime(start) - TimeSpan.FromSeconds(offset));
+            if (wait > TimeSpan.Zero)
+                cancel.WaitHandle.WaitOne(wait);
+        }
+        return samples;
+    }
+
+    private static double? SinglePing(string host)
+    {
+        try
+        {
+            using var ping = new System.Net.NetworkInformation.Ping();
+            var reply = ping.Send(host, 1000);
+            return reply.Status == System.Net.NetworkInformation.IPStatus.Success ? reply.RoundtripTime : null;
+        }
+        catch (System.Net.NetworkInformation.PingException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>F37.3: pings while three streams upload to Cloudflare's speed test endpoint (random bytes, nothing personal).</summary>
+    public static (PingStats Loaded, double UploadMbps) BufferbloatUpload(PingStats idle)
+    {
+        var result = Bufferbloat(() => idle, () => Ping("1.1.1.1", 30, 100), UploadLoad, token => token.WaitHandle.WaitOne(1500), TimeSpan.FromSeconds(20));
+        return (result.Loaded, result.DownloadMbps);
+    }
+
+    internal static async Task UploadLoad(Action<int> count, CancellationToken token)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVAIS-boost/1.0");
+        var payload = new byte[2_000_000];
+        Random.Shared.NextBytes(payload);
+        async Task Stream()
+        {
+            while (!token.IsCancellationRequested)
+            {
+                using var content = new ByteArrayContent(payload);
+                using var response = await http.PostAsync("https://speed.cloudflare.com/__up", content, token);
+                response.EnsureSuccessStatusCode();
+                count(payload.Length);
+            }
+        }
+        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Stream()));
     }
 
     private static async Task DownloadLoad(Action<int> count, CancellationToken token)

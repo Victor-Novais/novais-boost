@@ -6,7 +6,8 @@ namespace NovaisBoost.Core;
 public sealed record ServerRegion(string Id, string Name, string Host, int Port);
 
 /// <param name="ValveSdrAppId">For Valve games: the relays come from the public SDR configuration of this app id.</param>
-public sealed record GameServers(string Game, string[] Regions, string Note, int? ValveSdrAppId = null);
+/// <param name="Source">Official page that lists where the game runs (regions or server locations), when the publisher has one.</param>
+public sealed record GameServers(string Game, string[] Regions, string Note, int? ValveSdrAppId = null, Uri? Source = null);
 
 public sealed record ServerCatalog(ServerRegion[] Regions, GameServers[] Games);
 

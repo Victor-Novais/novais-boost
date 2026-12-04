@@ -31,6 +31,9 @@ internal interface IBenchmarkCaptureSystem
 {
     string Record(ProcessStartInfo info, TimeSpan timeout, string csv);
     LatencySample MeasureLatency(TimeSpan duration, CancellationToken cancel);
+
+    /// <summary>One ICMP echo every half second while the frames are captured (F37.5); empty for fakes that do not measure.</summary>
+    IReadOnlyList<NetworkProbeSample> MeasureNetwork(TimeSpan duration, CancellationToken cancel) => [];
 }
 
 internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
@@ -52,6 +55,8 @@ internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
     }
 
     public LatencySample MeasureLatency(TimeSpan duration, CancellationToken cancel) => LatencyProbe.Measure(duration, cancel);
+
+    public IReadOnlyList<NetworkProbeSample> MeasureNetwork(TimeSpan duration, CancellationToken cancel) => NetworkTools.PingTrace("1.1.1.1", duration, cancel);
 }
 
 /// <summary>Frame time capture through Intel PresentMon (2.x command line) plus a parallel DPC/ISR load sample.</summary>
@@ -91,6 +96,7 @@ internal static class Benchmark
         var system = app.BenchmarkCapture;
         var token = cancel.Token;
         var latency = Task.Run(() => system.MeasureLatency(TimeSpan.FromSeconds(Math.Min(seconds, 30)), token));
+        var network = Task.Run(() => system.MeasureNetwork(TimeSpan.FromSeconds(seconds), token));
         var info = new ProcessStartInfo(presentMon)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -118,11 +124,23 @@ internal static class Benchmark
                 // Latency is a bonus; frame data is the result.
             }
 
+            NetworkDuringCapture? duringCapture = null;
+            try
+            {
+                duringCapture = network.Wait(TimeSpan.FromSeconds(10)) ? CaptureNetwork.Summarize(network.Result, frames, stats.StutterBreakdown?.ThresholdMs ??
+                    FrameAnalysis.DefaultStutterMinimumMs, warmupSeconds) : null;
+            }
+            catch (AggregateException)
+            {
+                // The network probe is a bonus; frame data is the result.
+            }
+
             var timestamp = DateTimeOffset.Now;
             var insights = FrameInsightAnalysis.Compute(frames);
             var run = new BenchmarkRun(label, game, timestamp, stats, sample,
                 FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600),
-                ExistingMetrics.Frames(stats, frames, timestamp, insights).ToArray(), insights);
+                [.. ExistingMetrics.Frames(stats, frames, timestamp, insights), .. duringCapture is null ? [] : ExistingMetrics.CaptureNetwork(duringCapture, timestamp)],
+                insights, duringCapture);
             File.WriteAllText(Path.Combine(folder, $"{stamp}-{label}.json"), JsonSerializer.Serialize(run, ReportStore.Json));
             app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
             return run;

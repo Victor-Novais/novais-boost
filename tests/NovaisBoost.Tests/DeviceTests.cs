@@ -181,6 +181,17 @@ public sealed class GameServerTests
     }
 
     [Fact]
+    public void ServerCatalogCoversTheTwelveGamesOfTheMenuAndSourcesAreOfficialHttps()
+    {
+        var catalog = DataCatalog.Servers();
+        string[] twelve = ["cs2", "fortnite", "r6", "apex", "marvel-rivals", "pubg", "rocket-league", "overwatch", "valorant", "cod", "dota2", "lol"];
+        Assert.Empty(twelve.Except(catalog.Games.Select(entry => entry.Game)));
+        Assert.Equal(catalog.Games.Length, catalog.Games.Select(entry => entry.Game).Distinct().Count());
+        Assert.All(catalog.Games.Where(entry => entry.Source is not null), entry => Assert.Equal("https", entry.Source!.Scheme));
+        Assert.All(catalog.Games, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Note), entry.Game));
+    }
+
+    [Fact]
     public void RankPutsUnreachableServersLast()
     {
         var ranked = GameServerCatalog.Rank([("A", new PingStats(3, 0, 0, 0, 0, 0)), ("B", new PingStats(3, 3, 40, 39, 41, 1)), ("C", new PingStats(3, 3, 12, 11, 13, 1))]);

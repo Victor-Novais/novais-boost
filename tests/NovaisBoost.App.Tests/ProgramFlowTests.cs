@@ -215,6 +215,23 @@ public sealed class ProgramFlowTests
     }
 
     [Fact]
+    public void InputCommandIsReadOnlyAndReturnsJsonWithFindings()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+        var json = Invoke(host, "--entrada", "--json");
+        Assert.Equal(0, json.Code);
+        using (var document = JsonDocument.Parse(json.Json))
+        {
+            Assert.True(document.RootElement.TryGetProperty("polling", out _));
+            Assert.True(document.RootElement.TryGetProperty("findings", out _));
+        }
+        Assert.Contains(Strings.T("input.title"), Invoke(host, "--entrada").Screen);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void MetricsAndMonitorCommandsAreReadOnlyAndValidateTheirOptions()
     {
         using var fixture = new MenuFixture();

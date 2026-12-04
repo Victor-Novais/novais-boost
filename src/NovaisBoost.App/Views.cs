@@ -686,6 +686,12 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.WriteLine(Strings.T("benchmark.stutters", stutters.Mild, stutters.Moderate, stutters.Severe));
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
+        if (run.Network is { } network)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("capture.network", network.AveragePingMs, network.JitterMs, network.LossPercent, network.MaxPingMs))}[/]");
+            foreach (var finding in CaptureNetwork.Evaluate(network))
+                AnsiConsole.MarkupLine($"  [yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+        }
         var details = new List<string>();
         if (stats.Bottleneck != Bottleneck.Unknown)
             details.Add($"gargalo: {BenchmarkReport.Describe(stats.Bottleneck)}");
@@ -758,6 +764,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.MarkupLine(ConsoleUi.Item(2, "Achar o DNS mais rápido"));
         AnsiConsole.MarkupLine(ConsoleUi.Item(3, "Ajustes da placa de rede e QoS"));
         AnsiConsole.MarkupLine(ConsoleUi.Item(4, "Ping até os servidores dos jogos (CS2, Fortnite, Apex...)"));
+        AnsiConsole.MarkupLine(ConsoleUi.Item(5, Strings.T("route.menu")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(0, "Voltar"));
         switch (ConsoleUi.ReadChoice())
         {
@@ -777,7 +784,64 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             case "4":
                 GameServersPing();
                 break;
+            case "5":
+                RouteTest();
+                break;
         }
+    }
+
+    /// <summary>F37.2: ICMP traceroute to the closest server of a game, with the segment (home, provider, server) of each hop.</summary>
+    private void RouteTest()
+    {
+        var catalog = DataCatalog.Servers();
+        var names = DataCatalog.Games().ToDictionary(game => game.Id, game => game.Name);
+        var entry = AnsiConsole.Prompt(new SelectionPrompt<GameServers>().Title("Qual jogo?")
+            .UseConverter(item => Markup.Escape(names.GetValueOrDefault(item.Game, item.Game))).AddChoices(catalog.Games));
+        var host = Spin(Strings.T("route.choosing"), () => entry.ValveSdrAppId is { } appId
+            ? app.Network.ClosestValveRelay(appId)
+            : entry.Regions.Select(id => catalog.Regions.First(region => region.Id == id))
+                .Select(region => (Region: region, Stats: app.Network.Tcp(region.Host, region.Port)))
+                .Where(item => item.Stats.Received > 0).OrderBy(item => item.Stats.AverageMs).Select(item => item.Region.Host).FirstOrDefault());
+        if (host is null)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("route.noTarget"))}[/]");
+            return;
+        }
+        TracerouteReport? report;
+        try
+        {
+            report = Spin(Strings.T("route.running", host), () => app.Network.Trace(host));
+        }
+        catch (InvalidOperationException error)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(error.Message)}[/]");
+            return;
+        }
+        app.Measurements.Record(ExistingMetrics.Route(report, DateTimeOffset.UtcNow));
+        if (report is not { Hops.Count: > 0 })
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("route.noHops"))}[/]");
+            return;
+        }
+        var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn(Strings.T("route.column.hop")).AddColumn(Strings.T("route.column.address"))
+            .AddColumn(Strings.T("route.column.segment")).AddColumn(new TableColumn(Strings.T("route.column.latency")).RightAligned())
+            .AddColumn(new TableColumn(Strings.T("route.column.loss")).RightAligned());
+        var culture = CultureInfo.GetCultureInfo(Strings.Language);
+        for (var index = 0; index < report.Hops.Count; index++)
+        {
+            var hop = report.Hops[index];
+            table.AddRow(hop.Ttl.ToString(CultureInfo.InvariantCulture), Markup.Escape(hop.Address ?? "*"),
+                Markup.Escape(Strings.T("route.segment." + TracerouteAnalysis.SegmentId(TracerouteAnalysis.SegmentOf(report, index)))),
+                hop.Responded ? hop.AverageMs.ToString("0.0", culture) + " ms" : "—", hop.LossPercent.ToString("0", culture) + "%");
+        }
+        AnsiConsole.Write(table);
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(TracerouteAnalysis.Summary(report))}[/]");
+        var findings = TracerouteAnalysis.Evaluate(report);
+        if (findings.Count == 0)
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("route.healthy"))}[/]");
+        foreach (var finding in findings)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Detail)} {Markup.Escape(finding.Recommendation)}");
+        app.Log.Info($"Rota até {host} ({entry.Game}): {TracerouteAnalysis.Summary(report)}.");
     }
 
     /// <summary>F19: latency to the real servers (Valve relays) or to the cloud region each game runs on.</summary>
@@ -798,6 +862,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             table.AddRow(Markup.Escape(name), stats.Received == 0 ? "-" : $"{stats.AverageMs:0} ms", stats.Received == 0 ? "-" : $"{stats.JitterMs:0.0} ms", $"{stats.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"[grey]{Markup.Escape(entry.Note)}[/]");
+        if (entry.Source is not null)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("servers.source", entry.Source.AbsoluteUri))}[/]");
         app.Log.Info($"Ping de servidores ({entry.Game}): {string.Join("; ", results.Select(item => $"{item.Name} {item.Stats.AverageMs:0} ms"))}.");
     }
 
@@ -807,12 +873,15 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var gateway = adapter?.Gateway;
         var router = gateway is null ? null : Spin("Medindo o roteador...", () => app.Network.Ping(gateway.ToString(), 20, 100));
         var (idle, loaded, mbps) = Spin("Medindo internet parada e sob carga...", app.Network.Bufferbloat);
-        var grade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
+        var downloadGrade = NetworkAnalysis.BufferbloatGrade(idle.AverageMs, loaded.AverageMs);
+        var upload = Spin(Strings.T("bufferbloat.uploadRunning"), () => app.Network.BufferbloatUpload(idle));
+        var uploadGrade = upload is { } up && up.Loaded.Received > 0 ? NetworkAnalysis.BufferbloatGrade(idle.AverageMs, up.Loaded.AverageMs) : null;
+        var grade = NetworkAnalysis.WorstGrade(downloadGrade, uploadGrade) ?? downloadGrade;
         var measuredAt = DateTimeOffset.UtcNow;
         if (router is not null)
             RecordAll(ExistingMetrics.Ping(router, "gateway", measuredAt));
         RecordAll(ExistingMetrics.Ping(idle, "1.1.1.1", measuredAt));
-        app.Measurements.Record(ExistingMetrics.Bufferbloat(idle, loaded, measuredAt));
+        app.Measurements.Record(ExistingMetrics.Bufferbloat(idle, loaded, measuredAt, upload?.Loaded));
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Purple).AddColumn("Destino").AddColumn(new TableColumn("Ping").RightAligned())
             .AddColumn(new TableColumn("Jitter").RightAligned()).AddColumn(new TableColumn("Perda").RightAligned());
@@ -820,11 +889,38 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             table.AddRow($"Roteador ({gateway})", $"{router.AverageMs:0.0} ms", $"{router.JitterMs:0.0} ms", $"{router.LossPercent:0.#}%");
         table.AddRow("Internet (1.1.1.1)", $"{idle.AverageMs:0.0} ms", $"{idle.JitterMs:0.0} ms", $"{idle.LossPercent:0.#}%");
         table.AddRow("Internet sob download", $"{loaded.AverageMs:0.0} ms", $"{loaded.JitterMs:0.0} ms", $"{loaded.LossPercent:0.#}%");
+        if (upload is { } measured)
+            table.AddRow(Strings.T("bufferbloat.underUpload"), $"{measured.Loaded.AverageMs:0.0} ms", $"{measured.Loaded.JitterMs:0.0} ms", $"{measured.Loaded.LossPercent:0.#}%");
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"Bufferbloat: [bold]{grade}[/] (+{Math.Max(0, loaded.AverageMs - idle.AverageMs):0} ms sob carga) · download medido: {mbps:0} Mbps");
+        if (upload is { } result && uploadGrade is not null)
+            AnsiConsole.MarkupLine(Markup.Escape(Strings.T("bufferbloat.directions", downloadGrade, Math.Max(0, loaded.AverageMs - idle.AverageMs),
+                uploadGrade, Math.Max(0, result.Loaded.AverageMs - idle.AverageMs), result.UploadMbps)));
         if (adapter?.Wireless == true)
+        {
             AnsiConsole.MarkupLine("[yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/]");
+            DrawWifi();
+        }
         foreach (var finding in NetworkAnalysis.Evaluate(idle, grade).Concat(router is null ? [] : NetworkAnalysis.Evaluate(router, null)))
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+    }
+
+    /// <summary>F37.1: signal, band, channel and neighbours of the connected Wi-Fi adapter, with recommendations.</summary>
+    private void DrawWifi()
+    {
+        var report = Spin(Strings.T("wifi.title"), () => WifiProbe.Read(app.WifiReader));
+        app.Measurements.Record(ExistingMetrics.Wifi(report, DateTimeOffset.UtcNow));
+        if (report is null)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("wifi.none"))}[/]");
+            return;
+        }
+        var connection = report.Connection;
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(Strings.T("wifi.title"))}[/] {Markup.Escape(connection.Ssid)}: " + Markup.Escape(
+            Strings.T("wifi.link", connection.Standard, WifiAnalysis.BandName(connection.Band), connection.Channel?.ToString(CultureInfo.InvariantCulture) ?? "?",
+                connection.RssiDbm?.ToString(CultureInfo.InvariantCulture) ?? "?",
+                (connection.RxMbps ?? connection.TxMbps)?.ToString("0", CultureInfo.InvariantCulture) ?? "?")));
+        foreach (var finding in WifiAnalysis.Evaluate(report))
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
 

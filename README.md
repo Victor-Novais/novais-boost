@@ -309,6 +309,21 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 - **Cache de shader**: depois que o driver da GPU muda, a limpeza roda uma vez e só com todos os jogos conhecidos fechados.
   Com um jogo aberto ela espera a próxima execução.
 
+## Rede e entrada (F37)
+
+- **Wi-Fi**: na tela de rede (menu 9), quando o adaptador é Wi-Fi, aparecem padrão (Wi-Fi 4 a 7), banda, canal, sinal em dBm e a
+  velocidade do enlace, lidos pela API nativa do Windows (`WlanQueryInterface` e `WlanGetNetworkBssList`). Avisos: sinal fraco
+  (abaixo de -67 dBm), a mesma rede disponível em 5 ou 6 GHz com sinal bom e canal disputado por 3 ou mais redes. O `--monitor`
+  mostra o resumo ao vivo.
+- **Rota até o servidor (menu 9 → 5)**: traceroute ICMP com perda e latência por salto. Perda só conta quando começa num salto e
+  continua até o destino (o resto é o roteador limitando ICMP); o trecho (sua rede, provedor ou servidor) sai do endereço do salto.
+- **Bufferbloat**: nota de A+ a F por download e por upload, valendo a pior das duas.
+- **Servidores**: os 12 jogos têm entrada em `data/servers.json`, com a página oficial das regiões quando a empresa publica uma.
+- **Rede durante a captura**: o benchmark mede ping, jitter e perda ao mesmo tempo que os quadros e avisa quando a maioria das
+  travadas cai junto com picos de ping.
+- **`--entrada [--json]`**: polling pedido por teclado e mouse, controladores USB compartilhados com câmera ou capturadora e
+  aceleração do mouse, sem administrador.
+
 ## Manutenção
 
 | Tarefa | Quando | O que faz |

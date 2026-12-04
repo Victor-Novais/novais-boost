@@ -180,9 +180,31 @@ public static class ExistingMetrics
         yield return Number("NW-03", timestamp, stats.Sent > 0 ? stats.LossPercent : null, "ICMP echo", target);
     }
 
-    public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp) =>
-        Number("NW-04", timestamp, idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null,
-            "ICMP echo idle vs. during download");
+    /// <summary>F37.1: the NW-09 text of the connected Wi-Fi adapter, or unavailable without one.</summary>
+    public static MetricSample Wifi(WifiReport? report, DateTimeOffset timestamp) =>
+        Text("NW-09", timestamp, report is null ? null : WifiAnalysis.Summary(report.Connection), "WlanQueryInterface + WlanGetNetworkBssList");
+
+    /// <summary>F37.5: ping, jitter and loss measured while the frames were captured (dimension "capture").</summary>
+    public static IEnumerable<MetricSample> CaptureNetwork(NetworkDuringCapture capture, DateTimeOffset timestamp)
+    {
+        const string source = "ICMP echo during the frame capture";
+        yield return Number("NW-01", timestamp, capture.Probes > capture.LossPercent ? capture.AveragePingMs : null, source, "capture");
+        yield return Number("NW-02", timestamp, capture.JitterMs, source, "capture");
+        yield return Number("NW-03", timestamp, capture.LossPercent, source, "capture");
+    }
+
+    /// <summary>F37.2: the NW-10 text of a traceroute (hops, destination latency and persistent loss), or unavailable.</summary>
+    public static MetricSample Route(TracerouteReport? report, DateTimeOffset timestamp) =>
+        Text("NW-10", timestamp, report is { Hops.Count: > 0 } ? TracerouteAnalysis.Summary(report) : null, "ICMP traceroute", report?.Target);
+
+    /// <summary>NW-04: the larger latency increase of the download and (when measured) upload loads.</summary>
+    public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp, PingStats? uploadLoaded = null)
+    {
+        var increases = new[] { NetworkAnalysis.AddedLatencyMs(idle, loaded), uploadLoaded is null ? null : NetworkAnalysis.AddedLatencyMs(idle, uploadLoaded) }
+            .OfType<double>().ToArray();
+        return Number("NW-04", timestamp, increases.Length == 0 ? null : increases.Max(),
+            uploadLoaded is null ? "ICMP echo idle vs. during download" : "ICMP echo idle vs. during download and upload (worst)");
+    }
 
     public static IEnumerable<MetricSample> Dns(IEnumerable<DnsResult> results, DateTimeOffset timestamp) =>
         results.Select(result => Number("NW-05", timestamp, double.IsFinite(result.MedianMs) ? result.MedianMs : null,

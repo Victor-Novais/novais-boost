@@ -41,7 +41,7 @@ internal static class MonitorView
     internal static IReadOnlyList<ITelemetrySource> DefaultSources() =>
         [new PerfCounterSource(), new MemorySource(), new CpuCoresSource(), new DiskCountersSource(), new GpuEngineSource(),
             new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new AdlxSource(), new IgclSource(),
-            new SensorBridgeSource()];
+            new SensorBridgeSource(), new WifiSource()];
 
     internal static int Run(MonitorOptions options, IActionLog log) =>
         Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(), log, TimeProvider.System, KeyPressed, Thread.Sleep,
@@ -126,7 +126,7 @@ internal static class MonitorView
             var name = Strings.T(metric.Name) + (report.Dimension is { } dimension ? $" · {dimension}" : "");
             var statistics = report.Statistics;
             table.AddRow(Markup.Escape(Strings.T("metrics.area." + metric.Area)), Markup.Escape(name),
-                Markup.Escape(Format(report.Latest?.Value, metric.Unit)), Markup.Escape(Format(statistics?.Mean, metric.Unit)),
+                Markup.Escape(report.Latest?.Text ?? Format(report.Latest?.Value, metric.Unit)), Markup.Escape(Format(statistics?.Mean, metric.Unit)),
                 Markup.Escape(Format(statistics?.Minimum, metric.Unit)), Markup.Escape(Format(statistics?.Maximum, metric.Unit)));
         }
         var states = string.Join(" · ", host.States.Select(item => $"{item.Key}: {item.Value}"));

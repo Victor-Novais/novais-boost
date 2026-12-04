@@ -83,6 +83,9 @@ prefixo `Ms` e existem `DisplayLatency` e `DisplayedTime`; o leitor aceita os do
 | LT-05 fila da GPU | média de `max(0, MsGPULatency − MsCPUBusy)` | ms |
 | LT-06 até a tela | média de `MsCPUBusy + MsUntilDisplayed` (ou `DisplayLatency`) nos quadros exibidos | ms |
 | LT-08 / LT-07 polling USB | baixa e full speed: `1000 ÷ bInterval`; high e super speed: `8000 ÷ 2^(bInterval − 1)`; o endpoint de interrupção IN mais rápido do aparelho | Hz |
+| NW-04 bufferbloat | maior de `max(0, ping médio sob download − ping médio parado)` e do mesmo valor sob upload; as notas vão de A+ (< 5 ms) a F (≥ 400 ms) | ms |
+| NW-09 Wi-Fi | texto "padrão · banda · canal · dBm" da conexão; canal = (MHz − 2407) ÷ 5 em 2,4 GHz, (MHz − 5000) ÷ 5 em 5 GHz e (MHz − 5950) ÷ 5 em 6 GHz; sinal = RSSI do driver (ou −100 + qualidade ÷ 2) | texto |
+| NW-10 rota | texto "N saltos · destino X ms · perda persistente no salto K"; perda persistente começa num salto com ≥ 10% e permanece nos seguintes que respondem e no destino; salto de latência = aumento ≥ 40 ms mantido até o destino | texto |
 | LT-09 interrupção USB | maior DPC ou ISR do `USBXHCI.SYS` na gravação ETW | ms |
 | LT-12 agendamento | p50 e p99 do tempo entre `ReadyThread` e o `CSwitch` que põe a thread para rodar | µs |
 | CP-18 espera pronta | média do mesmo intervalo | µs |
