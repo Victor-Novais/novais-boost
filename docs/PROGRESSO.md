@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f39` · F37 mesclada (PR #12).
 
-Fase atual: F39 🛠 em andamento (branch `parte4-f39`) · Próxima ação — F39.2 `--explicar` (Core + CLI) e fontes oficiais dos 44 ajustes sem fonte.
+Fase atual: F39 ✅C (branch `parte4-f39`, PR aberto) · Próxima ação — F31 (distribuição confiável, só código) e F32.
 
 ## Fases
 
@@ -19,7 +19,7 @@ Fase atual: F39 🛠 em andamento (branch `parte4-f39`) · Próxima ação — F
 | Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
 | F30 | ✅C | `parte4-f30` | 7 | PR #11 mesclado (CI verde) | ⛔ P-01, P-03 e P-09 |
 | F37 | ✅C | `parte4-f37` | 9 | PR #12 mesclado (CI verde) | ⛔ P-01 e P-03 |
-| F39 | 🛠 em andamento | `parte4-f39` | — | — | — |
+| F39 | ✅C | `parte4-f39` | 8 | PR em revisão | ⛔ P-01 (Portão V) |
 | F31 | ⏳ | — | — | — | — |
 | F32 | ⏳ | — | — | — | — |
 | F40 | ⏳ | — | — | — | — |
@@ -219,6 +219,19 @@ Mutação não foi rodada nesta sessão (Stryker roda no workflow `mutation.yml`
 | F37.6 | ok | `327c6b2` | `--entrada`: polling, controladores USB e aceleração. |
 
 Números: 861 testes Core + 428 App (1.289), 0 avisos, 119 native / 15 bridge / 2 declared. Cobertura medida pela CI no PR.
+
+## F39 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F39.1 | ok | `F39.1` | Assistente do terminal (3 decisões, `--assistente`) e botão "Começar guiado" na janela. |
+| F39.2 | ok | `F39.2` | `--explicar` para 251 ids; 28 ajustes com fonte oficial verificada; 16 sem fonte, limitados por teste. |
+| F39.3 | ok | `F39.3` | 14 telas no catálogo `GuiScreens`: 6 embutidas na janela, 8 abrem o terminal. |
+| F39.4 | ok | `F39.4` | `Accessibility.Mark` em diagnóstico, DPC/ISR e antes × depois; nomes de automação na janela. Narrador/NVDA ⛔ P-01. |
+| F39.5 | ok | `F39.5` | `MANUAL.md` e `MANUAL.en.md`; teste exige cada comando e cada tela. |
+| F39.6 | ok | `F39.6` | Cartão-resumo, link público, `--diagnostico --html`. |
+
+Números: 885 testes Core + 443 App (1.328), 0 avisos, em pt-BR e em en-US (as falhas do varredor en-US vêm de testes que chamam `Program.Run`, que restaura o idioma do Windows).
 
 ## Números
 

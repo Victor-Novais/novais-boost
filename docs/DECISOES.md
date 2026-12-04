@@ -30,6 +30,22 @@ O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em
 
 Os quatro presets de arquivo são candidatos. Editar configuração requer a versão de arquivo de quatro componentes no `testedVersion` e a mesma versão em todas as instalações detectadas do título. Versão ausente, corrompida, vazia ou divergente mantém o guia disponível. Para preencher `testedVersion`, o Portão V exige aplicar e reverter em jogo real e comparar os bytes. Limite calculado por `FrameCap.For` é usado quando o preset conhece a chave do arquivo. Reflex e Anti-Lag são orientados pelo menu quando a chave do título segue sem documentação pública. [NVIDIA sobre Reflex no CS2](https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/) · [Epic sobre o limite no Fortnite](https://www.epicgames.com/help/c-34254770/c-38015632/a17266354)
 
+## 04/12/2026 · F39 · Experiência e transparência
+
+- **Assistente:** os passos revisar e aplicar viram uma só pergunta (`ConsoleUi.ApplyRecommended`), porque a lista com a simulação já fica
+  na tela e as três decisões do plano são: termo, aplicar e provar. O nível recomendado é o seguro, válido em qualquer PC. O fim do
+  assistente grava `guidedSetupDone` mesmo quando o usuário recusa, para não insistir; `--assistente` repete.
+- **Fontes oficiais:** 28 ajustes ganharam `source` depois de `curl` com HTTP 200 em cada URL (Microsoft Learn e blogs oficiais de
+  DirectX). Os 16 restantes seguem sem fonte porque não há página oficial que descreva o valor alterado; o teste `ExplainTests` impede
+  que esse número cresça.
+- **Paridade da GUI:** as telas somente leitura mostram a mesma saída do terminal, desenhada em texto (`ScreenCapture`), em vez de
+  reescrever cada tela em Avalonia. Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações dependem de teste em andamento
+  ou de respostas digitadas e abrem no terminal com um clique (`GuiScreens`, `GuiAccess.Terminal`). Reescrevê-las em XAML fica como
+  melhoria de interface, fora do código desta fase.
+- **Acessibilidade:** `Accessibility.Mark` junta glifo e palavra (✓ OK, ● INFO, ▲ ATENÇÃO, ✗ CRÍTICO). A conferência com leitor de tela e
+  NVDA fica no Portão V.
+- **Relatório:** o HTML continua sem scripts nem recursos externos. O único endereço é o link clicável para `docs/RESULTADOS.md`.
+
 ## 04/12/2026 · Q1 · Ajustes experimentais nos níveis
 
 A seleção de nível exige evidência no catálogo. Os resultados de uma máquina aparecem em Ajustes individuais e podem retirar de um nível um ajuste que piorou o desempenho. Os agregados coletivos também podem indicar piora na ausência de um resultado local. A promoção por evidência coletiva fica na F32. Os oito ajustes foram revisados com este critério:

@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- F39.1: assistente do primeiro uso (`--assistente` repete): diagnóstico, plano recomendado, revisão, aplicar e provar em no máximo 3 decisões; botão "Começar guiado" na janela.
+- F39.2: `--explicar [id]` explica qualquer ajuste, reparo ou métrica (o que faz, fonte oficial, evidência, risco, o que altera e como desfazer). 28 ajustes ganharam fonte oficial.
+- F39.3: a janela mostra Hardware, Modo Reparar, Métricas, Entrada e Explicar; as telas que pedem teste em andamento abrem no terminal com um clique.
+- F39.4: nenhum estado depende só de cor: palavra e glifo em diagnóstico, latência de DPC/ISR e comparação antes × depois; nomes para leitores de tela na janela.
+- F39.5: `docs/MANUAL.md` e `docs/MANUAL.en.md`, com teste que exige cada comando e cada tela.
+- F39.6: o relatório HTML da prova abre com cartão-resumo e link para os resultados públicos; `--diagnostico --html` grava o diagnóstico em HTML autocontido.
+- Ajuda: os argumentos de `--jogo`, `--analisar-csv` e `--aplicar` apareciam com `<<` e `>>`.
+
 - Q1: os ajustes experimentais ficam em Ajustes individuais, inclusive quando há resultado positivo na prova local.
 - Q2: testes de retomada da prova A/B e de leitura pela ponte de sensores. A cobertura mínima da App passou a 72% na CI.
 - BUG-21: a ponte de sensores distingue limite PPT de potência da CPU e temperatura da VRAM de hotspot da GPU.
