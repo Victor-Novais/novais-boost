@@ -180,6 +180,10 @@ public static class ExistingMetrics
         yield return Number("NW-03", timestamp, stats.Sent > 0 ? stats.LossPercent : null, "ICMP echo", target);
     }
 
+    /// <summary>F37.1: the NW-09 text of the connected Wi-Fi adapter, or unavailable without one.</summary>
+    public static MetricSample Wifi(WifiReport? report, DateTimeOffset timestamp) =>
+        Text("NW-09", timestamp, report is null ? null : WifiAnalysis.Summary(report.Connection), "WlanQueryInterface + WlanGetNetworkBssList");
+
     public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp) =>
         Number("NW-04", timestamp, idle.Received > 0 && loaded.Received > 0 ? Math.Max(0, loaded.AverageMs - idle.AverageMs) : null,
             "ICMP echo idle vs. during download");

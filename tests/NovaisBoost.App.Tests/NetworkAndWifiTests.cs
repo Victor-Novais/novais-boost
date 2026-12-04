@@ -189,7 +189,7 @@ public sealed class NetworkAndWifiTests
 
     private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
 
-    private sealed class ReplayNetwork : INetworkDiagnostics
+    internal sealed class ReplayNetwork : INetworkDiagnostics
     {
         public List<string> Requests { get; } = [];
         public NetworkProbeAdapter FindAdapter() => new("b83d70f8-b8a6-417d-a6a5-949322be4feb",

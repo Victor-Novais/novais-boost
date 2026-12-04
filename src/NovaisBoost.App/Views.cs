@@ -823,8 +823,30 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine($"Bufferbloat: [bold]{grade}[/] (+{Math.Max(0, loaded.AverageMs - idle.AverageMs):0} ms sob carga) · download medido: {mbps:0} Mbps");
         if (adapter?.Wireless == true)
+        {
             AnsiConsole.MarkupLine("[yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/]");
+            DrawWifi();
+        }
         foreach (var finding in NetworkAnalysis.Evaluate(idle, grade).Concat(router is null ? [] : NetworkAnalysis.Evaluate(router, null)))
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+    }
+
+    /// <summary>F37.1: signal, band, channel and neighbours of the connected Wi-Fi adapter, with recommendations.</summary>
+    private void DrawWifi()
+    {
+        var report = Spin(Strings.T("wifi.title"), () => WifiProbe.Read(app.WifiReader));
+        app.Measurements.Record(ExistingMetrics.Wifi(report, DateTimeOffset.UtcNow));
+        if (report is null)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("wifi.none"))}[/]");
+            return;
+        }
+        var connection = report.Connection;
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(Strings.T("wifi.title"))}[/] {Markup.Escape(connection.Ssid)}: " + Markup.Escape(
+            Strings.T("wifi.link", connection.Standard, WifiAnalysis.BandName(connection.Band), connection.Channel?.ToString(CultureInfo.InvariantCulture) ?? "?",
+                connection.RssiDbm?.ToString(CultureInfo.InvariantCulture) ?? "?",
+                (connection.RxMbps ?? connection.TxMbps)?.ToString("0", CultureInfo.InvariantCulture) ?? "?")));
+        foreach (var finding in WifiAnalysis.Evaluate(report))
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
 
