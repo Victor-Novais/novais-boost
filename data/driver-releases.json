@@ -1,0 +1,29 @@
+[
+  {
+    "vendor": "nvidia",
+    "product": "\\bGeForce RTX [345]\\d{3}\\b",
+    "version": "621.47",
+    "checkedOn": "2026-12-04",
+    "source": "https://www.nvidia.com/en-us/geforce/drivers/details/288950/",
+    "downloads": "https://www.nvidia.com/en-us/drivers/",
+    "install": "https://nvidia.custhelp.com/app/answers/detail/a_id/10/kw/note"
+  },
+  {
+    "vendor": "amd",
+    "product": "\\bRadeon(?:\\(TM\\))? RX (?:[5679]\\d{3})\\b",
+    "version": "32.0.21045.29003",
+    "checkedOn": "2026-12-04",
+    "source": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html",
+    "downloads": "https://www.amd.com/en/support/download/drivers.html",
+    "install": "https://www.amd.com/en/resources/support-articles/faqs/RS-INSTALL.html"
+  },
+  {
+    "vendor": "intel",
+    "product": "\\bArc(?:\\(TM\\))? B(?:570|580)\\b",
+    "version": "32.0.101.9175",
+    "checkedOn": "2026-12-04",
+    "source": "https://www.intel.com/content/www/us/en/download/785597/932449/intel-arc-graphics-windows.html",
+    "downloads": "https://www.intel.com/content/www/us/en/products/details/discrete-gpus/arc/software/drivers.html",
+    "install": "https://www.intel.com/content/www/us/en/support/articles/000057389/graphics.html"
+  }
+]

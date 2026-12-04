@@ -128,37 +128,7 @@ public static class KernelLatencyAnalysis
     public const int Top = 10;
     public const string UnknownModule = "(desconhecido)";
 
-    /// <summary>What a driver file usually is, to tell the user where to look.</summary>
-    private static readonly (string Prefix, string Hint)[] Hints =
-    [
-        ("nvlddmkm", "driver de vídeo NVIDIA: atualize ou reinstale o driver da GPU"),
-        ("amdkmdag", "driver de vídeo AMD: atualize ou reinstale o driver da GPU"),
-        ("atikmdag", "driver de vídeo AMD: atualize ou reinstale o driver da GPU"),
-        ("igdkmd", "driver de vídeo Intel: atualize o driver da GPU integrada"),
-        ("dxgkrnl", "DirectX (vídeo): atualize o driver da GPU"),
-        ("ndis", "rede: atualize o driver da placa de rede e desligue a economia de energia dela"),
-        ("tcpip", "rede (pilha TCP/IP): verifique VPN, antivírus de rede e o driver da placa"),
-        ("rt640x64", "placa de rede Realtek: atualize o driver pelo site da Realtek ou da placa-mãe"),
-        ("rtwlan", "Wi-Fi Realtek: atualize o driver ou use cabo"),
-        ("netwtw", "Wi-Fi Intel: atualize o driver ou use cabo"),
-        ("netwlv", "Wi-Fi Intel: atualize o driver ou use cabo"),
-        ("e1d", "placa de rede Intel: atualize o driver"),
-        ("e2f", "placa de rede Intel: atualize o driver"),
-        ("killer", "placa de rede Killer: atualize o driver e desligue o Killer Prioritization Engine"),
-        ("storport", "disco: atualize o driver de armazenamento e o firmware do SSD"),
-        ("stornvme", "SSD NVMe: atualize o firmware do SSD"),
-        ("storahci", "disco SATA: atualize o driver do chipset"),
-        ("iastor", "armazenamento Intel RST: atualize ou troque pelo driver padrão do Windows"),
-        ("acpi", "BIOS/energia: atualize a BIOS e o driver do chipset; teste o plano de energia NOVAIS boost"),
-        ("intelppm", "gerenciamento de energia da CPU: atualize a BIOS e o chipset"),
-        ("amdppm", "gerenciamento de energia da CPU: atualize a BIOS e o chipset"),
-        ("usbxhci", "controlador USB: troque o mouse/headset de porta e atualize o chipset"),
-        ("usbport", "controlador USB: troque o dispositivo de porta e atualize o chipset"),
-        ("wdf01000", "framework de drivers (vários dispositivos, muitas vezes USB): desconecte dispositivos um a um"),
-        ("hdaudbus", "áudio HD: atualize o driver de áudio"),
-        ("portcls", "áudio: atualize o driver de áudio e desligue realces"),
-        ("ntoskrnl", "kernel do Windows (timers): normal em pequenas quantidades"),
-    ];
+    private static readonly Lazy<IReadOnlyList<DriverHint>> Hints = new(DataCatalog.DriverHints);
 
     /// <summary>"\SystemRoot\System32\drivers\nvlddmkm.sys" → "nvlddmkm.sys".</summary>
     public static string ModuleName(string path)
@@ -168,8 +138,10 @@ public static class KernelLatencyAnalysis
         return slash >= 0 ? name[(slash + 1)..] : name;
     }
 
-    public static string? Hint(string module) => Hints
-        .FirstOrDefault(hint => module.StartsWith(hint.Prefix, StringComparison.OrdinalIgnoreCase)).Hint;
+    public static DriverHint? FindHint(string module) => Hints.Value
+        .FirstOrDefault(hint => ModuleName(module).StartsWith(hint.Prefix, StringComparison.OrdinalIgnoreCase));
+
+    public static string? Hint(string module) => FindHint(module) is { } hint ? Strings.T(hint.Text) : null;
 
     public static KernelLatencyReport Analyze(IEnumerable<KernelEvent> events, TimeSpan duration)
     {

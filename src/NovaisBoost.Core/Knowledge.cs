@@ -20,6 +20,8 @@ public static partial class DataCatalog
     public static IReadOnlyList<CriticalService> CriticalServices() => Load<CriticalService[]>("critical-services.json");
     public static IReadOnlyList<NotebookModeDefinition> NotebookModes() => Load<NotebookModeDefinition[]>("notebook-modes.json");
     public static BiosGuides Bios() => Load<BiosGuides>("bios-paths.json");
+    public static IReadOnlyList<DriverRelease> DriverReleases() => Load<DriverRelease[]>("driver-releases.json");
+    public static IReadOnlyList<DriverHint> DriverHints() => Load<DriverHint[]>("driver-hints.json");
 
     /// <summary>Per-game presets for configuration files (data/games/*.json).</summary>
     public static IReadOnlyList<GamePreset> Presets() => typeof(DataCatalog).Assembly.GetManifestResourceNames()

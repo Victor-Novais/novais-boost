@@ -1,5 +1,11 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.13 e F26.8 · Referências de drivers
+
+O assistente usa a versão do `Win32_VideoController` e compara com a edição publicada conferida na data do catálogo. A comparação exige família conhecida no desktop com Windows 11. Notebooks e famílias sem referência compatível recebem o seletor oficial. A referência registra a fonte, a data e o guia de instalação limpa. [NVIDIA 621.47](https://www.nvidia.com/en-us/geforce/drivers/details/288950/) · [AMD 26.11.2](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-2.html) · [Intel 32.0.101.9175](https://www.intel.com/content/www/us/en/download/785597/932449/intel-arc-graphics-windows.html)
+
+`data/driver-hints.json` identifica famílias de drivers recorrentes e vincula cada orientação à documentação do componente. A identificação pelo nome do módulo ajuda a escolher o próximo teste. A medição cruzada de máximos é feita pela coluna `max_us` do roteiro do laboratório. [Microsoft WPA](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/cpu-analysis) · [Resplendence LatencyMon](https://www.resplendence.com/latencymon_using)
+
 ## 04/12/2026 · F30.12 · Assistente de BIOS
 
 `data/bios-paths.json` usa exemplos dos manuais por fabricante e chipset. O assistente só seleciona caminhos quando reconhece um fabricante e uma plataforma no modelo SMBIOS. Os menus variam conforme a versão da BIOS e o modelo. O assistente mostra o caminho e a fonte para conferência manual. [ASUS](https://www.asus.com/uk/support/faq/1042256/) · [MSI](https://www.msi.com/Landing/msi-click-bios-intel-amd-motherboard) · [Gigabyte](https://download.gigabyte.com/FileList/Manual/mb_manual_intel800-bios_e_v2.pdf) · [ASRock](https://download.asrock.com/Manual/Software/Intel%20Z890/Software_BIOS%20Setup%20Guide_English.pdf)

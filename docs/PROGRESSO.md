@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: F30 🛠 em andamento · Próxima ação — F30.5/F30.13 (assistente de driver e dicas DPC/ISR).
+Fase atual: F30 🛠 em andamento · Próxima ação — F30.6/F30.14 (modo de otimização).
 
 ## Fases
 
@@ -46,7 +46,7 @@ Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33%
 |---|---|---|
 | F30.1 / F30.2 / F30.10 / F30.11 | Código pronto | 12 guias com fonte oficial. Seleção de presets exige versão validada. Jogo real ⛔ P-03 / P-09. |
 | F30.4 / F30.12 | Código pronto | Exemplos para quatro fabricantes e quatro plataformas com fonte e identificação pela placa. |
-| F30.5 / F30.13 | Pendente | Assistente de driver e notas DPC/ISR de A04.3. |
+| F30.5 / F30.13 / F26.8 | Código pronto | Assistente de driver, dicas DPC/ISR por módulo e comparador LatencyMon. Registros reais ⛔ P-01 / P-03. |
 | F30.6 / F30.14 | Pendente | Otimização revisável e comprovação. |
 | F30.7 | Programada | Wi-Fi na F37.1. |
 | F30.8 / F30.15 | Pendente | Catálogo de privacidade e paridade. |

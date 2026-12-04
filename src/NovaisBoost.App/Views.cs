@@ -17,6 +17,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var profiles = Spin("Identificando o hardware...", () => app.Profiles);
         AskPowerSupply();
         DrawBiosGuide(app.Pc.Board);
+        DrawDriverGuide(app.Pc);
         if (profiles.Count == 0)
         {
             AnsiConsole.MarkupLine("[grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/]");
@@ -63,6 +64,29 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.WriteLine(Strings.T("bios.guide.setting", Strings.T("bios.guide." + setting), path));
         AnsiConsole.WriteLine(Strings.T("bios.guide.example"));
         AnsiConsole.WriteLine(Strings.T("guides.source", menu.Source.AbsoluteUri));
+    }
+
+    internal static void DrawDriverGuide(HardwareSnapshot pc)
+    {
+        var releases = DataCatalog.DriverReleases();
+        foreach (var gpu in pc.Gpus)
+        {
+            if (DriverGuides.For(gpu, pc.Os, releases) is not { } advice)
+                continue;
+
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.installed", gpu.Name, gpu.DriverVersion ?? Strings.T("drivers.guide.unknown")));
+            AnsiConsole.WriteLine(Strings.T(advice.Comparison switch
+            {
+                < 0 => "drivers.guide.older",
+                0 => "drivers.guide.same",
+                > 0 => "drivers.guide.newer",
+                _ => "drivers.guide.checkModel"
+            }, advice.Reference.Version, advice.Reference.CheckedOn));
+            if (advice.Comparable)
+                AnsiConsole.WriteLine(Strings.T("guides.source", advice.Reference.Source.AbsoluteUri));
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.download", advice.Reference.Downloads.AbsoluteUri));
+            AnsiConsole.WriteLine(Strings.T("drivers.guide.cleanInstall", advice.Reference.Install.AbsoluteUri));
+        }
     }
 
     /// <summary>23.5: the PSU cannot be detected; an optional answer improves the stability and overclock advice.</summary>
@@ -584,6 +608,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             AnsiConsole.MarkupLine("[green]Nenhum driver passou de 500 µs: latência de DPC/ISR saudável.[/]");
         foreach (var finding in report.Findings)
             AnsiConsole.MarkupLine($"[{(finding.Severity == Severity.Critical ? "red" : "yellow")}]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
+        foreach (var driver in report.ByMax.Where(driver => KernelLatencyAnalysis.Classify(driver.MaxMicroseconds) is not null))
+            if (KernelLatencyAnalysis.FindHint(driver.Module) is { } hint)
+                AnsiConsole.WriteLine(Strings.T("drivers.hintSource", driver.Module, hint.Source.AbsoluteUri));
     }
 
     private static void DrawLatency(LatencySample sample)
