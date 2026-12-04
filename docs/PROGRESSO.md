@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f37` · F30 mesclada na `main` (PR #11).
 
-Fase atual: F37 🛠 em andamento (branch `parte4-f37`) · Próxima ação — F37.1 Wi-Fi (WlanQueryInterface e BSS list).
+Fase atual: F37 ✅C (aguardando PR e CI) · Próxima ação — abrir o PR da F37, mesclar e começar a F39.
 
 ## Fases
 
@@ -18,7 +18,7 @@ Fase atual: F37 🛠 em andamento (branch `parte4-f37`) · Próxima ação — F
 | F29 | ✅C | `parte4-f29` | `f5fb4f3` | mesclada na `main` em 04/12 | P-01, P-03, P-08 |
 | Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
 | F30 | ✅C | `parte4-f30` | 7 | PR #11 mesclado (CI verde) | ⛔ P-01, P-03 e P-09 |
-| F37 | 🛠 em andamento | `parte4-f37` | — | — | — |
+| F37 | ✅C | `parte4-f37` | 8 | — | ⛔ P-01 e P-03 |
 | F39 | ⏳ | — | — | — | — |
 | F31 | ⏳ | — | — | — | — |
 | F32 | ⏳ | — | — | — | — |
@@ -206,6 +206,19 @@ Mutação não foi rodada nesta sessão (Stryker roda no workflow `mutation.yml`
 | F27.11 | ok | `fb230a3` | Guardian troca AC/bateria, reverte o plano salvo, aplica EcoQoS pelo estado atual e não ativa plano de jogo quando a fonte é desconhecida |
 | F27.12 | ok | histórico + `fb230a3` | Recomendação de modo do fabricante é somente leitura, com API de escrita explicitamente indisponível |
 | F27.13 | ⛔ P-03 | — | Faltam dois notebooks reais (dGPU/MUX e iGPU) e A/B de energia/preset |
+
+## F37 — tarefas
+
+| ID | Estado | Commit | Observação |
+|---|---|---|---|
+| F37.1 | ok | `48824f1` | Wi-Fi: padrão, banda, canal, sinal, vizinhas e 3 alertas; NW-09 native. PC de desenvolvimento sem Wi-Fi: leitura real indisponível. |
+| F37.2 | ok | `e86db6d` | Traceroute ICMP com o trecho (rede, provedor, servidor); NW-10 native. Leitura real a 1.1.1.1: 8 saltos. |
+| F37.3 | ok | `9aaee1e` | Bufferbloat por download e upload; nota geral = pior. |
+| F37.4 | ok | `1616024` | 12 jogos em `servers.json`; fonte oficial em 4 (Valorant, LoL, Rocket League, Overwatch). Sem endereço público para os demais: aproximação por região de nuvem, dita na nota. |
+| F37.5 | ok | `b1179e5` | Ping, jitter e perda durante a captura, alinhados com as travadas. |
+| F37.6 | ok | `327c6b2` | `--entrada`: polling, controladores USB e aceleração. |
+
+Números: 861 testes Core + 428 App (1.289), 0 avisos, 119 native / 15 bridge / 2 declared. Cobertura medida pela CI no PR.
 
 ## Números
 

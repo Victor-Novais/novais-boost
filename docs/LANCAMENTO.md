@@ -143,6 +143,17 @@
       limpa uma vez.
 - [ ] Para cada preset de jogo: aplicar e reverter com o jogo real e comparar o arquivo byte a byte (P-03 e P-09).
 
+### Portão V da F37
+
+- [ ] Num notebook ou PC com Wi-Fi, abra o menu Rede (9 → 1) e confira SSID, padrão, banda, canal e sinal contra `netsh wlan show interfaces`
+      e contra o painel do roteador. Repita em 2,4 e 5 GHz.
+- [ ] Rode 9 → 5 para um jogo da Valve e para outro: compare o traceroute com `tracert` ao mesmo endereço (mesmos saltos, latências
+      parecidas). Teste com cabo e com Wi-Fi.
+- [ ] Gere carga de upload (um envio grande para a nuvem) durante 9 → 1 e confira que a nota de upload piora.
+- [ ] Capture 60 s num jogo enquanto alguém baixa um arquivo grande: o relatório deve citar o ping alto.
+- [ ] `--entrada` com um mouse a 1000 Hz e outro a 125 Hz: confira o polling contra o USBView do Windows SDK.
+- [ ] Ligue "Aprimorar precisão do ponteiro" e confira o aviso.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
