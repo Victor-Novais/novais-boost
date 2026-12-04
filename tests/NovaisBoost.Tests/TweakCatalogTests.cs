@@ -22,8 +22,8 @@ public sealed class TweakCatalogTests
     [Fact]
     public void EmbeddedCatalogLoadsBothUniversalLevels()
     {
-        var tweaks = TweakCatalog.LoadEmbedded();
-        Assert.Equal(41, tweaks.Count);
+        var tweaks = TweakCatalog.LoadEmbedded().Where(tweak => !tweak.IndividualOnly).ToArray();
+        Assert.Equal(41, tweaks.Length);
         Assert.Equal(22, tweaks.Count(tweak => tweak.Level == TweakLevel.Safe));
         Assert.Equal(13, tweaks.Count(tweak => tweak.Level == TweakLevel.Competitive));
         Assert.Equal(6, tweaks.Count(tweak => tweak.Level == TweakLevel.Extreme));

@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 04/12/2026 · F30.15 · Políticas individuais de privacidade
+
+Os valores de App Privacy foram conferidos no AppPrivacy.admx instalado e no Policy CSP. Clipboard, Pesquisa, Spotlight e Edge seguem a política documentada de cada recurso. Os ajustes novos são individuais para que a pessoa revise separadamente cada permissão. A compatibilidade bloqueia edições ausentes ou desconhecidas. Os itens do O&O sem equivalência confirmada estão registrados na tabela de privacidade. [Microsoft Privacy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy) · [Microsoft Experience CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience) · [Políticas do Edge](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies) · [Tabela de equivalências](PRIVACIDADE-AJUSTES.md)
+
 ## 04/12/2026 · F30.14 · Otimização confirmada
 
 `--otimizar` simula Game Mode e as recomendações compatíveis dos perfis de hardware até o nível competitivo. A seleção exige evidência no catálogo e usa as mesmas exclusões e verificações do menu. `--confirmar` usa o motor de backup e protege alterações que pedem reinício. O relatório registra a detecção antes e depois, os ajustes aplicados e a verificação por releitura. A prova de desempenho continua no fluxo A/B, que possui controle de cenário e de rodadas.

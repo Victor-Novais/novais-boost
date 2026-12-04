@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `parte4-f30` · Q mesclada com o Portão C verde.
 
-Fase atual: F30 🛠 em andamento · Próxima ação — F30.8/F30.15 (catálogo de privacidade).
+Fase atual: F30 🛠 em andamento · Próxima ação — F30.16 (ampliar o catálogo de reparos).
 
 ## Fases
 
@@ -49,7 +49,7 @@ Partida em `0e5f24b` com 0 avisos, 1.098 testes (701 Core + 397 App), App 72,33%
 | F30.5 / F30.13 / F26.8 | Código pronto | Assistente de driver, dicas DPC/ISR por módulo e comparador LatencyMon. Registros reais ⛔ P-01 / P-03. |
 | F30.6 / F30.14 | Código pronto | Simulação padrão, aplicação confirmada, backup, verificação por releitura e relatório. Prova de desempenho real ⛔ P-03. |
 | F30.7 | Programada | Wi-Fi na F37.1. |
-| F30.8 / F30.15 | Pendente | Catálogo de privacidade e paridade. |
+| F30.8 / F30.15 | Código pronto | 29 políticas individuais com documentação e reversão simulada. Matriz de equivalências registra o alcance de cada categoria. Validação ⛔ P-01. |
 | F30.9 | Código anterior | PresentMon coleta click-to-photon quando a captura tem marcadores (F35). Validação ⛔ P-03. |
 | F30.16 | Pendente | Catálogo com 15 reparos. |
 | F30.3 / F30.17 | Pendente | Cache de shader após troca de driver e com jogos fechados. |

@@ -96,13 +96,13 @@ internal static class OptimizationView
         AnsiConsole.WriteLine(Strings.T("optimization.preview", before.Score));
         foreach (var (tweak, changes) in scan.Pending)
         {
-            AnsiConsole.WriteLine(tweak.Name);
+            AnsiConsole.WriteLine(tweak.DisplayName);
             if (warnings.TryGetValue(tweak.Id, out var warning))
                 AnsiConsole.WriteLine(warning);
             ConsoleUi.DrawPreview(changes);
         }
         foreach (var (tweak, reason) in scan.Skipped)
-            AnsiConsole.WriteLine($"{tweak.Name} · {reason}");
+            AnsiConsole.WriteLine($"{tweak.DisplayName} · {reason}");
     }
 
     private static void ArmBootProtection(AppServices app)

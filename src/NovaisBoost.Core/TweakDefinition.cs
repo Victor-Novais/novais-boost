@@ -27,16 +27,23 @@ public sealed record TweakCompatibility(string[] Hardware, string[] AntiCheat, O
 
 /// <param name="Windows">"win10" and/or "win11".</param>
 /// <param name="MinBuild">Lowest build (e.g. 26100) where the setting exists; null when the family is enough.</param>
-public sealed record OsCompatibility(string[] Windows, int? MinBuild = null)
+public sealed record OsCompatibility(string[] Windows, int? MinBuild = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? Editions = null)
 {
     [JsonIgnore]
-    public bool IsUniversal => MinBuild is null && Windows.Contains("win10") && Windows.Contains("win11");
+    public bool IsUniversal => MinBuild is null && Editions is null && Windows.Contains("win10") && Windows.Contains("win11");
 }
 
 public sealed record TweakDefinition(
     string Id, string Name, string Description, string Category, TweakLevel Level, TweakEvidence Evidence,
-    string Risk, bool RequiresReboot, TweakCompatibility Compat, TweakAction[] Actions)
+    string Risk, bool RequiresReboot, TweakCompatibility Compat, TweakAction[] Actions,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Uri? Source = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool IndividualOnly = false)
 {
+    [JsonIgnore] public string DisplayName => Strings.T(Name);
+    [JsonIgnore] public string DisplayDescription => Strings.T(Description);
+    [JsonIgnore] public string DisplayRisk => Strings.T(Risk);
+
     /// <summary>Only proven tweaks (measured or documented) can be part of a level.</summary>
     [JsonIgnore]
     public bool IsProven => Evidence != TweakEvidence.Experimental;
@@ -51,7 +58,7 @@ public static class TweakLevels
     /// <param name="community">An aggregate that proves a loss can exclude a tweak when there is no local result.</param>
     public static IReadOnlyList<TweakDefinition> Select(IEnumerable<TweakDefinition> tweaks, TweakLevel level, LocalEvidence? local = null,
         IReadOnlyDictionary<string, CommunityEvidence>? community = null) =>
-        tweaks.Where(tweak => tweak.Level <= level && tweak.IsProven && local?.IsWorse(tweak.Id) != true &&
+        tweaks.Where(tweak => tweak.Level <= level && !tweak.IndividualOnly && tweak.IsProven && local?.IsWorse(tweak.Id) != true &&
             !(community?.GetValueOrDefault(tweak.Id) is { } shared && Community.IsProvenWorse(shared) && local?.Latest(tweak.Id) is null)).ToArray();
 
     /// <summary>Local evidence wins (it is this PC); then the community aggregate; then the catalog.</summary>

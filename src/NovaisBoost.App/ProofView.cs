@@ -178,7 +178,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
         state = state with
         {
             AppliedIds = applied.Select(result => result.Tweak.Id).ToArray(),
-            AppliedNames = applied.Select(result => result.Tweak.Name).ToArray(),
+            AppliedNames = applied.Select(result => result.Tweak.DisplayName).ToArray(),
             NeedsReboot = applied.Any(result => result.Tweak.RequiresReboot),
             AppliedAt = DateTimeOffset.Now
         };

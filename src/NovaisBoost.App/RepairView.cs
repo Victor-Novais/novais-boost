@@ -71,14 +71,14 @@ internal static class RepairView
             AnsiConsole.MarkupLine($"[bold yellow]Encontramos {scan.Found.Count} alteração(ões) de outros otimizadores ou pacotes de FPS:[/]");
             foreach (var (repair, changes) in scan.Found)
             {
-                AnsiConsole.MarkupLine($"  [bold]• {Markup.Escape(repair.Name)}[/] [grey]({changes.Count} valor(es))[/]");
-                AnsiConsole.MarkupLine($"    [grey]{Markup.Escape(repair.Description)}[/]");
+                AnsiConsole.MarkupLine($"  [bold]• {Markup.Escape(repair.DisplayName)}[/] [grey]({changes.Count} valor(es))[/]");
+                AnsiConsole.MarkupLine($"    [grey]{Markup.Escape(repair.DisplayDescription)}[/]");
                 foreach (var change in changes)
                     AnsiConsole.MarkupLine($"    {Markup.Escape(change.Target)}: [red]{Markup.Escape(change.Current)}[/] → [green]{Markup.Escape(change.Expected)}[/]");
             }
         }
         foreach (var (repair, reason) in scan.Unreadable)
-            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(repair.Name)}: não verificado ({Markup.Escape(reason)})[/]");
+            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(repair.DisplayName)}: não verificado ({Markup.Escape(reason)})[/]");
     }
 
     private static T Spin<T>(Func<T> work)

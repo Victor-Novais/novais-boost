@@ -22,6 +22,7 @@ public static partial class DataCatalog
     public static BiosGuides Bios() => Load<BiosGuides>("bios-paths.json");
     public static IReadOnlyList<DriverRelease> DriverReleases() => Load<DriverRelease[]>("driver-releases.json");
     public static IReadOnlyList<DriverHint> DriverHints() => Load<DriverHint[]>("driver-hints.json");
+    public static IReadOnlyList<PrivacyMapping> Privacy() => Load<PrivacyMapping[]>("privacy.json");
 
     /// <summary>Per-game presets for configuration files (data/games/*.json).</summary>
     public static IReadOnlyList<GamePreset> Presets() => typeof(DataCatalog).Assembly.GetManifestResourceNames()
@@ -53,6 +54,7 @@ public static partial class DataCatalog
 }
 
 public sealed record NotebookModeDefinition(string Manufacturer, string[] ProcessNames, string Recommendation, string Source);
+public sealed record PrivacyMapping(string Id, string Policy, Uri Source);
 
 // ---------------------------------------------------------------- Hardware profiles (F4)
 

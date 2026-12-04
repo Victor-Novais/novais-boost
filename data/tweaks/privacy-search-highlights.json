@@ -1,0 +1,21 @@
+{
+  "id": "privacy-search-highlights",
+  "name": "privacy-search-highlights.name",
+  "description": "privacy.setting.description",
+  "category": "Privacidade",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "privacy.setting.risk",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#enabledynamiccontentinwsb",
+  "individualOnly": true,
+  "requiresReboot": false,
+  "compat": { "hardware": [], "antiCheat": [], "os": {"windows":["win11"],"minBuild":22000,"editions":["Pro","Education","Enterprise"]} },
+  "actions": [{
+    "type": "registry",
+    "hive": "localMachine",
+    "path": "Software\\Policies\\Microsoft\\Windows\\Windows Search",
+    "valueName": "EnableDynamicContentInWSB",
+    "operation": "set",
+    "expected": { "kind": "dword", "value": 0 }
+  }]
+}

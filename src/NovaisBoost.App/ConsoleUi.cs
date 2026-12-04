@@ -191,7 +191,7 @@ internal sealed class ConsoleUi
             DrawPending(pending, AntiCheatWarnings(pending), _app.LocalEvidence, _app.CommunityEvidence);
         foreach (var (tweak, changes) in pending)
         {
-            AnsiConsole.MarkupLine($"[bold]{Markup.Escape(tweak.Name)}[/]");
+            AnsiConsole.MarkupLine($"[bold]{Markup.Escape(tweak.DisplayName)}[/]");
             DrawPreview(changes);
         }
     }
@@ -242,7 +242,9 @@ internal sealed class ConsoleUi
                 case "D":
                     foreach (var (tweak, changes) in pending)
                     {
-                        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(tweak.Name)}[/] [grey]— {Markup.Escape(tweak.Description)}[/]");
+                        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(tweak.DisplayName)}[/] [grey]— {Markup.Escape(tweak.DisplayDescription)}[/]");
+                        if (tweak.Source is { } source)
+                            AnsiConsole.WriteLine(Strings.T("guides.source", source.AbsoluteUri));
                         DrawPreview(changes);
                     }
                     break;
@@ -259,7 +261,7 @@ internal sealed class ConsoleUi
     internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
     {
         var ordered = candidates.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture)
-            .ThenBy(tweak => tweak.Name, StringComparer.CurrentCulture).ToArray();
+            .ThenBy(tweak => tweak.DisplayName, StringComparer.CurrentCulture).ToArray();
         var pending = new List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)>();
         var skipped = new List<(TweakDefinition Tweak, string Reason)>();
         var alreadyApplied = 0;
@@ -308,7 +310,7 @@ internal sealed class ConsoleUi
                     if (started)
                         task.Increment(1);
                     started = true;
-                    task.Description = Markup.Escape(tweak.Name);
+                    task.Description = Markup.Escape(tweak.DisplayName);
                 });
                 task.Value = task.MaxValue;
                 task.Description = "Concluído";
@@ -318,7 +320,7 @@ internal sealed class ConsoleUi
         var failed = results.Where(result => result.Error is not null).ToArray();
         AnsiConsole.MarkupLine($"[bold green]{ok.Length} ajuste(s) aplicados[/]{(failed.Length > 0 ? $" · [bold red]{failed.Length} falharam (e foram desfeitos)[/]" : "")}");
         foreach (var failure in failed)
-            AnsiConsole.MarkupLine($"  [red]✗[/] {Markup.Escape(failure.Tweak.Name)}: [grey]{Markup.Escape(failure.Error!)}[/]");
+            AnsiConsole.MarkupLine($"  [red]✗[/] {Markup.Escape(failure.Tweak.DisplayName)}: [grey]{Markup.Escape(failure.Error!)}[/]");
         if (ok.Any(result => result.Tweak.RequiresReboot))
         {
             AnsiConsole.MarkupLine("[yellow]Reinicie o PC para concluir os ajustes que precisam de reinício.[/]");
@@ -362,7 +364,7 @@ internal sealed class ConsoleUi
                 (index + 1).ToString(CultureInfo.InvariantCulture),
                 tweak.Level switch { TweakLevel.Safe => "[green]1[/]", TweakLevel.Competitive => "[yellow]2[/]", _ => "[red]3[/]" },
                 Markup.Escape(tweak.Category),
-                $"{Markup.Escape(tweak.Name)}\n[grey]Risco: {Markup.Escape(tweak.Risk)}[/]" +
+                $"{Markup.Escape(tweak.DisplayName)}\n[grey]Risco: {Markup.Escape(tweak.DisplayRisk)}[/]" +
                     EvidenceNote(tweak, evidence, community) +
                     (warnings.ContainsKey(tweak.Id) ? "\n[bold yellow]⚠ Aviso de anti-cheat abaixo[/]" : ""),
                 changes.Count.ToString(CultureInfo.InvariantCulture),
@@ -371,7 +373,7 @@ internal sealed class ConsoleUi
         AnsiConsole.Write(table);
         foreach (var (tweak, _) in pending)
             if (warnings.TryGetValue(tweak.Id, out var warning))
-                AnsiConsole.MarkupLine($"[bold yellow]⚠ {Markup.Escape(tweak.Name)}:[/] [yellow]{Markup.Escape(warning)}[/]");
+                AnsiConsole.MarkupLine($"[bold yellow]⚠ {Markup.Escape(tweak.DisplayName)}:[/] [yellow]{Markup.Escape(warning)}[/]");
     }
 
     /// <summary>Review line about how the effect is known: measured here, measured worse here, or not proven.</summary>
@@ -392,14 +394,14 @@ internal sealed class ConsoleUi
     private static void DrawSkipped(List<(TweakDefinition Tweak, string Reason)> skipped)
     {
         foreach (var (tweak, reason) in skipped)
-            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(tweak.Name)} não se aplica: {Markup.Escape(reason)}[/]");
+            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(tweak.DisplayName)} não se aplica: {Markup.Escape(reason)}[/]");
     }
 
     private void ShowIndividual()
     {
         var tweaks = _app.AllTweaks.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture).ToArray();
         for (var index = 0; index < tweaks.Length; index++)
-            AnsiConsole.MarkupLine($"{Item(index + 1, tweaks[index].Name)} [grey]({Markup.Escape(tweaks[index].Category)}, nível {(int)tweaks[index].Level + 1})[/]" +
+            AnsiConsole.MarkupLine($"{Item(index + 1, tweaks[index].DisplayName)} [grey]({Markup.Escape(tweaks[index].Category)}, nível {(int)tweaks[index].Level + 1})[/]" +
                 (_app.LocalEvidence.Latest(tweaks[index].Id)?.Verdict == Verdict.RealGain ? " [green]medido neste PC[/]"
                     : tweaks[index].IsProven ? "" : " [yellow]experimental · efeito não comprovado[/]"));
         if (tweaks.Any(tweak => !tweak.IsProven))

@@ -65,15 +65,15 @@ internal static class ReadOnlyCommand
         scan.AlreadyApplied,
         pending = scan.Pending.Select(item => new
         {
-            item.Tweak.Id, item.Tweak.Name, item.Tweak.Evidence, item.Tweak.RequiresReboot, item.Changes,
+            item.Tweak.Id, name = item.Tweak.DisplayName, item.Tweak.Evidence, item.Tweak.RequiresReboot, item.Changes,
             warning = warnings.GetValueOrDefault(item.Tweak.Id)
         }),
-        skipped = scan.Skipped.Select(item => new { item.Tweak.Id, item.Tweak.Name, item.Reason })
+        skipped = scan.Skipped.Select(item => new { item.Tweak.Id, name = item.Tweak.DisplayName, item.Reason })
     };
 
     internal static object RepairReport(RepairScan scan) => new
     {
-        found = scan.Found.Select(item => new { item.Repair.Id, item.Repair.Name, item.Repair.Description, item.Changes }),
-        unreadable = scan.Unreadable.Select(item => new { item.Repair.Id, item.Repair.Name, item.Reason })
+        found = scan.Found.Select(item => new { item.Repair.Id, name = item.Repair.DisplayName, description = item.Repair.DisplayDescription, item.Changes }),
+        unreadable = scan.Unreadable.Select(item => new { item.Repair.Id, name = item.Repair.DisplayName, item.Reason })
     };
 }

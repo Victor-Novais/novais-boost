@@ -47,6 +47,13 @@
     "risk": {
       "$ref": "#/$defs/nonblank"
     },
+    "source": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "individualOnly": {
+      "type": "boolean"
+    },
     "requiresReboot": {
       "type": "boolean"
     },
@@ -113,6 +120,14 @@
             "minBuild": {
               "type": "integer",
               "minimum": 19041
+            },
+            "editions": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["Home", "Pro", "Education", "Enterprise"]
+              }
             }
           }
         }
