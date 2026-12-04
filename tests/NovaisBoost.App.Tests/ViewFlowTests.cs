@@ -165,6 +165,86 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void ProofRetriesFailedCaptureAndKeepsTheCompletedRoundWhenPaused()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tools = new Tools { CaptureFailures = 1 };
+        var app = fixture.Create([MenuFixture.Tweak("proof", "Ajuste de teste")], viewTools: tools);
+        var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n1\n1\nS\nS\nS\nN\n");
+
+        Assert.Contains("fixture capture failed", output);
+        Assert.Contains("Teste pausado", output);
+        var expected = FormattableString.Invariant($"fixture.exe:prova-antes-1:{BenchmarkSession.WarmupSeconds}");
+        Assert.Equal([expected, expected], tools.Captures);
+        var state = ReadProof(fixture.Directory);
+        Assert.Equal(3, state.Rounds);
+        Assert.Single(state.Before);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void ProofWaitsForRebootBeforeCapturingAfter()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tweak = MenuFixture.Tweak("proof", "Ajuste de teste") with { RequiresReboot = true };
+        var tools = new Tools();
+        var app = fixture.Create([tweak], viewTools: tools);
+
+        var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n1\n3\nS\nS\nS\nA\nS\n");
+
+        Assert.Contains("Reinicie o PC", output);
+        Assert.Equal(3, tools.Captures.Count);
+        Assert.True(ReadProof(fixture.Directory).NeedsReboot);
+        Assert.Equal(["restore-point", "write:proof"], fixture.Events);
+    }
+
+    [Theory]
+    [InlineData("0", false)]
+    [InlineData("D", true)]
+    public void ExistingProofCanBeLeftPausedOrDiscardedWithoutChangingSettings(string choice, bool discard)
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tools = new Tools();
+        var app = fixture.Create([], viewTools: tools);
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(fixture.Directory, "benchmarks")).FullName, "prova-em-andamento.json");
+        var state = new ProofState("Jogo", "fixture.exe", "CPU", 3, 60, DateTimeOffset.UnixEpoch, [], []);
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(state, ReportStore.Json));
+
+        ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, choice + "\n");
+
+        Assert.Equal(!discard, File.Exists(path));
+        Assert.Empty(tools.Captures);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void CorruptProofIsDiscardedAndAnEmptyGroupDoesNotStartACapture()
+    {
+        using var fixture = new MenuFixture();
+        InstallPresentMonFixture(fixture.Directory);
+        var tools = new Tools();
+        var app = fixture.Create([], viewTools: tools);
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(fixture.Directory, "benchmarks")).FullName, "prova-em-andamento.json");
+        File.WriteAllText(path, "{");
+
+        var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n");
+
+        Assert.Contains("Não há ajustes pendentes", output);
+        Assert.False(File.Exists(path));
+        Assert.Empty(tools.Captures);
+        Assert.Empty(fixture.Events);
+    }
+
+    private static ProofState ReadProof(string directory)
+    {
+        var path = Path.Combine(directory, "benchmarks", "prova-em-andamento.json");
+        return Assert.IsType<ProofState>(System.Text.Json.JsonSerializer.Deserialize<ProofState>(File.ReadAllText(path), ReportStore.Json));
+    }
+
+    [Fact]
     public void RepairMenuCanRejectAReviewThenBackUpAndApplyTheApprovedMitigationRepair()
     {
         using var fixture = new MenuFixture();
@@ -230,6 +310,7 @@ public sealed class ViewFlowTests
         public List<string> Closed { get; } = [];
         public List<bool> CleanupCalls { get; } = [];
         public List<string> Captures { get; } = [];
+        public int CaptureFailures { get; set; }
         public bool NvidiaProfilesAvailable => false;
         public bool AmdProfilesAvailable(AppServices app) => false;
         public IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> GamePresets(IReadOnlyList<InstalledGame> games) => Presets;
@@ -262,6 +343,11 @@ public sealed class ViewFlowTests
         public BenchmarkRun Capture(string tool, string exe, string game, string label, int seconds, AppServices app, double warmup = 0)
         {
             Captures.Add(FormattableString.Invariant($"{exe}:{label}:{warmup}"));
+            if (CaptureFailures > 0)
+            {
+                CaptureFailures--;
+                throw new IOException("fixture capture failed");
+            }
             var times = Enumerable.Repeat(label.Contains("depois", StringComparison.Ordinal) ? 8d : 10d, 20).ToArray();
             return new BenchmarkRun(label, game, DateTimeOffset.UnixEpoch, FrameAnalysis.Compute(times), null, times);
         }

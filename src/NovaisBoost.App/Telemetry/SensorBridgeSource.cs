@@ -48,13 +48,13 @@ internal sealed class SensorBridgeSource(ISensorBridge? hwinfo = null, ISensorBr
         var text = (reading.Group + " " + reading.Name).ToLowerInvariant();
         return text switch
         {
+            _ when ContainsAny(text, "power limit", "ppt limit") => "CP-12",
+            _ when ContainsAny(text, "current limit", "edc limit", "tdc limit") => "CP-13",
             _ when ContainsAny(text, "package power", "cpu package power", "cpu ppt") => "CP-08",
             _ when ContainsAny(text, "cpu package", "cpu tctl", "cpu die", "cpu core") && reading.Unit.Contains('°') => "CP-10",
             _ when text.Contains("cpu") && reading.Unit.Contains('°') => "CP-09",
-            _ when ContainsAny(text, "power limit", "ppt limit") => "CP-12",
-            _ when ContainsAny(text, "current limit", "edc limit", "tdc limit") => "CP-13",
-            _ when ContainsAny(text, "hot spot", "hotspot", "junction") && ContainsAny(text, "gpu", "radeon", "geforce") => "GP-06",
             _ when ContainsAny(text, "vram", "memory junction", "memory temperature") => "GP-07",
+            _ when ContainsAny(text, "hot spot", "hotspot", "junction") && ContainsAny(text, "gpu", "radeon", "geforce") => "GP-06",
             _ when ContainsAny(text, "gpu core voltage", "gpu voltage", "vddc") => "GP-10",
             _ when ContainsAny(text, "memory timing", "timings") => "RM-07",
             _ when text.Contains("trcd") => "RM-09",
