@@ -6,3 +6,7 @@ artifacts/
 .dotnet/
 dist/
 .vs/
+
+# F31: nunca versionar certificados de assinatura
+*.pfx
+*.p12

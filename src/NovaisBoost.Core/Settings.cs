@@ -41,7 +41,8 @@ public sealed record PcSettings(int? PsuWatts = null, PsuRating PsuRating = PsuR
 /// A missing file or field means the default; an invalid file is ignored with a warning in the log.
 /// </summary>
 /// <param name="Check">Look for a new version when the menu opens (only reads releases/latest.json from GitHub).</param>
-public sealed record UpdateSettings(bool Check = true);
+/// <param name="ManifestUrl">F31.3: where latest.json lives (https). Null uses the GitHub Releases address; set it when the hosting (P-06) changes.</param>
+public sealed record UpdateSettings(bool Check = true, string? ManifestUrl = null);
 
 /// <param name="Enabled">Opt-in: send error reports (exception and version only) to <paramref name="Endpoint"/>.
 /// Without an endpoint, reports are only saved in reports\errors.</param>
@@ -86,6 +87,9 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         if (settings.ErrorReportsOrDefault.Endpoint is { } endpoint &&
             (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps))
             throw new InvalidDataException("errorReports.endpoint precisa ser um endereço https.");
+        if (settings.UpdatesOrDefault.ManifestUrl is { } manifestUrl &&
+            (!Uri.TryCreate(manifestUrl, UriKind.Absolute, out var manifestUri) || manifestUri.Scheme != Uri.UriSchemeHttps))
+            throw new InvalidDataException("updates.manifestUrl precisa ser um endereço https.");
         if (settings.CommunityOrDefault.Endpoint is { } community &&
             (!Uri.TryCreate(community, UriKind.Absolute, out var communityUri) || communityUri.Scheme != Uri.UriSchemeHttps))
             throw new InvalidDataException("community.endpoint precisa ser um endereço https.");

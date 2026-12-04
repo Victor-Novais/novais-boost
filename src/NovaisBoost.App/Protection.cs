@@ -238,7 +238,7 @@ internal sealed partial class WindowsUserHiveSystem : IUserHiveSystem
 internal interface IUpdateSystem
 {
     string? CurrentExecutable { get; }
-    string FetchManifest();
+    string FetchManifest(string url);
     byte[] Download(string url);
     string? Publisher(string file);
     bool IsTrusted(string file);
@@ -248,7 +248,7 @@ internal interface IUpdateSystem
 /// 20.3: checks releases/latest.json, downloads the new exe, checks SHA256 and Authenticode (same publisher as the running exe)
 /// and swaps it in place. The previous exe is kept as "NOVAIS boost.anterior.exe" for --voltar-versao.
 /// </summary>
-internal sealed class Updater(IUpdateSystem system)
+internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
 {
     private const string PreviousName = "NOVAIS boost.anterior.exe";
 
@@ -256,7 +256,8 @@ internal sealed class Updater(IUpdateSystem system)
     {
         try
         {
-            var manifest = Updates.Parse(system.FetchManifest());
+            var url = manifestUrl ?? Updates.ManifestUrl;
+            var manifest = Updates.Parse(system.FetchManifest(url), url);
             return Updates.IsNewer(Program.Version, manifest.Version) ? manifest : null;
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or InvalidDataException or System.Text.Json.JsonException)
@@ -288,7 +289,16 @@ internal sealed class Updater(IUpdateSystem system)
             var previous = Path.Combine(folder, PreviousName);
             File.Delete(previous);
             File.Move(current, previous);   // Windows lets a running exe be renamed.
-            File.Move(download, current);
+            try
+            {
+                File.Move(download, current);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                File.Move(previous, current, overwrite: true);   // never leave the user without a working exe
+                log.Warning($"Atualização cancelada: não foi possível colocar a nova versão ({error.Message}). A versão atual foi mantida.");
+                throw;
+            }
             log.Info($"Atualizado para {manifest.Version}. Versão anterior guardada em {previous}.");
         }
         finally
@@ -320,10 +330,10 @@ internal sealed partial class WindowsUpdateSystem : IUpdateSystem
 
     public string? CurrentExecutable => Environment.ProcessPath;
 
-    public string FetchManifest()
+    public string FetchManifest(string url)
     {
         using var http = Client(TimeSpan.FromSeconds(6));
-        return http.GetStringAsync(Updates.ManifestUrl).GetAwaiter().GetResult();
+        return http.GetStringAsync(url).GetAwaiter().GetResult();
     }
 
     public byte[] Download(string url)

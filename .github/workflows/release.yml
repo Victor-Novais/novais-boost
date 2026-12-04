@@ -1,0 +1,68 @@
+name: Release
+
+# F31: monta os arquivos de uma release. Só roda em tag v* (ou manualmente) e só publica quando a tag existe.
+# Sem o segredo SIGNING_PFX_BASE64 o exe sai sem assinatura e o passo de publicação recusa (P-05).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão X.Y.Z (só monta os arquivos; não publica sem tag)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Versão
+        id: version
+        shell: pwsh
+        run: |
+          $version = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '${{ inputs.version }}' }
+          "value=$version" >> $env:GITHUB_OUTPUT
+      - name: Build, testes e assinatura (se o segredo existir)
+        shell: pwsh
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+          SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+        run: ./scripts/build.ps1 -Version ${{ steps.version.outputs.value }} -PfxBase64Variable SIGNING_PFX_BASE64 -PfxPasswordVariable SIGNING_PFX_PASSWORD
+      - name: Arquivos da release (SHA256, latest.json, SBOM, winget e Scoop)
+        shell: pwsh
+        run: |
+          $stamp = (git log -1 --format=%cI | Out-String).Trim()
+          ./scripts/release-assets.ps1 -Version ${{ steps.version.outputs.value }} -Directory artifacts/publish -Output artifacts/release `
+            -Assets src/NovaisBoost.App/obj/project.assets.json -Timestamp ([DateTime]::Parse($stamp).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))
+      - name: Reputação no VirusTotal (se o segredo existir)
+        shell: pwsh
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: ./scripts/reputation.ps1 -File "artifacts/publish/NOVAIS boost.exe" -ApiKeyVariable VT_API_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.value }}
+          path: |
+            artifacts/release/**
+            artifacts/publish/NOVAIS boost.exe
+            artifacts/publish/NOVAIS boost GUI.exe
+      - name: Publicar (só com tag e exe assinado)
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath 'artifacts/publish/NOVAIS boost.exe'
+          if ($signature.Status -ne 'Valid') { throw "O exe não está assinado ($($signature.Status)): a release não foi publicada. Configure o segredo de assinatura (P-05)." }
+          Copy-Item 'artifacts/publish/NOVAIS boost.exe' 'artifacts/release/NOVAIS.boost.exe'
+          Copy-Item 'artifacts/publish/NOVAIS boost GUI.exe' 'artifacts/release/NOVAIS.boost.GUI.exe'
+          gh release create ${{ github.ref_name }} --draft --title "NOVAIS boost ${{ steps.version.outputs.value }}" --notes-file CHANGELOG.md `
+            artifacts/release/NOVAIS.boost.exe artifacts/release/NOVAIS.boost.GUI.exe artifacts/release/SHA256SUMS.txt artifacts/release/latest.json `
+            artifacts/release/latest-gui.json artifacts/release/sbom.cdx.json

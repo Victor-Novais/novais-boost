@@ -30,6 +30,15 @@ O catálogo oferece guias para os 12 jogos do plano, com URL oficial por jogo em
 
 Os quatro presets de arquivo são candidatos. Editar configuração requer a versão de arquivo de quatro componentes no `testedVersion` e a mesma versão em todas as instalações detectadas do título. Versão ausente, corrompida, vazia ou divergente mantém o guia disponível. Para preencher `testedVersion`, o Portão V exige aplicar e reverter em jogo real e comparar os bytes. Limite calculado por `FrameCap.For` é usado quando o preset conhece a chave do arquivo. Reflex e Anti-Lag são orientados pelo menu quando a chave do título segue sem documentação pública. [NVIDIA sobre Reflex no CS2](https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/) · [Epic sobre o limite no Fortnite](https://www.epicgames.com/help/c-34254770/c-38015632/a17266354)
 
+## 04/12/2026 · F31 · Distribuição confiável (código)
+
+- **Sem publicar:** o workflow `release.yml` nunca rodou. Ele só roda em tag `v*` e recusa publicar sem assinatura Authenticode válida, então sem o certificado (P-05) nenhuma release sai por engano.
+- **`latest.json` não ganha campos:** as versões instaladas rejeitam campos desconhecidos (`UpdateManifest` + `JsonOptions`). A interface gráfica fica em `latest-gui.json`, com o mesmo formato.
+- **Host do manifesto:** `updates.manifestUrl` muda o endereço do `latest.json` e o host dele passa a valer também para o download. Um manifesto nunca manda baixar de um host que o usuário não escolheu; sem a configuração só vale `github.com`.
+- **Troca com rollback:** se mover o exe novo para o lugar falhar, o exe anterior volta e o erro é mostrado. Antes, uma falha nesse ponto deixava o usuário sem exe.
+- **Licença:** enquanto P-04 não decide, os manifestos dizem `Proprietary` em vez de inventar uma licença.
+- **SBOM reproduzível:** a data vem do commit e o número de série do hash do exe, então a mesma versão gera o mesmo arquivo.
+
 ## 04/12/2026 · F39 · Experiência e transparência
 
 - **Assistente:** os passos revisar e aplicar viram uma só pergunta (`ConsoleUi.ApplyRecommended`), porque a lista com a simulação já fica

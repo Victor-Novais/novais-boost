@@ -154,6 +154,14 @@
 - [ ] `--entrada` com um mouse a 1000 Hz e outro a 125 Hz: confira o polling contra o USBView do Windows SDK.
 - [ ] Ligue "Aprimorar precisão do ponteiro" e confira o aviso.
 
+### Portão V da F31
+
+- [ ] Com o certificado (P-05) nos segredos, dispare o workflow `Release` com uma tag de teste num fork. Confira `Get-AuthenticodeSignature` no exe baixado e `SHA256SUMS.txt`.
+- [ ] Numa VM limpa, rode `scripts/bootstrap.ps1` com a release publicada: deve instalar sem compilar. Troque um byte do exe baixado e confira que o instalador compila do código em vez de instalar.
+- [ ] Instale uma versão antiga e deixe a atualização automática trocar para a nova; use `--voltar-versao`.
+- [ ] `winget validate --manifest` e `winget install --manifest` com os arquivos gerados; `scoop install` do manifesto.
+- [ ] Envie o exe ao WDSI e ao VirusTotal e registre o resultado (meta: no máximo 1 detecção em 70).
+
 ### Portão V da F39
 
 - [ ] VM limpa, sem `settings.json`: abra `NOVAIS boost.exe`, aceite o termo e confira que o assistente faz só duas perguntas depois
