@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- F32.8: a base coletiva só promove um ajuste a `measured` com N ≥ 30, intervalo acima de zero e nenhuma rodada pior (`worse` no `/v1/evidence`).
+- F32.7: `/v1/summary` e a página `backend/public/index.html` mostram agregados por classe de hardware (fabricantes, nunca modelos); testes locais do Worker rodam na CI.
+- F32.5: teste que impede texto visível em português novo no código (baseline de 778 literais, que só desce) e teste de paridade de chaves e marcadores entre `pt-BR` e `en-US`.
+- F32.6: `docs/REVISAO_EN.md` lista as 650 chaves para a revisão do inglês (P-10); `scripts/i18n-review.ps1` atualiza a tabela.
+
 - F31: `scripts/release-assets.ps1` gera SHA256, `latest.json`, SBOM CycloneDX e os manifestos do winget e do Scoop; o workflow `release.yml` monta a release (só com tag e exe assinado).
 - F31: `build.ps1` assina com o PFX de um segredo da CI e, sem o segredo, avisa e segue sem assinar. Build determinístico.
 - F31: `settings.json` aceita `updates.manifestUrl` (https) para apontar a atualização para outra hospedagem. A atualização devolve o exe anterior se a troca falhar.

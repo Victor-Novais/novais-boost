@@ -1,5 +1,5 @@
 // Cloudflare Worker: POST /v1/results, GET /v1/evidence?cpu=&gpu=. Data in D1 (binding DB). The client IP is never stored.
-import { aggregate, validateResult } from "./logic.js";
+import { aggregate, summarize, validateResult } from "./logic.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
@@ -28,8 +28,13 @@ export default {
       const gpu = url.searchParams.get("gpu") ?? "";
       if (!cpu || !gpu || cpu.length > 60 || gpu.length > 60) return json(400, { error: "informe cpu e gpu" });
       const { results } = await env.DB.prepare(
-        "SELECT tweak, one_percent_low_change AS change FROM results WHERE cpu = ? AND gpu = ? LIMIT 50000").bind(cpu, gpu).all();
+        "SELECT tweak, one_percent_low_change AS change, verdict FROM results WHERE cpu = ? AND gpu = ? LIMIT 50000").bind(cpu, gpu).all();
       return new Response(JSON.stringify(aggregate(results)), { status: 200, headers: { ...JSON_HEADERS, "cache-control": "public, max-age=3600" } });
+    }
+    if (request.method === "GET" && url.pathname === "/v1/summary") {
+      const { results } = await env.DB.prepare(
+        "SELECT cpu, gpu, tweak, one_percent_low_change AS change, verdict FROM results LIMIT 200000").all();
+      return new Response(JSON.stringify(summarize(results)), { status: 200, headers: { ...JSON_HEADERS, "cache-control": "public, max-age=3600" } });
     }
     return json(404, { error: "não encontrado" });
   },

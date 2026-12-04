@@ -886,7 +886,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F37 | Rede e entrada | ✅C | Wi-Fi, traceroute, bufferbloat por download e upload, 12 servidores, rede na captura e `--entrada`. 119 `native`, 15 `bridge`, 2 `declared` (CP-19/20). Validação ⛔ P-01 e P-03 (notebook com Wi-Fi, cabo e jogos). |
 | F39 | Experiência e transparência | ✅C | Assistente em 3 decisões, `--explicar` (251 ids, 28 fontes oficiais novas), paridade da GUI (6 telas embutidas, 8 abrem o terminal), estados sem depender de cor, manual pt/en e relatório compartilhável. Narrador/NVDA e teste com outra pessoa ⛔ P-01 |
 | F31 | Distribuição confiável | ✅C (código) | Montagem da release (SHA256, `latest.json`, SBOM, winget, Scoop), assinatura por segredo da CI, atualização com rollback, instalador que prefere a release assinada e `docs/DISTRIBUICAO.md`. Nada publicado: ⛔ P-04, P-05, P-06, P-11 |
-| F32 | Base coletiva e idioma | ⏳ | Depende de P-07, P-10 |
+| F32 | Base coletiva e idioma | ✅C (código) | Worker com testes locais, promoção sem `Worse`, painel público por classe, paridade pt/en e `REVISAO_EN.md`. Extração total de textos **parcial** (778 literais restantes, só descem). ⛔ P-07 e P-10 |
 | F40 | Auditoria 9,5 e v3.0 | ⏳ | |
 
 ## P4.3 Pré-requisitos do produto (trilha P)
