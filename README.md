@@ -74,6 +74,19 @@ o diagnóstico informa quais achados apareceram, sumiram ou mudaram em `report.c
 Se as mitigações do processador estiverem desativadas, o diagnóstico mostra o aviso `cpu-mitigations-off` e indica o Modo Reparar.
 O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou LocalAppData quando executado sem elevação.
 
+## Primeiro uso, explicações e relatórios (F39)
+
+- **Assistente do primeiro uso:** depois do termo, o app faz o diagnóstico, mostra o plano recomendado (nível seguro), pergunta uma vez se
+  aplica (com ponto de restauração e backup) e uma vez se prova o resultado. No máximo 3 decisões. `--assistente` repete.
+- **`--explicar <id>`:** para qualquer ajuste, reparo ou métrica mostra o que faz, a fonte oficial, a evidência (documentada, medida ou
+  experimental), o risco, o que altera e como desfazer. Sem id, lista tudo; `--json` para scripts.
+- **Janela gráfica:** além do fluxo de 1 clique, mostra Hardware, Modo Reparar, Métricas, Entrada e Explicar; as telas que pedem um teste
+  em andamento abrem no terminal.
+- **Acessibilidade:** estados em palavra e glifo, não só em cor; botões com nome para leitores de tela.
+- **Relatórios:** a prova antes × depois gera um HTML com cartão-resumo e link para os resultados públicos; `--diagnostico --html` faz o
+  mesmo para o diagnóstico. Sem scripts, sem internet, sem nome, e-mail, IP ou nome do PC.
+- **Manual completo:** [docs/MANUAL.md](docs/MANUAL.md) · [docs/MANUAL.en.md](docs/MANUAL.en.md).
+
 ## Segurança
 
 - Antes de alterar qualquer coisa: ponto de restauração do Windows e backup do valor anterior

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Principal;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -42,6 +43,7 @@ internal sealed class MainWindow : Window
         _app = AppServices.Create(directory, log, owner);
 
         var steps = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
+        steps.Children.Add(Step(T("gui.guided"), GuidedAsync));
         steps.Children.Add(Step(T("gui.diagnose"), DiagnoseAsync));
         steps.Children.Add(Step(T("gui.recommended"), RecommendAsync));
         steps.Children.Add(Step(T("gui.review"), () => { Review(); return Task.CompletedTask; }));
@@ -49,13 +51,19 @@ internal sealed class MainWindow : Window
         steps.Children.Add(Step(T("gui.prove"), () => { Prove(); return Task.CompletedTask; }));
         steps.Children.Add(Step(T("gui.revertAll"), RevertAllAsync));
 
+        var screens = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
+        foreach (var screen in GuiScreens.All.Where(screen => screen.Id is not ("diagnostic" or "universal")))
+            screens.Children.Add(Step(T(screen.MenuKey), () => ShowScreenAsync(screen)));
+
         var layout = new DockPanel();
         var header = Header();
         DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(steps, Dock.Top);
+        DockPanel.SetDock(screens, Dock.Top);
         DockPanel.SetDock(_status, Dock.Bottom);
         layout.Children.Add(header);
         layout.Children.Add(steps);
+        layout.Children.Add(screens);
         layout.Children.Add(_status);
         layout.Children.Add(new ScrollViewer { Content = _content });
         Content = layout;
@@ -74,7 +82,8 @@ internal sealed class MainWindow : Window
 
     private Button Step(string text, Func<Task> action)
     {
-        var button = new Button { Content = text, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(14, 8), BorderBrush = Purple };
+        var button = new Button { Content = text, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(14, 8), BorderBrush = Purple, Focusable = true };
+        AutomationProperties.SetName(button, text); // F39.4: screen readers announce the step, Tab/Enter/Space operate it
         button.Click += async (_, _) =>
         {
             button.IsEnabled = false;
@@ -93,6 +102,33 @@ internal sealed class MainWindow : Window
             }
         };
         return button;
+    }
+
+    /// <summary>F39.1: diagnosis, recommended plan and review run by themselves; the user only decides to apply (and then to prove).</summary>
+    private async Task GuidedAsync()
+    {
+        await DiagnoseAsync();
+        await RecommendAsync();
+        Review();
+        _status.Text = T("gui.guidedHint", _recommended.Count);
+    }
+
+    /// <summary>F39.3: a terminal screen inside the window (same view, as text), or a one-click hand-off to the terminal app.</summary>
+    private async Task ShowScreenAsync(GuiScreen screen)
+    {
+        _content.Children.Clear();
+        if (screen.Access == GuiAccess.Terminal)
+        {
+            _content.Children.Add(new TextBlock { Text = T("gui.screen.terminalOnly", T(screen.MenuKey)), TextWrapping = TextWrapping.Wrap, Foreground = Grey });
+            var open = new Button { Content = T("gui.openTerminal"), Margin = new Thickness(0, 8) };
+            open.Click += (_, _) => OpenTerminal();
+            _content.Children.Add(open);
+            return;
+        }
+        _status.Text = T("gui.analyzing");
+        var text = await Task.Run(() => ScreenCapture.Screen(screen.Id, _app) ?? "");
+        _content.Children.Add(new SelectableTextBlock { Text = text, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), Foreground = Brushes.White });
+        _status.Text = "";
     }
 
     private async Task DiagnoseAsync()
@@ -277,8 +313,11 @@ internal sealed class MainWindow : Window
         var panel = new StackPanel { Spacing = 4 };
         panel.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, Foreground = accent, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock { Text = detail, Foreground = Grey, TextWrapping = TextWrapping.Wrap });
-        return new Border { Child = panel, Padding = new Thickness(12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
+        var card = new Border { Child = panel, Padding = new Thickness(12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             BorderBrush = accent, Background = new SolidColorBrush(Color.Parse("#1A1229")) };
+        AutomationProperties.SetName(card, title);
+        AutomationProperties.SetHelpText(card, detail);
+        return card;
     }
 
     private static IBrush SeverityBrush(Severity severity) => severity switch

@@ -1,0 +1,101 @@
+using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
+
+namespace NovaisBoost.Tests;
+
+public sealed class ExplainTests
+{
+    private static readonly IReadOnlyList<TweakDefinition> Tweaks = TweakCatalog.LoadEmbedded();
+    private static readonly IReadOnlyList<TweakDefinition> Repairs = Core.Repairs.All("26200");
+    private static readonly MetricCatalog Catalog = MetricCatalog.LoadEmbedded();
+
+    private static Explanation? Find(string id, LocalEvidence? local = null) => Explainer.Find(id, Tweaks, Repairs, Catalog, local);
+
+    [Fact]
+    public void EveryTweakRepairAndMetricCanBeExplained()
+    {
+        var ids = Explainer.AllIds(Tweaks, Repairs, Catalog);
+        Assert.Equal(Tweaks.Count + Repairs.Count + Catalog.Entries.Count, ids.Count);
+        Assert.Equal(ids.Count, ids.Select(item => item.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        foreach (var (id, kind) in ids)
+        {
+            var explanation = Find(id);
+            Assert.NotNull(explanation);
+            Assert.Equal(kind, explanation!.Kind);
+            Assert.False(string.IsNullOrWhiteSpace(explanation.Name), id);
+            Assert.False(string.IsNullOrWhiteSpace(explanation.Description), id);
+            Assert.False(string.IsNullOrWhiteSpace(explanation.Reversal), id);
+            Assert.NotEmpty(explanation.Touches);
+        }
+    }
+
+    [Fact]
+    public void LookupIgnoresCaseAndSpacesAndRejectsUnknownIds()
+    {
+        Assert.Equal("hags-on", Find("  HAGS-ON ")!.Id);
+        Assert.Equal("FR-01", Find("fr-01")!.Id);
+        Assert.Equal(ExplanationKind.Repair, Find("REPAIR-UAC")!.Kind);
+        Assert.Null(Find("nao-existe"));
+        Assert.Null(Find(""));
+    }
+
+    [Fact]
+    public void TweakExplanationCarriesSourceRiskTouchesAndHowToUndo()
+    {
+        var uac = Find("repair-uac")!;
+        Assert.StartsWith("https://learn.microsoft.com/", uac.Source!.AbsoluteUri, StringComparison.Ordinal);
+        Assert.Equal("documented", uac.Evidence);
+        Assert.True(uac.RequiresReboot);
+        Assert.Contains("EnableLUA", Assert.Single(uac.Touches));
+        Assert.Equal(Strings.T("explain.reversal.repair"), uac.Reversal);
+
+        var hags = Find("hags-on")!;
+        Assert.Contains("HwSchMode", Assert.Single(hags.Touches));
+        Assert.Equal(Strings.T("explain.reversal.tweak"), hags.Reversal);
+        Assert.Contains(Strings.T("explain.hw.gpu-hags"), hags.Compatibility);
+        Assert.DoesNotContain("gpu-hags", hags.Compatibility);
+    }
+
+    [Fact]
+    public void MetricExplanationSaysWhoMeasuresItAndNeverClaimsToChangeAnything()
+    {
+        var native = Find("FR-07")!;
+        Assert.Equal((ExplanationKind.Metric, "native", "presentmon", "ms"), (native.Kind, native.Evidence, native.Collector, native.Unit));
+        Assert.Null(native.Source);
+        Assert.Equal(Strings.T("explain.reversal.metric"), native.Reversal);
+        Assert.Contains("ms", native.Description);
+
+        var declared = Find("CP-19")!;
+        Assert.Equal("declared", declared.Evidence);
+        Assert.False(string.IsNullOrWhiteSpace(declared.Reason));
+    }
+
+    [Fact]
+    public void MeasuredEvidenceOnThisPcIsShownNextToTheCatalogEvidence()
+    {
+        var entry = new LocalEvidenceEntry("hags-on", "GPU", "cs2", Verdict.RealGain, 4.5, 6.25, 1.2, 8.1, new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+        var explanation = Find("hags-on", new LocalEvidence([entry]))!;
+        Assert.Equal("measured", explanation.Evidence);
+        Assert.Contains("cs2", explanation.LocalResult);
+        Assert.Contains("RealGain", explanation.LocalResult);
+        Assert.Null(Find("hags-on", LocalEvidence.Empty)!.LocalResult);
+    }
+
+    [Fact]
+    public void SuggestionsPutPrefixMatchesFirstAndStopAtFive()
+    {
+        string[] ids = ["game-mode", "game-dvr-capture", "game-dvr-background", "no-game-bar", "gamer-a", "gamer-b", "hags-on"];
+        Assert.Equal(["game-mode", "game-dvr-capture", "game-dvr-background", "gamer-a", "gamer-b"], Explainer.Suggest("game", ids));
+        Assert.Equal(["no-game-bar"], Explainer.Suggest("bar", ids));
+        Assert.Empty(Explainer.Suggest("zzz", ids));
+        Assert.Empty(Explainer.Suggest("  ", ids));
+    }
+
+    [Fact]
+    public void EverySourceIsAnHttpsPageAndOnlyAKnownShortListStillLacksOne()
+    {
+        Assert.All(Tweaks.Where(tweak => tweak.Source is not null), tweak => Assert.Equal("https", tweak.Source!.Scheme));
+        // Ratchet: tweaks without a verified official page. Add a source instead of raising this number.
+        Assert.True(Tweaks.Count(tweak => tweak.Source is null) <= 18, string.Join(", ", Tweaks.Where(tweak => tweak.Source is null).Select(tweak => tweak.Id)));
+    }
+}

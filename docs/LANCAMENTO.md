@@ -154,6 +154,16 @@
 - [ ] `--entrada` com um mouse a 1000 Hz e outro a 125 Hz: confira o polling contra o USBView do Windows SDK.
 - [ ] Ligue "Aprimorar precisão do ponteiro" e confira o aviso.
 
+### Portão V da F39
+
+- [ ] VM limpa, sem `settings.json`: abra `NOVAIS boost.exe`, aceite o termo e confira que o assistente faz só duas perguntas depois
+      do termo (aplicar e provar). Recuse a primeira: nada deve mudar. Rode `--assistente` e aceite: confira o ponto de restauração.
+- [ ] `--explicar hags-on`, `--explicar repair-uac`, `--explicar FR-07` e um id inexistente (código de saída 2, com sugestões).
+- [ ] Janela gráfica: "Começar guiado", depois cada botão de tela. Conferir que Jogos, Guardian etc. abrem o terminal.
+- [ ] Acessibilidade: abra com `NO_COLOR=1` e confira que o diagnóstico, a latência de DPC/ISR e a prova continuam legíveis; navegue a
+      janela só com Tab/Enter e com o Narrador (ou NVDA) ligado.
+- [ ] Gere um relatório de prova e `--diagnostico --html`; abra os dois num PC sem internet e num celular; envie o arquivo a alguém.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.

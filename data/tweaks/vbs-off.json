@@ -3,6 +3,7 @@
   "name": "Desligar VBS / Integridade de memória",
   "description": "Desliga a segurança baseada em virtualização (VBS) e a Integridade de memória (HVCI). A Microsoft documenta perda de desempenho em jogos com esses recursos ligados, maior em CPUs mais antigas.",
   "category": "Segurança",
+  "source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs",
   "level": "extreme",
   "evidence": "documented",
   "risk": "ALTO. O Windows fica mais exposto a malware de kernel; use só em PC dedicado a jogos. A Riot pode exigir a Integridade de memória (HVCI) de algumas contas no Valorant (erro \"VAN: RESTRICTION\"): se o Valorant pedir, religue-a em Reverter / Backups ou em Segurança do Windows > Isolamento de núcleo.",

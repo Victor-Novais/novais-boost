@@ -884,7 +884,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | Q | Correções da reta final | ✅C | Oito experimentais só em Ajustes individuais, limite de 72% na CI, P4.2 vigente, KPIs de partida e 1.098 testes em pt-BR e en-US. Portão V ⛔ P-01. |
 | F30 | Mais ganho real | ✅C | 12 guias de jogos, assistentes de BIOS e driver, `--otimizar`, 29 políticas de privacidade, 15 reparos e cache de shader com jogos fechados. Wi-Fi (F30.7) na F37. Validação real ⛔ P-01, P-03 e P-09. |
 | F37 | Rede e entrada | ✅C | Wi-Fi, traceroute, bufferbloat por download e upload, 12 servidores, rede na captura e `--entrada`. 119 `native`, 15 `bridge`, 2 `declared` (CP-19/20). Validação ⛔ P-01 e P-03 (notebook com Wi-Fi, cabo e jogos). |
-| F39 | Experiência e transparência | ⏳ | |
+| F39 | Experiência e transparência | ✅C | Assistente em 3 decisões, `--explicar` (251 ids, 28 fontes oficiais novas), paridade da GUI (6 telas embutidas, 8 abrem o terminal), estados sem depender de cor, manual pt/en e relatório compartilhável. Narrador/NVDA e teste com outra pessoa ⛔ P-01 |
 | F31 | Distribuição confiável | ⏳ | Depende de P-04, P-05, P-06, P-11 |
 | F32 | Base coletiva e idioma | ⏳ | Depende de P-07, P-10 |
 | F40 | Auditoria 9,5 e v3.0 | ⏳ | |

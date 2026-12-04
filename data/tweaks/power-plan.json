@@ -3,6 +3,7 @@
   "name": "Plano de energia NOVAIS boost",
   "description": "Cria e ativa um plano baseado no Desempenho Máximo. Na tomada: núcleos sem estacionamento, boost agressivo, USB e PCIe sem economia de energia e disco sempre ligado. Na bateria (ou no-break): estado mínimo do processador em 5%, boost eficiente e suspensão seletiva USB ligada. Ao reverter, o plano anterior volta e o do NOVAIS boost é apagado.",
   "category": "Energia",
+  "source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. Consumo de energia maior em repouso.",

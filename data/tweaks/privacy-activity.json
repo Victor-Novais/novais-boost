@@ -3,6 +3,7 @@
   "name": "Desligar o histórico de atividades",
   "description": "Para de registrar e enviar o histórico de apps e arquivos usados.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#publishuseractivities",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum.",

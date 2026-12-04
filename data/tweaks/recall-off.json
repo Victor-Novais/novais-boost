@@ -3,6 +3,7 @@
   "name": "Desligar o Recall",
   "description": "Impede o Recall de tirar capturas de tela contínuas, que custam disco, CPU e privacidade.",
   "category": "Privacidade",
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#disableaidataanalysis",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum.",

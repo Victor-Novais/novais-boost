@@ -73,6 +73,24 @@ internal static class DiagnosticView
         return historyDirectory is null ? report : DiagnosticHistoryStore.Record(historyDirectory, pc.CapturedAt, report, log);
     }
 
+    /// <summary>F39.6: writes the shareable page next to the history and prints where it went.</summary>
+    internal static string SaveHtml(DiagnosticReport report, HardwareSnapshot pc, string directory, DateTimeOffset? now = null)
+    {
+        var when = now ?? DateTimeOffset.Now;
+        var lines = new List<string>();
+        if (pc.Cpu is { } cpu)
+            lines.Add($"CPU: {cpu.Name}");
+        lines.AddRange(pc.Gpus.Select(gpu => $"GPU: {gpu.Name}"));
+        if (pc.Memory is { } memory)
+            lines.Add($"RAM: {Math.Round(memory.TotalBytes / 1_073_741_824d)} GB");
+        lines.Add($"Windows: {pc.Os.Caption} {pc.Os.DisplayVersion} (build {pc.Os.Build})");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, DiagnosticHtml.FileName(when));
+        File.WriteAllText(path, DiagnosticHtml.Html(report, lines, Program.Version, when));
+        AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("cli.htmlSaved", path))}[/]");
+        return path;
+    }
+
     internal static void DrawChanges(HealthScoreDiff changes)
     {
         AnsiConsole.WriteLine(Strings.T("history.summary", changes.PreviousScore, changes.CurrentScore, changes.ScoreDelta));
@@ -171,7 +189,7 @@ internal static class DiagnosticView
         const int width = 40;
         var filled = (int)Math.Round(report.Score / 100d * width);
         AnsiConsole.WriteLine();
-        AnsiConsole.MarkupLine($"  [bold]Nota de saúde:[/] [bold {color}]{report.Score}/100[/]");
+        AnsiConsole.MarkupLine($"  [bold]Nota de saúde:[/] [bold {color}]{report.Score}/100[/] [grey]({Markup.Escape(Accessibility.Mark(Accessibility.ScoreBand(report.Score)))})[/]");
         AnsiConsole.MarkupLine($"  [{color}]{new string('█', filled)}[/][grey]{new string('░', width - filled)}[/]");
         if (report.Categories.Count > 0)
             AnsiConsole.MarkupLine("  [grey]Pontos perdidos: " + Markup.Escape(string.Join(" · ", report.Categories

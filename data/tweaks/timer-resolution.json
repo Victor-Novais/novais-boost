@@ -3,6 +3,7 @@
   "name": "Resolução de timer global",
   "description": "Permite que o jogo mantenha a resolução de timer alta mesmo quando outro programa está em foco (GlobalTimerResolutionRequests). Frametime mais estável.",
   "category": "Latência",
+  "source": "https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod",
   "level": "competitive",
   "evidence": "experimental",
   "risk": "Baixo. Pode aumentar o consumo de energia.",

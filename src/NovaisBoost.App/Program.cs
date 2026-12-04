@@ -23,7 +23,7 @@ internal static class Program
     {
         WindowsSupportLevel.Full => true,
         WindowsSupportLevel.ReadOnly => mode is ReadOnlyMode.Doctor or ReadOnlyMode.Diagnostic or ReadOnlyMode.Metrics or ReadOnlyMode.Monitor
-            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input,
+            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input or ReadOnlyMode.Explain,
         _ => mode == ReadOnlyMode.Doctor
     };
 
@@ -77,6 +77,8 @@ internal static class Program
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog());
             }
+            if (readOnly.Mode == ReadOnlyMode.Explain)
+                return ExplainView.Run(ReadOnlyCommand.ExplainId(args), readOnly.Json, host.CreateServices(host.PreviewDirectory, new NullLog(), owner));
             if (readOnly.Mode == ReadOnlyMode.Input)
             {
                 var inputReport = InputReportView.Build(host.CreateServices(host.PreviewDirectory, new NullLog(), owner));
@@ -139,7 +141,11 @@ internal static class Program
                         telemetry = DiagnosticView.Telemetry(pc) });
                 }
                 else
-                    DiagnosticView.Run(probe.Capture, log, reports, settings, history);
+                {
+                    var diagnostic = DiagnosticView.Run(probe.Capture, log, reports, settings, history);
+                    if (Has("--html"))
+                        DiagnosticView.SaveHtml(diagnostic, probe.Capture(), history);
+                }
                 return 0;
             }
 
@@ -216,7 +222,9 @@ internal static class Program
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
             HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
-            new ConsoleUi(app).Run();
+            var ui = new ConsoleUi(app);
+            GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));
+            ui.Run();
             log.Info("NOVAIS boost encerrado.");
             return 0;
         }
@@ -269,17 +277,20 @@ internal static class Program
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
-        table.AddRow("--analisar-csv <<arquivo.csv>>", Markup.Escape(Strings.T("cli.analyzeHelp")));
+        table.AddRow("--assistente", Markup.Escape(Strings.T("cli.guidedHelp")));
+        table.AddRow("--diagnostico --html", Markup.Escape(Strings.T("cli.htmlHelp")));
+        table.AddRow("--explicar [[<id>]]", Markup.Escape(Strings.T("cli.explainHelp")));
+        table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));
-        table.AddRow("--jogo <<id>> [[--confirmar]] [[--vrr]]", Markup.Escape(Strings.T("optimization.gameHelp")));
+        table.AddRow("--jogo <id> [[--confirmar]] [[--vrr]]", Markup.Escape(Strings.T("optimization.gameHelp")));
         table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));
         table.AddRow("--guardian", "Roda o Process Guardian (usado pela tarefa de logon).");
         table.AddRow("--tarefa <id>", "Executa uma tarefa agendada: reaplicar, limpeza, ssd, saude, drivers, rede, protecao-boot, protecao-logon.");
-        table.AddRow("--aplicar <<1|2|3>> --confirmar", "Aplica um nível sem perguntas (para testes em VM; sempre com backup).");
+        table.AddRow("--aplicar <1|2|3> --confirmar", "Aplica um nível sem perguntas (para testes em VM; sempre com backup).");
         table.AddRow("--reverter-tudo --confirmar", "Desfaz tudo sem perguntas (para testes em VM).");
         table.AddRow("--desinstalar", "Desfaz tudo e remove tarefas, perfis e o plano de energia do NOVAIS boost.");
         table.AddRow("--voltar-versao", "Volta para a versão anterior à última atualização automática.");

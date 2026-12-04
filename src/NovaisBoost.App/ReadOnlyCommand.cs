@@ -3,7 +3,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory, Optimize, Game, Input }
+internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory, Optimize, Game, Input, Explain }
 
 internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel Level, string? ErrorKey);
 
@@ -15,8 +15,11 @@ internal static class ReadOnlyCommand
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
         ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor),
         ("--analisar-csv", ReadOnlyMode.AnalyzeCsv), ("--laboratorio", ReadOnlyMode.Laboratory),
-        ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game), ("--entrada", ReadOnlyMode.Input)
+        ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game), ("--entrada", ReadOnlyMode.Input), ("--explicar", ReadOnlyMode.Explain)
     ];
+
+    /// <summary>Every read-only flag, for the manual test (F39.5).</summary>
+    internal static IEnumerable<string> Flags => Modes.Select(mode => mode.Flag);
 
     internal static ReadOnlyRequest Parse(string[] args)
     {
@@ -52,6 +55,13 @@ internal static class ReadOnlyCommand
             frames = FrameAnalysis.ReadPresentMonFrames(reader);
         var stats = FrameAnalysis.Compute(frames, stutterMinimumMs);
         return new { file = Path.GetFileName(path), stats, insights = FrameInsightAnalysis.Compute(frames) };
+    }
+
+    /// <summary>F39.2: the id after --explicar, or null when none was given.</summary>
+    internal static string? ExplainId(string[] args)
+    {
+        var index = Array.FindIndex(args, arg => arg.Equals("--explicar", StringComparison.OrdinalIgnoreCase));
+        return index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith("--", StringComparison.Ordinal) ? args[index + 1] : null;
     }
 
     internal static void WriteJson<T>(TextWriter stdout, T report) => stdout.WriteLine(JsonSerializer.Serialize(report, ReportStore.Json));
