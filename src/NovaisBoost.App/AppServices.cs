@@ -73,7 +73,7 @@ internal sealed class AppServices
     public INetworkDiagnostics Network => _runtime.NetworkDiagnostics ?? WindowsNetworkDiagnostics.Instance;
     public IMaintenanceSystem Maintenance => _runtime.MaintenanceSystem ?? WindowsMaintenanceSystem.Instance;
     public IViewTools ViewTools => _runtime.ViewTools ?? WindowsViewTools.Instance;
-    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance);
+    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance, Updates.ResolveManifestUrl(Settings.UpdatesOrDefault));
     public IUninstallSystem UninstallSystem => _runtime.UninstallSystem ?? WindowsUninstallSystem.Instance;
     public IWifiReader WifiReader => _runtime.WifiReader ?? WindowsWifiReader.Instance;
     public IBenchmarkCaptureSystem BenchmarkCapture => _runtime.BenchmarkCapture ?? WindowsBenchmarkCapture.Instance;

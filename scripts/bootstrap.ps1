@@ -5,7 +5,10 @@ param(
     [switch] $SoDiagnostico,
     [switch] $SemAtalhos,
     [switch] $Desinstalar,
-    [switch] $ForcarSdkLocal
+    [switch] $ForcarSdkLocal,
+    # F31.9: sem isto, o instalador prefere a release assinada desta versão, se existir e conferir.
+    [switch] $SemRelease,
+    [string] $UrlManifesto = "https://github.com/Victor-Novais/novais-boost/releases/latest/download/latest.json"
 )
 
 $ErrorActionPreference = "Stop"
@@ -158,7 +161,22 @@ try {
         else { Write-Step "Código extraído de um ZIP. Para atualizar os fontes, baixe um ZIP novo." }
     }
 
-    # TODO F31: prefer a matching signed release after verifying its SHA256 and Authenticode.
+    # F31.9: when the release for this exact version exists, is signed and matches its SHA256, install it instead of building from source.
+    if (-not $SoDiagnostico -and -not $ComTestes -and -not $SemRelease) {
+        . (Join-Path $PSScriptRoot "release-install.ps1")
+        $version = ([xml] [IO.File]::ReadAllText((Join-Path $root "Directory.Build.props"))).Project.PropertyGroup.Version
+        $release = Get-SignedRelease -Version $version -ManifestUrl $UrlManifesto -Destination (Join-Path $artifacts "release")
+        if ($release) {
+            Write-Step "Release assinada $version verificada (SHA256 e assinatura digital). Instalando sem compilar."
+            [IO.Directory]::CreateDirectory($install) | Out-Null
+            Get-ChildItem -LiteralPath $release -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $install -Force }
+            if (-not $SemAtalhos) { foreach ($shortcut in $shortcuts) { Set-Shortcut $shortcut $installedExe $install } }
+            Write-Step "Instalado em $install. Abrindo o aplicativo."
+            Start-Process -FilePath $installedExe -WorkingDirectory $install -WindowStyle Normal
+            exit 0
+        }
+        Write-Step "Nenhuma release assinada confere com esta versão: compilando a partir do código."
+    }
     Write-Step "Verificando o SDK do .NET."
     $sdk = Get-Sdk
     Write-Step "Compilando o NOVAIS boost."

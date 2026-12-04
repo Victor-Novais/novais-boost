@@ -162,6 +162,41 @@ public sealed class DistributionFlowTests
         Assert.Single(source.Downloads);
     }
 
+    [Fact]
+    public void UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        source.LockDownload = true;
+        var app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        try
+        {
+            Assert.ThrowsAny<IOException>(() => app.Updater.Install(app.Updater.Check(app.Log)!, app.Log));
+        }
+        finally
+        {
+            source.ReleaseLock();
+        }
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.Contains(fixture.Messages, message => message.Contains("A versão atual foi mantida", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void UpdateUsesTheManifestAddressFromSettingsAndRollbackSwapsTheExes()
+    {
+        using var fixture = new MenuFixture();
+        var source = Package(fixture);
+        var app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        new AppSettings(Updates: new UpdateSettings(true, "https://dl.example.org/latest.json")).Save(fixture.Directory);
+        app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
+        app.Updater.Install(app.Updater.Check(app.Log)!, app.Log);
+        Assert.Equal("https://dl.example.org/latest.json", source.RequestedManifest);
+        Assert.Equal("new fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.True(app.Updater.Rollback(app.Log));
+        Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
+        Assert.False(File.Exists(Path.Combine(fixture.Directory, "NOVAIS boost.novo.exe")));
+    }
+
     private static UpdateDouble Package(MenuFixture fixture)
     {
         var current = Path.Combine(fixture.Directory, "NOVAIS boost.exe");
@@ -169,7 +204,7 @@ public sealed class DistributionFlowTests
         return new UpdateDouble(current);
     }
 
-    private sealed class UpdateDouble(string current) : IUpdateSystem
+    private sealed class UpdateDouble(string current) : IUpdateSystem, IDisposable
     {
         private static readonly byte[] NewExe = Encoding.UTF8.GetBytes("new fixture");
         public string? CurrentExecutable { get; set; } = current;
@@ -177,10 +212,20 @@ public sealed class DistributionFlowTests
         public List<string> Downloads { get; } = [];
         public bool Trusted { get; set; } = true;
         public string OfferedPublisher { get; set; } = "Fixture publisher";
-        public string FetchManifest() => RawManifest ?? JsonSerializer.Serialize(
+        public string FetchManifest(string url) => (RequestedManifest = url) is null ? "" : RawManifest ?? JsonSerializer.Serialize(
             new UpdateManifest("99.0.0", "https://github.com/example/release.exe", Convert.ToHexString(SHA256.HashData(NewExe))), ReportStore.Json);
         public byte[] Download(string url) { Downloads.Add(url); return NewExe; }
-        public bool IsTrusted(string file) => Trusted && File.Exists(file);
+        public string? RequestedManifest { get; private set; }
+        public bool LockDownload { get; set; }
+        private FileStream? _lock;
+        public void ReleaseLock() => _lock?.Dispose();
+        public void Dispose() => ReleaseLock();
+        public bool IsTrusted(string file)
+        {
+            if (LockDownload)
+                _lock = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
+            return Trusted && File.Exists(file);
+        }
         public string? Publisher(string file) => file == CurrentExecutable ? "Fixture publisher" : OfferedPublisher;
     }
 

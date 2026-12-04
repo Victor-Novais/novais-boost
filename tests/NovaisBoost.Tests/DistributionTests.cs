@@ -50,6 +50,21 @@ public sealed class DistributionTests
         Assert.Throws<InvalidDataException>(() => Updates.Parse($$"""{ "version": "um", "url": "https://github.com/x.exe", "sha256": "{{Hash}}" }"""));
     }
 
+    [Fact]
+    public void ManifestAddressIsConfigurableHttpsOnlyAndItsHostIsTrustedForTheDownload()
+    {
+        Assert.Equal(Updates.ManifestUrl, Updates.ResolveManifestUrl(new UpdateSettings()));
+        Assert.Equal("https://dl.example.org/latest.json", Updates.ResolveManifestUrl(new UpdateSettings(true, "https://dl.example.org/latest.json")));
+        Assert.Equal(Updates.ManifestUrl, Updates.ResolveManifestUrl(new UpdateSettings(true, "http://dl.example.org/latest.json")));
+
+        var json = $$"""{ "version": "1.3.0", "url": "https://dl.example.org/NOVAIS.boost.exe", "sha256": "{{Hash}}" }""";
+        Assert.Throws<InvalidDataException>(() => Updates.Parse(json));
+        Assert.Equal("1.3.0", Updates.Parse(json, "https://dl.example.org/latest.json").Version);
+        Assert.Throws<InvalidDataException>(() => Updates.Parse(json, "https://other.example.org/latest.json"));
+        Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{ "updates": { "manifestUrl": "http://dl.example.org/latest.json" } }"""));
+        Assert.Equal("https://dl.example.org/latest.json", AppSettings.Parse("""{ "updates": { "manifestUrl": "https://dl.example.org/latest.json" } }""").UpdatesOrDefault.ManifestUrl);
+    }
+
     [Theory]
     [InlineData("1.0.0", "1.3.0", true)]
     [InlineData("1.3.0", "1.3.0", false)]

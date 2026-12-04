@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- F31: `scripts/release-assets.ps1` gera SHA256, `latest.json`, SBOM CycloneDX e os manifestos do winget e do Scoop; o workflow `release.yml` monta a release (só com tag e exe assinado).
+- F31: `build.ps1` assina com o PFX de um segredo da CI e, sem o segredo, avisa e segue sem assinar. Build determinístico.
+- F31: `settings.json` aceita `updates.manifestUrl` (https) para apontar a atualização para outra hospedagem. A atualização devolve o exe anterior se a troca falhar.
+- F31: o instalador (`bootstrap.ps1`) prefere a release assinada da mesma versão, conferindo SHA256 e assinatura, e compila só se ela não existir.
+- F31: `scripts/reputation.ps1` confere o VirusTotal (meta de no máximo 1 detecção). Roteiro em `docs/DISTRIBUICAO.md`. Nada foi publicado: ⛔ P-04, P-05, P-06, P-11.
+
 - F39.1: assistente do primeiro uso (`--assistente` repete): diagnóstico, plano recomendado, revisão, aplicar e provar em no máximo 3 decisões; botão "Começar guiado" na janela.
 - F39.2: `--explicar [id]` explica qualquer ajuste, reparo ou métrica (o que faz, fonte oficial, evidência, risco, o que altera e como desfazer). 28 ajustes ganharam fonte oficial.
 - F39.3: a janela mostra Hardware, Modo Reparar, Métricas, Entrada e Explicar; as telas que pedem teste em andamento abrem no terminal com um clique.

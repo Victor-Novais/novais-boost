@@ -13,6 +13,11 @@ param(
     # Azure Trusted Signing (20.1): metadata.json { Endpoint, CodeSigningAccountName, CertificateProfileName } + Azure.CodeSigning.Dlib.dll
     [string] $TrustedSigningMetadata,
     [string] $TrustedSigningDlib,
+    # F31.1: assinatura na CI. Nome das variáveis de ambiente (segredos do GitHub) com o PFX em Base64 e a senha. Sem o segredo, o build
+    # sai sem assinatura e avisa; o segredo nunca vai para o repositório nem para o log.
+    [string] $PfxBase64Variable,
+    [string] $PfxPasswordVariable,
+    [switch] $RequireSigning,
     [string] $Repository = "Victor-Novais/novais-boost",
     [switch] $SkipTests,
     [ValidateSet("win-x64", "win-arm64")]
@@ -74,17 +79,36 @@ try {
     }
     Copy-Item -LiteralPath (Join-Path $root "THIRD_PARTY_NOTICES.md") -Destination $output -Force
 
-    if ($CertificateThumbprint -or $TrustedSigningMetadata) {
+    $pfxPath = $null
+    if (-not $CertificateThumbprint -and -not $TrustedSigningMetadata -and $PfxBase64Variable) {
+        $base64 = [Environment]::GetEnvironmentVariable($PfxBase64Variable)
+        if ($base64) {
+            $pfxPath = Join-Path ([IO.Path]::GetTempPath()) ("novais-sign-" + [guid]::NewGuid().ToString("N") + ".pfx")
+            [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($base64))
+        }
+        elseif ($RequireSigning) { throw "O segredo de assinatura ($PfxBase64Variable) não está definido e -RequireSigning foi pedido." }
+        else { Write-Warning "O segredo de assinatura ($PfxBase64Variable) não está definido: build sem assinatura (P-05)." }
+    }
+    elseif ($RequireSigning -and -not $CertificateThumbprint -and -not $TrustedSigningMetadata) { throw "-RequireSigning pede -CertificateThumbprint, -TrustedSigningMetadata ou -PfxBase64Variable." }
+
+    if ($CertificateThumbprint -or $TrustedSigningMetadata -or $pfxPath) {
+      try {
         $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
         if (-not $signtool) { throw "signtool.exe não encontrado (instale o Windows SDK)." }
         if ($TrustedSigningMetadata) {
             if (-not $TrustedSigningDlib) { throw "Informe -TrustedSigningDlib (Azure.CodeSigning.Dlib.dll)." }
             & $signtool.FullName sign /v /fd SHA256 /tr "http://timestamp.acs.microsoft.com" /td SHA256 /dlib $TrustedSigningDlib /dmdf $TrustedSigningMetadata $exe $gui
         }
+        elseif ($pfxPath) {
+            $password = if ($PfxPasswordVariable) { [Environment]::GetEnvironmentVariable($PfxPasswordVariable) } else { "" }
+            & $signtool.FullName sign /f $pfxPath /p $password /fd SHA256 /tr $TimestampUrl /td SHA256 $exe $gui
+        }
         else {
             & $signtool.FullName sign /sha1 $CertificateThumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 $exe $gui
         }
         if ($LASTEXITCODE) { throw "Falha na assinatura." }
+      }
+      finally { if ($pfxPath -and (Test-Path -LiteralPath $pfxPath)) { Remove-Item -LiteralPath $pfxPath -Force } }
     }
     else {
         Write-Warning "Exe NÃO assinado: o SmartScreen vai alertar e a atualização automática recusa versões sem assinatura."

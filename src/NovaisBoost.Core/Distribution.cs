@@ -65,16 +65,23 @@ public static partial class Updates
 {
     public const string ManifestUrl = "https://github.com/Victor-Novais/novais-boost/releases/latest/download/latest.json";
 
-    public static UpdateManifest Parse(string json)
+    /// <summary>The manifest address from settings (https only), or the default GitHub Releases one.</summary>
+    public static string ResolveManifestUrl(UpdateSettings settings) =>
+        settings.ManifestUrl is { } custom && Uri.TryCreate(custom, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? custom : ManifestUrl;
+
+    /// <param name="manifestUrl">Where the manifest came from. Its host is trusted for the download too, so a release hosted elsewhere (P-06) works
+    /// once the user points the setting at it; a manifest can never send the download to a host the user did not choose.</param>
+    public static UpdateManifest Parse(string json, string? manifestUrl = null)
     {
         var manifest = JsonSerializer.Deserialize<UpdateManifest>(json, TweakCatalog.JsonOptions) ?? throw new InvalidDataException("latest.json vazio.");
         if (!System.Version.TryParse(manifest.Version, out _))
             throw new InvalidDataException($"Versão inválida em latest.json: {manifest.Version}.");
         if (!Sha256Pattern().IsMatch(manifest.Sha256))
             throw new InvalidDataException("SHA256 inválido em latest.json.");
+        var trustedHost = manifestUrl is not null && Uri.TryCreate(manifestUrl, UriKind.Absolute, out var source) ? source.Host : "github.com";
         if (!Uri.TryCreate(manifest.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("A atualização só é aceita de https://github.com.");
+            !(uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals(trustedHost, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("A atualização só é aceita de https://github.com ou do endereço configurado em updates.manifestUrl.");
         return manifest;
     }
 

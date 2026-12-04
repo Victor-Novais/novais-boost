@@ -198,7 +198,7 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("settings.wifi"), OnOff(guardian.WifiScanOff), s => s with { Guardian = guardian with { WifiScanOff = !guardian.WifiScanOff } }),
             (Strings.T("settings.browsers"), OnOff(cleanup.Browsers), s => s with { Cleanup = cleanup with { Browsers = !cleanup.Browsers } }),
             (Strings.T("settings.launchers"), OnOff(cleanup.Launchers), s => s with { Cleanup = cleanup with { Launchers = !cleanup.Launchers } }),
-            (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = new UpdateSettings(!settings.UpdatesOrDefault.Check) }),
+            (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = settings.UpdatesOrDefault with { Check = !settings.UpdatesOrDefault.Check } }),
             (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
             (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
                 s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),

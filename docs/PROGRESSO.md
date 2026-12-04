@@ -20,7 +20,7 @@ Fase atual: F39 ✅C (branch `parte4-f39`, PR aberto) · Próxima ação — F31
 | F30 | ✅C | `parte4-f30` | 7 | PR #11 mesclado (CI verde) | ⛔ P-01, P-03 e P-09 |
 | F37 | ✅C | `parte4-f37` | 9 | PR #12 mesclado (CI verde) | ⛔ P-01 e P-03 |
 | F39 | ✅C | `parte4-f39` | 8 | PR em revisão | ⛔ P-01 (Portão V) |
-| F31 | ⏳ | — | — | — | — |
+| F31 | ✅C (código) | `parte4-f31` | — | — | ⛔ P-04, P-05, P-06, P-11 |
 | F32 | ⏳ | — | — | — | — |
 | F40 | ⏳ | — | — | — | — |
 
@@ -219,6 +219,17 @@ Mutação não foi rodada nesta sessão (Stryker roda no workflow `mutation.yml`
 | F37.6 | ok | `327c6b2` | `--entrada`: polling, controladores USB e aceleração. |
 
 Números: 861 testes Core + 428 App (1.289), 0 avisos, 119 native / 15 bridge / 2 declared. Cobertura medida pela CI no PR.
+
+## F31 — tarefas
+
+| ID | Estado | Observação |
+|---|---|---|
+| F31.1 | código pronto | `build.ps1 -PfxBase64Variable`; sem o segredo, sem assinatura e com aviso. ⛔ P-05 |
+| F31.2/F31.7 | código pronto | `reputation.ps1` (VirusTotal); WDSI é envio manual. ⛔ P-05 |
+| F31.3 | código pronto | `latest.json` e `latest-gui.json`; `updates.manifestUrl` configurável. ⛔ P-06 |
+| F31.4/F31.8 | código pronto | Manifestos winget e Scoop gerados e testados. Envio dos PRs ⛔ P-04/P-06 |
+| F31.5/F31.9 | pronto | `bootstrap.ps1` instala a release assinada quando confere. |
+| F31.6 | pronto | Build determinístico, SHA256 e SBOM CycloneDX reproduzível. |
 
 ## F39 — tarefas
 

@@ -87,6 +87,12 @@ O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou L
   mesmo para o diagnóstico. Sem scripts, sem internet, sem nome, e-mail, IP ou nome do PC.
 - **Manual completo:** [docs/MANUAL.md](docs/MANUAL.md) · [docs/MANUAL.en.md](docs/MANUAL.en.md).
 
+## Distribuição
+
+Os arquivos de uma release (SHA256, `latest.json`, SBOM, manifestos do winget e do Scoop) saem de `scripts/release-assets.ps1`, e o workflow
+`release.yml` só publica com tag e exe assinado. Passo a passo e pendências em [docs/DISTRIBUICAO.md](docs/DISTRIBUICAO.md). Para usar outra
+hospedagem das atualizações, defina `updates.manifestUrl` em `settings.json`.
+
 ## Segurança
 
 - Antes de alterar qualquer coisa: ponto de restauração do Windows e backup do valor anterior
@@ -381,6 +387,7 @@ Arquivo opcional `C:\ProgramData\NOVAIS boost\settings.json` (só administradore
 | `guardian.obsCpuSets` | `true`/`false` | `false`: OBS/Streamlabs nos E-cores / CCD sem V-Cache durante o jogo |
 | `cleanup.browsers` / `cleanup.launchers` | `true`/`false` | `false`: limpar o cache dos navegadores / launchers na limpeza semanal |
 | `updates.check` | `true`/`false` | `true`: procurar versão nova ao abrir o menu |
+| `updates.manifestUrl` | endereço https | `null`: o `latest.json` do GitHub Releases. Mude se as releases ficarem em outra hospedagem |
 | `errorReports.enabled` / `endpoint` | `true`/`false`, `https://...` | desligado: relatório de erros sem dados pessoais |
 | `termsAccepted` | data | preenchido ao aceitar o termo de uso |
 | `community.enabled` / `endpoint` | `true`/`false`, `https://...` | desligado: base anônima de resultados |
