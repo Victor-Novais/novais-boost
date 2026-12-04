@@ -677,17 +677,19 @@ Status possíveis na P4.2: `⏳ pendente`, `🛠 em andamento`, `✅C implementa
 
 ### 11.3 Métricas do projeto (acompanhamento semanal)
 
-| Indicador | Hoje | Meta v3.0 |
-|---|---|---|
-| Métricas `native` | 51 / 136 | ≥ 116 (até 123) |
-| Ajustes `measured` | 0 | ≥ 80% dos níveis 1–2 |
-| Testes | 487 | ≥ 1.200 |
-| Cobertura Core / App | (medir na F33) | ≥ 90% / ≥ 70% |
-| Mutação (Core crítico) | (medir na F33) | ≥ 75% |
-| Fases validadas (portão V) | 0 | todas |
-| Regras de diagnóstico | ~50 | ≥ 65 |
-| Reparos | 7 + serviços | ≥ 15 + serviços |
-| Jogos com preset validado | 0 | 12 |
+| Indicador | Base do plano | 04/12/2026 | Meta v3.0 |
+|---|---|---|---|
+| Métricas `native` | 51 / 136 | 117 `native`, 15 `bridge`, 4 `declared` | ≥ 116 `native` (até 123) |
+| Ajustes por evidência | 0 `measured` | 44 ajustes, 36 `documented`, 8 `experimental`, 0 `measured` | ≥ 80% `measured` nos níveis 1–2 |
+| Testes | 487 | 1.075 (701 Core, 374 App) | ≥ 1.200 |
+| Avisos | — | 0 | 0 |
+| Cobertura Core / App | (medir na F33) | ~92% / 70,02%–70,31% nas CIs das fases; 71,60% / 71,48% na App na integração | ≥ 90% / ≥ 72% |
+| Mutação (Core crítico) | (medir na F33) | 83,6% | ≥ 75% |
+| Fases validadas (portão V) | 0 | 0 | todas |
+| Regras de diagnóstico | ~50 | ~69 | ≥ 65 |
+| Reparos | 7 + serviços | 7 + serviços | ≥ 15 + serviços |
+| Jogos com preset ou guia | 0 | 4 presets (CS2, Fortnite, Apex, R6) | 12 |
+| Notas da seção 9 | Média 6,2 | Média 7,0; A14 e A21 em 9,5 | 26 áreas em 9,5 com evidência |
 
 ---
 

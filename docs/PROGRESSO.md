@@ -2,7 +2,7 @@
 
 Atualizado em 04/12/2026 · Branch `main` (integração) · F33 a F36, F26, F38, F27, F28 e F29 mesclados; todas com código pronto (✅C)
 
-Fase atual: Q 🛠 em andamento no branch `parte4-q` · Próxima ação — Q2 (cobertura da App), seguida de Q3, Q4, Q5 e F30.
+Fase atual: Q 🛠 em andamento no branch `parte4-q` · Próxima ação — Q5 (suítes em pt-BR e en-US) e Portão C, seguida de F30.
 
 ## Fases
 
@@ -33,8 +33,8 @@ Partida em `0c3ff03`: build Release com 0 avisos, 701 testes Core e 374 App na C
 | Q1 | Código pronto | Os oito ajustes experimentais seguem em Ajustes individuais. Testes cobrem a seleção padrão e os resultados locais e coletivos. |
 | Q2 | Código pronto | Testes de retomada, erro e reinício da prova A/B e leitura das pontes com fakes. BUG-21 corrigido. Limite de 72% configurado nos dois Windows da CI. |
 | Q3 | Pronto | P4.2 concentra o status vigente de F26–F32. |
-| Q4 | Pendente | KPIs de 04/12/2026 na seção 11. |
-| Q5 | Pendente | Suítes completas forçando pt-BR e en-US. |
+| Q4 | Pronto | KPIs de 04/12/2026 na seção 11. |
+| Q5 | Em andamento | Suítes completas forçando pt-BR e en-US. |
 
 ## F34 — tarefas
 
