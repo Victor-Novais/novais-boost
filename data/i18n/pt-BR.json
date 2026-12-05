@@ -1213,5 +1213,17 @@
   "legacy.927c0568814452b6": "O CSV do PresentMon não tem a coluna de tempo de quadro.",
   "legacy.b3576e9e0024d79a": "Algum driver está segurando a CPU em chamadas adiadas. Isso causa travadas curtas e input lag.",
   "legacy.cc350089fb1a658a": "CSV do PresentMon vazio.",
-  "legacy.f8144e19377ace82": "O lado \"{0}\" precisa de {1} a {2} rodadas (tem {3})."
+  "legacy.f8144e19377ace82": "O lado \"{0}\" precisa de {1} a {2} rodadas (tem {3}).",
+  "legacy.0f67f54f587bac94": "Hive de registro desconhecido.",
+  "legacy.22bcab30323f2d8c": "Não foi possível criar a chave {0}.",
+  "legacy.4e93bf320348ba84": "Tipo de registro sem suporte para backup em {0} [{1}].",
+  "legacy.620ecad8bb028c2a": "Tipo de inicialização indisponível para o serviço {0}.",
+  "legacy.64049d579f8d0652": "O Windows não informou o identificador do plano de energia ativo.",
+  "legacy.65159e6a0e456cd0": "{0} retornou o código {1}.",
+  "legacy.80907a21eeea5289": "O valor de registro mudou durante a leitura.",
+  "legacy.83b9df9c9143a706": "Tipo de valor de registro desconhecido.",
+  "legacy.9050797d5d056864": "Tipo de inicialização desconhecido.",
+  "legacy.93891a504372d7c2": "Erro do Windows ao acessar o Registro (código {0}).",
+  "legacy.9a67d66a7048e6c8": "O perfil do usuário não está carregado; a reversão termina no próximo logon.",
+  "legacy.ed27336a67730d98": "Nome de serviço inválido."
 }

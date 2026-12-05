@@ -1213,5 +1213,17 @@
   "legacy.927c0568814452b6": "The PresentMon CSV does not include a frame-time column.",
   "legacy.b3576e9e0024d79a": "A driver is spending too much time in deferred procedure calls (DPCs). This can cause brief stutters and input lag.",
   "legacy.cc350089fb1a658a": "Empty PresentMon CSV.",
-  "legacy.f8144e19377ace82": "The \"{0}\" side needs {1} to {2} rounds (has {3})."
+  "legacy.f8144e19377ace82": "The \"{0}\" side needs {1} to {2} rounds (has {3}).",
+  "legacy.0f67f54f587bac94": "Unknown registry hive.",
+  "legacy.22bcab30323f2d8c": "Could not create registry key {0}.",
+  "legacy.4e93bf320348ba84": "Registry type is not supported for backup at {0} [{1}].",
+  "legacy.620ecad8bb028c2a": "Startup type is unavailable for service {0}.",
+  "legacy.64049d579f8d0652": "Windows did not provide the active power plan identifier.",
+  "legacy.65159e6a0e456cd0": "{0} returned the code {1}.",
+  "legacy.80907a21eeea5289": "The registry value changed while it was being read.",
+  "legacy.83b9df9c9143a706": "Unknown registry value type.",
+  "legacy.9050797d5d056864": "Unknown startup type.",
+  "legacy.93891a504372d7c2": "Windows error while accessing the registry (code {0}).",
+  "legacy.9a67d66a7048e6c8": "The user profile is not loaded; rollback will take effect at the next sign-in.",
+  "legacy.ed27336a67730d98": "Invalid service name."
 }

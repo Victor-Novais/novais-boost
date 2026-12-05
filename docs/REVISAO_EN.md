@@ -413,6 +413,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
+| `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
 | `legacy.0fdb85f576cf86e3` | Reverta primeiro o ajuste mais recente ou escolha Reverter tudo. | Revert the most recent setting first or choose Revert All. |
 | `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
@@ -451,6 +452,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.20c16edad0be020f` | [grey]Nenhum relatório ainda. Rode "Provar ajustes" para gerar um.[/] | [grey]No report yet. Run "Prove tweaks" to generate one.[/] |
 | `legacy.20f79ccfbd71ca48` | Use 2 pentes iguais nos slots indicados pelo manual da placa-mãe (geralmente A2 e B2). | Use two matching memory sticks in the slots specified in the motherboard manual (usually A2 and B2). |
 | `legacy.21a47dde8d3ae108` | [bold #C084FC]Base anônima de resultados (opcional)[/] | [bold #C084FC]Anonymous results database (optional)[/] |
+| `legacy.22bcab30323f2d8c` | Não foi possível criar a chave {0}. | Could not create registry key {0}. |
 | `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
 | `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
 | `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
@@ -535,6 +537,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
 | `legacy.4e3745f4e51531d1` | Rodadas por lado ({0} a {1}, padrão {2}):  | Rounds per side ({0} to {1}, default {2}):  |
 | `legacy.4e43202a17175887` | Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados. | Game closed. Priorities, efficiency mode, CPU core assignments, and the power plan were restored. |
+| `legacy.4e93bf320348ba84` | Tipo de registro sem suporte para backup em {0} [{1}]. | Registry type is not supported for backup at {0} [{1}]. |
 | `legacy.503d095d7c78d3bd` | O uso da VRAM ultrapassou o orçamento informado pelo DXGI. | VRAM usage exceeded the budget reported by DXGI. |
 | `legacy.503ffbd4c08fba1b` | {0} não foi configurado. | {0} was not configured. |
 | `legacy.507122efa158f10a` | Medindo a latência até os servidores... | Measuring latency to servers... |
@@ -580,15 +583,18 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.60fba6f8c9debb19` | Abra o jogo e entre numa partida/cena repetível. A captura dura 60 segundos. | Open the game and enter a repeatable match or scene. The capture lasts 60 seconds. |
 | `legacy.60fc6bfa65f52fdb` | [yellow]Reinicie o PC para concluir os ajustes que precisam de reinício.[/] | [yellow]Restart your PC to complete settings that require a restart.[/] |
 | `legacy.615ac7227dd70f2f` | O processador fica limitado para economizar energia. | The processor is limited to save energy. |
+| `legacy.620ecad8bb028c2a` | Tipo de inicialização indisponível para o serviço {0}. | Startup type is unavailable for service {0}. |
 | `legacy.62683af82288a200` | No HD os mapas e texturas carregam devagar e o jogo trava ao entrar em áreas novas (stutter de streaming). | On a hard drive, maps and textures load slowly, and the game can stutter when entering new areas (streaming stutter). |
 | `legacy.6289608e59d6a693` | Teste 1.000 ou 2.000 Hz com Provar ajustes: muitas vezes o FPS e o 1% low melhoram sem diferença perceptível na mira. | Test 1,000 or 2,000 Hz with Benchmark: FPS and 1% low often improve without a noticeable difference in aim. |
 | `legacy.62a18ee6a4074490` | Tentar esta rodada de novo? | Try this round again? |
 | `legacy.62ba7182cfc33598` |  [yellow]experimental · efeito não comprovado[/] |  [yellow]experimental · unproven effect[/] |
 | `legacy.6348c3c043a5413a` | {0} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa. | {0} has been using more memory continuously for 30 minutes (possible memory leak). Restart the program. |
+| `legacy.64049d579f8d0652` | O Windows não informou o identificador do plano de energia ativo. | Windows did not provide the active power plan identifier. |
 | `legacy.64510e49b58f6fd6` | [green]A placa de rede já está ajustada.[/] | [green] The network card is already set. [/] |
 | `legacy.645d51c28d576498` | ({0} {1:+0.0;-0.0}%, IC {2:+0.0;-0.0}% a {3:+0.0;-0.0}%). Relatório: {4}. | ({0} {1:+0.0;-0.0}%, CI {2:+0.0;-0.0}% to {3:+0.0;-0.0}%). Report: {4}. |
 | `legacy.6498b6e0f43ec454` | Procura alterações de outros otimizadores, sem alterar nada. | Look for changes to other optimizers without changing anything. |
 | `legacy.64d0efb057900e82` | Medindo CPU, memória e disco (~30 s)... | Measuring CPU, memory and disk (~30 s)... |
+| `legacy.65159e6a0e456cd0` | {0} retornou o código {1}. | {0} returned the code {1}. |
 | `legacy.656baf204e3ec86c` | [green]Nenhum programa ativo na inicialização.[/] | [green]No program active on startup. [/] |
 | `legacy.661c86e4618b4212` | Exclusões do Defender para as pastas dos jogos (opcional) | Defender exclusions for game folders (optional) |
 | `legacy.6713ae8099602acd` | Marca os pacotes dos jogos com DSCP 46 (tráfego em tempo real). Roteadores com QoS/WMM priorizam esses pacotes. | Marks game packets with DSCP 46 (real-time traffic). Routers with QoS/WMM may prioritize these packets. |
@@ -647,6 +653,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
 | `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
 | `legacy.801b5e55ffd14f15` | Use o dissipador do slot M.2 da placa-mãe e melhore o fluxo de ar do gabinete. | Use the motherboard's M.2 heatsink and improve airflow through the case. |
+| `legacy.80907a21eeea5289` | O valor de registro mudou durante a leitura. | The registry value changed while it was being read. |
 | `legacy.811795a92c2ed49a` | Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele. | Place the card on the first x16 slot (the closest to the CPU), without riser, and check the manual if any M.2 shares the lines with it. |
 | `legacy.82c1434c2991402c` | Disco do Windows ({0}) | Windows disk ({0}) |
 | `legacy.8309345f5ad62461` | A capacidade cheia é {0} mWh contra {1} mWh de projeto. | Full charge capacity is {0} mWh versus a design capacity of {1} mWh. |
@@ -654,6 +661,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.836a54c4c5d0c08f` | A Proteção do Sistema está desativada. Ative-a na unidade do Windows e tente novamente. | System Protection is disabled. Enable it on the Windows drive and try again. |
 | `legacy.839641207dc18414` | padrão do Windows (não definido) | Windows default (undefined) |
 | `legacy.83a8ec78980f4be1` | Cache de shader NVIDIA (DX) | NVIDIA Shader Cache (DX) |
+| `legacy.83b9df9c9143a706` | Tipo de valor de registro desconhecido. | Unknown registry value type. |
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
 | `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
 | `legacy.85baccd78c133bdf` | {0}: transmissão nos núcleos de segundo plano, separada do jogo. | {0}: streaming assigned to background CPU cores, separate from the game. |
@@ -680,6 +688,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.8e5d05e99f0216b0` | Zona térmica do notebook em {0:0} °C | Thermal zone of notebook in {0:0} °C |
 | `legacy.903a6105f2ce2f1c` | Para jogar competitivo, use cabo de rede. | For competitive gaming, use a wired network connection. |
 | `legacy.903bce42ed5869ec` | Ping até os servidores dos jogos (CS2, Fortnite, Apex...) | Ping game servers (CS2, Fortnite, Apex...) |
+| `legacy.9050797d5d056864` | Tipo de inicialização desconhecido. | Unknown startup type. |
 | `legacy.90cd8f790641f973` | Não foi possível identificar a conta do Windows. | Could not identify Windows account. |
 | `legacy.913eff9ffa917448` | Migre o Windows e os jogos para um SSD NVMe. | Migrate Windows and games to an NVMe SSD. |
 | `legacy.91597a98c46c756f` | [yellow]Não foi possível medir o upload: {0}[/] | [yellow] Unable to measure upload: {0}[/] |
@@ -692,6 +701,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.932435a0ca9a49c8` | {0} livres de {1}. Pouco espaço deixa o SSD e o Windows mais lentos. | {0} free {1}. Little space makes SSD and Windows slower. |
 | `legacy.933adcc1bc0a5d12` | Desfaça overclocks, atualize drivers de vídeo e chipset e a BIOS. Desligamentos sem tela azul podem ser a fonte ou a temperatura. | Remove overclocks and update the graphics and chipset drivers and BIOS. Shutdowns without a blue screen can point to a power supply or temperature problem. |
 | `legacy.937b954c7308a82b` | Quer informar a potência da fonte (PSU)? Ajuda a avisar sobre desligamentos e overclock. | Would you like to enter the power supply wattage? This helps flag shutdown and overclocking risks. |
+| `legacy.93891a504372d7c2` | Erro do Windows ao acessar o Registro (código {0}). | Windows error while accessing the registry (code {0}). |
 | `legacy.93f9789453ecc434` | Saúde mensal | Monthly system health check |
 | `legacy.940513b4d4bab828` | [grey]{0}: sem VRR o limite de FPS do jogo não é alterado.[/] | [grey]{0}: without VRR the game's FPS limit is not changed. [/] |
 | `legacy.95d044ae4cf01b74` | Começar agora? | Start now? |
@@ -705,6 +715,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.9867c6940a06f392` | Integridade de memória (VBS/HVCI) ligada | Memory integrity (VBS/HVCI) on |
 | `legacy.98e0633d65e14586` | Potência em watts (ex.: 650): | Power in watts (e.g. 650): |
 | `legacy.9a04fcaac4d4d360` | Use sempre a mesma cena (ex.: mapa de treino, mesmo ponto, sem bots). | Always use the same scene (e.g. training map, same point, no bots). |
+| `legacy.9a67d66a7048e6c8` | O perfil do usuário não está carregado; a reversão termina no próximo logon. | The user profile is not loaded; rollback will take effect at the next sign-in. |
 | `legacy.9adf9b9a51476ac6` | [yellow]O ajuste '{0}' é bloqueado neste PC pelo perfil de hardware.[/] | [yellow]The hardware profile blocks the {0} tweak on this PC.[/] |
 | `legacy.9afde51329849874` | Varredura de redes Wi-Fi em segundo plano pausada durante o jogo. | Background Wi-Fi network scans paused while gaming. |
 | `legacy.9b5ffe11b4e3de45` | Logs da Steam | Steam Logs |
@@ -894,6 +905,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e9e8bcd008fb0717` | Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima. | If the link speed stays low while the game is running, check in the BIOS that the slot is set to Auto or the highest supported generation. |
 | `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
 | `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
+| `legacy.ed27336a67730d98` | Nome de serviço inválido. | Invalid service name. |
 | `legacy.ed75bc90c49aa0b4` | {0:0} dispositivo(s) com erro no Gerenciador de Dispositivos. | {0:0} device(s) with error in Device Manager. |
 | `legacy.edc6b863715b3958` | RAM {0} na velocidade padrão: {1} MT/s | {0} RAM at standard speed: {1} MT/s |
 | `legacy.ede8899abdcc7e25` | O driver de vídeo parou de responder {0} vez(es) nos últimos {1} dias | Video driver stopped responding {0} times in the last {1} days |
