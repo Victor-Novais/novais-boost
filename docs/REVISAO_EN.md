@@ -389,6 +389,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `lab.missingGroup` | Informe --grupo com o grupo de ajustes a testar. | Pass --grupo with the tweak group to test. |
 | `lab.missingScenario` | Informe --laboratorio com o ID de um cenário. | Pass --laboratorio with a scenario ID. |
 | `lab.unknownScenario` | Cenário não encontrado: {0}. | Scenario not found: {0}. |
+| `legacy.00243086c0efe43b` | Poucos quadros capturados. O jogo estava aberto e em foco? | Too few frames were captured. Was the game open and in focus? |
 | `legacy.022c667a66e3799e` | Latência de DPC/ISR por driver (µs, ETW) — 20 segundos | DPC/ISR latency per driver (μs, ETW) — 20 seconds |
 | `legacy.02558433f085d1d4` | A opção "Taxa de atualização variável" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos. | The "Variable refresh rate" setting enables G-Sync/FreeSync in games that do not support VRR on their own. |
 | `legacy.02a59bf476f85195` | Apagar {0} de arquivos temporários? | Delete {0} temporary files? |
@@ -483,6 +484,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.35e33e4cabde6486` | Cache do Battle.net | Battle.net cache |
 | `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
 | `legacy.35f0da8170dc4852` | Roda o Process Guardian (usado pela tarefa de logon). | Run Process Guardian (used by the logon task). |
+| `legacy.36ab525b802a57b7` | Cada lado precisa de pelo menos uma rodada. | Each side needs at least one round. |
 | `legacy.37a752381ee5d02c` | Sem paginação, jogos e programas fecham sozinhos quando a RAM enche, mesmo com memória sobrando para o Windows. | Without a paging file, games and apps may close when RAM fills, even if Windows still has some memory available. |
 | `legacy.37f95635a0d3d7b2` | Ver exatamente o que seria enviado deste PC? | See exactly what would be sent from this PC? |
 | `legacy.38e24898a3608d5f` | [grey]Durante o jogo, o Guardian baixa a prioridade destes programas automaticamente.[/] | [grey]During the game, Guardian automatically lowers the priority of these programs. [/] |
@@ -490,10 +492,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
 | `legacy.3be18175e952ef5c` | Nenhum. Roteadores sem QoS ignoram a marcação. | None. Routers without QoS ignore this marking. |
 | `legacy.3c2def5fa1c317d7` | A atualização automática só funciona na versão publicada (NOVAIS boost.exe). | Automatic updates work only in the published build (NOVAIS boost.exe). |
+| `legacy.3c5179d6681bb3df` | Dispositivos estão gerando interrupções demais. | Devices are generating too many interrupts. |
 | `legacy.3c886f39204cdaf0` | Fechar {0} programa(s)? Trabalho não salvo neles será perdido. | Close {0} program(s)? Unsaved work in them will be lost. |
 | `legacy.3cc21982df542139` | PCIe da GPU | GPU PCIe |
 | `legacy.3d54d628c692c165` | Cache de gravação desligado: {0} | Recording cache off: {0} |
 | `legacy.3d9adeff67205c49` | Com um único pente a memória trabalha em single channel, o que derruba o FPS em jogos competitivos. | With one memory stick, RAM runs in single-channel mode, which can reduce FPS in competitive games. |
+| `legacy.3dfba10ff65e7e11` | Carga de interrupções (ISR) alta (% da CPU): média {0:0.0}% (pico {1:0.0}%) | High interrupt load (ISR) (% CPU): average {0:0.0}% (peak {1:0.0}%) |
+| `legacy.3fa1e595cd22adf2` | Carga de DPC alta (% da CPU): média {0:0.0}% (pico {1:0.0}%) | High DPC load (% CPU): average {0:0.0}% (peak {1:0.0}%) |
 | `legacy.400e709b20065a73` | Feche os programas listados ou use o Process Guardian para identificar consumo inútil. | Close the listed programs or use Process Guardian to identify useless consumption. |
 | `legacy.401d8d0721d50909` | [yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/] | [yellow] You're on Wi-Fi. To play competitive, use cable. [/] |
 | `legacy.410c36f901ee93ba` | Faça backup dos seus arquivos agora e planeje a troca do disco. | Back up your files now and plan the disk exchange. |
@@ -550,6 +555,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.565c0632a1afbd7e` | Mova o jogo para o SSD pelo próprio launcher (Steam: Propriedades > Arquivos instalados > Mover). | Move the game to SSD by the launcher itself (Steam: Properties > Files installed > Move). |
 | `legacy.57790f5280592be7` | Pouca memória livre para jogos. | Little free memory for games. |
 | `legacy.57c84ceb7291e869` | Tela interna ligada à GPU integrada | Internal screen connected to integrated GPU |
+| `legacy.57d3491904cdab89` | Dentro do ruído | Within measurement noise |
+| `legacy.584dfa0e55ab809c` | Ative o modo MSI (nível Competitivo) e atualize os drivers. | Enable MSI mode (Competitive level) and update the drivers. |
 | `legacy.585e5e0d69fd5ae9` | Também limitar o FPS pelo driver para o G-Sync ({0} Hz)? Só para jogos sem limite próprio | Also cap FPS in the driver for G-Sync ({0} Hz)? Only for games without their own limit |
 | `legacy.588beca14fc029cc` | {0} (tamanho do sistema) | {0} (system-managed size) |
 | `legacy.592b04a21bea6c77` | não instalado | not installed |
@@ -661,6 +668,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.88e667b53766a8f0` | Revisar os presets dos jogos? | Review game presets? |
 | `legacy.894dbe8879bea90a` | [grey](veja o menu [[3]])[/] | [grey](see menu [[3]])[/] |
 | `legacy.899f0bcc312c3473` | O HAGS é necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU. | HAGS is required for Frame Generation (DLSS 3/4, FSR 3) and reduces CPU load. |
+| `legacy.89d84934b87ca681` | Atualize drivers de rede, áudio, chipset e GPU. Desconecte dispositivos USB um a um para achar o culpado. | Update the network, audio, chipset, and graphics drivers. Disconnect USB devices one at a time to find the cause. |
 | `legacy.8a4bb4e7b17c7ef8` | Teste de polling do mouse — mexa o mouse por 5 segundos | Mouse Polling Test — Move your mouse for 5 seconds |
 | `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
 | `legacy.8b0b35bb9f5f505d` | Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU. | Each packet triggers an interrupt immediately instead of being batched. This can reduce network latency but increase CPU usage. |
@@ -677,6 +685,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.91597a98c46c756f` | [yellow]Não foi possível medir o upload: {0}[/] | [yellow] Unable to measure upload: {0}[/] |
 | `legacy.9205adfddd609318` | Grava as chamadas de DPC/ISR de todos os drivers por 20 segundos (somente leitura).  | Saves DPC/ISR calls from all drivers for 20 seconds (read only).  |
 | `legacy.9251153db888091f` | Sem medição (Provar ajustes) mostrando ganho, o padrão do Windows costuma ser melhor. Use o Microsoft Interrupt Affinity Tool para voltar. | Unless benchmark results show an improvement, the Windows default is usually the better choice. Use Microsoft's Interrupt Affinity Tool to restore it. |
+| `legacy.927c0568814452b6` | O CSV do PresentMon não tem a coluna de tempo de quadro. | The PresentMon CSV does not include a frame-time column. |
 | `legacy.92ee96134918fe4f` | Bateria com {0:0}% de desgaste | Battery with {0:0}% wear |
 | `legacy.92f4f3ec7ed26969` | Sensores da GPU | GPU sensors |
 | `legacy.931cfb5c4b1d8c40` | Conta os reinícios depois de ajustes que pedem reinício. Se o Windows não chegar à área de trabalho 2 vezes seguidas, desfaz tudo. | Tracks reboots after settings that require one. If Windows fails to reach the desktop twice in a row, it automatically reverts all changes. |
@@ -743,6 +752,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b1c4abe33b879a26` | Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa. | Leave only the overlay you use (e.g. Discord or NVIDIA) and turn off the others in each program settings. |
 | `legacy.b2c021cd08e08593` | [grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/] | [grey]No specific profile for this hardware. Universal optimization already covers this PC.[/] |
 | `legacy.b31c7bd3b83334ba` | Cache de shader DirectX | DirectX Shader Cache |
+| `legacy.b3576e9e0024d79a` | Algum driver está segurando a CPU em chamadas adiadas. Isso causa travadas curtas e input lag. | A driver is spending too much time in deferred procedure calls (DPCs). This can cause brief stutters and input lag. |
 | `legacy.b442fe926e3f5c00` | GPU ocupada {0:0}% do quadro | Busy GPU {0:0}% of frame |
 | `legacy.b4f358538bff2f3f` | Os módulos informam ranks diferentes. | The modules report different ranks. |
 | `legacy.b514078913c21844` |  Vários dispositivos presos no mesmo núcleo disputam esse núcleo. |  Multiple devices assigned to the same core compete for CPU time on that core. |
@@ -809,6 +819,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cb4edeb0de39bbf3` | [bold]tools[/] ao lado do exe; reinstale o pacote completo. Também vale copiar o PresentMon (console) para  | [bold]tools[/] next to exe; reinstall the complete package. Also worth copying the PresentMon (console) to  |
 | `legacy.cb887490304cfe54` | Pentes de RAM no mesmo canal ({0}): {1} | RAM sticks on the same channel ({0}): {1} |
 | `legacy.cbaa54f941238060` | O estado mudou após a simulação. Revise a nova simulação antes de confirmar. | The state changed after the simulation. Review the new simulation before confirming. |
+| `legacy.cc350089fb1a658a` | CSV do PresentMon vazio. | Empty PresentMon CSV. |
 | `legacy.cc3ebe9be82861c4` | Máx. DPC (µs) | Max. DPC (μs) |
 | `legacy.cc6f814f3891f251` | Placas de rede (RSS/buffers) | Network adapters (RSS/buffers) |
 | `legacy.cdc2ab4afe17e606` | Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar) | Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.) |
@@ -909,6 +920,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f6c08a902ec7af01` | Atualize o driver da GPU (de preferência com instalação limpa). | Update the GPU driver (preferably with clean installation). |
 | `legacy.f72682018b4170b1` | [bold yellow]ATENÇÃO[/] | [bold yellow]WARNING[/] |
 | `legacy.f7e250c8485afd45` | Faça backup e procure a assistência/fabricante se a autonomia ou o inchaço da bateria estiverem anormais. | Back up your data and contact the manufacturer or a repair service if battery life or swelling is abnormal. |
+| `legacy.f8144e19377ace82` | O lado "{0}" precisa de {1} a {2} rodadas (tem {3}). | The "{0}" side needs {1} to {2} rounds (has {3}). |
 | `legacy.f82c425ca2b8379a` | [grey]Nenhuma pasta de jogo detectada.[/] | [grey] No game folder detected. [/] |
 | `legacy.f8dc226e560bbb21` | [bold green]{0} ajuste(s) aplicados[/]{1} | [bold green]{0} adjustment(s) applied[/]{1} |
 | `legacy.f8dc95196c35f0d1` | Jogo instalado em HD mecânico: {0} | Game installed on a mechanical hard drive: {0} |

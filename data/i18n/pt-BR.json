@@ -1201,5 +1201,17 @@
   "legacy.8d2f26841f972881": "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.",
   "legacy.a75c4dcf1a1633ae": "NOVAIS boost · Proteção",
   "legacy.b6e644bbdb169b2b": "O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.",
-  "legacy.da5b4839b8bdb1f6": "O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado."
+  "legacy.da5b4839b8bdb1f6": "O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.",
+  "legacy.00243086c0efe43b": "Poucos quadros capturados. O jogo estava aberto e em foco?",
+  "legacy.36ab525b802a57b7": "Cada lado precisa de pelo menos uma rodada.",
+  "legacy.3c5179d6681bb3df": "Dispositivos estão gerando interrupções demais.",
+  "legacy.3dfba10ff65e7e11": "Carga de interrupções (ISR) alta (% da CPU): média {0:0.0}% (pico {1:0.0}%)",
+  "legacy.3fa1e595cd22adf2": "Carga de DPC alta (% da CPU): média {0:0.0}% (pico {1:0.0}%)",
+  "legacy.57d3491904cdab89": "Dentro do ruído",
+  "legacy.584dfa0e55ab809c": "Ative o modo MSI (nível Competitivo) e atualize os drivers.",
+  "legacy.89d84934b87ca681": "Atualize drivers de rede, áudio, chipset e GPU. Desconecte dispositivos USB um a um para achar o culpado.",
+  "legacy.927c0568814452b6": "O CSV do PresentMon não tem a coluna de tempo de quadro.",
+  "legacy.b3576e9e0024d79a": "Algum driver está segurando a CPU em chamadas adiadas. Isso causa travadas curtas e input lag.",
+  "legacy.cc350089fb1a658a": "CSV do PresentMon vazio.",
+  "legacy.f8144e19377ace82": "O lado \"{0}\" precisa de {1} a {2} rodadas (tem {3})."
 }

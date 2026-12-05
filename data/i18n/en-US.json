@@ -1201,5 +1201,17 @@
   "legacy.8d2f26841f972881": "Windows failed to start properly after the settings changed, so they were all reverted. Restart your PC.",
   "legacy.a75c4dcf1a1633ae": "NOVAIS boost · Protection",
   "legacy.b6e644bbdb169b2b": "The downloaded file was not signed by the same publisher as this version. No files were changed.",
-  "legacy.da5b4839b8bdb1f6": "The downloaded file's SHA-256 does not match latest.json. No files were changed."
+  "legacy.da5b4839b8bdb1f6": "The downloaded file's SHA-256 does not match latest.json. No files were changed.",
+  "legacy.00243086c0efe43b": "Too few frames were captured. Was the game open and in focus?",
+  "legacy.36ab525b802a57b7": "Each side needs at least one round.",
+  "legacy.3c5179d6681bb3df": "Devices are generating too many interrupts.",
+  "legacy.3dfba10ff65e7e11": "High interrupt load (ISR) (% CPU): average {0:0.0}% (peak {1:0.0}%)",
+  "legacy.3fa1e595cd22adf2": "High DPC load (% CPU): average {0:0.0}% (peak {1:0.0}%)",
+  "legacy.57d3491904cdab89": "Within measurement noise",
+  "legacy.584dfa0e55ab809c": "Enable MSI mode (Competitive level) and update the drivers.",
+  "legacy.89d84934b87ca681": "Update the network, audio, chipset, and graphics drivers. Disconnect USB devices one at a time to find the cause.",
+  "legacy.927c0568814452b6": "The PresentMon CSV does not include a frame-time column.",
+  "legacy.b3576e9e0024d79a": "A driver is spending too much time in deferred procedure calls (DPCs). This can cause brief stutters and input lag.",
+  "legacy.cc350089fb1a658a": "Empty PresentMon CSV.",
+  "legacy.f8144e19377ace82": "The \"{0}\" side needs {1} to {2} rounds (has {3})."
 }

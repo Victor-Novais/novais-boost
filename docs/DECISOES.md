@@ -34,6 +34,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Protection.cs` acrescentou 12 chaves sobre assinatura, rollback e remoção de dados. A build apontou nulabilidade na chamada de exclusão agendada; o caminho já declarado não nulo foi mantido explicitamente. A suíte passou; baseline 232 em 41 arquivos e 1.203 chaves. Próximo: `Performance.cs` (13 textos).
 
+`Performance.cs` extraiu 13 expressões para 12 chaves, porque uma mensagem é compartilhada com outro arquivo. Corrigi termos de DPC, interrupções e captura de quadros. `docs/REVISAO_EN.md` lista 1.215 chaves e a Parte 5 adicionou 549 ao catálogo. Baseline 219 em 40 arquivos. Próximo: `WindowsSettings.cs` (12 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
