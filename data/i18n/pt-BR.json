@@ -1162,5 +1162,19 @@
   "legacy.c99bfa58a0550dde": "Plano de energia anterior restaurado.",
   "legacy.cec266098ed5e719": "Não foi possível limpar a lista standby.",
   "legacy.e7847889e7262054": "Plano de energia NOVAIS boost ativado durante o jogo.",
-  "legacy.fc5be47dc6694cda": "Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas)."
+  "legacy.fc5be47dc6694cda": "Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas).",
+  "legacy.05307d9badef00bf": "[bold #C084FC]Nova versão disponível: {0}[/] [grey](você usa {1})[/]",
+  "legacy.05ce0bd5f4b730b3": "relativo. [bold]Nunca[/]: nome, e-mail, número de série, IP, nome do PC ou lista de programas. Detalhes em docs/PRIVACIDADE.md.",
+  "legacy.073fcfc331b6ec7f": "[bold] exemplo do envio [/]",
+  "legacy.21a47dde8d3ae108": "[bold #C084FC]Base anônima de resultados (opcional)[/]",
+  "legacy.2ff5e17c272cbd5f": "[green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/]",
+  "legacy.37f95635a0d3d7b2": "Ver exatamente o que seria enviado deste PC?",
+  "legacy.6bbb139982be93c9": "quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado ",
+  "legacy.79f7220c21d0bd82": "Quando você usa \"Provar ajustes\", o resultado pode ser enviado de forma anônima. Em troca, cada ajuste mostra ",
+  "legacy.c24907ec28bcbae3": "[green]{0} ajuste(s) aplicados[/], {1} falharam.",
+  "legacy.c412fc0e6dc148a8": "[yellow]Atualização não instalada: {0}[/]",
+  "legacy.cdc2ab4afe17e606": "Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar)",
+  "legacy.deb2c5ad3091e666": "[yellow]--aplicar precisa do nível: 1, 2 ou 3.[/]",
+  "legacy.e51043d80d65791e": "[yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/]",
+  "legacy.f5582aa9ce4331c8": "Participar da base anônima? (dá para mudar depois em Configurações)"
 }

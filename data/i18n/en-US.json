@@ -1162,5 +1162,19 @@
   "legacy.c99bfa58a0550dde": "Previous energy plan restored.",
   "legacy.cec266098ed5e719": "Could not clear standby list.",
   "legacy.e7847889e7262054": "NOVAIS boost power plan activated while gaming.",
-  "legacy.fc5be47dc6694cda": "Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager."
+  "legacy.fc5be47dc6694cda": "Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager.",
+  "legacy.05307d9badef00bf": "[bold #C084FC]New version available: {0}[/] [grey](you are running {1})[/]",
+  "legacy.05ce0bd5f4b730b3": "relative result. [bold]Never[/]: your name, email, serial number, IP address, PC name, or list of installed programs. See docs/PRIVACIDADE.md for details.",
+  "legacy.073fcfc331b6ec7f": "[bold] sample submission [/]",
+  "legacy.21a47dde8d3ae108": "[bold #C084FC]Anonymous results database (optional)[/]",
+  "legacy.2ff5e17c272cbd5f": "[green]Update complete. Close and reopen NOVAIS boost. To roll back, run --voltar-versao.[/]",
+  "legacy.37f95635a0d3d7b2": "See exactly what would be sent from this PC?",
+  "legacy.6bbb139982be93c9": "how much performance changed on PCs similar to yours. Shared data: CPU/GPU model, RAM (GB and MT/s), Windows build, tested settings, and the ",
+  "legacy.79f7220c21d0bd82": "When you use \"Run an A/B test\", results can be shared anonymously. In return, each setting shows ",
+  "legacy.c24907ec28bcbae3": "[green]{0} setting(s) applied[/], {1} failed.",
+  "legacy.c412fc0e6dc148a8": "[yellow]Update was not installed: {0}[/]",
+  "legacy.cdc2ab4afe17e606": "Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.)",
+  "legacy.deb2c5ad3091e666": "[yellow]--aplicar requires a level: 1, 2, or 3.[/]",
+  "legacy.e51043d80d65791e": "[yellow]Use --confirmar to apply changes without prompts, or --simular to preview them.[/]",
+  "legacy.f5582aa9ce4331c8": "Join the anonymous results database? (You can change this later in Settings.)"
 }

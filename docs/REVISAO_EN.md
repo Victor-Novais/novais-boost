@@ -397,11 +397,14 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.03451f7ce50bf6ac` | O grupo {0} deu "{1}". Reverter só este grupo? | Group {0} returned "{1}". Revert this group only? |
 | `legacy.03801ac4af4721a8` | Dia 1 de cada mês: diagnóstico salvo em relatório, reparo da imagem do Windows (DISM /RestoreHealth e sfc /scannow), limpeza de componentes e ponto de restauração. | On the first day of each month: save a diagnostic report, repair the Windows image (DISM /RestoreHealth and sfc /scannow), clean up components, and create a restore point. |
 | `legacy.050ef5f75c481a5e` | Inicia o Process Guardian ao entrar no Windows (prioridades automáticas durante o jogo). | Starts Process Guardian when Windows starts (automatic process priorities while gaming). |
+| `legacy.05307d9badef00bf` | [bold #C084FC]Nova versão disponível: {0}[/] [grey](você usa {1})[/] | [bold #C084FC]New version available: {0}[/] [grey](you are running {1})[/] |
+| `legacy.05ce0bd5f4b730b3` | relativo. [bold]Nunca[/]: nome, e-mail, número de série, IP, nome do PC ou lista de programas. Detalhes em docs/PRIVACIDADE.md. | relative result. [bold]Never[/]: your name, email, serial number, IP address, PC name, or list of installed programs. See docs/PRIVACIDADE.md for details. |
 | `legacy.05d2d34e44558bb5` | Causas comuns: overclock instável, driver com defeito, temperatura ou fonte. | Common causes include an unstable overclock, a faulty driver, high temperatures, or a failing power supply. |
 | `legacy.05e4b91d48c03294` | Reaplicar otimizações | Reapply optimizations |
 | `legacy.05f930d79e03e990` | Erro fatal de hardware (WHEA) nos últimos {0} dias: {1} | Fatal hardware error (WHEA) in the latest {0} days: {1} |
 | `legacy.06be50590821ecc5` | CPU · 1 núcleo (SHA-256) | CPU · 1 core (SHA-256) |
 | `legacy.072f69c48c259f0f` | Memória do kernel alta: {0} no pool não paginado | High kernel memory usage: {0} in the nonpaged pool |
+| `legacy.073fcfc331b6ec7f` | [bold] exemplo do envio [/] | [bold] sample submission [/] |
 | `legacy.09273a861536eab2` | [grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/] | [grey](the game needs to be closed; the entire file goes to backup)[/] |
 | `legacy.09aeeb32cc207e43` | o perfil deste hardware desaconselha este ajuste | this hardware profile recommends against this setting |
 | `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
@@ -439,6 +442,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.208657a66c68beca` | Prioridade de rede (QoS) para os jogos | Network priority (QoS) for games |
 | `legacy.20c16edad0be020f` | [grey]Nenhum relatório ainda. Rode "Provar ajustes" para gerar um.[/] | [grey]No report yet. Run "Prove tweaks" to generate one.[/] |
 | `legacy.20f79ccfbd71ca48` | Use 2 pentes iguais nos slots indicados pelo manual da placa-mãe (geralmente A2 e B2). | Use two matching memory sticks in the slots specified in the motherboard manual (usually A2 and B2). |
+| `legacy.21a47dde8d3ae108` | [bold #C084FC]Base anônima de resultados (opcional)[/] | [bold #C084FC]Anonymous results database (optional)[/] |
 | `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
 | `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
 | `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
@@ -459,6 +463,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2e0908fa8ec7c293` | Feche o jogo antes ({0} está aberto): ele regrava a configuração ao fechar. | Close the game first ({0} is running); it rewrites its configuration when it exits. |
 | `legacy.2e28b18411a8e628` | Será desligada na otimização universal. | It will be shut down in universal optimization. |
 | `legacy.2ed70bff2e7e209f` | Conectado só por Wi-Fi | Connected over Wi-Fi only |
+| `legacy.2ff5e17c272cbd5f` | [green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/] | [green]Update complete. Close and reopen NOVAIS boost. To roll back, run --voltar-versao.[/] |
 | `legacy.301a4b0e6d41f1ea` | {0} não negociou 1 Gbps. | {0} did not negotiate 1 Gbps. |
 | `legacy.30b20ebae0b10263` | Sem Receive Side Scaling, todo o tráfego de rede é processado num único núcleo, que também atende o jogo. | Without Receive Side Scaling, one CPU core processes all network traffic while also handling the game. |
 | `legacy.31181a41c623760b` | frequência: {0:0}% da máxima | frequency: {0:0}% of maximum |
@@ -470,6 +475,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
 | `legacy.35f0da8170dc4852` | Roda o Process Guardian (usado pela tarefa de logon). | Run Process Guardian (used by the logon task). |
 | `legacy.37a752381ee5d02c` | Sem paginação, jogos e programas fecham sozinhos quando a RAM enche, mesmo com memória sobrando para o Windows. | Without a paging file, games and apps may close when RAM fills, even if Windows still has some memory available. |
+| `legacy.37f95635a0d3d7b2` | Ver exatamente o que seria enviado deste PC? | See exactly what would be sent from this PC? |
 | `legacy.38e24898a3608d5f` | [grey]Durante o jogo, o Guardian baixa a prioridade destes programas automaticamente.[/] | [grey]During the game, Guardian automatically lowers the priority of these programs. [/] |
 | `legacy.38e69e7cb64b3a81` | Teste de rede semanal | Weekly network test |
 | `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
@@ -581,6 +587,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6a1abe6d8c393004` | Todo domingo: TRIM nos SSDs e verificação de saúde dos discos. | Every Sunday: run TRIM on SSDs and check drive health. |
 | `legacy.6a363767f1ef3bb8` | Se aparecerem junto com travadas, teste sem overclock/XMP e com a BIOS atualizada. | If these errors occur along with stuttering, test without an overclock/XMP and update the BIOS. |
 | `legacy.6ae64ac7b385f1c1` | Process Guardian ativo. Aguardando um jogo abrir... | Process Guardian is active. Waiting for a game to launch... |
+| `legacy.6bbb139982be93c9` | quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado  | how much performance changed on PCs similar to yours. Shared data: CPU/GPU model, RAM (GB and MT/s), Windows build, tested settings, and the  |
 | `legacy.6c3e98cecac229fe` | Cache web da Steam | Steam web cache |
 | `legacy.6c72a8658158a070` | Proteção depois do reinício | Protection after restart |
 | `legacy.6d5cf23f2b37e4bc` | Saúde dos discos (SMART) | Drive health (SMART) |
@@ -607,6 +614,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7910f5c153fc49c2` | Veredito: {0} [grey](FPS médio e {1}; IC por bootstrap com {2:N0} reamostragens)[/] | Verdict: {0} [grey](average FPS and {1}; bootstrap confidence interval from {2:N0} resamples)[/] |
 | `legacy.7955b898568f635f` | Números para NÃO aplicar (ex.: 2 5 9):  | Numbers to skip (e.g. 2 5 9):  |
 | `legacy.79ad83ecbae94192` | FPS médio | Average FPS |
+| `legacy.79f7220c21d0bd82` | Quando você usa "Provar ajustes", o resultado pode ser enviado de forma anônima. Em troca, cada ajuste mostra  | When you use "Run an A/B test", results can be shared anonymously. In return, each setting shows  |
 | `legacy.7a5b3a2ccb05ae6a` | Ajuste incompatível com este PC: {0}. | Setting is incompatible with this PC: {0}. |
 | `legacy.7a677a47ebf7533c` | Baixo. O som pelo monitor/TV deixa de funcionar até reverter. | Low impact. Audio over the monitor/TV stops working until you revert this setting. |
 | `legacy.7a692486ae864d98` | DriveInfo + MSFT_Partition/MSFT_PhysicalDisk (tipo de mídia) | DriveInfo + MSFT_Partition/MSFT_PhysicalDisk (media type) |
@@ -747,12 +755,14 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c161ec42532d87f4` | O disco não conseguiu ler alguns dados. Costuma ser o primeiro sinal de falha. | The drive could not read some data. This is often an early sign of failure. |
 | `legacy.c1640061feb1c317` | Toda sexta: apaga temporários, despejos de erro e logs antigos. | Every Friday: delete temporary files, crash dumps, and old logs. |
 | `legacy.c1986c0cb197f84b` | A chave {0} não existe em {1}; o formato do jogo pode ter mudado. | The {0} key does not exist in {1}; the game format may have changed. |
+| `legacy.c24907ec28bcbae3` | [green]{0} ajuste(s) aplicados[/], {1} falharam. | [green]{0} setting(s) applied[/], {1} failed. |
 | `legacy.c25be07e3b379897` | automático (DHCP) | automatic (DHCP) |
 | `legacy.c2f2fed3baddf659` | Aviso de driver antigo | Old Driver Warning |
 | `legacy.c32a5c043f6ffee0` | Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais. | This is the factory speed (JEDEC). Most gamer kits support more. |
 | `legacy.c3a1574b76cf70d6` | Rótulo [[antes/depois]] (padrão: antes):  | Label [[before/after]] (default: before):  |
 | `legacy.c3ac6b284120b203` | [yellow]A solicitação de administrador foi cancelada.[/] | [yellow]The administrator request was canceled.[/] |
 | `legacy.c3e5ad2ed0dbe517` | Será ligado na otimização universal. | It will be enabled during universal optimization. |
+| `legacy.c412fc0e6dc148a8` | [yellow]Atualização não instalada: {0}[/] | [yellow]Update was not installed: {0}[/] |
 | `legacy.c47f1d9640858e6f` | Ao entrar no Windows, confirma que o PC iniciou bem e desliga a proteção depois do reinício. | When Windows starts, it confirms the PC booted successfully and then turns off restart protection. |
 | `legacy.c48ecf25ae2438fb` | Troque de porta USB (de preferência traseira, direto na placa-mãe), tire hubs e extensões e atualize o firmware do mouse. | Try another USB port, preferably a rear port directly on the motherboard. Remove hubs and extension cables, and update the mouse firmware. |
 | `legacy.c4beb2544592bb41` | {0}: fixado nos núcleos do jogo (experimental). | {0}: pinned to the game's CPU cores (experimental). |
@@ -780,6 +790,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cbaa54f941238060` | O estado mudou após a simulação. Revise a nova simulação antes de confirmar. | The state changed after the simulation. Review the new simulation before confirming. |
 | `legacy.cc3ebe9be82861c4` | Máx. DPC (µs) | Max. DPC (μs) |
 | `legacy.cc6f814f3891f251` | Placas de rede (RSS/buffers) | Network adapters (RSS/buffers) |
+| `legacy.cdc2ab4afe17e606` | Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar) | Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.) |
 | `legacy.ce25d4a4586f2549` | Polling de 4.000/8.000 Hz gera milhares de interrupções por segundo e pode custar FPS em CPUs com poucos núcleos. | Polling at 4,000/8,000 Hz generates thousands of interrupts per second and can reduce FPS on CPUs with few cores. |
 | `legacy.ce7111554fa4fd36` | Saúde dos discos | Drive health |
 | `legacy.ce9ba19380d89b4e` | Afinidade de interrupções | Interrupt affinity |
@@ -813,6 +824,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.dd4ceb05a52e75b2` | Operação de ajuste inválida. | Invalid adjustment operation. |
 | `legacy.dd5fd4fd889cb7a9` | Placas de rede (ajustes) | Network adapter settings |
 | `legacy.de43c0f0472f8dac` | Processos em execução | Running processes |
+| `legacy.deb2c5ad3091e666` | [yellow]--aplicar precisa do nível: 1, 2 ou 3.[/] | [yellow]--aplicar requires a level: 1, 2, or 3.[/] |
 | `legacy.df06cab9c8537d7c` | Cache do Brave | Brave Cache |
 | `legacy.df06fe5a30a85daa` | Registro da classe de rede: *RSS, *ReceiveBuffers | Network adapter class registry: *RSS, *ReceiveBuffers |
 | `legacy.df0bcc09f62ff742` | {0} ({1}x{2}) só oferece até {3} Hz por este cabo/porta. Muitos monitores gamer  | {0} ({1}x{2}) supports only up to {3} Hz through this cable/port. Many gaming monitors  |
@@ -831,6 +843,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e378a73107fecdcb` | Rodar o Guardian agora nesta janela (Ctrl+C para parar) | Run Guardian in this window now (Ctrl+C to stop) |
 | `legacy.e43ae9f808fbd2c2` | [grey]{0}: limite de FPS calculado em {1} (VRR{2}, {3} Hz).[/] | [grey]{0}: FPS limit calculated in {1} (VRR{2}, {3} Hz). [/] |
 | `legacy.e4e45106240b455d` | Placa de vídeo no limite de energia sob carga | Video card at power limit under load |
+| `legacy.e51043d80d65791e` | [yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/] | [yellow]Use --confirmar to apply changes without prompts, or --simular to preview them.[/] |
 | `legacy.e51cc3df9fa5ce2e` | {0}% da vida útil usada | {0}% of the drive's rated life used |
 | `legacy.e52b4fc8135764ff` | Toda quinta: mede ping, jitter e DNS. Se você já usa o "DNS mais rápido" e outro ficou 10 ms mais rápido, troca para ele. | Every Thursday: measure ping, jitter, and DNS. If you already use "Find DNS faster" and another DNS server is 10 ms faster, switch to it. |
 | `legacy.e5387fca6a5325cb` | Agendamento de GPU acelerado por hardware desligado | Hardware-accelerated GPU scheduling off |
@@ -867,6 +880,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f3e7f98a93756892` | [green]Nenhum componente rendeu muito abaixo do esperado para a classe dele.[/] | [green]No component performed significantly below expectations for its class.[/] |
 | `legacy.f533cb1df83307e7` | Tipo de ajuste desconhecido. | Unknown setting type. |
 | `legacy.f550713fd199aecb` | Saúde do sistema | System health |
+| `legacy.f5582aa9ce4331c8` | Participar da base anônima? (dá para mudar depois em Configurações) | Join the anonymous results database? (You can change this later in Settings.) |
 | `legacy.f5aa437bd928f4ad` | {0} está reduzindo o clock para não esquentar mais. | {0} is reducing the clock so it doesn't heat anymore. |
 | `legacy.f6c08a902ec7af01` | Atualize o driver da GPU (de preferência com instalação limpa). | Update the GPU driver (preferably with clean installation). |
 | `legacy.f72682018b4170b1` | [bold yellow]ATENÇÃO[/] | [bold yellow]WARNING[/] |
