@@ -1147,5 +1147,20 @@
   "legacy.cbaa54f941238060": "O estado mudou após a simulação. Revise a nova simulação antes de confirmar.",
   "legacy.dd4ceb05a52e75b2": "Operação de ajuste inválida.",
   "legacy.e244797226222ae1": "Ajuste não revisado.",
-  "legacy.f533cb1df83307e7": "Tipo de ajuste desconhecido."
+  "legacy.f533cb1df83307e7": "Tipo de ajuste desconhecido.",
+  "legacy.4e43202a17175887": "Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados.",
+  "legacy.5ce7359c03338019": "O Process Guardian já está rodando.",
+  "legacy.5e9f19b9877baa9d": "Desativar programas na inicialização",
+  "legacy.6348c3c043a5413a": "{0} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa.",
+  "legacy.693a4571049f3afa": "Process Guardian ativo (verificação a cada 15 s). Aguardando um jogo abrir...",
+  "legacy.6ae64ac7b385f1c1": "Process Guardian ativo. Aguardando um jogo abrir...",
+  "legacy.73728eb781f13d69": "Todos os usuários",
+  "legacy.843887acea9fec17": "Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado).",
+  "legacy.85baccd78c133bdf": "{0}: transmissão nos núcleos de segundo plano, separada do jogo.",
+  "legacy.9afde51329849874": "Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.",
+  "legacy.c4beb2544592bb41": "{0}: fixado nos núcleos do jogo (experimental).",
+  "legacy.c99bfa58a0550dde": "Plano de energia anterior restaurado.",
+  "legacy.cec266098ed5e719": "Não foi possível limpar a lista standby.",
+  "legacy.e7847889e7262054": "Plano de energia NOVAIS boost ativado durante o jogo.",
+  "legacy.fc5be47dc6694cda": "Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas)."
 }

@@ -26,6 +26,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `TweakEngine.cs` acrescentou 16 chaves de erro e segurança de alterações. Após regerar o relatório P-10, todos os testes passaram (922 Core + 502 App). Baseline 289 em 45 arquivos, 1.149 chaves. Próximo: `GuardianService.cs` (16 textos).
 
+`GuardianService.cs` extraiu 15 mensagens e estados do Process Guardian em 15 chaves. Build Release passou com zero avisos; catálogo em 1.164 chaves. Baseline 273 em 44 arquivos. Próximo arquivo: `SettingsView.cs` (14 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

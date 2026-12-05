@@ -1147,5 +1147,20 @@
   "legacy.cbaa54f941238060": "The state changed after the simulation. Review the new simulation before confirming.",
   "legacy.dd4ceb05a52e75b2": "Invalid adjustment operation.",
   "legacy.e244797226222ae1": "Setting has not been reviewed.",
-  "legacy.f533cb1df83307e7": "Unknown setting type."
+  "legacy.f533cb1df83307e7": "Unknown setting type.",
+  "legacy.4e43202a17175887": "Game closed. Priorities, efficiency mode, CPU core assignments, and the power plan were restored.",
+  "legacy.5ce7359c03338019": "Process Guardian is already running.",
+  "legacy.5e9f19b9877baa9d": "Disable programs on startup",
+  "legacy.6348c3c043a5413a": "{0} has been using more memory continuously for 30 minutes (possible memory leak). Restart the program.",
+  "legacy.693a4571049f3afa": "Process Guardian active (check every 15 seconds). Waiting for a game to open...",
+  "legacy.6ae64ac7b385f1c1": "Process Guardian is active. Waiting for a game to launch...",
+  "legacy.73728eb781f13d69": "All users",
+  "legacy.843887acea9fec17": "Game detected: {0} (anti-cheat protected; the game process is not modified).",
+  "legacy.85baccd78c133bdf": "{0}: streaming assigned to background CPU cores, separate from the game.",
+  "legacy.9afde51329849874": "Background Wi-Fi network scans paused while gaming.",
+  "legacy.c4beb2544592bb41": "{0}: pinned to the game's CPU cores (experimental).",
+  "legacy.c99bfa58a0550dde": "Previous energy plan restored.",
+  "legacy.cec266098ed5e719": "Could not clear standby list.",
+  "legacy.e7847889e7262054": "NOVAIS boost power plan activated while gaming.",
+  "legacy.fc5be47dc6694cda": "Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager."
 }

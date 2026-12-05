@@ -36,13 +36,13 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         using var mutex = new Mutex(true, @"Global\NOVAISboostGuardian", out var owner);
         if (!owner)
         {
-            Say("O Process Guardian já está rodando.");
+            Say(global::NovaisBoost.Core.Strings.T("legacy.5ce7359c03338019"));
             return;
         }
         using var starts = ProcessStartEvents.TryCreate(log);
         using var idle = starts is null ? new ManualResetEvent(false) : null;
-        Say(starts is null ? "Process Guardian ativo (verificação a cada 15 s). Aguardando um jogo abrir..."
-            : "Process Guardian ativo. Aguardando um jogo abrir...");
+        Say(starts is null ? global::NovaisBoost.Core.Strings.T("legacy.693a4571049f3afa")
+            : global::NovaisBoost.Core.Strings.T("legacy.6ae64ac7b385f1c1"));
         RunWhile(() => !cancel.IsCancellationRequested, active =>
         {
             if (active)
@@ -80,7 +80,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             if (_gameRunning)
             {
                 RestoreAll();
-                Say("Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados.");
+                Say(global::NovaisBoost.Core.Strings.T("legacy.4e43202a17175887"));
             }
             _gameRunning = false;
             _lastPowerSource = null;
@@ -90,7 +90,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         {
             var game = samples.First(sample => policy.IsGame(sample.Name)).Name;
             Say(policy.MayTouchGame(game) ? $"Jogo detectado: {game}."
-                : $"Jogo detectado: {game} (anti-cheat protegido: o processo do jogo não é alterado).");
+                : global::NovaisBoost.Core.Strings.T("legacy.843887acea9fec17", ((object?)(game) ?? string.Empty)));
             SwitchPowerPlan(gameStarted: true);
             if (powerSource != PowerSource.Ac)
                 Say(powerSource switch
@@ -99,7 +99,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                     _ => Strings.T("guardian.powerUnknown")
                 });
             if (policy.Settings.WifiScanOff && runtime.PauseWifi(log) > 0)
-                Say("Varredura de redes Wi-Fi em segundo plano pausada durante o jogo.");
+                Say(global::NovaisBoost.Core.Strings.T("legacy.9afde51329849874"));
         }
         else if (_lastPowerSource != powerSource)
         {
@@ -138,7 +138,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                 if (runtime.SetCpuSets(id, background))
                 {
                     _cpuSets[id] = names[id];
-                    Say($"{names[id]}: transmissão nos núcleos de segundo plano, separada do jogo.");
+                    Say(global::NovaisBoost.Core.Strings.T("legacy.85baccd78c133bdf", ((object?)(names[id]) ?? string.Empty)));
                 }
         }
         var gameSets = runtime.GameSets();
@@ -147,7 +147,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                 if (runtime.SetCpuSets(id, gameSets))
                 {
                     _cpuSets[id] = names[id];
-                    Say($"{names[id]}: fixado nos núcleos do jogo (experimental).");
+                    Say(global::NovaisBoost.Core.Strings.T("legacy.c4beb2544592bb41", ((object?)(names[id]) ?? string.Empty)));
                 }
 
         var now = DateTimeOffset.Now;
@@ -187,7 +187,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             _lastPurge = now;
             Say(runtime.PurgeStandby()
                 ? $"Lista standby limpa (livre {Core.Diagnostics.Gb(stats.FreeBytes)}, standby {Core.Diagnostics.Gb(stats.StandbyBytes)})."
-                : "Não foi possível limpar a lista standby.");
+                : global::NovaisBoost.Core.Strings.T("legacy.cec266098ed5e719"));
         }
     }
 
@@ -197,7 +197,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             return;
         var alerts = GuardianRules.Alerts(usedPercent, runtime.ReadVramPercent()).ToList();
         alerts.AddRange(_leaks.Record(now, Sample(includeCpu: false))
-            .Select(name => $"{name} está aumentando o uso de memória há 30 minutos sem parar (possível vazamento). Reinicie o programa."));
+            .Select(name => global::NovaisBoost.Core.Strings.T("legacy.6348c3c043a5413a", ((object?)(name) ?? string.Empty))));
         foreach (var alert in alerts)
         {
             _lastAlert = now;
@@ -220,7 +220,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
                 return;
             _previousPlan = runtime.ActivePlan();
             if (_previousPlan != PowerPlans.Novais && runtime.ActivatePlan(PowerPlans.Novais))
-                Say("Plano de energia NOVAIS boost ativado durante o jogo.");
+                Say(global::NovaisBoost.Core.Strings.T("legacy.e7847889e7262054"));
             else
                 _previousPlan = null;
         }
@@ -228,7 +228,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         {
             runtime.ActivatePlan(previous);
             _previousPlan = null;
-            Say("Plano de energia anterior restaurado.");
+            Say(global::NovaisBoost.Core.Strings.T("legacy.c99bfa58a0550dde"));
         }
     }
 
@@ -344,7 +344,7 @@ internal static class StartupApps
             if (key is null)
                 return;
             foreach (var name in key.GetValueNames().Where(name => name.Length > 0))
-                entries.Add(new StartupEntry(name, key.GetValue(name)?.ToString() ?? "", hive == RegistryHiveName.CurrentUser ? "Usuário" : "Todos os usuários",
+                entries.Add(new StartupEntry(name, key.GetValue(name)?.ToString() ?? "", hive == RegistryHiveName.CurrentUser ? "Usuário" : global::NovaisBoost.Core.Strings.T("legacy.73728eb781f13d69"),
                     hive, Approved + approved, IsEnabled(root, Approved + approved, name)));
         }
 
@@ -369,8 +369,8 @@ internal static class StartupApps
 
     /// <summary>The same "disabled" marker Task Manager writes: first byte 3 in a 12-byte value.</summary>
     public static TweakDefinition DisableTweak(IReadOnlyList<StartupEntry> entries) => new(
-        "startup-disable", "Desativar programas na inicialização",
-        $"Impede que {string.Join(", ", entries.Select(entry => entry.Name))} abram junto com o Windows (igual ao Gerenciador de Tarefas).",
+        "startup-disable", global::NovaisBoost.Core.Strings.T("legacy.5e9f19b9877baa9d"),
+        global::NovaisBoost.Core.Strings.T("legacy.fc5be47dc6694cda", ((object?)(string.Join(", ", entries.Select(entry => entry.Name))) ?? string.Empty)),
         "Inicialização", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum. Os programas continuam instalados.", false, new TweakCompatibility([], []),
         entries.Select(entry => (TweakAction)new RegistryAction(entry.Hive, entry.ApprovedKey, entry.Name, RegistryOperation.Set,
             DisabledStartup)).ToArray());
