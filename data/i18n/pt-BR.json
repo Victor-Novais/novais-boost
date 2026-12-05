@@ -1294,5 +1294,13 @@
   "legacy.bb2629c23c24df44": "A chave {0} não tinha valor para restaurar.",
   "legacy.c578f9f67721463e": "A chave {0} não existe no arquivo; o formato do jogo pode ter mudado.",
   "legacy.c979fde232fcc4e6": "Formato de configuração desconhecido.",
-  "legacy.fa63b871b394f19e": "A seção [{0}] aparece {1} vezes no arquivo; nada foi alterado."
+  "legacy.fa63b871b394f19e": "A seção [{0}] aparece {1} vezes no arquivo; nada foi alterado.",
+  "legacy.01ffe236fda9aac4": "No perfil do {0} no driver NVIDIA ({1}), o modo de energia fica em \"Preferir desempenho máximo\". ",
+  "legacy.4e27284506567129": "NVIDIA: {0} em desempenho máximo",
+  "legacy.7e7a7da6f4857371": "Use só se o jogo não tiver limite de FPS próprio; com Reflex, o limite do jogo é melhor.",
+  "legacy.b61cb432e9c2e40f": "Baixo. A GPU consome mais energia com o jogo aberto.",
+  "legacy.b661aa7494c524af": "Baixo. Com o limite, o FPS não passa desse valor.",
+  "legacy.c02b9ce0a17aaac6": "NVIDIA: limite de {0} FPS no {1}",
+  "legacy.d9453b878c3cc381": "Limita o {0} a {1} FPS pelo driver (Max Frame Rate), para ficar dentro da faixa do G-Sync. ",
+  "legacy.f1d992ad5586c6e5": "Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil \"NOVAIS boost\" é criado."
 }

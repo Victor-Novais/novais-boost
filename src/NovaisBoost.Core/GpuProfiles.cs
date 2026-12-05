@@ -25,17 +25,17 @@ public static class NvidiaProfiles
             var game = group.First().Game;
             var exes = group.Select(item => WindowsPath.GetFileName(item.ExecutablePath)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             var compat = new TweakCompatibility(["gpu-nvidia"], []);
-            tweaks.Add(new TweakDefinition($"nvidia-profile-{game.Id}", $"NVIDIA: {game.Name} em desempenho máximo",
-                $"No perfil do {game.Name} no driver NVIDIA ({string.Join(", ", exes)}), o modo de energia fica em \"Preferir desempenho máximo\". " +
-                "Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil \"NOVAIS boost\" é criado.",
-                $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Documented, "Baixo. A GPU consome mais energia com o jogo aberto.", false,
+            tweaks.Add(new TweakDefinition($"nvidia-profile-{game.Id}", global::NovaisBoost.Core.Strings.T("legacy.4e27284506567129", ((object?)(game.Name) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.01ffe236fda9aac4", ((object?)(game.Name) ?? string.Empty), ((object?)(string.Join(", ", exes)) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.f1d992ad5586c6e5"),
+                $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.b61cb432e9c2e40f"), false,
                 new TweakCompatibility(["desktop", "gpu-nvidia"], []),
                 exes.Select(exe => (TweakAction)new NvidiaProfileAction(exe, PowerManagementMode, "Power management mode", PreferMaximumPerformance)).ToArray()));
             if (frameCap is { } cap)
-                tweaks.Add(new TweakDefinition($"nvidia-fps-limit-{game.Id}", $"NVIDIA: limite de {cap} FPS no {game.Name}",
-                    $"Limita o {game.Name} a {cap} FPS pelo driver (Max Frame Rate), para ficar dentro da faixa do G-Sync. " +
-                    "Use só se o jogo não tiver limite de FPS próprio; com Reflex, o limite do jogo é melhor.",
-                    $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Experimental, "Baixo. Com o limite, o FPS não passa desse valor.", false, compat,
+                tweaks.Add(new TweakDefinition($"nvidia-fps-limit-{game.Id}", global::NovaisBoost.Core.Strings.T("legacy.c02b9ce0a17aaac6", ((object?)(cap) ?? string.Empty), ((object?)(game.Name) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.d9453b878c3cc381", ((object?)(game.Name) ?? string.Empty), ((object?)(cap) ?? string.Empty)) +
+                    global::NovaisBoost.Core.Strings.T("legacy.7e7a7da6f4857371"),
+                    $"Jogos: {game.Name}", TweakLevel.Safe, TweakEvidence.Experimental, global::NovaisBoost.Core.Strings.T("legacy.b661aa7494c524af"), false, compat,
                     exes.Select(exe => (TweakAction)new NvidiaProfileAction(exe, FrameRateLimiter, "Frame Rate Limiter", (uint)cap)).ToArray()));
         }
         return tweaks;

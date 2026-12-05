@@ -391,6 +391,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `lab.unknownScenario` | Cenário não encontrado: {0}. | Scenario not found: {0}. |
 | `legacy.00243086c0efe43b` | Poucos quadros capturados. O jogo estava aberto e em foco? | Too few frames were captured. Was the game open and in focus? |
 | `legacy.0183a42f202e621c` | Serviços de fabricantes sob demanda | Manufacturer services set to Manual |
+| `legacy.01ffe236fda9aac4` | No perfil do {0} no driver NVIDIA ({1}), o modo de energia fica em "Preferir desempenho máximo".  | In the NVIDIA driver profile for {0} ({1}), the power mode is set to "Prefer maximum performance".  |
 | `legacy.022c667a66e3799e` | Latência de DPC/ISR por driver (µs, ETW) — 20 segundos | DPC/ISR latency per driver (μs, ETW) — 20 seconds |
 | `legacy.02558433f085d1d4` | A opção "Taxa de atualização variável" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos. | The "Variable refresh rate" setting enables G-Sync/FreeSync in games that do not support VRR on their own. |
 | `legacy.02a59bf476f85195` | Apagar {0} de arquivos temporários? | Delete {0} temporary files? |
@@ -552,6 +553,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4cb1ec7fff27da94` | Wi-Fi tem mais ping, jitter e perda de pacote que cabo. | Wi-Fi usually has higher ping, more jitter, and more packet loss than a wired connection. |
 | `legacy.4ce6472a25a08a30` | App da Store {0} | Store app {0} |
 | `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
+| `legacy.4e27284506567129` | NVIDIA: {0} em desempenho máximo | NVIDIA: {0} maximum performance |
 | `legacy.4e3745f4e51531d1` | Rodadas por lado ({0} a {1}, padrão {2}):  | Rounds per side ({0} to {1}, default {2}):  |
 | `legacy.4e43202a17175887` | Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados. | Game closed. Priorities, efficiency mode, CPU core assignments, and the power plan were restored. |
 | `legacy.4e93bf320348ba84` | Tipo de registro sem suporte para backup em {0} [{1}]. | Registry type is not supported for backup at {0} [{1}]. |
@@ -681,6 +683,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7d5eec0b95ec40c0` | DirectX (gráficos do Windows): {0} | DirectX (Windows graphics): {0} |
 | `legacy.7dd358b822f2647a` | O Windows não confirmou o estado esperado em {0}. | Windows did not confirm the expected state in {0}. |
 | `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
+| `legacy.7e7a7da6f4857371` | Use só se o jogo não tiver limite de FPS próprio; com Reflex, o limite do jogo é melhor. | Use only if the game has no FPS cap of its own; with Reflex, the in-game cap is better. |
 | `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
 | `legacy.801b5e55ffd14f15` | Use o dissipador do slot M.2 da placa-mãe e melhore o fluxo de ar do gabinete. | Use the motherboard's M.2 heatsink and improve airflow through the case. |
 | `legacy.80907a21eeea5289` | O valor de registro mudou durante a leitura. | The registry value changed while it was being read. |
@@ -809,6 +812,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b4f358538bff2f3f` | Os módulos informam ranks diferentes. | The modules report different ranks. |
 | `legacy.b514078913c21844` |  Vários dispositivos presos no mesmo núcleo disputam esse núcleo. |  Multiple devices assigned to the same core compete for CPU time on that core. |
 | `legacy.b5f6c4d35de1cecd` | Nível 2 · Competitivo — inclui o nível 1 | Level 2 · Competitive — includes level 1 |
+| `legacy.b61cb432e9c2e40f` | Baixo. A GPU consome mais energia com o jogo aberto. | Low risk. The GPU uses more power while the game is running. |
+| `legacy.b661aa7494c524af` | Baixo. Com o limite, o FPS não passa desse valor. | Low risk. With the limit enabled, FPS cannot exceed this value. |
 | `legacy.b6a8a58fa43723bb` | {0} · {1} núcleos / {2} threads | {0} · {1} cores / {2} threads |
 | `legacy.b6b6a3e7d5b00334` | a verificação de hardware não está disponível | hardware check is unavailable |
 | `legacy.b6e644bbdb169b2b` | O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado. | The downloaded file was not signed by the same publisher as this version. No files were changed. |
@@ -837,6 +842,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.be2130ca058b9890` | Números dos ajustes (ex.: 1 4 7):  | Adjustment numbers (e.g. 1 4 7):  |
 | `legacy.bfac082e10e7d336` | não definido | not set |
 | `legacy.c00ff8218a56a05a` | Cache de miniaturas | Thumbnail cache |
+| `legacy.c02b9ce0a17aaac6` | NVIDIA: limite de {0} FPS no {1} | NVIDIA: {0} FPS cap for {1} |
 | `legacy.c05ec9c3b7d6cf36` | Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue "Taxa de atualização variável". | Settings > System > Display > Graphics > Change default graphics settings: turn on "Variable refresh rate". |
 | `legacy.c0af1789e03171ba` | Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois. | These enhancements add audio processing and delay, and can change how footsteps and gunshots sound. Restart the audio or game app afterward. |
 | `legacy.c0daf2a1ca3efb42` | [bold]Agora aplique só o grupo {0}.[/] Tire itens se quiser; o resultado vale para o que for aplicado. | [bold]Now apply only group {0}.[/] Remove any settings you want; the result applies to the settings you actually use. |
@@ -911,6 +917,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.d88c02ebfc8a8e0d` | Áudio sem "melhorias" | Audio without enhancements |
 | `legacy.d8cf44b80a7f8a1a` | Ver processos que gastam recursos à toa | See processes that spend resources for nothing |
 | `legacy.d9431cf499fc1ff5` | Feche o Docker Desktop antes de jogar (ou rode "wsl --shutdown") e limite o WSL em %UserProfile%\.wslconfig com [wsl2] memory=8GB. | Close Docker Desktop before playing (or run "wsl --shutdown") and limit WSL to %UserProfile%\.wslconfig with [wsl2] memory=8GB. |
+| `legacy.d9453b878c3cc381` | Limita o {0} a {1} FPS pelo driver (Max Frame Rate), para ficar dentro da faixa do G-Sync.  | Limits {0} to {1} FPS through the driver (Max Frame Rate) to stay within the G-Sync range.  |
 | `legacy.d99b9d30bd75cf9a` | Toda quarta: avisa (sem instalar nada) quando o driver da placa de vídeo passou de 6 meses. | Every Wednesday: notify you, without installing anything, if the graphics driver is more than six months old. |
 | `legacy.d9e4f8cecd663698` | GameLibrary (pastas dos launchers) + tipo de mídia do volume | GameLibrary (launcher folders) + volume media type |
 | `legacy.d9fc019bcdf3e1f9` | Placa de vídeo limitada por temperatura ({0} °C) | Temperature limited video card ({0} °C) |
@@ -987,6 +994,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f18e33a924965d8d` | Gerenciador de Dispositivos → Unidades de disco → Propriedades → Políticas → "Habilitar cache de gravação" (só com no-break ou notebook). | Device Manager → Disk drives → Properties → Policies → "Enable write caching on the device" (only with a UPS or laptop). |
 | `legacy.f1b8c8ab1f63fbcc` | painel interno não associado a um adaptador | internal display not associated with an adapter |
 | `legacy.f1c5c4b783a0f2d4` | Use o codificador da GPU, nunca x264, enquanto joga. | Use the GPU encoder, never x264 while playing. |
+| `legacy.f1d992ad5586c6e5` | Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil "NOVAIS boost" é criado. | Applies only to the game, without keeping the GPU clock high the rest of the time. If the game has no profile, a "NOVAIS boost" profile is created. |
 | `legacy.f1f2d8308cf21eb8` | EnumDisplayDevices, EnumDisplaySettings, WmiMonitorID, QueryDisplayConfig (conexão) | EnumDisplayDevices, EnumDisplaySettings, WmiMonitorID, QueryDisplayConfig (connection) |
 | `legacy.f3da4fb2423d3709` | Não use NLA | Do not use NLA |
 | `legacy.f3e7f98a93756892` | [green]Nenhum componente rendeu muito abaixo do esperado para a classe dele.[/] | [green]No component performed significantly below expectations for its class.[/] |

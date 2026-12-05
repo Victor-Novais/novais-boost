@@ -1294,5 +1294,13 @@
   "legacy.bb2629c23c24df44": "Key {0} had no value to restore.",
   "legacy.c578f9f67721463e": "Key {0} does not exist in the file; the game configuration format may have changed.",
   "legacy.c979fde232fcc4e6": "Unknown configuration format.",
-  "legacy.fa63b871b394f19e": "Section [{0}] appears {1} times in the file; nothing was changed."
+  "legacy.fa63b871b394f19e": "Section [{0}] appears {1} times in the file; nothing was changed.",
+  "legacy.01ffe236fda9aac4": "In the NVIDIA driver profile for {0} ({1}), the power mode is set to \"Prefer maximum performance\". ",
+  "legacy.4e27284506567129": "NVIDIA: {0} maximum performance",
+  "legacy.7e7a7da6f4857371": "Use only if the game has no FPS cap of its own; with Reflex, the in-game cap is better.",
+  "legacy.b61cb432e9c2e40f": "Low risk. The GPU uses more power while the game is running.",
+  "legacy.b661aa7494c524af": "Low risk. With the limit enabled, FPS cannot exceed this value.",
+  "legacy.c02b9ce0a17aaac6": "NVIDIA: {0} FPS cap for {1}",
+  "legacy.d9453b878c3cc381": "Limits {0} to {1} FPS through the driver (Max Frame Rate) to stay within the G-Sync range. ",
+  "legacy.f1d992ad5586c6e5": "Applies only to the game, without keeping the GPU clock high the rest of the time. If the game has no profile, a \"NOVAIS boost\" profile is created."
 }

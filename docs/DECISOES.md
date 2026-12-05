@@ -52,6 +52,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `GameConfig.cs` extraiu nove expressões para oito chaves, incluindo mensagens de arquivo e seções ambíguas. O compilador exigiu a anotação não nula em `ResolvedPresetFile.Path` no construtor da ação; mantive a garantia declarada pelo record. Build Release sem avisos; suíte completa 922 Core + 502 App. Baseline 135 em 32 arquivos; F42 tem 630 chaves novas e 1.296 no catálogo. Próximo: `GpuProfiles.cs` (9 textos).
 
+`GpuProfiles.cs` extraiu oito mensagens de risco e parâmetros de perfil NVIDIA. Preservei espaços finais usados na concatenação e termos como G-Sync, Reflex e Max Frame Rate. Build Release com zero avisos e suíte 922 Core + 502 App. Baseline 126 em 31 arquivos; F42 tem 638 chaves novas e 1.304 no catálogo. Próximo: `RepairView.cs` (8 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
