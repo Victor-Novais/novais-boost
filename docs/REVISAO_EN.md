@@ -434,6 +434,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.11dc2472827d5eb5` | Não foi possível reinstalar {0} pela Microsoft Store ({1}). Confira a internet e use Reverter tudo de novo; o backup continua guardado. | Could not reinstall {0} through Microsoft Store ({1}). Check your internet connection and run Revert all again; the backup is still available. |
 | `legacy.11fb3e2a78245b53` | Limpe a poeira, melhore a ventilação do gabinete e confira a curva das ventoinhas da GPU. | Clean the dust, improve the cabinet ventilation and check the curve of the GPU fans. |
 | `legacy.12a3d88c43398173` | RAM em canal único (1 pente) | Single-channel RAM (1 stick) |
+| `legacy.1328fb701a986b06` | {0}: DPC/ISR de até {1:0} µs | {0}: DPC/ISR up to {1:0} µs |
 | `legacy.133532c55645fc85` | Afinidade de interrupções forçada em {0} dispositivo(s) | Forced interrupt affinity on {0} device(s) |
 | `legacy.135001bf015cbe1f` | restaurar o padrão de | restore the default for |
 | `legacy.136f1507e123ac7c` | Propriedades avançadas → "Buffers de recepção" no padrão do fabricante (512 ou mais). | Advanced properties → "Receive Buffers": use the manufacturer's default (512 or higher). |
@@ -982,9 +983,11 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cde90d78d5e0e459` | Memória lenta | Slow memory speed |
 | `legacy.ce25d4a4586f2549` | Polling de 4.000/8.000 Hz gera milhares de interrupções por segundo e pode custar FPS em CPUs com poucos núcleos. | Polling at 4,000/8,000 Hz generates thousands of interrupts per second and can reduce FPS on CPUs with few cores. |
 | `legacy.ce7111554fa4fd36` | Saúde dos discos | Drive health |
+| `legacy.ce7c1b40588e19db` | Acima de {0:0} µs o driver pode causar travadas curtas, estalos no áudio e input lag  | Above {0:0} µs the driver may cause brief stutters, audio pops, and input lag  |
 | `legacy.ce9ba19380d89b4e` | Afinidade de interrupções | Interrupt affinity |
 | `legacy.cec266098ed5e719` | Não foi possível limpar a lista standby. | Could not clear standby list. |
 | `legacy.cf949faf91e85552` | [grey]Fonte informada: {0} W ({1}). Para mudar, use Configurações.[/] | [grey] Source informed: {0} W ({1}). To change, use Settings. [/] |
+| `legacy.cfd82242552bc43f` | Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um. | Update chipset, GPU, network, and audio drivers, and disconnect USB devices one at a time. |
 | `legacy.cff2a4d620e395b4` | transmissão durante o jogo | streaming while gaming |
 | `legacy.d059ffb36c4945ba` | Libere espaço até ter pelo menos 15% livre (a limpeza agendada da F6 ajuda a manter). | Free up space until at least 15% is available. The scheduled F6 cleanup can help maintain that margin. |
 | `legacy.d09aa17bc7aec88c` | A tela interna está ligada à iGPU; o jogo na dGPU passa por cópia de quadros e pode perder FPS. Use um monitor externo ou o modo MUX/Only dGPU do fabricante, se disponível. | The internal display is connected to the iGPU; a game on the dGPU requires frame copying and may lose FPS. Use an external monitor or the manufacturer MUX/Only dGPU mode, if available. |

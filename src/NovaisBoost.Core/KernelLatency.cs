@@ -162,10 +162,10 @@ public static class KernelLatencyAnalysis
         .Where(driver => Classify(driver.MaxMicroseconds) is not null)
         .OrderByDescending(driver => driver.MaxMicroseconds)
         .Select(driver => new Finding($"dpc-driver-{driver.Module.ToLowerInvariant()}", Classify(driver.MaxMicroseconds)!.Value,
-            $"{driver.Module}: DPC/ISR de até {driver.MaxMicroseconds:0} µs",
-            $"Acima de {WarningMicroseconds:0} µs o driver pode causar travadas curtas, estalos no áudio e input lag " +
+            global::NovaisBoost.Core.Strings.T("legacy.1328fb701a986b06", ((object?)(driver.Module) ?? string.Empty), ((object?)(driver.MaxMicroseconds) ?? string.Empty)),
+            global::NovaisBoost.Core.Strings.T("legacy.ce7c1b40588e19db", ((object?)(WarningMicroseconds) ?? string.Empty)) +
             $"({driver.DpcCount + driver.IsrCount} chamadas, {driver.TotalMicroseconds / 1000:0.0} ms no total).",
             driver.Hint is { } hint ? char.ToUpperInvariant(hint[0]) + hint[1..] + "."
-                : "Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um."))
+                : global::NovaisBoost.Core.Strings.T("legacy.cfd82242552bc43f")))
         .ToArray();
 }

@@ -1406,5 +1406,8 @@
   "legacy.d5bed80b551625b9": "None. Revert restores the previous DNS setting (automatic or manual).",
   "legacy.0da568a9aa10b04a": "Updates are accepted only from https://github.com or the address configured in updates.manifestUrl.",
   "legacy.88e3c933324e12a9": "Invalid SHA256 in latest.json.",
-  "legacy.c6157cb3ce10e434": "Invalid version in latest.json: {0}."
+  "legacy.c6157cb3ce10e434": "Invalid version in latest.json: {0}.",
+  "legacy.1328fb701a986b06": "{0}: DPC/ISR up to {1:0} µs",
+  "legacy.ce7c1b40588e19db": "Above {0:0} µs the driver may cause brief stutters, audio pops, and input lag ",
+  "legacy.cfd82242552bc43f": "Update chipset, GPU, network, and audio drivers, and disconnect USB devices one at a time."
 }
