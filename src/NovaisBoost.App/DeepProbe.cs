@@ -19,29 +19,29 @@ internal sealed partial class WindowsHardwareProbe
     [
         new("Windows", "Win32_OperatingSystem, Win32_SystemEnclosure, Win32_Battery, GetSystemPowerStatus"),
         new("CPU", "Win32_Processor"),
-        new("GPU", "Win32_VideoController, registro da classe de vídeo, nvidia-smi (BAR1)"),
-        new("PCIe da GPU", "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
-        new("Sensores da GPU", "NVML (nvml.dll do driver NVIDIA)"),
+        new("GPU", global::NovaisBoost.Core.Strings.T("legacy.4885a174fe36c474")),
+        new(global::NovaisBoost.Core.Strings.T("legacy.3cc21982df542139"), "CM_Get_DevNode_Property: DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth/CurrentLinkSpeed/MaxLinkSpeed"),
+        new(global::NovaisBoost.Core.Strings.T("legacy.92f4f3ec7ed26969"), global::NovaisBoost.Core.Strings.T("legacy.97fdb36363ed0370")),
         new("RAM", "GetPerformanceInfo, SMBIOS tipo 17, Win32_PhysicalMemory como reserva"),
-        new("Tipo de PC", "PowerDeterminePlatformRoleEx, SystemPowerCapabilities, Win32_SystemEnclosure.ChassisTypes"),
+        new(global::NovaisBoost.Core.Strings.T("legacy.9d6b99cc168b0a1c"), "PowerDeterminePlatformRoleEx, SystemPowerCapabilities, Win32_SystemEnclosure.ChassisTypes"),
         new("Placa-mãe", "Win32_BaseBoard, Win32_BIOS"),
         new("Discos", @"root\Microsoft\Windows\Storage: MSFT_PhysicalDisk, MSFT_Partition"),
-        new("Volumes", "DriveInfo + MSFT_Partition/MSFT_PhysicalDisk (tipo de mídia)"),
-        new("Monitores", "EnumDisplayDevices, EnumDisplaySettings, WmiMonitorID, QueryDisplayConfig (conexão)"),
+        new("Volumes", global::NovaisBoost.Core.Strings.T("legacy.7a692486ae864d98")),
+        new("Monitores", global::NovaisBoost.Core.Strings.T("legacy.f1f2d8308cf21eb8")),
         new("Rede", @"root\StandardCimv2: MSFT_NetAdapter"),
         new("Energia", "powercfg /getactivescheme"),
         new("Configurações", @"Registro (GameBar, GraphicsDrivers, Session Manager\Power), Win32_DeviceGuard"),
-        new("Eventos", "Log do Sistema (WHEA-Logger, WER-SystemErrorReporting, Kernel-Power, Display, nvlddmkm), %SystemRoot%\\Minidump"),
+        new("Eventos", global::NovaisBoost.Core.Strings.T("legacy.a642ca42c3387f88")),
         new("Microcódigo", @"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0 [Update Revision]"),
         new("Paginação", "Win32_ComputerSystem.AutomaticManagedPagefile, Win32_PageFileUsage"),
         new("TRIM", "fsutil behavior query DisableDeleteNotify"),
         new("VRR", @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences [DirectXUserGlobalSettings]"),
-        new("Jogos", "GameLibrary (pastas dos launchers) + tipo de mídia do volume"),
-        new("Overlays e otimizadores", @"Processos em execução, HKLM/HKCU\...\Uninstall [DisplayName], data/optimizers.json"),
-        new("Saúde dos discos", @"MSFT_StorageReliabilityCounter (temperatura, desgaste, erros), IOCTL_DISK_GET_CACHE_INFORMATION"),
-        new("Placas de rede (ajustes)", @"Registro da classe de rede: *RSS, *ReceiveBuffers"),
-        new("Afinidade de interrupções", @"HKLM\SYSTEM\CurrentControlSet\Enum\...\Interrupt Management\Affinity Policy"),
-        new("Controladores USB", "Win32_PnPEntity + CM_Get_Parent até o controlador PCI"),
+        new("Jogos", global::NovaisBoost.Core.Strings.T("legacy.d9e4f8cecd663698")),
+        new("Overlays e otimizadores", global::NovaisBoost.Core.Strings.T("legacy.e0bb052096276fdc")),
+        new(global::NovaisBoost.Core.Strings.T("legacy.ce7111554fa4fd36"), @"MSFT_StorageReliabilityCounter (temperatura, desgaste, erros), IOCTL_DISK_GET_CACHE_INFORMATION"),
+        new(global::NovaisBoost.Core.Strings.T("legacy.dd5fd4fd889cb7a9"), global::NovaisBoost.Core.Strings.T("legacy.df06fe5a30a85daa")),
+        new(global::NovaisBoost.Core.Strings.T("legacy.ce9ba19380d89b4e"), @"HKLM\SYSTEM\CurrentControlSet\Enum\...\Interrupt Management\Affinity Policy"),
+        new("Controladores USB", global::NovaisBoost.Core.Strings.T("legacy.abae902cc1294669")),
         new("BypassIO", "fsutil bypassio state")
         ,new("Notebook", "Win32_Battery, Win32_ComputerSystem, MSAcpi_ThermalZoneTemperature, QueryDisplayConfig")
     ];
@@ -49,7 +49,7 @@ internal sealed partial class WindowsHardwareProbe
     private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes, IReadOnlyList<GpuInfo> gpus)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
-        var affinity = Try("Afinidade de interrupções", ReadAffinity);
+        var affinity = Try(global::NovaisBoost.Core.Strings.T("legacy.ce9ba19380d89b4e"), ReadAffinity);
         var traces = CollectOptimizerTraces(log, scanRepairs, processes, affinity ?? []);
         return new DeepInfo(
             Try("Eventos", ReadEvents),
@@ -60,13 +60,13 @@ internal sealed partial class WindowsHardwareProbe
             Try("Jogos", () => ReadGames(volumes)),
             KnownSoftware.MatchOverlays(processes),
             OptimizerNames(traces),
-            Try("Saúde dos discos (SMART)", ReadReliability),
-            Try("Placas de rede (RSS/buffers)", ReadNics),
+            Try(global::NovaisBoost.Core.Strings.T("legacy.6d5cf23f2b37e4bc"), ReadReliability),
+            Try(global::NovaisBoost.Core.Strings.T("legacy.cc6f814f3891f251"), ReadNics),
             affinity,
             Try("Controladores USB", ReadUsb),
             Try("BypassIO", ReadBypassIo), traces,
-            Try("Saúde do sistema", ReadSystemDiagnostics),
-            Try("Controlador de armazenamento", ReadStorageDiagnostics),
+            Try(global::NovaisBoost.Core.Strings.T("legacy.f550713fd199aecb"), ReadSystemDiagnostics),
+            Try(global::NovaisBoost.Core.Strings.T("legacy.d724f8f886946776"), ReadStorageDiagnostics),
             Try("Notebook", () => ReadNotebook(gpus, processes)));
     }
 
@@ -101,7 +101,7 @@ internal sealed partial class WindowsHardwareProbe
             return null;
         var running = processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase));
         return new ManufacturerModeAdvice(manufacturer, product,
-            mode.Recommendation + (running ? " O utilitário do fabricante está em execução." : " O estado exato do perfil não é exposto por API pública."),
+            mode.Recommendation + (running ? global::NovaisBoost.Core.Strings.T("legacy.ade95c5ccb32de62") : global::NovaisBoost.Core.Strings.T("legacy.4ba2606f69888b45")),
             mode.Source);
     }
 
@@ -135,7 +135,7 @@ internal sealed partial class WindowsHardwareProbe
         if (!hasIntegrated || !hasDiscrete)
             return new HybridGraphicsInfo(hasIntegrated, hasDiscrete, InternalDisplayPath.Unknown, "Win32_VideoController");
         if (internalAdapters.Count == 0)
-            return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", "painel interno não associado a um adaptador");
+            return new HybridGraphicsInfo(true, true, InternalDisplayPath.Unknown, "QueryDisplayConfig", global::NovaisBoost.Core.Strings.T("legacy.f1b8c8ab1f63fbcc"));
         var discrete = gpus.Where(gpu => gpu.IsDiscrete).Select(gpu => gpu.Name).ToArray();
         var onDiscrete = internalAdapters.Any(adapter => discrete.Any(name => adapter.Contains(name, StringComparison.OrdinalIgnoreCase) || name.Contains(adapter, StringComparison.OrdinalIgnoreCase)));
         return new HybridGraphicsInfo(true, true, onDiscrete ? InternalDisplayPath.Discrete : InternalDisplayPath.Integrated, "QueryDisplayConfig + EnumDisplayDevices");

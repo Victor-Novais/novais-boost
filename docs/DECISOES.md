@@ -14,6 +14,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `ProofView.cs` agora usa 27 chaves em pt-BR e en-US. Corrigi espaços de prompt e mensagens com markup que o tradutor local havia deformado. A compilação revelou parâmetros nullable na geração da prova; eles foram normalizados antes da chamada de exibição/abertura. Build Release sem avisos e 1.424 testes passaram. Baseline 400 em 51 arquivos; próximo arquivo `DeepProbe.cs` (23 textos fixos).
 
+`DeepProbe.cs` extraiu 23 expressões em 22 chaves. Corrigi nomes de APIs/registro que a tradução automática havia alterado e preservei os espaços de concatenação de todas as traduções legadas. A suíte completa passou; baseline 377 em 50 arquivos e 1.062 chaves. Próximo arquivo: `DiagnosticView.cs` (19 textos fixos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
