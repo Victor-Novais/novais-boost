@@ -305,25 +305,34 @@ internal sealed partial class WindowsHardwareProbe
         }
     }
 
-    private static bool? ReadUpdatesPending()
+    private static readonly CachedUpdateStatus Updates = new(SearchLocalUpdates, TimeSpan.FromSeconds(2));
+
+    private static bool? ReadUpdatesPending() => Updates.Read();
+
+    private static int? SearchLocalUpdates(bool online, bool allowServiceUpgrade)
     {
+        object? session = null, searcher = null, result = null, updates = null;
         try
         {
             var type = Type.GetTypeFromProgID("Microsoft.Update.Session");
-            if (type is null)
+            if (type is null || (session = Activator.CreateInstance(type)) is null)
                 return null;
-            dynamic session = Activator.CreateInstance(type)!;
-            dynamic searcher = session.CreateUpdateSearcher();
-            dynamic result = searcher.Search("IsInstalled=0 and IsHidden=0");
-            return (int)result.Updates.Count > 0;
+            searcher = ((dynamic)session).CreateUpdateSearcher();
+            ((dynamic)searcher).Online = online;
+            ((dynamic)searcher).CanAutomaticallyUpgradeService = allowServiceUpgrade;
+            result = ((dynamic)searcher).Search("IsInstalled=0 and IsHidden=0");
+            updates = ((dynamic)result).Updates;
+            return (int)((dynamic)updates).Count;
         }
-        catch (Exception error) when (error is not OutOfMemoryException)
+        finally
         {
-            return null;
+            foreach (var resource in new[] { updates, result, searcher, session })
+                if (resource is not null && Marshal.IsComObject(resource))
+                    Marshal.ReleaseComObject(resource);
         }
     }
 
-    private static bool ReadRestartPending()
+    private static bool? ReadRestartPending()
     {
         static bool KeyExists(RegistryHive hive, string path)
         {
@@ -347,7 +356,7 @@ internal sealed partial class WindowsHardwareProbe
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            return false;
+            return null;
         }
     }
 

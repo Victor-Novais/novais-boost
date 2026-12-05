@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 05/12/2026 · BUG-30 · Prazo da leitura de atualizações
+
+Um dos cinco diagnósticos locais levou 31,98 s. A consulta síncrona de atualizações podia acessar o servidor e ficar sem limite de espera no diagnóstico. A consulta agora lê o cache local, desabilita a atualização automática do agente para essa busca e limita a espera do diagnóstico a 2 s. As chamadas que chegam enquanto a busca ainda roda compartilham a mesma operação. `SY-22` preserva o estado desconhecido. [Opções do agente de atualização](https://learn.microsoft.com/en-us/windows/win32/wua_sdk/iupdatesearcher-properties) · [Busca síncrona](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/nf-wuapi-iupdatesearcher-search).
+
 ## 05/12/2026 · BUG-28 · Interfaces COM da DXGI
 
 A leitura de `GP-14` encerrava o processo na chamada a `QueryVideoMemoryInfo` neste PC. A implementação agora usa os IIDs e a ordem dos métodos herdados do Windows SDK nas declarações `ComImport`. O teste de leitura valida o orçamento quando o adaptador oferece o contador e a liberação dos objetos COM. [Declarações do Windows SDK](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/shared/dxgi1_4.h) · [QueryVideoMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).
@@ -11,6 +15,8 @@ As suítes compartilham `Strings.Language` dentro de cada processo. Com xUnit em
 ## 05/12/2026 · F41.6 / A21 · Evidência semanal de mutação
 
 O workflow `mutation.yml` publica uma pontuação somente após o Stryker passar pelo limiar de 83%, preserva os demais campos de `docs/audit-evidence.json` e usa o `GITHUB_TOKEN` restrito a `contents: write` e `pull-requests: write` para abrir ou atualizar `automation/mutation-evidence`. Não há segredo pessoal, alteração no PC nem escrita direta na `main`. O atualizador tem `-WhatIf` e testes para score válido, mínimo, log sem score, preservação de dados e caminho sem gravação. A CI e o audit também passam a exigir App ≥ 75%: a medição local foi 77,06% com os 466 testes ativos.
+
+A execução manual mediu 84,28% e gravou a evidência em `automation/mutation-evidence`. O GitHub recusou `createPullRequest` porque a política de criação de PRs por Actions está desabilitada no repositório. A validação da criação automática aguarda autorização para essa configuração. [Execução do Stryker](https://github.com/Victor-Novais/novais-boost/actions/runs/47508965219) · [Configuração do GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
 
 ## 05/12/2026 · F41.5 / A22 · Fontes dos 16 ajustes
 

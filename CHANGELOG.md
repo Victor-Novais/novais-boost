@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- BUG-30 mantém a leitura de atualizações do diagnóstico no cache local. Um estado que o Windows não retornou fica indisponível na telemetria.
 - BUG-28: corrigida a consulta DXGI de orçamento de VRAM que podia fechar o monitor. BUG-29: a ponte HWiNFO rejeita registros incompletos antes de ler os valores.
 - F41.6 / A21: `mutation.yml` atualiza `docs/audit-evidence.json` após passar 83% e abre/atualiza PR semanal; o script tem `-WhatIf` e testes para score, mínimo, log ausente e preservação dos outros campos. Os gates agora exigem Core ≥ 90%, App ≥ 75% e mutação ≥ 83%.
 - F41.5 / A22: confrontados com fonte oficial os 16 ajustes antes sem fonte; 11 receberam URL, cinco sem confirmação do valor ficaram experimentais e individuais. O catálogo não desativa mais `RemoteRegistry`, Modo de Jogo usa apenas `AutoGameModeEnabled`, e os serviços Xbox desativados podem voltar a `Manual`.
