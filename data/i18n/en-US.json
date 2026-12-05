@@ -1381,5 +1381,10 @@
   "legacy.6c12fdb03863bc08": "Low risk. Restores the Windows default; restart the PC.",
   "legacy.6e097756430a52f8": "Common source: debloat tools and lists of services to disable.",
   "legacy.840bf27a25e23a3c": "Essential service disabled: {0}",
-  "legacy.8a984051f1eb3a6b": "(updates, audio, network, WMI, or scheduler, depending on the service). Restores the default startup type. "
+  "legacy.8a984051f1eb3a6b": "(updates, audio, network, WMI, or scheduler, depending on the service). Restores the default startup type. ",
+  "legacy.0a4b14051d82d9ac": "Could not lock the backup for writing. Check whether another instance is changing the system.",
+  "legacy.4510638d23a2ef02": "Invalid backup at {0}.",
+  "legacy.50df131569796797": "Restore point created: {0}.",
+  "legacy.b46ec8d599ad59a0": "Windows did not confirm a restore point.",
+  "legacy.c05e54ae1a5083ea": "More than one active backup exists for this account."
 }

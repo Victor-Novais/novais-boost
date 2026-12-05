@@ -1381,5 +1381,10 @@
   "legacy.6c12fdb03863bc08": "Baixo. Volta ao padrão do Windows; reinicie o PC.",
   "legacy.6e097756430a52f8": "Origem comum: \"debloaters\" e listas de serviços para desligar.",
   "legacy.840bf27a25e23a3c": "Serviço essencial desativado: {0}",
-  "legacy.8a984051f1eb3a6b": "(atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão. "
+  "legacy.8a984051f1eb3a6b": "(atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão. ",
+  "legacy.0a4b14051d82d9ac": "Não foi possível bloquear o backup para escrita. Verifique se outra instância está alterando o sistema.",
+  "legacy.4510638d23a2ef02": "Backup inválido em {0}.",
+  "legacy.50df131569796797": "Ponto de restauração criado: {0}.",
+  "legacy.b46ec8d599ad59a0": "O Windows não confirmou um ponto de restauração.",
+  "legacy.c05e54ae1a5083ea": "Há mais de um backup ativo para esta conta."
 }

@@ -414,6 +414,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.09aeeb32cc207e43` | o perfil deste hardware desaconselha este ajuste | this hardware profile recommends against this setting |
 | `legacy.09cbf976f71cc10c` | Pacotes perdidos viram teleporte e tiros que não registram. | Packet loss causes teleporting and shots that do not register. |
 | `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
+| `legacy.0a4b14051d82d9ac` | Não foi possível bloquear o backup para escrita. Verifique se outra instância está alterando o sistema. | Could not lock the backup for writing. Check whether another instance is changing the system. |
 | `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d8dfdd7594f2a67` | Perda de pacotes: {0:0.#}% | Packet loss: {0:0.#}% |
@@ -555,6 +556,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.448594465fd3d2d9` | não existe | does not exist |
 | `legacy.44a77f420f9fe419` | [grey]Nenhum backup ativo para esta conta.[/] | [grey]There is no active backup for this account.[/] |
 | `legacy.44aaa9aee1aa85f3` | Teste de ping, jitter, perda e bufferbloat (~30 s, usa a internet) | Ping test, jitter, loss and bufferbloat (~30 s, uses the internet) |
+| `legacy.4510638d23a2ef02` | Backup inválido em {0}. | Invalid backup at {0}. |
 | `legacy.455a5fbd4d568dd2` | [grey]Teste pausado. Continue depois em Benchmark → Provar ajustes.[/] | [grey]Test paused. Resume it later from Benchmark → Run an A/B test.[/] |
 | `legacy.46651e45a5ba5da4` | Nível 1 · Seguro — para qualquer PC | Level 1 · Safe — for any PC |
 | `legacy.46c0552773aa74e0` | Baixo. O adaptador é reiniciado no próximo boot. | Low impact. The adapter is reset on the next boot. |
@@ -589,6 +591,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.50b5208f7e5435a3` | Plano de energia {0} | Power plan {0} |
 | `legacy.50c3921aa87d342d` | Use uma base ventilada, limpe as saídas e confira o modo térmico oficial do fabricante; confirme com um teste sob carga. | Use a cooling pad, clear the vents, and check the manufacturer's official thermal mode. Verify the result with a load test. |
 | `legacy.50c40dce72c90030` | Para achar o culpado de travadas, deixe tocando um vídeo ou o jogo aberto durante a gravação. | To identify the cause of stutter, keep a video playing or leave the game open during the capture. |
+| `legacy.50df131569796797` | Ponto de restauração criado: {0}. | Restore point created: {0}. |
 | `legacy.5154241116cc7441` | Microcódigo da CPU desatualizado: 0x{0:X} ({1} 0x{2:X}) | Out-of-date CPU Microcode: 0x{0:X} ({1} 0x{2:X}) |
 | `legacy.51cabca39ea74183` | Teste rápido de gargalo: CPU, memória e disco — 30 segundos | Quick bottleneck test: CPU, memory and disk — 30 seconds |
 | `legacy.52ed449296cc5176` | O NVMe carrega mapas e texturas mais rápido que o SSD SATA (menos travada ao entrar na partida). | An NVMe drive loads maps and textures faster than a SATA SSD, reducing stutters when joining a match. |
@@ -862,6 +865,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b31c7bd3b83334ba` | Cache de shader DirectX | DirectX Shader Cache |
 | `legacy.b3576e9e0024d79a` | Algum driver está segurando a CPU em chamadas adiadas. Isso causa travadas curtas e input lag. | A driver is spending too much time in deferred procedure calls (DPCs). This can cause brief stutters and input lag. |
 | `legacy.b442fe926e3f5c00` | GPU ocupada {0:0}% do quadro | Busy GPU {0:0}% of frame |
+| `legacy.b46ec8d599ad59a0` | O Windows não confirmou um ponto de restauração. | Windows did not confirm a restore point. |
 | `legacy.b4f358538bff2f3f` | Os módulos informam ranks diferentes. | The modules report different ranks. |
 | `legacy.b514078913c21844` |  Vários dispositivos presos no mesmo núcleo disputam esse núcleo. |  Multiple devices assigned to the same core compete for CPU time on that core. |
 | `legacy.b5f6c4d35de1cecd` | Nível 2 · Competitivo — inclui o nível 1 | Level 2 · Competitive — includes level 1 |
@@ -900,6 +904,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.bfac082e10e7d336` | não definido | not set |
 | `legacy.c00ff8218a56a05a` | Cache de miniaturas | Thumbnail cache |
 | `legacy.c02b9ce0a17aaac6` | NVIDIA: limite de {0} FPS no {1} | NVIDIA: {0} FPS cap for {1} |
+| `legacy.c05e54ae1a5083ea` | Há mais de um backup ativo para esta conta. | More than one active backup exists for this account. |
 | `legacy.c05ec9c3b7d6cf36` | Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue "Taxa de atualização variável". | Settings > System > Display > Graphics > Change default graphics settings: turn on "Variable refresh rate". |
 | `legacy.c0af1789e03171ba` | Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois. | These enhancements add audio processing and delay, and can change how footsteps and gunshots sound. Restart the audio or game app afterward. |
 | `legacy.c0daf2a1ca3efb42` | [bold]Agora aplique só o grupo {0}.[/] Tire itens se quiser; o resultado vale para o que for aplicado. | [bold]Now apply only group {0}.[/] Remove any settings you want; the result applies to the settings you actually use. |

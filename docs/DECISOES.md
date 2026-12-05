@@ -78,6 +78,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Repairs.cs` extraiu cinco avisos do reparo de serviços essenciais. Mantive o tipo de início padrão, a origem provável em ferramentas de debloat e a instrução de reiniciar quando aplicável. O compilador exigiu a anotação não nula do nome do serviço; o record já o declara obrigatório. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 46 em 19 arquivos; 717 chaves novas, 1.383 no catálogo. Próximo: `SnapshotManager.cs` (5 textos).
 
+`SnapshotManager.cs` extraiu cinco estados de backup e ponto de restauração, com a distinção entre backup inválido, bloqueio em uso e confirmação do Windows. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 41 em 18 arquivos; 722 chaves novas na F42, 1.388 no catálogo. Próximo: `DefenderExclusions.cs` (4 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
