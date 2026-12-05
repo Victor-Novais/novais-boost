@@ -63,7 +63,7 @@ public sealed class MaintenanceTests
             new GpuInfo("AMD Radeon(TM) Graphics", "31.0", today.AddDays(-400), null, null));
         var warning = Assert.Single(DriverCheck.Outdated(pc, today));
         Assert.Contains("RTX 4070", warning);
-        Assert.Contains("200 dias", warning);
+        LocalizedAssert.Contains("200 dias", "200 days", warning);
         Assert.Empty(DriverCheck.Outdated(Pc(new GpuInfo("NVIDIA GeForce RTX 4070", "x", today.AddDays(-30), null, null)), today));
     }
 

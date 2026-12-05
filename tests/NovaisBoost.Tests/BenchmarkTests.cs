@@ -350,7 +350,7 @@ public sealed class BenchmarkTests
         Assert.Contains("<svg", html);
         Assert.Contains("polyline", html);
         Assert.Contains("RTX 4070", html);
-        Assert.Contains("processador ou sistema", html);
+        LocalizedAssert.Contains("processador ou sistema", "processor or system", html);
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("http://", html);
         Assert.DoesNotContain("<link", html);

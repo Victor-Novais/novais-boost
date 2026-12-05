@@ -311,7 +311,7 @@ public sealed class KnowledgeTests
         Assert.Equal(2, findings.Count);
         Assert.All(findings, finding =>
         {
-            Assert.Contains("% da CPU", finding.Title);
+            LocalizedAssert.Contains("% da CPU", "% CPU", finding.Title);
             Assert.DoesNotContain("µs", finding.Title + finding.Detail + finding.Recommendation);
             Assert.DoesNotContain("Latência", finding.Title);
         });
