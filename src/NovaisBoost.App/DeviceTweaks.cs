@@ -39,11 +39,11 @@ internal sealed class DeviceTweaks(IActionLog log)
         }
 
         tweaks.AddRange(Try(MsiMode) ?? []);
-        Add("nic-power", () => NicKeywords("nic-power", "Placa de rede sem economia de energia",
-            "Desliga Energy Efficient Ethernet, Green Ethernet e economias de energia da placa de rede, que adicionam atraso ao acordar o link.",
+        Add("nic-power", () => NicKeywords("nic-power", global::NovaisBoost.Core.Strings.T("legacy.53a6a19e409c997a"),
+            global::NovaisBoost.Core.Strings.T("legacy.6dc63910568261d8"),
             TweakLevel.Competitive, NicPowerKeywords, includePnpCapabilities: true));
-        Add("nic-interrupt-moderation", () => NicKeywords("nic-interrupt-moderation", "Placa de rede sem moderação de interrupções",
-            "Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU.",
+        Add("nic-interrupt-moderation", () => NicKeywords("nic-interrupt-moderation", global::NovaisBoost.Core.Strings.T("legacy.bd662364b7c72151"),
+            global::NovaisBoost.Core.Strings.T("legacy.8b0b35bb9f5f505d"),
             TweakLevel.Extreme, [("*InterruptModeration", "0")], includePnpCapabilities: false));
         var playable = games.Where(game => game.Game.Id != "obs").ToArray();
         Add("games-gpu-preference", () => GpuPreference(games, pc));
@@ -125,7 +125,7 @@ internal sealed class DeviceTweaks(IActionLog log)
 
     internal static TweakDefinition BuildNicTweak(string id, string name, string description, TweakLevel level, TweakAction[] actions, IReadOnlyList<string> adapters) =>
         new(id, name, $"{description} Adaptadores: {string.Join(", ", adapters)}.",
-            "Rede", level, TweakEvidence.Documented, "Baixo. O adaptador é reiniciado no próximo boot.", true,
+            "Rede", level, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.46c0552773aa74e0"), true,
             new TweakCompatibility(["laptop-ac-only"], []), actions);
 
     internal static TweakDefinition? GpuPreference(IReadOnlyList<InstalledGame> games, HardwareSnapshot pc)
@@ -137,8 +137,8 @@ internal sealed class DeviceTweaks(IActionLog log)
                 RegistryValue.From(RegistryValueType.String, "GpuPreference=2;")))
             .DistinctBy(action => ((RegistryAction)action).ValueName, StringComparer.OrdinalIgnoreCase).ToArray();
         return new TweakDefinition("games-gpu-preference", "Jogos e OBS sempre na GPU dedicada",
-            $"Fixa {string.Join(", ", games.Select(game => game.Game.Name).Distinct())} na GPU de alto desempenho " +
-            "(Configurações > Sistema > Tela > Gráficos). Evita o jogo rodar na GPU integrada.",
+            global::NovaisBoost.Core.Strings.T("legacy.a29a67a3d9402e4d", ((object?)(string.Join(", ", games.Select(game => game.Game.Name).Distinct())) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.b1c4a9224dbc0aab"),
             "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["desktop", "gpu-discrete"], []), actions);
     }
 
@@ -150,7 +150,7 @@ internal sealed class DeviceTweaks(IActionLog log)
             return null;
         var actions = new List<TweakAction>
         {
-            new RegistryAction(RegistryHiveName.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\QoS", "Do not use NLA",
+            new RegistryAction(RegistryHiveName.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\QoS", global::NovaisBoost.Core.Strings.T("legacy.f3da4fb2423d3709"),
                 RegistryOperation.Set, RegistryValue.From(RegistryValueType.String, "1"))
         };
         foreach (var exe in games.Select(game => Path.GetFileName(game.ExecutablePath)).Distinct(StringComparer.OrdinalIgnoreCase))
@@ -164,9 +164,9 @@ internal sealed class DeviceTweaks(IActionLog log)
             })
                 actions.Add(new RegistryAction(RegistryHiveName.LocalMachine, key, name, RegistryOperation.Set, RegistryValue.From(RegistryValueType.String, value)));
         }
-        return new TweakDefinition("games-qos", "Prioridade de rede (QoS) para os jogos",
-            "Marca os pacotes dos jogos com DSCP 46 (tráfego em tempo real). Roteadores com QoS/WMM priorizam esses pacotes.",
-            "Rede", TweakLevel.Competitive, TweakEvidence.Documented, "Nenhum. Roteadores sem QoS ignoram a marcação.", true, None, actions.ToArray());
+        return new TweakDefinition("games-qos", global::NovaisBoost.Core.Strings.T("legacy.208657a66c68beca"),
+            global::NovaisBoost.Core.Strings.T("legacy.6713ae8099602acd"),
+            "Rede", TweakLevel.Competitive, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.3be18175e952ef5c"), true, None, actions.ToArray());
     }
 
     private T? Try<T>(Func<T> read) where T : class
@@ -212,10 +212,10 @@ internal sealed class DeviceTweaks(IActionLog log)
 
         var actions = endpoints.Where(CanAdjust).Select(endpoint =>
             Dword(RegistryHiveName.LocalMachine, $@"{RenderKey}\{endpoint}\FxProperties", DisableSysFx, 1)).ToArray();
-        return actions.Length == 0 ? null : new TweakDefinition("audio-enhancements-off", "Áudio sem \"melhorias\"",
-            "Desliga as melhorias de áudio (equalizador, som espacial do driver, realce de graves) nos dispositivos de reprodução. " +
-            "Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois.",
-            "Áudio", TweakLevel.Competitive, TweakEvidence.Documented, "Baixo. O som fica \"cru\", como o jogo o gerou.", false, None, actions);
+        return actions.Length == 0 ? null : new TweakDefinition("audio-enhancements-off", global::NovaisBoost.Core.Strings.T("legacy.d88c02ebfc8a8e0d"),
+            global::NovaisBoost.Core.Strings.T("legacy.aa3321f2f25385bb") +
+            global::NovaisBoost.Core.Strings.T("legacy.c0af1789e03171ba"),
+            "Áudio", TweakLevel.Competitive, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.2cee28b6ce3558de"), false, None, actions);
     }
 
     /// <summary>F19: HDMI/DisplayPort audio of the graphics card, one tweak each (custom list: only if you do not use the monitor speakers).</summary>
@@ -227,10 +227,10 @@ internal sealed class DeviceTweaks(IActionLog log)
     internal static IReadOnlyList<TweakDefinition> BuildDisplayAudio(IEnumerable<(string? Id, string Name)> devices) => devices
         .Where(device => device.Id is not null && Regex.IsMatch(device.Name, @"NVIDIA High Definition Audio|AMD High Definition Audio|Intel\(R\) Display Audio|HDMI|DisplayPort", RegexOptions.IgnoreCase))
         .Select((device, index) => new TweakDefinition($"display-audio-off-{index + 1}", $"Desativar {device.Name}",
-            $"Desativa a saída de áudio HDMI/DisplayPort \"{device.Name}\" no Gerenciador de Dispositivos. Use só se o som não sai pelo monitor/TV: " +
-            "evita o Windows ou o jogo trocarem a saída sozinhos e remove um driver a mais.",
-            "Áudio", TweakLevel.Extreme, TweakEvidence.Experimental, "Baixo. O som pelo monitor/TV deixa de funcionar até reverter.", false, None,
-            [new DeviceAction(device.Id!, device.Name, false)]))
+            global::NovaisBoost.Core.Strings.T("legacy.bacd32b6caf4afcd", ((object?)(device.Name) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.78a809e89abb6494"),
+            "Áudio", TweakLevel.Extreme, TweakEvidence.Experimental, global::NovaisBoost.Core.Strings.T("legacy.7a677a47ebf7533c"), false, None,
+            [new DeviceAction(device.Id!, device.Name ?? string.Empty, false)]))
         .ToArray();
 
     private static RegistryAction Dword(RegistryHiveName hive, string path, string name, int value) =>
