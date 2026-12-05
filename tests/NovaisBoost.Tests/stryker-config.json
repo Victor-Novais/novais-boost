@@ -6,6 +6,8 @@
       "**/TweakEngine.cs",
       "**/SnapshotManager.cs",
       "**/Performance.cs",
+      "**/FrameAttribution.cs",
+      "**/CrashAfterAdjustment.cs",
       "**/Diagnostics.cs",
       "**/GameConfig.cs",
       "**/Distribution.cs",

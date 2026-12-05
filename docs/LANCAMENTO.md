@@ -74,7 +74,7 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 146 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 150 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
@@ -194,6 +194,13 @@
 - [ ] Em VM Windows 11 com jogos detectados, compare `HW-01` com WHEA-Logger 17/19/47, `HW-02` com Display 4101 e os arquivos WATCHDOG/LiveKernelReports, e `HW-03` com Application Error 1000 / Application Hang 1002. O filtro deve cobrir exatamente os 30 dias anteriores.
 - [ ] Confirme que o relatório não soma 4101 e dumps como incidentes separados nem dispara TDR com dumps de outras pastas de componentes; valide crashes apenas por caminho de jogo ou nome de executável não ambíguo.
 - [ ] Não gere travamentos nem injete eventos de hardware. Registre o resultado somente de logs históricos da VM em `lab/<maquina>/<data>/`.
+
+### Portão C da F44.4/F44.5
+
+- [ ] Em PCs de laboratório (P-03), compare timer, MSISupported, CPMinCores e a consulta EcoQoS com as fontes locais. A leitura MSI informa suporte declarado, não o modo de interrupção ativo; nenhum valor deve ser alterado.
+- [ ] Faça capturas PresentMon de jogos e confira os picos anotados em `SY-28` contra CPU/I/O do Gerenciador de Tarefas ou PerfMon. A pista não deve ser exibida como causa comprovada; registre processo indisponível quando faltar amostra.
+- [ ] Em VM descartável, confira um crash histórico posterior ao backup de um grupo e revise a simulação de reversão. Confirme que cancelar em qualquer pergunta não escreve; ao aprovar, o Engine usa o backup existente e registra a reversão.
+- [ ] Não gere travamentos artificiais nem execute ajustes reais na máquina de desenvolvimento.
 
 ## 2. Checklist de testes manuais (com administrador)
 

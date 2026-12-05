@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `4592821`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `ba67f0e`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,15 +10,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1442 |
-| Cobertura do Core / App (local) | 92.67% / 79.43% |
+| Testes (Core + App) | 1478 |
+| Cobertura do Core / App (local) | 92.69% / 78.9% |
 | Mutação (última execução na CI) | 84.09% (GitHub Actions mutation.yml run 47541029398) |
-| Métricas | 123 native, 15 bridge, 3 declared de 141 |
-| Regras do diagnóstico | 70 |
-| Reparos | 15 |
+| Métricas | 131 native, 15 bridge, 4 declared de 150 |
+| Regras do diagnóstico | 71 |
+| Reparos | 16 |
 | Ajustes medidos | 0 de 74 |
 | Ajustes com fonte oficial | 69 de 74 |
-| Chaves de idioma (pt-BR = en-US) | 1543 |
+| Chaves de idioma (pt-BR = en-US) | 1586 |
 
 ## Nota por área
 
@@ -120,15 +120,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 ### A09 · Diagnóstico · 9,3
 
-- **✓ ok** · 65 regras ou mais — 70 regras (mínimo 65)
-- **✓ ok** · Cada regra com teste — as 70 regras aparecem nos testes
+- **✓ ok** · 65 regras ou mais — 71 regras (mínimo 65)
+- **✓ ok** · Cada regra com teste — as 71 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.2 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 6.6 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
 
-- **✓ ok** · 15 reparos ou mais — 15 (mínimo 15)
+- **✓ ok** · 16 reparos ou mais — 16 (mínimo 16)
 - **⛔ pendente** · vm-damage.ps1 cobre todos — P-01: só roda na VM
 - **⛔ pendente** · Restauração validada com reinício saudável — P-01: só roda na VM
 
@@ -198,14 +198,14 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.67% (mínimo 90), App 79.43% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.69% (mínimo 90), App 78.9% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 84.09% (GitHub Actions mutation.yml run 47541029398, 2026-12-05)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
 ### A22 · Transparência · 9,4
 
-- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 258 ids explicáveis (esperado 225)
+- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 268 ids explicáveis (esperado 226)
 - **✓ ok** · Fonte oficial em todo ajuste selecionável por nível — 30 de 30 ajustes selecionáveis por nível com fonte oficial
 - **✓ ok** · RESULTADOS.md e DECISOES.md no repositório — docs/RESULTADOS.md, docs/DECISOES.md
 - **⛔ pendente** · Builds reprodutíveis comprovados — P-01: Deterministic configurado; falta comparar o hash de duas builds limpas
@@ -230,7 +230,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 ### A26 · Amplitude de métricas · 8,4
 
-- **✓ ok** · 141 de 141 métricas com estado — 123 native, 15 bridge, 3 declared de 141
-- **✓ ok** · Pelo menos 116 native neste PC — 123 native (mínimo 116)
+- **✓ ok** · 150 de 150 métricas com estado — 131 native, 15 bridge, 4 declared de 150
+- **✓ ok** · Pelo menos 116 native neste PC — 131 native (mínimo 116)
 - **⛔ pendente** · Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real — P-03: testadas só com fakes
 - **✓ ok** · --monitor e exportação — src/NovaisBoost.App/MonitorView.cs contém /csv/

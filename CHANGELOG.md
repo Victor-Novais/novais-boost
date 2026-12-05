@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- F44.5: Modo Reparar detecta travamento de jogo registrado depois do backup mais recente e oferece uma reversão simulada do grupo mais recente; aplicar segue com revisão e confirmação explícitas.
+- F44.4: adiciona timer, suporte MSI por dispositivo, CPMinCores/EcoQoS e uma pista de processo para cada pico de frametime. CPU/I/O são amostrados por processo a cada 250 ms; a associação é temporal, não causal.
+- F44: a CI de PR passa a executar Stryker no Core e bloquear mutação abaixo de 83%; os testes incluem `FrameAttribution` e `CrashAfterAdjustment`.
 - F44.3: HW-01 a HW-03 contam WHEA, reinícios de vídeo e falhas/hangs por executável de jogo nos últimos 30 dias. LiveKernelReports ficam separados por evidência e somente WATCHDOG contribui para a regra de TDR; textos pt-BR/en-US e fixtures cobrem formatos de evento.
 - F43.5: diagnóstico ordena `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; os demais achados seguem a penalidade do score. A leitura de fallback do `netsh` reconhece rótulos dos dois idiomas do Windows; o estado do Guardian, a remoção de perfis e as recomendações de notebook têm texto em pt-BR/en-US.
 - F43.4: `--explicar display.vrr` orienta a conferência de VRR nos painéis NVIDIA, AMD e Intel com fontes oficiais e sem escrever no driver.

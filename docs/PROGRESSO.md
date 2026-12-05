@@ -7,9 +7,11 @@ Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s
 O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Estado em F44.3:** 146 métricas (127 `native`, 15 `bridge`, 4 `declared`), 71 regras, 16 reparos e 1.572 chaves nos dois idiomas. F44.1 mantém SH-01 `declared`; F44.2 concluiu SH-02 e `repair-shader-cache`; F44.3 adiciona HW-01 a HW-03 com janela de 30 dias, associa crashes/hangs somente a executáveis de jogos detectados e mantém relatórios gerais de LiveKernel separados dos sinais de TDR. Os testes focados Core/App passaram após a fixture posicional; nenhum evento real foi gerado e nenhum sistema foi alterado.
+**Estado em F44.5 (fechamento local):** 150 métricas (131 `native`, 15 `bridge`, 4 `declared`), 71 regras, 16 reparos, 74 ajustes, 1.586 chaves pt-BR/en-US e baseline de textos fixos vazio. F44.4 acrescenta SY-25 a SY-28 e registra uma pista de CPU/I/O por pico de frametime, limitada a coocorrência temporal. F44.5 usa a hora do arquivo de backup como aproximação, sugere apenas o grupo mais recente da mesma categoria, mostra a ressalva de causalidade e exige revisão simulada e confirmação explícita. Release build: 0 avisos; 956 Core + 522 App passaram em pt-BR e en-US; cobertura local 92,69% / 78,90%; auditoria gerada em `docs/AUDITORIA.md`, média 7,8. Stryker local: 83,72% em 1.654 mutantes (incluindo F44.4/F44.5). Nenhum ajuste/evento real foi executado. ⛔ P-03: validar fontes e associações em bancada; P-01: medir Guardian/menu em VM.
 
-**Próxima ação — F44.4:** implementar SY-25 a SY-28 e correlacionar processos com picos de frametime da captura.
+Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; diagnóstico p95 7,10 s / limite 15 s; pacote 45,14 MiB / limite 49,17 MiB. Smoke F28 passou: níveis e classificação consistentes; 131/150 métricas native. Monitor e Guardian ficam sem medida neste modo; P-01 cobre a sessão e memória do Guardian.
+
+**Próxima ação — F44:** abrir o PR da branch `parte5-f44`; aguardar CI, cobertura e Stryker. Após merge verde, partir para F45.1 na mesma sequência.
 
 ### F41 — tarefas e baseline
 
@@ -46,7 +48,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
-| F44 | 🛠 em andamento | `parte5-f44` | — | F44.1–F44.3 implementadas. Catálogo 146 métricas (127/15/4), 71 regras, 1.572 chaves; F44.3 tem testes de janela, matching por executável, não disparo genérico de LiveKernel e fixtures XML nomeadas/posicionais. F44.4–F44.5 pendentes; P-03 mantém validação de fabricante e eventos numa bancada externa. |
+| F44 | 🛠 em andamento | `parte5-f44` | — | F44.1–F44.5 implementadas. Catálogo 150 métricas (131/15/4), 71 regras, 16 reparos, 1.586 chaves; 956 Core + 522 App passaram em pt-BR/en-US, Release sem avisos, cobertura 92,69%/78,90%; Stryker local 83,72% em 1.654 mutantes. P-03 mantém validação de fabricante, captura e eventos numa bancada externa; P-01 mantém budgets de Guardian/menu. |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
 | F47 | ⏳ pendente | — | — | — |
@@ -71,8 +73,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F44.1 | ✅C | Fonte oficial verificada e registrada; SH-01 `declared`; teste com picos PresentMon impede atribuição causal sem ETW confiável. |
 | F44.2 | ✅C | SH-02 informa bytes/idade no monitor; o reparo 16 move pastas convencionais para backup dentro de `LocalAppData`, com restauração testada, bloqueio de junctions e preservação de caches recriados. 24 Core + 37 App focados passaram; build 0 avisos; smoke 124/143; SH-02 `Active` em monitor real somente leitura. Nenhuma alteração nos caches reais. P-03: validar caminhos de fabricante na bancada. |
 | F44.3 | ✅ código | HW-01 a HW-03 usam WHEA, Display 4101, dumps gerais e WATCHDOG em dimensões distintas; Application Error 1000 / Hang 1002 são associados a jogos por executável em 30 dias. Regras e fixtures passam; somente WATCHDOG/4101 disparam TDR. P-03: validar em logs de VM. |
-| F44.4 | ⏳ | Timer, MSI, core parking/EcoQoS e processos de fundo correlacionados à captura. |
-| F44.5 | ⏳ | Modo Reparar sugere reverter o último grupo aplicado quando o histórico coincide com travamento. |
+| F44.4 | ✅C | SY-25–27 leem timer, suporte declarado MSI, CPMinCores AC/DC e EcoQoS consultável; SY-28 amostra CPU/I/O por processo com polling limitado a 250 ms e associa cada pico acima do limiar na janela ±0,5 s. Processo sem atividade positiva fica indisponível. Testes cobrem valores ausentes, janela, ordenação e warmup. Fonte MSI não afirma modo ativo; P-03 valida em jogos/hardware. |
+| F44.5 | ✅C | `CrashAfterAdjustment` sugere apenas se há snapshot ativo completo, ID conhecido e crash de jogo posterior ao mtime do backup; escolhe a cauda contígua da categoria mais recente. CLI, JSON, menu e tela embutida mostram a ressalva; o menu simula, pede confirmação e usa `RevertLatest` com o plano revisado. Testes usam eventos/histórico falsos; P-03 valida logs históricos em VM. |
 
 ## Parte 4 — fases concluídas em código
 
