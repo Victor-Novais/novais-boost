@@ -433,6 +433,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1461f201f197faa0` | [green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/] | [green]Previous version restored. Open NOVAIS boost again.[/] |
 | `legacy.149f6125e8a63923` | Apagar também os backups, relatórios e logs em {0}? (sem eles, não dá para reverter depois) | Also delete the backups, reports, and logs in {0}? (You will not be able to roll back without them.) |
 | `legacy.14d48c522a951d09` | Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar? | When prompted, move the mouse in quick circles for 5 seconds. Start? |
+| `legacy.1551648570b22d71` | Processador abaixo do clock base sob carga ({0:0}%) | Processor below base clock under load ({0:0}%) |
 | `legacy.1789f04e25a98d9a` | Outros ajustes foram aplicados depois deste grupo. Reverta-os primeiro ou escolha Reverter tudo. | Other settings were applied after this group. Revert them first or choose Revert All. |
 | `legacy.1804f76f1701aefd` | Nenhum perfil do Firewall do Windows está habilitado. | No Windows Firewall profile is enabled. |
 | `legacy.182923546df36791` | Relatórios de erro (arquivo) | Error reports (file) |
@@ -441,6 +442,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.18eed32fc77357d9` | [green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/] | [green]Done. You can now delete the NOVAIS boost.exe folder.[/] |
 | `legacy.1935f2b2b811d650` | Plano de energia personalizado: {0} | Custom energy plan: {0} |
 | `legacy.19580313a5afb5d0` | Polling medido: [bold]{0:0} Hz[/] (configuração provável: {1} Hz) ·  | Polling measured: [bold]{0:0} Hz[/] (probable configuration: {1} Hz) ·  |
+| `legacy.1a7c95ece3f085e7` | Mesmo sem limite do firmware, a CPU não chegou ao clock base com todos os núcleos em uso. | Even without a firmware limit, the CPU did not reach its base clock with all cores in use. |
 | `legacy.1ab5bcb96aac1c90` | {0} a {1}% de uso está no limite de energia. É comum em GPUs modernas, mas fontes fracas ou cabos adaptados pioram. | {0} at {1}% usage is power-limited. This is common on modern GPUs, but an undersized power supply or adapter cables can make it worse. |
 | `legacy.1b45a7b47ac7a5e0` | Os E-cores estão muito ocupados enquanto os P-cores estão relativamente livres. | E-cores are heavily loaded while P-cores are relatively idle. |
 | `legacy.1b8905046a285cc2` | Há atualizações do Windows pendentes. | There are pending Windows updates. |
@@ -471,6 +473,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2873f8daaccb2ded` | Revisar e restaurar o padrão do Windows nesses itens? | Review these items and restore the Windows defaults? |
 | `legacy.28848e4144731a67` | Teste rápido de gargalo (NOVAIS boost) | Quick bottleneck test (NOVAIS boost) |
 | `legacy.288ede0988fad61c` | [grey]Acima de 1.000 Hz a medição por mensagens do Windows pode ficar abaixo do real; compare com o software do mouse.[/] | [grey]Above 1,000 Hz, Windows message-based measurements may read lower than the actual rate. Compare with the mouse software.[/] |
+| `legacy.289afe82a0571a85` | Processador limitado sob carga: limite de desempenho em {0:0}% | Processor limited under load: performance limit at {0:0}% |
 | `legacy.298dbc74ad33ec62` | C-states profundos coincidem com latência DPC elevada. | Deep C-states coincide with high DPC latency. |
 | `legacy.29a8d9b67c670cef` | Simulando os ajustes... | Simulating the adjustments... |
 | `legacy.2a74b5ff8bf5ed95` | [yellow]Não foi possível abrir o relatório: {0}[/] | [yellow] Could not open report: {0}[/] |
@@ -552,6 +555,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4ba2606f69888b45` |  O estado exato do perfil não é exposto por API pública. |  The exact profile state is not exposed through a public API. |
 | `legacy.4bfd0edc19998e57` | Atualize a BIOS da placa-mãe para uma versão com o microcódigo {0} ou mais novo e use as "Intel Default Settings". | Update the BIOS of the motherboard to a version with the microcode {0} or newer and use the "Intel Default Settings". |
 | `legacy.4c0f94855a40ecce` | O Modo de Jogo dá prioridade ao jogo e segura o Windows Update durante a partida. | Game Mode gives priority to the game and holds Windows Update during the match. |
+| `legacy.4c2cd44c268ee88a` | Desempenho médio: {0:0}% do clock base. | Average performance: {0:0}% of base clock. |
 | `legacy.4ca145799f842703` | Se o monitor suporta mais Hz, use um cabo DisplayPort (ou HDMI 2.1 certificado) e escolha a taxa máxima nas Configurações de tela. | If your monitor supports a higher refresh rate, use DisplayPort (or a certified HDMI 2.1 cable) and select the maximum rate in Display settings. |
 | `legacy.4cb1ec7fff27da94` | Wi-Fi tem mais ping, jitter e perda de pacote que cabo. | Wi-Fi usually has higher ping, more jitter, and more packet loss than a wired connection. |
 | `legacy.4ce6472a25a08a30` | App da Store {0} | Store app {0} |
@@ -592,6 +596,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
 | `legacy.5cb08942b6011228` | Desfazer todos os ajustes antes (Reverter tudo)? Recomendado. | Undo all settings first (Revert All)? Recommended. |
 | `legacy.5cc3a71e5c975239` | Jogo em SSD SATA com um NVMe disponível: {0} | SATA SSD game with an NVMe available: {0} |
+| `legacy.5cc92b80dc11ecf2` | Use o plano de energia NOVAIS boost ou Alto desempenho e confira se o estado mínimo/máximo do processador não está reduzido. | Use the NOVAIS boost or High performance power plan and check that the minimum/maximum processor state is not reduced. |
 | `legacy.5ce7359c03338019` | O Process Guardian já está rodando. | Process Guardian is already running. |
 | `legacy.5d0c6b2b876355f0` | Programas que abrem com o Windows | Programs that open with Windows |
 | `legacy.5d7e1aa7969bcba5` | padrão do perfil | profile default |
@@ -759,6 +764,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.98356cf081f1b4df` | Medir o upload da internet para sugerir o bitrate da transmissão (~10 s, envia 25 MB de dados aleatórios)? | Measure the upload of the internet to suggest the transmission bitrate (~10 s, send 25 MB of random data)? |
 | `legacy.9867c6940a06f392` | Integridade de memória (VBS/HVCI) ligada | Memory integrity (VBS/HVCI) on |
 | `legacy.98e0633d65e14586` | Potência em watts (ex.: 650): | Power in watts (e.g. 650): |
+| `legacy.99c28ad853e0fc32` | Verifique a temperatura (cooler, pasta térmica, curva das ventoinhas) e os limites de energia na BIOS.  | Check the temperature (cooler, thermal paste, fan curve) and power limits in the BIOS.  |
 | `legacy.9a04fcaac4d4d360` | Use sempre a mesma cena (ex.: mapa de treino, mesmo ponto, sem bots). | Always use the same scene (e.g. training map, same point, no bots). |
 | `legacy.9a67d66a7048e6c8` | O perfil do usuário não está carregado; a reversão termina no próximo logon. | The user profile is not loaded; rollback will take effect at the next sign-in. |
 | `legacy.9add364d132bb7e2` | Desligar a hibernação | Disable hibernation |
@@ -963,6 +969,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e378a73107fecdcb` | Rodar o Guardian agora nesta janela (Ctrl+C para parar) | Run Guardian in this window now (Ctrl+C to stop) |
 | `legacy.e43ae9f808fbd2c2` | [grey]{0}: limite de FPS calculado em {1} (VRR{2}, {3} Hz).[/] | [grey]{0}: FPS limit calculated in {1} (VRR{2}, {3} Hz). [/] |
 | `legacy.e4e45106240b455d` | Placa de vídeo no limite de energia sob carga | Video card at power limit under load |
+| `legacy.e5005506118eb5eb` | Em notebook, use o modo de desempenho do fabricante e jogue na tomada. | On laptops, use the manufacturer performance mode and play while plugged in. |
 | `legacy.e51043d80d65791e` | [yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/] | [yellow]Use --confirmar to apply changes without prompts, or --simular to preview them.[/] |
 | `legacy.e51cc3df9fa5ce2e` | {0}% da vida útil usada | {0}% of the drive's rated life used |
 | `legacy.e52b4fc8135764ff` | Toda quinta: mede ping, jitter e DNS. Se você já usa o "DNS mais rápido" e outro ficou 10 ms mais rápido, troca para ele. | Every Thursday: measure ping, jitter, and DNS. If you already use "Find DNS faster" and another DNS server is 10 ms faster, switch to it. |
@@ -1013,6 +1020,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f6c08a902ec7af01` | Atualize o driver da GPU (de preferência com instalação limpa). | Update the GPU driver (preferably with clean installation). |
 | `legacy.f72682018b4170b1` | [bold yellow]ATENÇÃO[/] | [bold yellow]WARNING[/] |
 | `legacy.f7908086ae436e5e` | não identificado | unknown |
+| `legacy.f7dd06f4b36b0042` | Durante {0:0} s de carga total o firmware reduziu o desempenho (temperatura, limite de energia ou de corrente).  | During {0:0} seconds at full load, firmware reduced performance (temperature, power limit, or current limit).  |
 | `legacy.f7e250c8485afd45` | Faça backup e procure a assistência/fabricante se a autonomia ou o inchaço da bateria estiverem anormais. | Back up your data and contact the manufacturer or a repair service if battery life or swelling is abnormal. |
 | `legacy.f8144e19377ace82` | O lado "{0}" precisa de {1} a {2} rodadas (tem {3}). | The "{0}" side needs {1} to {2} rounds (has {3}). |
 | `legacy.f82c425ca2b8379a` | [grey]Nenhuma pasta de jogo detectada.[/] | [grey] No game folder detected. [/] |

@@ -56,6 +56,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `RepairView.cs` extraiu oito avisos de segurança e estado, mantendo a marcação Spectre e os espaços das mensagens concatenadas. Build Release sem avisos e suíte completa 922 Core + 502 App. Baseline 118 em 30 arquivos; F42 tem 646 chaves novas e 1.312 no catálogo. Próximo: `KnownSoftware.cs` (8 textos).
 
+`KnownSoftware.cs` extraiu oito orientações de diagnóstico de clock e temperatura, mantendo os formatos `{0:0}` e espaços finais. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 110 em 29 arquivos; 654 chaves novas na F42, 1.320 no catálogo. Próximo: `TweakCatalog.cs` (8 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

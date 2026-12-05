@@ -1310,5 +1310,13 @@
   "legacy.84aae5073d0c9f31": "[grey]– {0}: not checked ({1})[/]",
   "legacy.9fa0070c0a6e2a05": "[green]No suspicious changes found.[/]",
   "legacy.a90453e3db599031": "Looks for changes that \"FPS packs\" and other optimizers leave in Windows and that can harm the PC: ",
-  "legacy.bbe825ee2a4d979c": "turned off by policy, disabled CPU mitigations, invalid latency values, and a modified TCP stack."
+  "legacy.bbe825ee2a4d979c": "turned off by policy, disabled CPU mitigations, invalid latency values, and a modified TCP stack.",
+  "legacy.1551648570b22d71": "Processor below base clock under load ({0:0}%)",
+  "legacy.1a7c95ece3f085e7": "Even without a firmware limit, the CPU did not reach its base clock with all cores in use.",
+  "legacy.289afe82a0571a85": "Processor limited under load: performance limit at {0:0}%",
+  "legacy.4c2cd44c268ee88a": "Average performance: {0:0}% of base clock.",
+  "legacy.5cc92b80dc11ecf2": "Use the NOVAIS boost or High performance power plan and check that the minimum/maximum processor state is not reduced.",
+  "legacy.99c28ad853e0fc32": "Check the temperature (cooler, thermal paste, fan curve) and power limits in the BIOS. ",
+  "legacy.e5005506118eb5eb": "On laptops, use the manufacturer performance mode and play while plugged in.",
+  "legacy.f7dd06f4b36b0042": "During {0:0} seconds at full load, firmware reduced performance (temperature, power limit, or current limit). "
 }
