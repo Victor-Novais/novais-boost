@@ -904,3 +904,33 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | P-09 | Contas secundárias de jogos | ⏳ |
 | P-10 | Revisor de inglês | ⏳ |
 | P-11 | Domínio e e-mail de suporte | ⏳ |
+
+---
+
+# Parte 5 do roadmap — Produto final 9,5 (F41 a F50)
+
+## P5.1 Visão geral
+
+A especificação e a sequência de execução estão em `PLANO_PARTE5.md` e `PROMPT_PARTE5.md`. A Parte 5 fecha a dívida de
+engenharia, leva a GUI e os textos à paridade, acrescenta 26 métricas e prepara kits de validação e ingestão de
+evidências. Validação em hardware, assinatura, hospedagem, revisão de inglês e demais decisões externas permanecem
+pendentes conforme `docs/PENDENCIAS_USUARIO.md`.
+
+Ordem: F41 → F42 → F43 → F44 → F45 → F46 → F47 → F48 → F49 → F50 (código). O status da Parte 4 permanece em P4.2.
+
+## P5.2 Status da Parte 5
+
+Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ validada` · `⛔ bloqueada (P-xx)`.
+
+| Fase | Nome | Status | Observações |
+|---|---|---|---|
+| F41 | Dívida e correções | ⏳ pendente | BUG-22 a BUG-25, fontes oficiais para 16 ajustes e automação da evidência de auditoria. |
+| F42 | Textos 100% e GUI com paridade total | ⏳ pendente | Extração progressiva dos textos fixos, teste com baseline zero e 13 telas dentro da janela. |
+| F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
+| F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |
+| F45 | CPU X3D e híbrida, rede, áudio e energia | ⏳ pendente | CP-21/22, NW-11/12, AU-01 e EN-01. |
+| F46 | Streaming e OBS | ⏳ pendente | ST-01 a ST-03, integração local opt-in. |
+| F47 | Índice de ganho e relatório de problemas | ⏳ pendente | GN-01 a GN-03 e relatório em terminal, GUI, HTML e JSON. |
+| F48 | Kits de validação e ingestão automática | ⏳ pendente | Kits de VM, laboratório e jogos; ingestão de `lab/` e guias de release/deploy. |
+| F49 | Auditoria da Parte 5 e prontidão da v3.0 | ⏳ pendente | Auditoria, checklist sem publicação e pendências priorizadas. |
+| F50 | Fechamento com evidência | ⏳ pendente | Código de ingestão e auditoria pronto; dados reais dependem de P-xx. |

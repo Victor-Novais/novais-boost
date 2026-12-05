@@ -1,10 +1,31 @@
-# Progresso da Parte 4
+# Progresso da Parte 5
 
-Atualizado em 04/12/2026 · Branch `parte4-f39` · F37 mesclada (PR #12).
+Atualizado em 05/12/2026 · Branch `parte5-plano` · Plano e prompt mesclados em `c141cc3` (PR #18).
 
-**Parte 4 concluída em código.** Todas as fases têm `✅C` na P4.2. O que resta depende do usuário (P-01 a P-11, ordem em `docs/PENDENCIAS_USUARIO.md`) e da extração dos 778 textos fixos (F32.5). Nota por área em `docs/AUDITORIA.md`.
+**Retomada:** a Parte 4 está concluída em código. A Parte 5 ainda não começou. Baseline de 05/12/2026: 1.361 testes
+(902 Core + 459 App), zero avisos, Core 92,29%, App 77,1%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`,
+2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
+As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-## Fases
+**Próxima ação: F41.1 — corrigir o bloqueio de escrita da GUI no Windows 10 (BUG-22).**
+
+## Parte 5 — fases
+
+| Fase | Estado | Branch | PR / CI | Observação |
+|---|---|---|---|---|
+| Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
+| F41 | ⏳ pendente | — | — | Próxima ação: F41.1. |
+| F42 | ⏳ pendente | — | — | — |
+| F43 | ⏳ pendente | — | — | — |
+| F44 | ⏳ pendente | — | — | — |
+| F45 | ⏳ pendente | — | — | — |
+| F46 | ⏳ pendente | — | — | — |
+| F47 | ⏳ pendente | — | — | — |
+| F48 | ⏳ pendente | — | — | — |
+| F49 | ⏳ pendente | — | — | — |
+| F50 | ⏳ pendente | — | — | — |
+
+## Parte 4 — fases concluídas em código
 
 | Fase | Estado | Branch | Commits | CI | Pendências ⛔ |
 |---|---|---|---|---|---|
@@ -19,7 +40,7 @@ Atualizado em 04/12/2026 · Branch `parte4-f39` · F37 mesclada (PR #12).
 | Q | ✅C | `parte4-q` | [PR #10](https://github.com/Victor-Novais/novais-boost/pull/10) | [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47332418547), App 72,33% / 72,38% | ⛔ P-01 |
 | F30 | ✅C | `parte4-f30` | 7 | PR #11 mesclado (CI verde) | ⛔ P-01, P-03 e P-09 |
 | F37 | ✅C | `parte4-f37` | 9 | PR #12 mesclado (CI verde) | ⛔ P-01 e P-03 |
-| F39 | ✅C | `parte4-f39` | 8 | PR em revisão | ⛔ P-01 (Portão V) |
+| F39 | ✅C | `parte4-f39` | 8 | PR #13 mesclado (CI verde) | ⛔ P-01 (Portão V) |
 | F31 | ✅C (código) | `parte4-f31` | — | — | ⛔ P-04, P-05, P-06, P-11 |
 | F32 | ✅C (código, extração de textos parcial) | `parte4-f32` | — | — | ⛔ P-07, P-10 |
 | F40 | ✅C | `parte4-f40` | — | — | Notas 9,5 dependem de P-01, P-03, P-05, P-09 |
