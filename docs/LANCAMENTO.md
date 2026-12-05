@@ -331,6 +331,11 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
       `InputCommandIsReadOnlyAndReturnsJsonWithFindings`, `EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff` e
       `UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace`) passam com fakes de reinício, USB, registro e troca de arquivo.
 
+### Portão C da F41.3
+
+- [ ] Rode as suítes Core e App com `pt-BR` e `en-US` forçados. As mensagens do comando devem usar o idioma injetado;
+      `Strings.Language` deve voltar ao valor do chamador depois de `Program.Run`.
+
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 
 Um otimizador que mexe no registro e roda como administrador **precisa** ser assinado.

@@ -236,6 +236,29 @@ public sealed class ProgramFlowTests
     }
 
     [Fact]
+    public void ProgramRunUsesInjectedLanguageAndRestoresTheCallersLanguage()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([], configure: runtime => runtime with
+        {
+            UsbTopology = new EmptyInputTopology(),
+            InputSettings = new EmptyInputSettings()
+        }));
+        var previousLanguage = Strings.Language;
+        try
+        {
+            Strings.Use(Strings.English);
+            var result = Invoke(host, "--entrada");
+            Assert.Contains(Strings.In(Strings.English, "input.title"), result.Screen, StringComparison.Ordinal);
+            Assert.Equal(Strings.English, Strings.Language);
+        }
+        finally
+        {
+            Strings.Use(previousLanguage);
+        }
+    }
+
+    [Fact]
     public void MetricsAndMonitorCommandsAreReadOnlyAndValidateTheirOptions()
     {
         using var fixture = new MenuFixture();
@@ -378,7 +401,7 @@ public sealed class ProgramFlowTests
         try
         {
             var code = -1;
-            var screen = ConsoleReviewTests.Draw(_ => code = Program.Run(args, host), host.App, "");
+            var screen = ConsoleReviewTests.Draw(_ => code = Program.Run(args, host, Strings.Language), host.App, "");
             return (code, output.ToString(), screen);
         }
         finally

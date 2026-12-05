@@ -7,7 +7,7 @@ Atualizado em 05/12/2026 · Branch `parte5-plano` · Plano e prompt mesclados em
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.3 — isolar a cultura global em `Program.Run` (BUG-24).**
+**Próxima ação: F41.4 — elevar a mutação para ≥ 83% com testes das F30–F32 (BUG-25).**
 
 ### F41 — tarefas e baseline
 
@@ -19,8 +19,8 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 |---|---|---|
 | F41.1 | ✅C | BUG-22: GUI e terminal compartilham `WindowsSupport.Level`; Aplicar e Reverter são desabilitados no Windows 10 e o motivo fica visível. 6 testes de política passaram; build Release com `-warnaserror`, 0 avisos. |
 | F41.2 | ✅C | BUG-23: fakes de reboot, USB/registro e operações de arquivo; os quatro testes passaram localmente junto com 902 Core + 465 App. O job `core-linux` agora os executa no Ubuntu. |
-| F41.3 | ⏳ pendente | BUG-24: isolamento da cultura em `Program.Run`. |
-| F41.4 | ⏳ pendente | BUG-25: testes adicionais para mutação nas F30–F32, meta ≥ 83%. |
+| F41.3 | ✅C | BUG-24: `Program.Run` recebe idioma injetável, aplica durante o comando e restaura o estado do chamador. As suítes completas passaram forçando pt-BR (902 Core + 466 App) e en-US (902 + 466); inicializador temporário removido. |
+| F41.4 | 🛠 em andamento | BUG-25: testes adicionais para mutação nas F30–F32, meta ≥ 83%. |
 | F41.5 | ⏳ pendente | Conferir fonte oficial dos 16 ajustes sem fonte e removê-los dos níveis se necessário. |
 | F41.6 | ⏳ pendente | Workflow semanal de mutação e atualização automatizada de `docs/audit-evidence.json`. |
 

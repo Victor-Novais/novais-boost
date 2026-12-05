@@ -413,6 +413,9 @@ pwsh .\scripts\fetch-tools.ps1             # guarda o PresentMon em cache para o
 pwsh .\scripts\build.ps1 -Version 1.0.0      # gera artifacts\publish\NOVAIS boost.exe
 ```
 
+Cada execução do terminal lê o idioma de `settings.json` durante o comando e restaura o idioma do processo ao terminar;
+os testes podem injetar `pt-BR` ou `en-US` sem depender do idioma do Windows.
+
 Estrutura:
 
 ```

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F41.3 / BUG-24: `Program.Run` recebe o idioma da execução, limita a mudança ao escopo do comando e restaura o idioma do chamador; os testes podem forçar `pt-BR` ou `en-US` sem ler o locale do Windows.
 - F41.2 / BUG-23: os quatro fluxos App passaram a injetar leitores USB/registro, estado de reinício e operações de arquivo simulados; a CI executa esses testes também no Linux.
 - F41.1 / BUG-22: a GUI agora usa a política de `WindowsSupport` compartilhada com o terminal; Windows 10 e builds antigas ficam somente para leitura, com Aplicar e Reverter desabilitados e o motivo visível.
 - F40: `scripts/audit.ps1` mede avisos, testes, cobertura, métricas, regras e fontes e gera `docs/AUDITORIA.md` com a nota das 26 áreas, a evidência de cada critério e o P-xx que falta (nota média 6,2 → 7,8; 2 áreas em 9,5).
