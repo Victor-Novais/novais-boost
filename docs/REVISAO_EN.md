@@ -926,6 +926,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c05ec9c3b7d6cf36` | Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue "Taxa de atualização variável". | Settings > System > Display > Graphics > Change default graphics settings: turn on "Variable refresh rate". |
 | `legacy.c0af1789e03171ba` | Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois. | These enhancements add audio processing and delay, and can change how footsteps and gunshots sound. Restart the audio or game app afterward. |
 | `legacy.c0daf2a1ca3efb42` | [bold]Agora aplique só o grupo {0}.[/] Tire itens se quiser; o resultado vale para o que for aplicado. | [bold]Now apply only group {0}.[/] Remove any settings you want; the result applies to the settings you actually use. |
+| `legacy.c10f049fbc1195fa` | O Defender recusou a exclusão (código 0x{0:X8}). Se a Proteção contra Adulteração  | Defender rejected the exclusion (code 0x{0:X8}). If Tamper Protection  |
 | `legacy.c161ec42532d87f4` | O disco não conseguiu ler alguns dados. Costuma ser o primeiro sinal de falha. | The drive could not read some data. This is often an early sign of failure. |
 | `legacy.c1640061feb1c317` | Toda sexta: apaga temporários, despejos de erro e logs antigos. | Every Friday: delete temporary files, crash dumps, and old logs. |
 | `legacy.c1986c0cb197f84b` | A chave {0} não existe em {1}; o formato do jogo pode ter mudado. | The {0} key does not exist in {1}; the game format may have changed. |
@@ -1063,6 +1064,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e6153d09d86270dc` | [bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória)  | [bold red]Extreme level[/]: includes settings that [bold]reduce Windows security[/] (VBS/Memory Integrity)  |
 | `legacy.e6275cdc39ac9c93` | Será ligado na otimização universal para GPUs compatíveis. | It will be enabled during universal optimization for compatible GPUs. |
 | `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |
+| `legacy.e697a983e137f15d` | estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões. | is enabled, add the exclusion under Windows Security > Virus & threat protection > Exclusions. |
 | `legacy.e6c5051f03d07ed4` | requer uma GPU dedicada | requires a dedicated GPU |
 | `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
 | `legacy.e7847889e7262054` | Plano de energia NOVAIS boost ativado durante o jogo. | NOVAIS boost power plan activated while gaming. |

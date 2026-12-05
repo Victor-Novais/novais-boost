@@ -292,7 +292,7 @@ internal sealed class WindowsDefenderExclusions : IDefenderExclusions
         using var result = preference.InvokeMethod(excluded ? "Add" : "Remove", parameters, null);
         var code = Convert.ToUInt32(result?["ReturnValue"] ?? 0u, CultureInfo.InvariantCulture);
         if (code != 0)
-            throw new InvalidOperationException($"O Defender recusou a exclusão (código 0x{code:X8}). Se a Proteção contra Adulteração " +
-                "estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.c10f049fbc1195fa", ((object?)(code) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.e697a983e137f15d"));
     }
 }

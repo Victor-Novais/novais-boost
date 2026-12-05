@@ -1,6 +1,5 @@
 {
   "src/NovaisBoost.App/DeviceProbe.cs": 1,
-  "src/NovaisBoost.App/GuardianSystem.cs": 2,
   "src/NovaisBoost.App/KernelTrace.cs": 1,
   "src/NovaisBoost.App/LaboratoryView.cs": 1,
   "src/NovaisBoost.App/MemoryProbe.cs": 1,

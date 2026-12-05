@@ -1414,5 +1414,7 @@
   "legacy.cf1712306983b1f4": "Missing database: {0}.",
   "legacy.e4d36ed63ef977e5": "{0} is empty.",
   "legacy.421550717afb9338": "PresentMon did not finish within the expected time.",
-  "legacy.dca436d9bf89b834": "PresentMon produced no data. Was the game ({0}) running? {1}"
+  "legacy.dca436d9bf89b834": "PresentMon produced no data. Was the game ({0}) running? {1}",
+  "legacy.c10f049fbc1195fa": "Defender rejected the exclusion (code 0x{0:X8}). If Tamper Protection ",
+  "legacy.e697a983e137f15d": "is enabled, add the exclusion under Windows Security > Virus & threat protection > Exclusions."
 }
