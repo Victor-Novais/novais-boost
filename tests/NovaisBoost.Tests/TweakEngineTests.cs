@@ -49,6 +49,27 @@ public sealed partial class TweakEngineTests : IDisposable
     }
 
     [Fact]
+    public void ShaderCacheRepairCreatesAReversibleSnapshot()
+    {
+        _compatibility = _ => null;
+        var original = new ShaderCacheState(
+            [new ShaderCacheDirectoryState(@"C:\Users\test\AppData\Local\D3DSCache", 3, 4096,
+                new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc))], false);
+        _windows.ShaderCache = original;
+        var repair = TweakCatalog.LoadRepairs().Single(tweak => tweak.Id == "repair-shader-cache");
+
+        Assert.Single(Engine.Detect(repair));
+        Engine.Apply(repair, dryRun: false);
+        Assert.True(_windows.ShaderCache.BackupPresent);
+        Assert.Empty(_windows.ShaderCache.Directories);
+        Engine.Revert(repair.Id, dryRun: false);
+
+        Assert.Equal(original.BackupPresent, _windows.ShaderCache.BackupPresent);
+        Assert.Equal(original.Directories.Single(), _windows.ShaderCache.Directories.Single());
+        Assert.Null(Snapshots.GetActive());
+    }
+
+    [Fact]
     public void ServiceStartupRoundTripsIncludingDelayedAutomatic()
     {
         var tweak = Tweak("service", new ServiceAction("FakeService", ServiceStartup.Disabled));
@@ -569,7 +590,7 @@ public sealed partial class TweakEngineTests : IDisposable
     private TweakEngine CreateEngine(string owner) =>
         new(_windows, _windows, _windows, CreateSnapshots(owner), _log, _windows, _windows, _compatibility, _windows, _windows,
             _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows,
-            displayModes: _windows);
+            displayModes: _windows, shaderCaches: _windows);
 
     private Func<TweakCompatibility, string?>? _compatibility;
 
@@ -589,12 +610,21 @@ public sealed partial class TweakEngineTests : IDisposable
 
     private sealed class FakeWindows : IRegistry, IServiceController, IPowerConfig, IScheduledTasks, IPowerPlans, INvidiaSettings, IDnsSettings,
         IBcdStore, IPagefile, ITcpSettings, IConfigFiles, INvidiaProfiles, IAmdSettings, IDefenderExclusions, IAppxPackages,
-        ISystemFeatures, IDirectXSettings, IDevices, IDisplayModeSettings
+        ISystemFeatures, IDirectXSettings, IDevices, IDisplayModeSettings, IShaderCaches
     {
         public DisplayModeState DisplayMode { get; set; } = new(@"\\.\DISPLAY1", 1920, 1080, 60);
         public DisplayModeState MaximumDisplayMode { get; set; } = new(@"\\.\DISPLAY1", 1920, 1080, 144);
         public bool ConfirmDisplayMode { get; set; } = true;
         public TimeSpan DisplayConfirmationWindow { get; private set; }
+        public ShaderCacheState ShaderCache { get; set; } = new([], false);
+
+        ShaderCacheState IShaderCaches.Read(ShaderCacheAction action) => ShaderCache;
+
+        void IShaderCaches.Write(ShaderCacheAction action, ShaderCacheState state)
+        {
+            OnWrite();
+            ShaderCache = state;
+        }
 
         DisplayModeState IDisplayModeSettings.ReadCurrent(DisplayRefreshMaxAction action) => DisplayMode;
         DisplayModeState IDisplayModeSettings.ReadMaximum(DisplayRefreshMaxAction action) => MaximumDisplayMode;

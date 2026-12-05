@@ -59,7 +59,8 @@ internal sealed class AppServices
             nvidia, Amd, new WindowsDefenderExclusions(), appx, new WindowsSystemFeatures(WindowsSystemFeatureCommands.Instance),
             new WindowsDirectXSettings(userSid), new WindowsDevices(),
             tweak => ManagedPc.BlockReason ?? (tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level)),
-            displayModes: new WindowsDisplayModes(DisplayModeConfirmation.Confirm, Log));
+            displayModes: new WindowsDisplayModes(DisplayModeConfirmation.Confirm, Log),
+            shaderCaches: new WindowsShaderCaches(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)));
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
             [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)],
             ManagedPcSource: WindowsManagedPcSource.Instance, ReadHardwareCard: () => HardwareCard.Read(Log, Preference()));

@@ -300,12 +300,13 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 ## Métricas e telemetria
 
-- **`--metricas`**: lista as 142 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
+- **`--metricas`**: lista as 143 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
   sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
   com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
 - **`--explicar display.vrr`**: mostra como conferir G-SYNC, FreeSync e Adaptive Sync nos painéis oficiais. O guia é somente leitura; não confirma o VRR durante um jogo nem altera o driver.
 - **`--monitor [--segundos N] [--csv arquivo.csv]`**: painel ao vivo, atualizado a cada segundo, com CPU (PDH), memória e
-  GPU NVIDIA (NVML): valor atual, média, mínimo e máximo. `--csv` grava cada leitura com a fonte. Não pede administrador.
+  GPU NVIDIA (NVML), além do tamanho e da idade do cache convencional de shaders (releitura por minuto): valor atual, média,
+  mínimo e máximo. `--csv` grava cada leitura com a fonte. Não pede administrador.
 - O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura
   ausente aparece como indisponível, nunca como zero.
 
@@ -336,8 +337,10 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
   com link e guia de instalação limpa. O app nunca baixa nem instala driver ou BIOS.
 - **Privacidade**: 29 políticas individuais (permissões de apps, Área de Transferência, Pesquisa, Spotlight, Edge), cada uma com a
   fonte oficial e reversão. Ficam fora dos níveis: você escolhe uma a uma. A tabela de equivalências está em `docs/PRIVACIDADE-AJUSTES.md`.
-- **Modo Reparar com 15 reparos**: além dos anteriores, integridade e limites de inicialização (BCD), DEP, SmartScreen, UAC, firewall,
-  Segurança do Windows escondida por política e manutenção agendada. Cada um age só em valor fora do padrão e cita a fonte.
+- **Modo Reparar com 16 reparos**: além dos anteriores, integridade e limites de inicialização (BCD), DEP, SmartScreen, UAC, firewall,
+  Segurança do Windows escondida por política e manutenção agendada. Os reparos exibem o escopo antes de aplicar e permitem reversão.
+- O reparo de cache SH-02 mede tamanho e idade das pastas convencionais e pode movê-las para backup reversível. Na primeira
+  partida após a limpeza, o driver pode recompilar shaders e carregar mais devagar; arquivos novos bloqueiam a reversão até serem movidos.
 - **Cache de shader**: depois que o driver da GPU muda, a limpeza roda uma vez e só com todos os jogos conhecidos fechados.
   Com um jogo aberto ela espera a próxima execução.
 

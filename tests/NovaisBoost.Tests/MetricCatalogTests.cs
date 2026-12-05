@@ -17,19 +17,20 @@ public sealed class MetricCatalogTests
         var result = JsonSchema.Build(schema.RootElement).Evaluate(catalog.RootElement);
 
         Assert.True(result.IsValid);
-        Assert.Equal(142, catalog.RootElement.GetArrayLength());
+        Assert.Equal(143, catalog.RootElement.GetArrayLength());
     }
 
     [Fact]
     public void CatalogLoadsTheExactIdsAndCountsEveryState()
     {
         var catalog = MetricCatalog.LoadEmbedded();
-        Assert.Equal(142, catalog.Coverage.Total);
+        Assert.Equal(143, catalog.Coverage.Total);
         Assert.Equal("FPS médio", catalog.Find("FR-01")?.Name.Portuguese);
         Assert.Equal("ms", catalog.Find("NW-01")?.Unit);
         Assert.Null(catalog.Find("FR-14"));
         Assert.Equal(MetricState.Declared, catalog.Find("SH-01")?.State);
         Assert.False(string.IsNullOrWhiteSpace(catalog.Find("SH-01")?.DeclaredReason?.English));
+        Assert.Equal("shader-cache", catalog.Find("SH-02")?.Collector);
         Assert.Equal(new MetricCoverage(1, 2, 1), MetricCoverage.Count(
             [MetricState.Bridge, MetricState.Native, MetricState.Bridge, MetricState.Declared]));
     }

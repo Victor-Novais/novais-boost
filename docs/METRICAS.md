@@ -15,12 +15,13 @@
 | ID | Fonte | Leitura e limite |
 |---|---|---|
 | SH-01 | ETW/DxgKrnl | `declared`: a documentação pública consultada não define um evento estável que ligue criação/compilação de PSO ao frame. Picos de frametime não são rotulados como compilação de shader por coocorrência genérica de atividade GPU. |
+| SH-02 | Metadados de arquivos em `LocalAppData` | `native`: inventaria as pastas convencionais Windows DirectX, NVIDIA e AMD que existem e podem ser lidas. Mostra bytes e idade do arquivo mais antigo; pastas personalizadas ou de outros locais não entram. `--monitor` refaz a leitura a cada minuto. |
 
 O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 142 métricas em 9 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 143 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.

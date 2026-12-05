@@ -1,0 +1,19 @@
+{
+  "id": "repair-shader-cache",
+  "name": "repair.shader-cache.name",
+  "description": "repair.shader-cache.description",
+  "category": "Reparo",
+  "level": "safe",
+  "evidence": "documented",
+  "risk": "repair.shader-cache.risk",
+  "requiresReboot": false,
+  "compat": {
+    "hardware": [],
+    "antiCheat": [],
+    "os": { "windows": ["win11"] }
+  },
+  "source": "https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_shader_cache_flags",
+  "actions": [
+    { "type": "shaderCache" }
+  ]
+}

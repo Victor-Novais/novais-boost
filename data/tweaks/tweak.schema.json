@@ -194,6 +194,9 @@
           },
           {
             "$ref": "#/$defs/displayRefreshMax"
+          },
+          {
+            "$ref": "#/$defs/shaderCache"
           }
         ]
       }
@@ -906,6 +909,15 @@
       "required": ["type"],
       "properties": {
         "type": { "const": "displayRefreshMax" }
+      }
+    },
+    "shaderCache": {
+      "description": "Backs up and clears known per-user DirectX and graphics-driver shader-cache directories.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "shaderCache" }
       }
     }
   }

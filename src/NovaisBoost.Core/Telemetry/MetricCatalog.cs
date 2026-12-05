@@ -33,7 +33,7 @@ public sealed class MetricCatalog
     [
         ("FR", "frames", 13), ("LT", "latency", 12), ("CP", "cpu", 20), ("GP", "gpu", 20),
         ("RM", "memory", 21), ("DK", "storage", 16), ("SY", "system", 24), ("NW", "network", 10),
-        ("DS", "display", 5), ("SH", "frames", 1)
+        ("DS", "display", 5), ("SH", "frames", 2)
     ];
 
     private static readonly Lazy<JsonSchema> Schema = new(() => JsonSchema.Build(JsonElement.Parse(ReadResource("metrics.schema.json"))));

@@ -7,7 +7,9 @@ Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s
 O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — F44.2:** conferir as localizações de cache com fonte oficial, modelar leitura de tamanho/idade e definir backup/reversão sem apagar dados da máquina de desenvolvimento.
+**Estado em F44.2:** 143 métricas (124 `native`, 15 `bridge`, 4 `declared`), 16 reparos e 1.559 chaves de idioma. F44.1 mantém SH-01 `declared`. F44.2 adiciona SH-02 ao monitor, limita o inventário às pastas convencionais do usuário e integra `repair-shader-cache` ao snapshot reversível; os testes usam fakes, sem tocar nos caches desta máquina.
+
+**Próxima ação — F44.3:** conferir as fontes oficiais para WHEA, TDR/LiveKernelReports e eventos de falha de aplicativos e implementar a janela de 30 dias.
 
 ### F41 — tarefas e baseline
 
@@ -44,7 +46,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
-| F44 | 🛠 em andamento | `parte5-f44` | — | Baseline acima. F44.1 concluída: SH-01 foi adicionada como `declared` e fixtures de picos não publicam atribuição sem ETW confiável; catálogo agora tem 142 métricas (123/15/4). F44.2–F44.5 pendentes. |
+| F44 | 🛠 em andamento | `parte5-f44` | — | Baseline acima. F44.1 concluída: SH-01 `declared`. F44.2 concluída: SH-02 inventaria bytes/idade; o reparo 16 move as pastas convencionais para backup e reverte com conflito seguro. Catálogo: 143 métricas (124/15/4). Build sem avisos; 24 testes Core e 37 App focados passaram; smoke F28 aprovou 124/143 e o coletor SH-02 ficou ativo no monitor. F44.3–F44.5 pendentes. |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
 | F47 | ⏳ pendente | — | — | — |
@@ -67,7 +69,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F44.1 | ✅C | Fonte oficial verificada e registrada; SH-01 `declared`; teste com picos PresentMon impede atribuição causal sem ETW confiável. |
-| F44.2 | ⏳ | Estado do cache de shader e reparo com cópia de segurança, aviso e reversão testada. |
+| F44.2 | ✅C | SH-02 informa bytes/idade no monitor; o reparo 16 move pastas convencionais para backup dentro de `LocalAppData`, com restauração testada, bloqueio de junctions e preservação de caches recriados. 24 Core + 37 App focados passaram; build 0 avisos; smoke 124/143; SH-02 `Active` em monitor real somente leitura. Nenhuma alteração nos caches reais. P-03: validar caminhos de fabricante na bancada. |
 | F44.3 | ⏳ | WHEA, TDR e travamentos de jogos em janela de 30 dias, com regras e fixtures. |
 | F44.4 | ⏳ | Timer, MSI, core parking/EcoQoS e processos de fundo correlacionados à captura. |
 | F44.5 | ⏳ | Modo Reparar sugere reverter o último grupo aplicado quando o histórico coincide com travamento. |

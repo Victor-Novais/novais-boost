@@ -103,3 +103,4 @@
 - F0 fundação e F1 diagnóstico
 
 - F44.1: `SH-01` entra como `declared`; a documentação pública de ETW/DxgKrnl consultada não define um evento estável que associe criação/compilação de pipeline a um frame. Picos de frametime sem essa evidência não recebem causa.
+- F44.2: `SH-02` inventaria bytes e idade das pastas convencionais de cache; Modo Reparar move-as para backup reversível e bloqueia a restauração se houver arquivos novos em conflito.

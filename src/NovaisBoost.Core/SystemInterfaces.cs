@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace NovaisBoost.Core;
@@ -125,6 +126,12 @@ public interface IDisplayModeSettings
     void Write(DisplayModeState mode);
 }
 
+public interface IShaderCaches
+{
+    ShaderCacheState Read(ShaderCacheAction action);
+    void Write(ShaderCacheAction action, ShaderCacheState state);
+}
+
 public interface IPowerPlans
 {
     PowerPlanState Read(PowerPlanAction plan);
@@ -174,6 +181,7 @@ public interface IActionLog
 [JsonDerivedType(typeof(DirectXSettingState), "directxSetting")]
 [JsonDerivedType(typeof(DeviceState), "device")]
 [JsonDerivedType(typeof(DisplayModeState), "displayMode")]
+[JsonDerivedType(typeof(ShaderCacheState), "shaderCache")]
 public abstract record SettingState
 {
     internal virtual bool Matches(SettingState other) => Equals(other);
@@ -317,6 +325,42 @@ public sealed record DisplayModeState(string DeviceName, int Width, int Height, 
         Width == mode.Width && Height == mode.Height && RefreshRate == mode.RefreshRate;
 
     internal override string Display => Strings.T("display.refresh_max.mode", Width, Height, RefreshRate);
+}
+
+public sealed record ShaderCacheDirectoryState(string Path, int Files, long Bytes, DateTime OldestFileUtc, DateTime NewestFileUtc);
+
+/// <param name="BackupPresent">True when the cache contents are in the reversible backup directory.</param>
+public sealed record ShaderCacheState(ShaderCacheDirectoryState[] Directories, bool BackupPresent) : SettingState
+{
+    internal override bool Matches(SettingState other)
+    {
+        if (other is not ShaderCacheState state || BackupPresent != state.BackupPresent)
+            return false;
+        if (BackupPresent)
+            return true;
+        return Directories.OrderBy(directory => directory.Path, StringComparer.OrdinalIgnoreCase)
+            .SequenceEqual(state.Directories.OrderBy(directory => directory.Path, StringComparer.OrdinalIgnoreCase));
+    }
+
+    internal override string Display
+    {
+        get
+        {
+            if (BackupPresent)
+                return global::NovaisBoost.Core.Strings.T("shaderCache.backupPresent", Directories.Length,
+                    Directories.Sum(directory => directory.Files), Directories.Sum(directory => directory.Bytes));
+            if (Directories.Length == 0)
+                return global::NovaisBoost.Core.Strings.T("shaderCache.empty");
+
+            var oldest = Directories.Where(directory => directory.Files > 0)
+                .Select(directory => directory.OldestFileUtc).DefaultIfEmpty(DateTime.MinValue).Min();
+            var age = oldest == DateTime.MinValue
+                ? global::NovaisBoost.Core.Strings.T("shaderCache.ageUnknown")
+                : oldest.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+            return global::NovaisBoost.Core.Strings.T("shaderCache.summary", Directories.Length,
+                Directories.Sum(directory => directory.Files), Directories.Sum(directory => directory.Bytes), age);
+        }
+    }
 }
 
 public sealed record TcpState(string Value) : SettingState

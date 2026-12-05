@@ -69,7 +69,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 142 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 142 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 143 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 143 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1424,6 +1424,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `repair.scheduled-maintenance.name` | Manutenção agendada do Windows desativada | Scheduled Windows maintenance turned off |
 | `repair.security-center-hidden.description` | Remove as políticas que escondem o ícone, calam os avisos e bloqueiam as telas de vírus e firewall da Segurança do Windows. Sem elas você volta a ver quando a proteção falha. Em PC de empresa, não aplique. | Removes the policies that hide the tray icon, silence notifications and lock the virus and firewall pages of Windows Security. Without them you see again when protection fails. On a company PC, do not apply. |
 | `repair.security-center-hidden.name` | Segurança do Windows escondida por política | Windows Security hidden by policy |
+| `repair.shader-cache.description` | Move para backup os caches DirectX e de drivers gráficos encontrados nas pastas convencionais deste usuário. O sistema, o driver e os jogos recriam os caches; na primeira partida, o carregamento pode demorar mais e ocorrerem travadas. Feche jogos e programas gráficos antes de aplicar. Pastas desconhecidas ou em outros locais não são incluídas. | Moves DirectX and graphics-driver caches found in this user's conventional folders to a backup. Windows, the driver and games rebuild these caches; the first game launch may take longer and stutter. Close games and graphics applications before applying. Unknown folders and other locations are not included. |
+| `repair.shader-cache.name` | Cache de shaders acumulado | Accumulated shader cache |
+| `repair.shader-cache.risk` | Médio. Os caches são reconstruídos e a primeira partida pode carregar mais devagar. O backup permanece no disco até a reversão. | Medium. Caches are rebuilt and the first launch may load more slowly. The backup remains on disk until reverted. |
 | `repair.smartscreen-policy.description` | Remove a política EnableSmartScreen quando ela está em 0, o que desliga a verificação de programas baixados. Origem comum: "debloaters". Em PC de empresa essa política pode ter sido posta pelo TI: nesse caso, não aplique. | Removes the EnableSmartScreen policy when it is 0, which turns off the check of downloaded programs. Common source: "debloaters". On a company PC IT may have set it: in that case, do not apply. |
 | `repair.smartscreen-policy.name` | SmartScreen desligado por política | SmartScreen turned off by policy |
 | `repair.uac.description` | Liga de novo o UAC (EnableLUA = 1). Com ele desligado, nenhum programa pede permissão para virar administrador e os apps da Microsoft Store deixam de funcionar. Exige reiniciar o PC. | Turns UAC back on (EnableLUA = 1). With it off, no program asks before running as administrator and Microsoft Store apps stop working. Requires a restart. |
@@ -1515,6 +1518,19 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `settings.updates` | Procurar atualizações ao abrir | Check for updates on start |
 | `settings.value` | Valor | Value |
 | `settings.wifi` | Pausar a varredura Wi-Fi durante o jogo | Pause Wi-Fi scans while gaming |
+| `shaderCache.ageUnknown` | idade indisponível | age unavailable |
+| `shaderCache.backupAlreadyExists` | Já existe um backup de cache em {0}. Reverta a reparação anterior antes de iniciar outra. | A cache backup already exists at {0}. Revert the previous repair before starting another. |
+| `shaderCache.backupMissing` | O backup necessário para restaurar o cache não foi encontrado: {0}. | The backup required to restore the cache was not found: {0}. |
+| `shaderCache.backupPresent` | Backup salvo; os caches atuais têm {0} pasta(s), {1} arquivo(s) e {2} bytes. | Backup saved; current caches have {0} folder(s), {1} file(s) and {2} bytes. |
+| `shaderCache.empty` | Nenhum cache conhecido encontrado; nada será alterado. | No known cache was found; nothing will change. |
+| `shaderCache.metric.ageUnknown` | idade indisponível | age unavailable |
+| `shaderCache.metric.empty` | Nenhum arquivo nas pastas convencionais | No files in the conventional folders |
+| `shaderCache.metric.summary` | {0} arquivo(s) · {1} bytes · o mais antigo há {2} dia(s) | {0} file(s) · {1} bytes · oldest is {2} day(s) |
+| `shaderCache.reparsePoint` | A pasta contém um link ou ponto de nova análise e foi ignorada para evitar acesso fora do cache: {0}. | The folder contains a link or reparse point and was skipped to prevent access outside the cache: {0}. |
+| `shaderCache.restoreConflict` | A pasta {0} recebeu arquivos depois da limpeza. Feche os programas gráficos e mova esses arquivos antes de reverter; o backup original está preservado em {1}. | Folder {0} received files after cleanup. Close graphics applications and move those files before reverting; the original backup is preserved at {1}. |
+| `shaderCache.summary` | {0} pasta(s), {1} arquivo(s), {2} bytes; arquivo mais antigo: {3} UTC | {0} folder(s), {1} file(s), {2} bytes; oldest file: {3} UTC |
+| `shaderCache.target` | Pastas convencionais de cache de shaders deste usuário | Conventional shader-cache folders for this user |
+| `shaderCache.unknownBackupPath` | O backup do cache contém caminhos desconhecidos ou foi alterado. Nenhuma pasta será removida. | The cache backup contains unknown paths or was changed. No folders will be removed. |
 | `terms.1` | O NOVAIS boost altera configurações do Windows, de drivers e de jogos para ganhar desempenho. | NOVAIS boost changes Windows, driver and game settings to gain performance. |
 | `terms.2` | Antes de qualquer alteração ele cria um ponto de restauração e um backup, e tudo pode ser desfeito em Reverter / Backups. | Before any change it creates a restore point and a backup, and everything can be undone in Revert / Backups. |
 | `terms.3` | Ele nunca desliga Secure Boot, TPM, a assinatura de drivers nem o Defender, não injeta nada em jogos e não faz overclock. | It never turns off Secure Boot, TPM, driver signing or Defender, never injects anything into games and never overclocks. |

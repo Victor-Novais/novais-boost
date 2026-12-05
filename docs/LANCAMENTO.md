@@ -74,7 +74,7 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 142 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 143 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
@@ -138,7 +138,7 @@
 
 - [ ] Em uma VM com snapshot, rode `--otimizar` (simulação) e `--otimizar --confirmar`; confira o relatório, o backup e
       `Reverter tudo` voltando ao estado original.
-- [ ] Rode `scripts\vm-damage.ps1 -IUnderstandThisIsAVm` e confirme que `--reparar` acha cada um dos 15 reparos e que aplicar zera
+- [ ] Rode `scripts\vm-damage.ps1 -IUnderstandThisIsAVm` e confirme que `--reparar` acha cada um dos 16 reparos e que aplicar zera
       a lista. Reinicie e confira que o Windows sobe saudável.
 - [ ] Em Windows Pro e em Home, confira que as políticas de privacidade com `editions` só aparecem nas edições que as aceitam.
 - [ ] Troque o driver da GPU na VM com um jogo aberto: a tarefa `reaplicar` não pode limpar o cache; feche o jogo e rode de novo:
@@ -182,6 +182,12 @@
 - [x] `display.refresh_max` tem backup, teste de modo, confirmação e rollback temporizado cobertos com fake; nenhuma API nativa foi chamada no PC de desenvolvimento.
 - [ ] Em VM/monitor de laboratório (P-03), confira a taxa, aplique `display.refresh_max`, confirme imagem normal em até 15 s e teste o timeout; revise backup e log. Não executar neste PC de desenvolvimento.
 - [ ] Em VM limpa (P-01), meça memória privada do Guardian e abertura do menu; não iniciar o Guardian nesta máquina de desenvolvimento.
+
+### Portão C da F44.2
+
+- [ ] Em cada fabricante do P-03, confira SH-02 no `--monitor --segundos 60 --csv` e compare os bytes/idade com as pastas convencionais reconhecidas; registre os caminhos e o driver em `lab/<maquina>/<data>/`.
+- [ ] Em VM descartável com snapshot, aplique `repair-shader-cache`, confira que o backup preserva nomes e conteúdo byte a byte, depois reverta e compare novamente.
+- [ ] Com o cache ativo novamente, crie um arquivo de fixture dentro da pasta antes de reverter; a reversão deve parar, preservar o arquivo novo e deixar o backup original intacto.
 
 ## 2. Checklist de testes manuais (com administrador)
 

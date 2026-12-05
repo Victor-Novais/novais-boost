@@ -87,6 +87,7 @@ public static class TweakLevels
 [JsonDerivedType(typeof(DirectXSettingAction), "directxSetting")]
 [JsonDerivedType(typeof(DeviceAction), "device")]
 [JsonDerivedType(typeof(DisplayRefreshMaxAction), "displayRefreshMax")]
+[JsonDerivedType(typeof(ShaderCacheAction), "shaderCache")]
 public abstract record TweakAction
 {
     internal abstract string Target { get; }
@@ -275,6 +276,13 @@ public sealed record DisplayRefreshMaxAction : TweakAction
 {
     internal override string Target => global::NovaisBoost.Core.Strings.T("display.refresh_max.target");
     internal override string Identity => "display.refresh_max";
+}
+
+/// <summary>Backs up and clears known DirectX and graphics-driver shader-cache directories for the current user.</summary>
+public sealed record ShaderCacheAction : TweakAction
+{
+    internal override string Target => global::NovaisBoost.Core.Strings.T("shaderCache.target");
+    internal override string Identity => "shader-cache";
 }
 
 /// <summary>A power plan owned by NOVAIS boost: created from a template on apply, deleted on revert.</summary>

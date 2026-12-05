@@ -231,7 +231,7 @@ public sealed partial class TweakEngineTests
     public void RepairCatalogLoadsAndStaysOutOfTheOptimization()
     {
         var repairs = AllRepairs;
-        Assert.Equal(15 + DataCatalog.CriticalServices().Count, repairs.Count);
+        Assert.Equal(16 + DataCatalog.CriticalServices().Count, repairs.Count);
         Assert.All(repairs, repair =>
         {
             Assert.Equal(Repairs.Category, repair.Category);

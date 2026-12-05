@@ -1,5 +1,13 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F44.2 · Inventário e limpeza reversível do cache de shaders
+
+**Decisão:** `SH-02` relata tamanho e idade somente para pastas convencionais encontradas no `LocalAppData` do usuário atual. O reparo move pastas reconhecidas para backup antes de removê-las do local ativo; não varre o disco nem segue junctions ou links.
+
+**Evidência:** a API Direct3D 12 documenta que o cache fica em armazenamento temporário por padrão e pode ser limpo pelo Disk Cleanup; a AMD documenta o comando Reset Shader Cache e que ele apaga os arquivos de cache. [D3D12 shader cache flags](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_shader_cache_flags) · [AMD Shader Cache](https://www.amd.com/en/resources/support-articles/faqs/dh3-012.html).
+
+**Limite:** essas fontes confirmam a função e a possibilidade de limpeza, mas não garantem a localização de todas as pastas de cada driver Windows. Os nomes incluídos são candidatos convencionais; pastas personalizadas ficam fora do inventário. A reversão preserva dados novos que o driver criar depois da limpeza e para com conflito em vez de sobrescrevê-los.
+
 ## 05/12/2026 · F44.1 · Atribuição de compilação de shaders por ETW
 
 **Decisão:** `SH-01` permanece `declared`; não atribuir picos de frametime a compilação de shader por mera coincidência temporal com atividade de GPU.
