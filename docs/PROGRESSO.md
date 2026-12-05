@@ -7,7 +7,22 @@ Atualizado em 05/12/2026 · Branch `parte5-plano` · Plano e prompt mesclados em
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.1 — corrigir o bloqueio de escrita da GUI no Windows 10 (BUG-22).**
+**Próxima ação: F41.2 — corrigir os quatro testes App que ainda dependem do Windows (BUG-23).**
+
+### F41 — tarefas e baseline
+
+Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 App); Core 92,29%, App 77,1% e mutação
+81,91%; 136 métricas (119 native, 15 bridge, 2 declared); 68 regras; 15 reparos; 73 ajustes (57 com fonte, 0 measured);
+778 textos fixos.
+
+| ID | Estado | Observação |
+|---|---|---|
+| F41.1 | ✅C | BUG-22: GUI e terminal compartilham `WindowsSupport.Level`; Aplicar e Reverter são desabilitados no Windows 10 e o motivo fica visível. 6 testes de política passaram; build Release com `-warnaserror`, 0 avisos. |
+| F41.2 | 🛠 em andamento | BUG-23: tornar portáveis os quatro testes App. |
+| F41.3 | ⏳ pendente | BUG-24: isolamento da cultura em `Program.Run`. |
+| F41.4 | ⏳ pendente | BUG-25: testes adicionais para mutação nas F30–F32, meta ≥ 83%. |
+| F41.5 | ⏳ pendente | Conferir fonte oficial dos 16 ajustes sem fonte e removê-los dos níveis se necessário. |
+| F41.6 | ⏳ pendente | Workflow semanal de mutação e atualização automatizada de `docs/audit-evidence.json`. |
 
 ## Parte 5 — fases
 

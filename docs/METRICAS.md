@@ -10,6 +10,10 @@ O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um e
 A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
+A compatibilidade do sistema operacional não é uma métrica de desempenho: a GUI e o terminal usam `WindowsSupport.Level`
+para manter o Windows 10 em modo de leitura enquanto P-08 estiver pendente. A GUI desabilita Aplicar e Reverter e mantém
+o motivo visível.
+
 Os rótulos de limite PPT e junção de memória são classificados como CP-12 e GP-07. Testes com leituras simuladas
 verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a segunda ponte está disponível.
 

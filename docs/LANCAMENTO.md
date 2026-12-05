@@ -126,6 +126,8 @@
       e guarde `artifacts\vm-matrix\<build>-<edição>-<arquitetura>.json`. Todas as células precisam terminar com "OK" (P-01).
 - [ ] No Windows 10 22H2: o aviso de fim de suporte aparece nos modos de leitura, `--json` não traz o aviso e `--aplicar 1 --confirmar`
       termina com código 1 sem criar ponto de restauração.
+- [ ] No Windows 10 22H2, abra a GUI: o motivo de compatibilidade permanece visível e Aplicar/Reverter ficam desabilitados;
+      Diagnóstico e Recomendado continuam disponíveis.
 - [ ] Em `--simular --json` no Windows 11 23H2 (22631), `recall-off` aparece indisponível por build mínima 26100.
 - [ ] Numa VM ingressada em domínio de teste ou inscrita num MDM de teste: o menu mostra o aviso de PC gerenciado e nenhum nível aplica.
 - [ ] Com um antivírus de terceiros instalado na VM, `--diagnostico --json` traz `third-party-antivirus` com o nome do produto.

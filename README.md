@@ -21,6 +21,9 @@ Mais FPS, menos input lag e frametime estável. Cada ajuste é simulado antes, t
 
 O log do instalador fica em `artifacts\install.log`. O download de um release assinado está previsto na F31.
 
+No Windows 10, a GUI mantém diagnóstico e simulação disponíveis, mostra o motivo de compatibilidade e desabilita os
+botões Aplicar e Reverter. Alterações pelo produto exigem Windows 11 enquanto a decisão P-08 estiver pendente.
+
 ## Como usar
 
 Duas portas de entrada, com o mesmo motor, backup e reversão:
