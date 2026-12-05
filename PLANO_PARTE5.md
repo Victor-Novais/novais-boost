@@ -229,8 +229,8 @@ e o olho.
 |---|---|---|
 | F45.1 | CP-21: em qual CCD ou tipo de núcleo as threads do jogo rodam (ETW CSwitch). Regra "jogo fora do CCD com V-Cache" e "jogo em E-core". | Fixture X3D de 2 CCDs e Intel híbrido |
 | F45.2 | CP-22: saturação da thread principal. Quando > 90%, o relatório diz que o limite é uma thread e que ajustes não resolvem. | Teste de classificação |
-| F45.3 | NW-11 (NAT e UPnP, leitura) e NW-12 (varreduras de Wi-Fi em segundo plano). Regra "varredura de Wi-Fi durante a partida". | Fixtures com e sem varredura |
-| F45.4 | AU-01: período e formato do dispositivo de áudio padrão. Regra "taxa do áudio diferente entre saída e microfone" para streamer. | Fake de WASAPI |
+| F45.3 | NW-11 (NAT e UPnP, leitura) e NW-12 (varreduras de Wi-Fi em segundo plano). Regra "varredura de Wi-Fi durante a partida". | Fixtures com e sem varredura; STUN opt-in, sem gravar endpoint; coleção UPnP somente leitura; ETW não inicia varredura nem salva ETL |
+| F45.4 | AU-01: período e formato dos endpoints padrão de áudio via WASAPI. Regra informativa "taxa do áudio diferente entre saída e microfone" somente durante software de streaming ativo; diferença não prova atraso. | Fake de WASAPI, falha isolada de endpoint e leitura sem inicializar stream |
 | F45.5 | EN-01: FPS por watt no `--monitor` e no A/B em notebook. | Coluna no relatório do A/B |
 
 ### F46 — Streaming e OBS (1,5 semana)

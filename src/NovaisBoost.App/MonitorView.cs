@@ -44,15 +44,18 @@ internal static class MonitorView
             new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new AdlxSource(), new IgclSource(),
             new SensorBridgeSource(), new WifiSource()];
 
-    internal static int Run(MonitorOptions options, IActionLog log) =>
+    internal static int Run(MonitorOptions options, IActionLog log, string? dataDirectory = null) =>
         Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(), log, TimeProvider.System, KeyPressed, Thread.Sleep,
-            AnsiConsole.Profile.Capabilities.Interactive && !Console.IsOutputRedirected, new WindowsBatteryTelemetryReader());
+            AnsiConsole.Profile.Capabilities.Interactive && !Console.IsOutputRedirected, new WindowsBatteryTelemetryReader(),
+            new PresentMonLiveFrameRateSampler(Benchmark.FindPresentMon(dataDirectory ?? AppContext.BaseDirectory, log), DataCatalog.Games(), log));
 
     internal static int Run(MonitorOptions options, MetricCatalog catalog, IEnumerable<ITelemetrySource> sources, IActionLog log,
-        TimeProvider clock, Func<bool> stopRequested, Action<TimeSpan> wait, bool live, IBatteryTelemetryReader? batteryReader = null)
+        TimeProvider clock, Func<bool> stopRequested, Action<TimeSpan> wait, bool live, IBatteryTelemetryReader? batteryReader = null,
+        ILiveFrameRateSampler? frameRateSampler = null)
     {
         using var host = new TelemetryHost(catalog, sources, TelemetryHost.MonitorBudget, log, clock, capacity: 600);
         using var battery = new BatteryTelemetryMonitor(batteryReader ?? new WindowsBatteryTelemetryReader());
+        using var frameRate = frameRateSampler ?? new UnavailableFrameRateSampler();
         using var csv = options.CsvPath is null ? null : OpenCsv(options.CsvPath);
         var written = new Dictionary<(string, string?), DateTimeOffset>();
         var started = clock.GetTimestamp();
@@ -72,6 +75,14 @@ internal static class MonitorView
             host.Sample();
             if (batteryActive)
                 battery.Sample();
+            LiveFrameRateReading frame;
+            try { frame = frameRate.Sample(); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                log.Warning($"FPS por watt indisponível: a leitura do PresentMon falhou ({error.GetType().Name}).");
+                frame = new(null, null);
+            }
+            host.Session.Record(ExistingMetrics.EnergyEfficiency(frame.FramesPerSecond, battery.Latest, clock.GetUtcNow(), frame.Game));
             ticks++;
             if (csv is not null)
             {

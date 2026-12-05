@@ -1,5 +1,35 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F45.5 · FPS por watt em notebook
+
+**Decisão:** EN-01 divide o FPS médio do PresentMon pela média das leituras positivas de descarga do sistema, em watts. No monitor, FPS vem de uma sessão PresentMon isolada para um executável de jogo catalogado ativo; a sessão recebe nome próprio, não interrompe outra sessão e apaga seu CSV temporário ao encerrar. No A/B, as leituras de bateria são coletadas durante a captura e as que pertencem ao aquecimento descartado são excluídas.
+
+**Limite:** o valor só existe com pelo menos duas amostras íntegrais depois do aquecimento, todas em descarga confirmada na bateria e com watts positivos. AC, fonte desconhecida, leitura ausente, carga, taxa zero ou jogo sem quadros tornam EN-01 indisponível. Nenhuma potência da GPU, contagem de carga ou estimativa é substituta.
+
+**Evidência:** o PresentMon oficial aceita filtro por processo, arquivo CSV e sessão nomeada; a opção `--terminate_on_proc_exit` acompanha o encerramento do jogo. A implementação usa sessão distinta e não passa `--stop_existing_session`. A Microsoft documenta `SYSTEM_BATTERY_STATE.Rate` em mW, com sinal negativo para descarga e positivo para carga; o valor é interpretado como inteiro assinado e ainda exige `Discharging`. [CLI do PresentMon 2.6.0](https://github.com/GameTechDev/PresentMon/blob/v2.6.0/README-ConsoleApplication.md) · [CallNtPowerInformation](https://learn.microsoft.com/en-us/windows/win32/api/powerbase/nf-powerbase-callntpowerinformation) · [SYSTEM_BATTERY_STATE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_battery_state).
+
+**Validação pendente:** os fakes cobrem descarga em ambos os lados, transição para AC, lacunas, aquecimento e parâmetros isolados do PresentMon. A leitura ao vivo com jogos e bateria em notebooks fica em P-03.
+
+## 05/12/2026 · F45.4 · Formato e período de áudio WASAPI
+
+**Decisão:** AU-01 consulta o endpoint padrão `eConsole` de renderização e captura pelo MMDevice API, ativa `IAudioClient` apenas para ler `GetMixFormat` e `GetDevicePeriod`, libera o formato com `CoTaskMemFree` e não chama `Initialize`, `Start` nem `Stop`. A amostra identifica frequência, canais, bits por container/valid bits e os períodos padrão compartilhado e mínimo exclusivo. Endpoints que falham ficam indisponíveis individualmente.
+
+**Regra:** taxas de mixagem diferentes geram apenas um achado informativo se um processo catalogado como streaming estiver ativo na coleta. O texto informa que o engine compartilhado pode converter formatos e que a diferença não prova atraso nem perda; sugere conferir Windows/OBS apenas se houver dessincronia observada.
+
+**Evidência:** Microsoft documenta que `GetDefaultAudioEndpoint` escolhe a direção/role, `GetMixFormat` retorna o formato usado internamente pelo audio engine para compartilhamento, e `GetDevicePeriod` retorna o período padrão do modo compartilhado e o mínimo do modo exclusivo, em unidades de 100 ns. [Endpoint padrão](https://learn.microsoft.com/en-us/windows/desktop/api/Mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdefaultaudioendpoint) · [GetMixFormat](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-getmixformat) · [GetDevicePeriod](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-getdeviceperiod) · [WAVEFORMATEX](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex).
+
+**Limite:** período do dispositivo não é latência medida do caminho de áudio; mix format não é necessariamente o formato físico nem o formato do stream de OBS. Testes usam provider fake; validar dispositivos e versões reais permanece em P-03.
+
+## 05/12/2026 · F45.3 · Leitura NAT/UPnP e captura WLAN
+
+**Decisão:** NW-11 lê somente `IUPnPNAT.StaticPortMappingCollection.Count`, que representa a coleção visível ao Windows neste PC e não é inventário completo do roteador. O usuário pode autorizar uma consulta STUN pública; quando autorizada, o app envia um Binding Request a `stun.l.google.com:19302`, valida a resposta e exibe o endpoint reflexivo na tela. A telemetria guarda apenas se houve resposta, sem endereço público. Não inferimos tipo de NAT: uma resposta STUN identifica o mapeamento para aquele servidor; descoberta de comportamento NAT exige servidor com suporte específico.
+
+NW-12 observa somente o evento 14041 do provedor `Microsoft-Windows-WLAN-AutoConfig` enquanto um processo com nome de executável no catálogo de jogos é visto ativo. A sessão ETW dura 20 segundos, é iniciada após confirmação e não grava ETL, SSID ou payload. O aplicativo não chama `WlanScan`, pois isso iniciaria uma varredura nova. A coocorrência não comprova impacto em frametime.
+
+**Evidência:** [RFC 8489](https://www.rfc-editor.org/rfc/rfc8489) define o STUN Binding e o endereço reflexivo; [RFC 5780](https://www.rfc-editor.org/rfc/rfc5780) descreve descoberta experimental de comportamento NAT e depende de servidor compatível. A documentação WebRTC publica `stun.l.google.com:19302` como exemplo. [UPnP NAT traversal interfaces](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ics/network-address-translation-traversal-interfaces), [coleção de mapeamentos](https://learn.microsoft.com/en-us/windows/win32/api/natupnp/nn-natupnp-istaticportmappingcollection) e [mapeamento individual](https://learn.microsoft.com/en-us/windows/win32/api/natupnp/nn-natupnp-istaticportmapping) descrevem a leitura; o código não invoca `Add` ou `Remove`. A documentação [WlanScan](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan) afirma que a função inicia varredura. O manifesto local foi consultado com `wevtutil gp Microsoft-Windows-WLAN-AutoConfig /ge:true /gm:true`: GUID `9580d7dd-0379-4658-9870-d5be7d52d6de`, evento 14041 com mensagem “Scan for networks”. O filtro por ID e máscara é best-effort para essa versão local.
+
+**Limite:** a entrega não classifica NAT, não enumera todos os mapeamentos configurados no roteador, não atribui causalidade a varreduras e ainda requer validação em versões de Windows, drivers e jogos reais (P-03/P-09). A consulta externa STUN permanece desativada sem consentimento.
+
 ## 05/12/2026 · F45.2 · Saturação por thread de jogo
 
 **Decisão:** CP-22 soma, para executáveis conhecidos de jogos, o tempo entre cada entrada e a saída seguinte da mesma thread nos eventos `CSwitch`, e divide pela duração total da captura explícita. Intervalos incompletos no começo/fim da captura ficam de fora. O relatório exibe a thread de jogo mais ocupada; ETW não estabelece que ela seja a thread principal lógica do jogo.

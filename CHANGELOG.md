@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- F45.5 / EN-01: calcula FPS/W somente com taxa de quadros do PresentMon para um jogo catalogado e descarga positiva observada na bateria; no A/B usa a média das amostras válidas após o aquecimento. Rede elétrica, leituras ausentes ou inconsistentes deixam o valor indisponível.
+- F45.4 / AU-01: consulta o formato compartilhado e os períodos padrão/exclusivo dos endpoints WASAPI de saída e captura; taxas diferentes só geram aviso informativo com software de streaming ativo e não são apresentadas como latência.
+- F45.3 / NW-11 e NW-12: consulta a contagem de mapeamentos UPnP visíveis ao Windows; STUN público só após consentimento explícito e endpoint não é gravado na telemetria. Captura WLAN local filtra evento 14041 durante processo de jogo conhecido; não inicia varreduras, salva ETL ou atribui causalidade.
 - F45.2 / CP-22: mede a fração da captura ocupada pela thread de jogo mais ativa a partir de intervalos CSwitch completos; avisa acima de 90% de um processador lógico, identifica a incerteza sobre a thread principal e evita atribuir perda de FPS sem medição.
 - F45.1 / CP-21: a captura explícita ETW mostra a distribuição de trocas de contexto de executáveis de jogos conhecidos em CPU Sets híbridos ou no CCD X3D com maior L3. Atribuição ambígua fica indisponível; alertas exigem pelo menos 100 trocas e mais de 5% fora do conjunto preferido. Não altera afinidade nem afirma perda de desempenho.
 - F44.5: Modo Reparar detecta travamento de jogo registrado depois do backup mais recente e oferece uma reversão simulada do grupo mais recente; aplicar segue com revisão e confirmação explícitas.

@@ -51,6 +51,7 @@ internal sealed partial class WindowsHardwareProbe
     private DeepInfo ReadDeep(IReadOnlyList<VolumeInfo> volumes, IReadOnlyList<GpuInfo> gpus)
     {
         var processes = Try("Processos", () => ProcessNames()) ?? [];
+        var processCatalog = new ProcessCatalog(DataCatalog.Processes());
         var affinity = Try(global::NovaisBoost.Core.Strings.T("legacy.ce9ba19380d89b4e"), ReadAffinity);
         var traces = CollectOptimizerTraces(log, scanRepairs, processes, affinity ?? []);
         var games = Try("Jogos", () => ReadGames(volumes)) ?? [];
@@ -70,7 +71,9 @@ internal sealed partial class WindowsHardwareProbe
             Try("BypassIO", ReadBypassIo), traces,
             Try(global::NovaisBoost.Core.Strings.T("legacy.f550713fd199aecb"), ReadSystemDiagnostics),
             Try(global::NovaisBoost.Core.Strings.T("legacy.d724f8f886946776"), ReadStorageDiagnostics),
-            Try("Notebook", () => ReadNotebook(gpus, processes)));
+            Try("Notebook", () => ReadNotebook(gpus, processes)),
+            Try("Áudio", () => new WasapiAudioDiagnostics(_audioProvider).Read()),
+            processes.Any(name => processCatalog.Find(name)?.Category == ProcessCategory.Streaming));
     }
 
     private static NotebookDiagnostics ReadNotebook(IReadOnlyList<GpuInfo> gpus, IReadOnlyList<string> processes)

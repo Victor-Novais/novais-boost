@@ -29,8 +29,8 @@
     }
   },
   "type": "array",
-  "minItems": 152,
-  "maxItems": 152,
+  "minItems": 156,
+  "maxItems": 156,
   "items": {
     "type": "object",
     "additionalProperties": false,
@@ -47,7 +47,7 @@
     ],
     "properties": {
       "id": {
-        "pattern": "^(FR|LT|CP|GP|RM|DK|SY|NW|HW)-[0-9]{2}$|^DS-0[1-5]$|^SH-0[1-2]$",
+        "pattern": "^(FR|LT|CP|GP|RM|DK|SY|NW|HW)-[0-9]{2}$|^DS-0[1-5]$|^SH-0[1-2]$|^AU-01$|^EN-01$",
         "type": "string"
       },
       "area": {
@@ -60,6 +60,8 @@
           "storage",
           "system",
           "network",
+          "audio",
+          "energy",
           "display"
         ]
       },

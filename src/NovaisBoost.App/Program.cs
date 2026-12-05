@@ -90,7 +90,7 @@ internal static class Program
                 var options = MonitorOptions.Parse(args);
                 if (options.ErrorKey is { } monitorError)
                     return CommandError(Strings.T(monitorError), false, 2);
-                return MonitorView.Run(options, new NullLog());
+                return MonitorView.Run(options, new NullLog(), host.DefaultDirectory);
             }
             if (readOnly.Mode == ReadOnlyMode.Explain)
                 return ExplainView.Run(ReadOnlyCommand.ExplainId(args), readOnly.Json, host.CreateServices(host.PreviewDirectory, new NullLog(), owner));

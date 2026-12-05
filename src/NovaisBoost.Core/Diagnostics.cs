@@ -5,7 +5,7 @@ namespace NovaisBoost.Core;
 
 public enum Severity { Critical, Warning, Info }
 
-public enum FindingCategory { Stability, Memory, Graphics, Storage, Display, Power, Windows, Network, Software }
+public enum FindingCategory { Stability, Memory, Graphics, Storage, Display, Power, Windows, Network, Software, Audio }
 
 /// <param name="Source">Where the data behind the finding comes from (WMI class, event log, registry...).</param>
 public sealed record Finding(string Id, Severity Severity, string Title, string Detail, string Recommendation, string? Source = null)
@@ -36,7 +36,8 @@ public static class Diagnostics
     {
         [FindingCategory.Stability] = 45, [FindingCategory.Memory] = 30, [FindingCategory.Graphics] = 30,
         [FindingCategory.Storage] = 25, [FindingCategory.Display] = 20, [FindingCategory.Power] = 20,
-        [FindingCategory.Windows] = 15, [FindingCategory.Network] = 15, [FindingCategory.Software] = 10
+        [FindingCategory.Windows] = 15, [FindingCategory.Network] = 15, [FindingCategory.Software] = 10,
+        [FindingCategory.Audio] = 10
     };
 
     /// <param name="user">What the user told about the PC (power supply); optional.</param>
@@ -56,6 +57,7 @@ public static class Diagnostics
         Software(pc, findings);
         DeviceRules.Evaluate(pc, findings);
         F36Diagnostics.Evaluate(pc, ExistingMetrics.Hardware(pc, "unknown").ToArray(), findings);
+        findings.AddRange(AudioFormatAnalysis.Evaluate(pc.Deep?.Audio, pc.Deep?.StreamingSoftwareRunning == true));
 
         var ordered = findings.OrderBy(finding => finding.Id == "refresh-rate" && finding.Penalty > 0 ? 0 : 1)
             .ThenByDescending(finding => finding.Penalty).ThenBy(finding => finding.Id, StringComparer.Ordinal).ToArray();
@@ -76,6 +78,7 @@ public static class Diagnostics
         "refresh-rate" or "display-hdmi" or "vrr-off" or "composed-flip" or "mpo-frame-stutter" => FindingCategory.Display,
         "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
         "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" => FindingCategory.Network,
+        "audio-format-mismatch" => FindingCategory.Audio,
         "overlays" or "other-optimizers" or "third-party-antivirus" => FindingCategory.Software,
         _ when id.StartsWith("disk-", StringComparison.Ordinal) || id is "system-disk-space" or "system-hdd" or "game-on-hdd" or "trim-off"
             or "pagefile-off" or "pagefile-hdd" => FindingCategory.Storage,

@@ -172,7 +172,8 @@ brigariam com os ajustes. O diagnóstico avisa quando há antivírus de terceiro
 para Windows ARM64 (Snapdragon X), sem as fontes de sensores exclusivas de x64.
 
 Em notebooks, o `--monitor` também apresenta fonte AC/bateria, carga, descarga, autonomia estimada, status, desgaste e ciclos
-quando o Windows fornece esses campos. O Guardian retoma o perfil na tomada, reverte para o comportamento econômico na bateria
+quando o Windows fornece esses campos. Com jogo catalogado ativo, mostra FPS por watt somente quando a descarga do sistema
+é observada na bateria; no A/B, o relatório traz o mesmo valor ou `—` quando a potência não foi medida. O Guardian retoma o perfil na tomada, reverte para o comportamento econômico na bateria
 e não aplica um plano agressivo quando a fonte é desconhecida; modos do fabricante são recomendações somente leitura.
 
 ## Configuração dentro dos jogos
@@ -300,13 +301,14 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 ## Métricas e telemetria
 
-- **`--metricas`**: lista as 152 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
+- **`--metricas`**: lista as 156 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
   sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
   com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
 - **`--explicar display.vrr`**: mostra como conferir G-SYNC, FreeSync e Adaptive Sync nos painéis oficiais. O guia é somente leitura; não confirma o VRR durante um jogo nem altera o driver.
 - **`--monitor [--segundos N] [--csv arquivo.csv]`**: painel ao vivo, atualizado a cada segundo, com CPU (PDH), memória e
   GPU NVIDIA (NVML), além do tamanho e da idade do cache convencional de shaders (releitura por minuto): valor atual, média,
-  mínimo e máximo. `--csv` grava cada leitura com a fonte. Não pede administrador.
+  mínimo e máximo. Com um jogo do catálogo ativo, inicia uma sessão PresentMon separada para medir FPS/W quando houver descarga
+  positiva da bateria. `--csv` grava cada leitura com a fonte. Não pede administrador.
 - O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura
   ausente aparece como indisponível, nunca como zero.
 

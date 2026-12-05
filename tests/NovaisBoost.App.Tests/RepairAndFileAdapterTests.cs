@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using NovaisBoost.App;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 using Spectre.Console;
 using Spectre.Console.Testing;
 
@@ -237,8 +238,10 @@ public sealed class RepairAndFileAdapterTests
             var samples = Enumerable.Repeat(new FrameSample(5, 4, 4.8, 12, 20), 100)
                 .Append(new FrameSample(35, 4, 4, 17, 25)).ToArray();
             var stats = FrameAnalysis.Compute(samples);
-            var before = new BenchmarkRun("antes", "Jogo [teste]", DateTimeOffset.UnixEpoch, stats, null, [5, 35, 5]);
-            var after = before with { Label = "depois", CapturedAt = DateTimeOffset.UnixEpoch.AddMinutes(5) };
+            var before = new BenchmarkRun("antes", "Jogo [teste]", DateTimeOffset.UnixEpoch, stats, null, [5, 35, 5],
+                [new MetricSample("EN-01", DateTimeOffset.UnixEpoch, 3.2, "PresentMon + battery discharge")]);
+            var after = before with { Label = "depois", CapturedAt = DateTimeOffset.UnixEpoch.AddMinutes(5),
+                Telemetry = [new MetricSample("EN-01", DateTimeOffset.UnixEpoch.AddMinutes(5), 3.6, "PresentMon + battery discharge")] };
             var folder = directory.CreateSubdirectory("benchmarks");
             File.WriteAllText(Path.Combine(folder.FullName, "before.json"), JsonSerializer.Serialize(before, ReportStore.Json));
             File.WriteAllText(Path.Combine(folder.FullName, "after.json"), JsonSerializer.Serialize(after, ReportStore.Json));
@@ -256,6 +259,9 @@ public sealed class RepairAndFileAdapterTests
             Assert.Contains(Strings.T("benchmark.stutters", 0, 0, 1), capture);
             LocalizedAssert.Contains("latência do PC", "PC latency", capture);
             Assert.Contains("Jogo [teste]", comparison);
+            Assert.Contains(Strings.T("benchmark.fpsPerWatt"), comparison);
+            Assert.Contains("3.20", comparison);
+            Assert.Contains("3.60", comparison);
             Assert.Null(app.Snapshots.GetActive());
         }
         finally { directory.Delete(recursive: true); }

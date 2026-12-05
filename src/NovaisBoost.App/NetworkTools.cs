@@ -29,6 +29,13 @@ internal interface INetworkDiagnostics
 
     /// <summary>ICMP traceroute to <paramref name="host"/>, or null when the implementation does not trace.</summary>
     TracerouteReport? Trace(string host, CancellationToken cancel = default) => null;
+
+    UpnpNatSnapshot ReadUpnpNat() => new(false, null);
+
+    StunMappedEndpoint? StunMapping(string host, int port, TimeSpan timeout) => null;
+
+    WlanScanReport CaptureWlanScans(TimeSpan duration, IReadOnlyList<GameDefinition> games, IActionLog log) =>
+        new(duration, false, 0, []);
 }
 
 internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
@@ -51,6 +58,10 @@ internal sealed class WindowsNetworkDiagnostics : INetworkDiagnostics
     public (PingStats Loaded, double UploadMbps)? BufferbloatUpload(PingStats idle) => NetworkTools.BufferbloatUpload(idle);
     public string? ClosestValveRelay(int appId) => GameNetwork.ClosestRelay(appId);
     public TracerouteReport? Trace(string host, CancellationToken cancel = default) => TracerouteRunner.Run(host, cancel: cancel);
+    public UpnpNatSnapshot ReadUpnpNat() => NetworkTools.ReadUpnpNat();
+    public StunMappedEndpoint? StunMapping(string host, int port, TimeSpan timeout) => NetworkTools.StunMapping(host, port, timeout);
+    public WlanScanReport CaptureWlanScans(TimeSpan duration, IReadOnlyList<GameDefinition> games, IActionLog log) =>
+        WlanAutoConfigTrace.Capture(duration, games, log);
 }
 
 internal static class LatencyProbe
@@ -114,6 +125,78 @@ internal static class NetworkTools
         ("Quad9", "9.9.9.9", "149.112.112.112"),
         ("OpenDNS", "208.67.222.222", "208.67.220.220")
     ];
+
+    internal static UpnpNatSnapshot ReadUpnpNat()
+    {
+        if (!OperatingSystem.IsWindows())
+            return new(false, null);
+        object? nat = null;
+        object? mappings = null;
+        try
+        {
+            var type = Type.GetTypeFromProgID("HNetCfg.NATUPnP");
+            if (type is null)
+                return new(false, null);
+            nat = Activator.CreateInstance(type);
+            if (nat is null)
+                return new(false, null);
+            mappings = nat.GetType().InvokeMember("StaticPortMappingCollection",
+                System.Reflection.BindingFlags.GetProperty, null, nat, null, CultureInfo.InvariantCulture);
+            if (mappings is null)
+                return new(false, null);
+            var count = mappings.GetType().InvokeMember("Count",
+                System.Reflection.BindingFlags.GetProperty, null, mappings, null, CultureInfo.InvariantCulture);
+            return count is not null && int.TryParse(Convert.ToString(count, CultureInfo.InvariantCulture),
+                NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) && parsed >= 0
+                ? new UpnpNatSnapshot(true, parsed) : new(false, null);
+        }
+        catch (Exception error) when (error is COMException or InvalidComObjectException or
+            System.Reflection.TargetInvocationException or MissingMethodException or MemberAccessException or
+            UnauthorizedAccessException or InvalidCastException)
+        {
+            return new(false, null);
+        }
+        finally
+        {
+            if (mappings is not null && Marshal.IsComObject(mappings))
+                Marshal.FinalReleaseComObject(mappings);
+            if (nat is not null && Marshal.IsComObject(nat))
+                Marshal.FinalReleaseComObject(nat);
+        }
+    }
+
+    internal static StunMappedEndpoint? StunMapping(string host, int port, TimeSpan timeout)
+    {
+        if (string.IsNullOrWhiteSpace(host) || port is < 1 or > 65535 || timeout <= TimeSpan.Zero)
+            return null;
+        try
+        {
+            using var cancel = new CancellationTokenSource(timeout);
+            var addresses = Dns.GetHostAddressesAsync(host, cancel.Token).GetAwaiter().GetResult();
+            var address = addresses.FirstOrDefault(candidate => candidate.AddressFamily is AddressFamily.InterNetwork or AddressFamily.InterNetworkV6);
+            if (address is null)
+                return null;
+            var peer = new IPEndPoint(address, port);
+            using var client = new UdpClient(address.AddressFamily);
+            client.Connect(peer);
+
+            Span<byte> transaction = stackalloc byte[12];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(transaction);
+            var request = new byte[20];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(request, 0x0001);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(request.AsSpan(4), 0x2112A442);
+            transaction.CopyTo(request.AsSpan(8));
+            client.Send(request, request.Length);
+            var response = client.ReceiveAsync(cancel.Token).AsTask().GetAwaiter().GetResult();
+            return response.RemoteEndPoint.Equals(peer) &&
+                StunMessageCodec.TryParseMappedEndpoint(response.Buffer, transaction, out var mapped) ? mapped : null;
+        }
+        catch (Exception error) when (error is SocketException or OperationCanceledException or IOException or
+            ArgumentException or InvalidOperationException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    }
 
     private static readonly string[] Domains =
         ["steampowered.com", "riotgames.com", "epicgames.com", "battle.net", "discord.com", "twitch.tv", "youtube.com", "google.com"];

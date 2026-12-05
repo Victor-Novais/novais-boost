@@ -29,6 +29,17 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `antivirus.advice` | Se um ajuste falhar, confira o histórico do antivírus. Nunca desligue o antivírus: se confiar no NOVAIS boost, adicione uma exceção só para a pasta do programa. | If a tweak fails, check the antivirus history. Never turn the antivirus off: if you trust NOVAIS boost, add an exception only for the program folder. |
 | `antivirus.detail` | Alguns antivírus bloqueiam alterações no registro e nos serviços ou acusam falso positivo em otimizadores. Um ajuste bloqueado aparece como falha e não muda nada. | Some antivirus products block registry and service changes or flag optimizers as false positives. A blocked tweak shows up as a failure and changes nothing. |
 | `antivirus.title` | Antivírus de terceiros: {0} | Third-party antivirus: {0} |
+| `audio.capture` | Microfone/entrada padrão | Default microphone/input |
+| `audio.endpointFormat` | {0}: {1} Hz · {2} canal(is) · {3} bits/container ({4} bits válidos) · {5} · período da engine compartilhada {6} ms · mínimo exclusivo {7} ms | {0}: {1} Hz · {2} channel(s) · {3} container bits ({4} valid bits) · {5} · shared engine period {6} ms · exclusive-mode minimum {7} ms |
+| `audio.format.extensible` | formato extensível | extensible format |
+| `audio.format.float` | ponto flutuante IEEE | IEEE floating point |
+| `audio.format.pcm` | PCM | PCM |
+| `audio.mismatchAdvice` | O mecanismo de áudio compartilhado pode converter formatos; essa diferença não comprova atraso ou perda. Se houver dessincronia na transmissão, confira as mesmas taxas no Windows e no OBS. | The shared audio engine can convert formats; this difference does not prove delay or loss. If a live stream is out of sync, check that Windows and OBS use the same rates. |
+| `audio.mismatchDetail` | A saída padrão reporta {0} Hz e o microfone reporta {1} Hz. | The default output reports {0} Hz and the microphone reports {1} Hz. |
+| `audio.mismatchTitle` | Taxas de mixagem de áudio diferentes durante transmissão | Different audio mix rates during streaming |
+| `audio.render` | Saída padrão | Default output |
+| `audio.unavailable` | {0}: indisponível | {0}: unavailable |
+| `benchmark.fpsPerWatt` | FPS por watt (FPS/W) | FPS per watt (FPS/W) |
 | `benchmark.invalidStutterMinimum` | benchmark.stutterMinimumMs precisa ser um número finito maior ou igual a zero. | benchmark.stutterMinimumMs must be a finite non-negative number. |
 | `benchmark.low01Average` | 0,1% low (média) | 0.1% low (average) |
 | `benchmark.low01Percentile` | 0,1% low (percentil) | 0.1% low (percentile) |
@@ -71,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 152 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 152 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 156 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 156 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -90,6 +101,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `config.jsonScalar` | A chave {0} espera um valor JSON simples. | The {0} key requires a simple JSON value. |
 | `config.singleLine` | A chave {0} espera um valor em uma única linha. | The {0} key requires a single-line value. |
 | `device.targets` | Dispositivos: {0}. | Devices: {0}. |
+| `diagnostic.category.audio` | áudio | audio |
 | `diagnostic.f36.boot.advice` | Use o evento 100 para localizar a etapa lenta e revise inicialização, armazenamento e atualizações pendentes. | Use event 100 to locate the slow stage and review startup, storage, and pending updates. |
 | `diagnostic.f36.boot.title` | Inicialização lenta | Slow boot |
 | `diagnostic.f36.cstate.advice` | Identifique o driver no relatório ETW antes de mudar energia; não desative C-states automaticamente. | Identify the driver in the ETW report before changing power; do not disable C-states automatically. |
@@ -1311,8 +1323,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `menu.settings` | Configurações | Settings |
 | `menu.universal` | Otimização Universal | Universal optimization |
 | `metrics.area` | Área | Area |
+| `metrics.area.audio` | Áudio | Audio |
 | `metrics.area.cpu` | CPU | CPU |
 | `metrics.area.display` | Monitor | Display |
+| `metrics.area.energy` | Energia | Energy |
 | `metrics.area.frames` | Frames | Frames |
 | `metrics.area.gpu` | GPU | GPU |
 | `metrics.area.latency` | Latência | Latency |
@@ -1345,6 +1359,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `monitor.battery.title` | Bateria em tempo real | Live battery |
 | `monitor.battery.wear` | Desgaste estimado | Estimated wear |
 | `monitor.csvSaved` | Leituras gravadas em {0}. | Readings saved to {0}. |
+| `monitor.energySessionEnded` | A sessão local do PresentMon terminou. O FPS/W ficará indisponível até o jogo reiniciar. | The local PresentMon session ended. FPS/W will stay unavailable until the game restarts. |
+| `monitor.energyStartFailed` | FPS/W indisponível: não foi possível iniciar o PresentMon ({0}). | FPS/W unavailable: PresentMon could not start ({0}). |
 | `monitor.hint` | Atualiza a cada segundo. Pressione qualquer tecla para sair. | Refreshes every second. Press any key to exit. |
 | `monitor.max` | Máx. | Max |
 | `monitor.mean` | Média | Mean |
@@ -1354,6 +1370,23 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `monitor.noSources` | Nenhuma fonte de leitura ficou disponível neste PC. | No reading source is available on this PC. |
 | `monitor.now` | Agora | Now |
 | `monitor.yes` | sim | yes |
+| `network.natMenu` | Consultar NAT/UPnP (somente leitura) | Read NAT/UPnP (read-only) |
+| `network.stunEndpoint` | Endpoint reflexivo observado: {0}:{1}. Isso não determina o tipo de NAT. | Observed reflexive endpoint: {0}:{1}. This does not determine NAT type. |
+| `network.stunMappingObserved` | STUN respondeu com um endpoint mapeado | STUN replied with a mapped endpoint |
+| `network.stunNoResponse` | Sem resposta STUN; o servidor pode estar indisponível ou bloqueado pela rede. | No STUN response; the server may be unavailable or blocked by the network. |
+| `network.stunNoResponseShort` | STUN sem resposta | STUN did not reply |
+| `network.stunNotRequested` | STUN não consultado | STUN not queried |
+| `network.stunOptIn` | Consultar um servidor STUN público? Ele receberá o endereço IP e a porta públicos mapeados para este PC. | Query a public STUN server? It will receive the public IP address and port mapped to this PC. |
+| `network.upnpMappings` | {0} mapeamento(s) de porta UPnP visível(is) ao Windows neste PC | {0} UPnP port mapping(s) visible to Windows on this PC |
+| `network.upnpUnavailable` | mapeamentos UPnP indisponíveis | UPnP mappings unavailable |
+| `network.wlanCaptureConfirm` | Iniciar captura ETW local de 20 segundos? Deixe um jogo da matriz aberto; nenhum arquivo ETL, SSID ou conteúdo da rede será salvo. | Start a local 20-second ETW capture? Leave a game from the catalog open; no ETL file, SSID, or network content will be saved. |
+| `network.wlanCaptureMenu` | Capturar varreduras Wi-Fi durante o jogo (20 s) | Capture Wi-Fi scans during a game (20 s) |
+| `network.wlanElevationRequired` | A captura WLAN ETW requer que o NOVAIS boost esteja elevado. Nenhuma captura foi iniciada. | WLAN ETW capture requires NOVAIS boost to be elevated. No capture was started. |
+| `network.wlanNoGame` | Nenhum processo de jogo conhecido foi observado. A amostra NW-12 ficará indisponível. | No known game process was observed. The NW-12 sample will be unavailable. |
+| `network.wlanNoScans` | Nenhuma solicitação de varredura WLAN foi observada durante a captura. | No WLAN scan request was observed during the capture. |
+| `network.wlanScanAdvice` | A coincidência temporal não prova que a varredura causou travadas. Confira o driver e repita a captura em uma partida se o problema persistir. | Temporal co-occurrence does not prove the scan caused stutter. Check the driver and repeat the capture in a match if the issue persists. |
+| `network.wlanScanDetail` | O Windows registrou {0} solicitação(ões) de varredura WLAN enquanto um executável de jogo conhecido estava ativo. | Windows recorded {0} WLAN scan request(s) while a known game executable was active. |
+| `network.wlanScanTitle` | Solicitação de varredura WLAN durante um jogo | WLAN scan request during a game |
 | `notebook.battery.label` | Bateria | Battery |
 | `notebook.graphics.label` | GPU híbrida/MUX | Hybrid GPU/MUX |
 | `notebook.graphics.value` | painel interno: {0} · fonte: {1} | internal panel: {0} · source: {1} |

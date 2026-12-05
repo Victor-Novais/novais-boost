@@ -12,10 +12,12 @@ namespace NovaisBoost.App;
 /// <summary>Read-only hardware and settings probe. Each area fails independently.</summary>
 /// <param name="games">Already detected games, to avoid scanning the launcher folders twice (null = scan here).</param>
 internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnlyList<InstalledGame>>? games = null,
-    Func<FormFactorPreference>? formFactorPreference = null, Func<RepairScan>? scanRepairs = null) : IHardwareProbe
+    Func<FormFactorPreference>? formFactorPreference = null, Func<RepairScan>? scanRepairs = null,
+    IWasapiAudioProvider? audioProvider = null) : IHardwareProbe
 {
     private readonly List<string> _errors = [];
     private readonly Func<IReadOnlyList<InstalledGame>>? _games = games;
+    private readonly IWasapiAudioProvider _audioProvider = audioProvider ?? WindowsWasapiAudioProvider.Instance;
 
     public HardwareSnapshot Capture()
     {

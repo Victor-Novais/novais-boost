@@ -22,6 +22,16 @@ public sealed class FrameInsightsTests
     }
 
     [Fact]
+    public void MonitorArgumentsUseAnIsolatedSessionAndNeverStopAnExistingOne()
+    {
+        var arguments = PresentMonTool.MonitorArguments("cs2.exe", @"C:\temp\frames.csv", "NOVAIS-monitor-test");
+        Assert.Equal("cs2.exe", arguments[arguments.ToList().IndexOf("--process_name") + 1]);
+        Assert.Equal("NOVAIS-monitor-test", arguments[arguments.ToList().IndexOf("--session_name") + 1]);
+        Assert.Contains("--terminate_on_proc_exit", arguments);
+        Assert.DoesNotContain("--stop_existing_session", arguments);
+    }
+
+    [Fact]
     public void ReadsEveryPresentMon26Column()
     {
         var frames = Fixture();

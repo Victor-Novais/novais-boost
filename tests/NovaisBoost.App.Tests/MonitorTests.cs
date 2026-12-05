@@ -51,7 +51,7 @@ public sealed class MonitorTests : IDisposable
             Assert.Equal(0, exit);
             var lines = File.ReadAllLines(csv);
             Assert.Equal(TelemetrySession.CsvHeader, lines[0]);
-            Assert.Equal(5 * (MemorySource.Description.MetricIds.Count + NvmlSource.Description.MetricIds.Count), lines.Length - 1);
+            Assert.Equal(5 * (MemorySource.Description.MetricIds.Count + NvmlSource.Description.MetricIds.Count + 1), lines.Length - 1);
             Assert.Contains(lines, line => line.StartsWith("GP-01,", StringComparison.Ordinal) && line.EndsWith("\"RTX\"", StringComparison.Ordinal));
             Assert.Contains(Strings.T("metrics.area.gpu"), terminal.Output);
             Assert.Contains("75,0%", terminal.Output);
@@ -83,17 +83,21 @@ public sealed class MonitorTests : IDisposable
                 CycleCount = 321
             });
             var memory = new MemorySource(() => new MemoryUsage(16L << 30, 4L << 30, 0), () => new MemoryStats(1, 2));
+            var frameRate = new FixtureFrameRateSampler(new("Jogo conhecido", 125));
 
             var exit = MonitorView.Run(new(TimeSpan.FromSeconds(1), csv, null), MetricCatalog.LoadEmbedded(), [memory],
-                new NullLog(), clock, () => false, clock.Advance, live: false, battery);
+                new NullLog(), clock, () => false, clock.Advance, live: false, battery, frameRate);
 
             Assert.Equal(0, exit);
             var lines = File.ReadAllLines(csv);
             Assert.Contains(lines, line => line.StartsWith("battery.wear-percent,", StringComparison.Ordinal));
             Assert.Contains(lines, line => line.StartsWith("battery.cycle-count,", StringComparison.Ordinal));
+            Assert.Contains(lines, line => line.StartsWith("EN-01,", StringComparison.Ordinal) && line.Contains(",3.246753", StringComparison.Ordinal));
             Assert.Contains("Bateria em tempo real", terminal.Output);
             Assert.Contains("13%", terminal.Output);
+            Assert.Contains(Strings.T(MetricCatalog.LoadEmbedded().Find("EN-01")!.Name), terminal.Output);
             Assert.Equal(1, battery.Stopped);
+            Assert.Equal(1, frameRate.Disposed);
         }
         finally
         {
@@ -203,5 +207,12 @@ public sealed class MonitorTests : IDisposable
         public bool Start() => true;
         public BatteryTelemetryReading Read() => reading;
         public void Stop() => Stopped++;
+    }
+
+    private sealed class FixtureFrameRateSampler(LiveFrameRateReading reading) : ILiveFrameRateSampler
+    {
+        public int Disposed { get; private set; }
+        public LiveFrameRateReading Sample() => reading;
+        public void Dispose() => Disposed++;
     }
 }

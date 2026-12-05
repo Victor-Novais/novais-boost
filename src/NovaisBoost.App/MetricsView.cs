@@ -8,7 +8,7 @@ namespace NovaisBoost.App;
 /// <summary>F34.6: "--metricas" lists every metric of data/metrics.json with its state, collector and source.</summary>
 internal static class MetricsView
 {
-    internal static readonly string[] Areas = ["frames", "latency", "cpu", "gpu", "memory", "storage", "system", "network", "display"];
+    internal static readonly string[] Areas = ["frames", "latency", "cpu", "gpu", "memory", "storage", "system", "network", "audio", "energy", "display"];
 
     internal static object Report(MetricCatalog catalog) => new
     {

@@ -791,6 +791,15 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 table.AddRow(metric, a.ToString(format, CultureInfo.InvariantCulture), b.ToString(format, CultureInfo.InvariantCulture),
                     $"[{(good ? "green" : "red")}]{Markup.Escape(Accessibility.Direction(good))} {change:+0.0;-0.0}%[/]");
             }
+            void OptionalRow(string metric, double? a, double? b, string format)
+            {
+                var beforeText = a?.ToString(format, CultureInfo.InvariantCulture) ?? "—";
+                var afterText = b?.ToString(format, CultureInfo.InvariantCulture) ?? "—";
+                var changeText = a is { } oldValue && b is { } newValue
+                    ? FrameAnalysis.ChangePercent(oldValue, newValue).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%"
+                    : "—";
+                table.AddRow(Markup.Escape(metric), beforeText, afterText, changeText);
+            }
             Row(global::NovaisBoost.Core.Strings.T("legacy.79ad83ecbae94192"), before.Stats.AverageFps, after!.Stats.AverageFps, true, "0");
             Row(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps), before.Stats.OnePercentLowFps, after.Stats.OnePercentLowFps, true, "0");
             Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowFps), before.Stats.PointOnePercentLowFps, after.Stats.PointOnePercentLowFps, true, "0");
@@ -800,6 +809,9 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 Row(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), pointBefore, pointAfter, true, "0");
             Row("Frametime p99 (ms)", before.Stats.P99FrameTimeMs, after.Stats.P99FrameTimeMs, false, "0.0");
             Row("Travadas", before.Stats.Stutters, after.Stats.Stutters, false, "0");
+            OptionalRow(Strings.T("benchmark.fpsPerWatt"),
+                before.Telemetry?.FirstOrDefault(sample => sample.MetricId == "EN-01")?.Value,
+                after.Telemetry?.FirstOrDefault(sample => sample.MetricId == "EN-01")?.Value, "0.00");
             if (before.Stats.StutterBreakdown is { } beforeStutters && after.Stats.StutterBreakdown is { } afterStutters)
             {
                 Row(Strings.T("benchmark.mild"), beforeStutters.Mild, afterStutters.Mild, false, "0");
@@ -818,6 +830,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.MarkupLine(ConsoleUi.Item(3, global::NovaisBoost.Core.Strings.T("legacy.cac83a1afe868d01")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(4, global::NovaisBoost.Core.Strings.T("legacy.903bce42ed5869ec")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(5, Strings.T("route.menu")));
+        AnsiConsole.MarkupLine(ConsoleUi.Item(6, Strings.T("network.natMenu")));
+        AnsiConsole.MarkupLine(ConsoleUi.Item(7, Strings.T("network.wlanCaptureMenu")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(0, "Voltar"));
         switch (ConsoleUi.ReadChoice())
         {
@@ -840,7 +854,59 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             case "5":
                 RouteTest();
                 break;
+            case "6":
+                NatUpnp();
+                break;
+            case "7":
+                CaptureWlanScans();
+                break;
         }
+    }
+
+    private void NatUpnp()
+    {
+        var upnp = Spin(Strings.T("network.natMenu"), app.Network.ReadUpnpNat);
+        var stunQueried = ConsoleUi.Confirm(Strings.T("network.stunOptIn"));
+        StunMappedEndpoint? mapped = null;
+        if (stunQueried)
+            mapped = Spin("STUN", () => app.Network.StunMapping("stun.l.google.com", 19302, TimeSpan.FromSeconds(4)));
+
+        var report = new NatUpnpReport(upnp, mapped, stunQueried);
+        app.Measurements.Record(ExistingMetrics.NatUpnp(report, DateTimeOffset.UtcNow));
+        AnsiConsole.MarkupLine(Markup.Escape(NatUpnpAnalysis.Summary(report)));
+        if (mapped is not null)
+        {
+            var address = mapped.Address.Contains(':', StringComparison.Ordinal) ? $"[{mapped.Address}]" : mapped.Address;
+            AnsiConsole.MarkupLine(Markup.Escape(Strings.T("network.stunEndpoint", address, mapped.Port)));
+        }
+        else if (stunQueried)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("network.stunNoResponse"))}[/]");
+        app.Log.Info($"Consulta NAT/UPnP concluída. UPnP disponível: {upnp.Available}; contagem de mapeamentos: {upnp.StaticPortMappingCount?.ToString(CultureInfo.InvariantCulture) ?? "indisponível"}; STUN consultado: {mapped is not null}.");
+    }
+
+    private void CaptureWlanScans()
+    {
+        if (!ConsoleUi.Confirm(Strings.T("network.wlanCaptureConfirm")))
+            return;
+        WlanScanReport report;
+        try
+        {
+            report = Spin(Strings.T("network.wlanCaptureMenu"), () => app.Network.CaptureWlanScans(
+                TimeSpan.FromSeconds(20), DataCatalog.Games(), app.Log));
+        }
+        catch (Exception error) when (error is UnauthorizedAccessException or InvalidOperationException or
+            System.Diagnostics.Tracing.EventSourceException or System.ComponentModel.Win32Exception)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(error.Message)}[/]");
+            return;
+        }
+        app.Measurements.Record(ExistingMetrics.WlanScans(report, DateTimeOffset.UtcNow));
+        if (!report.GameProcessObserved)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("network.wlanNoGame"))}[/]");
+        foreach (var finding in report.Findings)
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Detail)} {Markup.Escape(finding.Recommendation)}");
+        if (report.ScansDuringGame == 0 && report.GameProcessObserved)
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("network.wlanNoScans"))}[/]");
     }
 
     /// <summary>F37.2: ICMP traceroute to the closest server of a game, with the segment (home, provider, server) of each hop.</summary>
