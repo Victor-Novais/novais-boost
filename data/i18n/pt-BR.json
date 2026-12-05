@@ -1114,5 +1114,22 @@
   "legacy.c6bc546eeeb5b709": "Mostra a versão.",
   "legacy.c7a7c54c83b9dc17": "Aplica um nível sem perguntas (para testes em VM; sempre com backup).",
   "legacy.db7e8052b39128b9": "[yellow]Não há versão anterior guardada.[/]",
-  "legacy.fe39b94724bcc314": "--jogo <id> [[--confirmar]] [[--vrr]]"
+  "legacy.fe39b94724bcc314": "--jogo <id> [[--confirmar]] [[--vrr]]",
+  "legacy.02b2f806816de881": "arquivo não encontrado",
+  "legacy.10cdf8c45fd88909": "padrão do Windows",
+  "legacy.249a65946b682587": "padrão do driver",
+  "legacy.448594465fd3d2d9": "não existe",
+  "legacy.588beca14fc029cc": "{0} (tamanho do sistema)",
+  "legacy.592b04a21bea6c77": "não instalado",
+  "legacy.5d7e1aa7969bcba5": "padrão do perfil",
+  "legacy.5f0f17778d63f173": "presente ({0} configurações)",
+  "legacy.834be6709e6a5910": "excluída da verificação",
+  "legacy.836a54c4c5d0c08f": "A Proteção do Sistema está desativada. Ative-a na unidade do Windows e tente novamente.",
+  "legacy.839641207dc18414": "padrão do Windows (não definido)",
+  "legacy.86dfa96738056275": "automático (atrasado)",
+  "legacy.b7399f784154fc4e": "Tipo de inicialização inválido.",
+  "legacy.b9ad14a294d4a3eb": "desligado (sem arquivo de paginação)",
+  "legacy.bfac082e10e7d336": "não definido",
+  "legacy.c25be07e3b379897": "automático (DHCP)",
+  "legacy.c50bfe51757c9632": "não encontrado"
 }

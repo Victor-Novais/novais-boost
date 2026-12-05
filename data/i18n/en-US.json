@@ -1114,5 +1114,22 @@
   "legacy.c6bc546eeeb5b709": "Show the version.",
   "legacy.c7a7c54c83b9dc17": "Apply a level without questions (for VM tests; always with backup).",
   "legacy.db7e8052b39128b9": "[yellow]No previous version is available.[/]",
-  "legacy.fe39b94724bcc314": "--game <id> [[--confirm]] [[--vrr]]"
+  "legacy.fe39b94724bcc314": "--game <id> [[--confirm]] [[--vrr]]",
+  "legacy.02b2f806816de881": "file not found",
+  "legacy.10cdf8c45fd88909": "Windows default",
+  "legacy.249a65946b682587": "driver default",
+  "legacy.448594465fd3d2d9": "does not exist",
+  "legacy.588beca14fc029cc": "{0} (system-managed size)",
+  "legacy.592b04a21bea6c77": "not installed",
+  "legacy.5d7e1aa7969bcba5": "profile default",
+  "legacy.5f0f17778d63f173": "present ({0} settings)",
+  "legacy.834be6709e6a5910": "excluded from the check",
+  "legacy.836a54c4c5d0c08f": "System Protection is disabled. Enable it on the Windows drive and try again.",
+  "legacy.839641207dc18414": "Windows default (undefined)",
+  "legacy.86dfa96738056275": "automatic (delayed)",
+  "legacy.b7399f784154fc4e": "Invalid startup type.",
+  "legacy.b9ad14a294d4a3eb": "disabled (no paging file)",
+  "legacy.bfac082e10e7d336": "not set",
+  "legacy.c25be07e3b379897": "automatic (DHCP)",
+  "legacy.c50bfe51757c9632": "not found"
 }

@@ -392,6 +392,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.022c667a66e3799e` | Latência de DPC/ISR por driver (µs, ETW) — 20 segundos | DPC/ISR latency per driver (μs, ETW) — 20 seconds |
 | `legacy.02558433f085d1d4` | A opção "Taxa de atualização variável" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos. | The "Variable refresh rate" setting enables G-Sync/FreeSync in games that do not support VRR on their own. |
 | `legacy.02a59bf476f85195` | Apagar {0} de arquivos temporários? | Delete {0} temporary files? |
+| `legacy.02b2f806816de881` | arquivo não encontrado | file not found |
 | `legacy.02fa25c17bfce7d0` | [yellow]PresentMon não encontrado.[/] O pacote do NOVAIS boost traz o PresentMon {0} na pasta  | [yellow]PresentMon not found.[/] The NOVAIS boost package includes PresentMon {0} in the folder  |
 | `legacy.03451f7ce50bf6ac` | O grupo {0} deu "{1}". Reverter só este grupo? | Group {0} returned "{1}". Revert this group only? |
 | `legacy.03801ac4af4721a8` | Dia 1 de cada mês: diagnóstico salvo em relatório, reparo da imagem do Windows (DISM /RestoreHealth e sfc /scannow), limpeza de componentes e ponto de restauração. | On the first day of each month: save a diagnostic report, repair the Windows image (DISM /RestoreHealth and sfc /scannow), clean up components, and create a restore point. |
@@ -407,6 +408,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
+| `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
 | `legacy.11c5cb7b3d6b820c` | {0}: em notebook, menos linhas costuma ser o projeto do fabricante. | {0}: on laptops, fewer lanes are often part of the manufacturer's design. |
 | `legacy.11fb3e2a78245b53` | Limpe a poeira, melhore a ventilação do gabinete e confira a curva das ventoinhas da GPU. | Clean the dust, improve the cabinet ventilation and check the curve of the GPU fans. |
@@ -438,6 +440,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
 | `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
 | `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
+| `legacy.249a65946b682587` | padrão do driver | driver default |
 | `legacy.24a8279a735a086a` | [grey]Não foi possível ler: {0}[/] | [grey]Could not read: {0}[/] |
 | `legacy.259cabb3e377e8b0` | [bold] Carga de DPC/ISR (%) [/] | [bold] DPC/ISR load (%) [/] |
 | `legacy.259db485cf3d0eb1` | Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: "Gerenciar automaticamente". | Settings > System > About > Advanced Settings > Performance > Virtual Memory: "Auto-Manage". |
@@ -483,6 +486,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.43aa61543fea76f7` | Sem TRIM o SSD perde velocidade de escrita com o tempo e se desgasta mais. | Without TRIM the SSD loses writing speed over time and wears out more. |
 | `legacy.43db6cba3088d679` | Desinstalar o NOVAIS boost (desfaz tudo e remove tarefas, perfis e plano de energia) | Uninstall NOVAIS boost (undo everything and remove tasks, profiles and power plan) |
 | `legacy.444bf3e9d7225653` | Propriedades avançadas (*ReceiveBuffers) | Advanced properties (*ReceiveBuffers) |
+| `legacy.448594465fd3d2d9` | não existe | does not exist |
 | `legacy.44a77f420f9fe419` | [grey]Nenhum backup ativo para esta conta.[/] | [grey]There is no active backup for this account.[/] |
 | `legacy.44aaa9aee1aa85f3` | Teste de ping, jitter, perda e bufferbloat (~30 s, usa a internet) | Ping test, jitter, loss and bufferbloat (~30 s, uses the internet) |
 | `legacy.455a5fbd4d568dd2` | [grey]Teste pausado. Continue depois em Benchmark → Provar ajustes.[/] | [grey]Test paused. Resume it later from Benchmark → Run an A/B test.[/] |
@@ -525,13 +529,17 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.57790f5280592be7` | Pouca memória livre para jogos. | Little free memory for games. |
 | `legacy.57c84ceb7291e869` | Tela interna ligada à GPU integrada | Internal screen connected to integrated GPU |
 | `legacy.585e5e0d69fd5ae9` | Também limitar o FPS pelo driver para o G-Sync ({0} Hz)? Só para jogos sem limite próprio | Also cap FPS in the driver for G-Sync ({0} Hz)? Only for games without their own limit |
+| `legacy.588beca14fc029cc` | {0} (tamanho do sistema) | {0} (system-managed size) |
+| `legacy.592b04a21bea6c77` | não instalado | not installed |
 | `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
 | `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
 | `legacy.5cc3a71e5c975239` | Jogo em SSD SATA com um NVMe disponível: {0} | SATA SSD game with an NVMe available: {0} |
 | `legacy.5d0c6b2b876355f0` | Programas que abrem com o Windows | Programs that open with Windows |
+| `legacy.5d7e1aa7969bcba5` | padrão do perfil | profile default |
 | `legacy.5da406102630ae66` | limite de desempenho mínimo: [bold]{0:0}%[/] ·  | minimum performance limit: [bold]{0:0}%[/] ·  |
 | `legacy.5de001a8886d70ba` | Provar ajustes: teste A/B com estatística (antes × depois de um grupo) | Prove tweaks: statistical A/B test (before × after a group) |
 | `legacy.5ded3a7b9463f7c6` | Arquivo de paginação desligado | Paging file is disabled |
+| `legacy.5f0f17778d63f173` | presente ({0} configurações) | present ({0} settings) |
 | `legacy.5f2e20a99370d4cb` | [green]Grupo revertido.[/] Reinicie o PC se algum ajuste do grupo pedia reinício. | [green]Group reverted.[/] Restart your PC if any setting in the group required a restart. |
 | `legacy.5f3b6a7627ce8c4c` | Placa de vídeo em PCIe x{0} (suporta x{1}) | Video card in PCIe x{0} (support x{1}) |
 | `legacy.5fc758ce44c72769` | [green]Seu DNS atual já está entre os mais rápidos.[/] | [green]Your current DNS is already among the fastest. [/] |
@@ -599,8 +607,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.811795a92c2ed49a` | Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele. | Place the card on the first x16 slot (the closest to the CPU), without riser, and check the manual if any M.2 shares the lines with it. |
 | `legacy.82c1434c2991402c` | Disco do Windows ({0}) | Windows disk ({0}) |
 | `legacy.8309345f5ad62461` | A capacidade cheia é {0} mWh contra {1} mWh de projeto. | Full charge capacity is {0} mWh versus a design capacity of {1} mWh. |
+| `legacy.834be6709e6a5910` | excluída da verificação | excluded from the check |
+| `legacy.836a54c4c5d0c08f` | A Proteção do Sistema está desativada. Ative-a na unidade do Windows e tente novamente. | System Protection is disabled. Enable it on the Windows drive and try again. |
+| `legacy.839641207dc18414` | padrão do Windows (não definido) | Windows default (undefined) |
 | `legacy.83a8ec78980f4be1` | Cache de shader NVIDIA (DX) | NVIDIA Shader Cache (DX) |
 | `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
+| `legacy.86dfa96738056275` | automático (atrasado) | automatic (delayed) |
 | `legacy.879ab777a8403137` | Todo dia: reaplica ajustes que o Windows Update desfez e limpa o cache de shader quando o driver da GPU muda. | Every day: reapply settings reverted by Windows Update and clear the shader cache when the graphics driver changes. |
 | `legacy.879e0bd8f4464829` | Aplicar {0} ajuste(s) com ponto de restauração e backup? | Apply {0} adjustment(s) with restore point and backup? |
 | `legacy.87fce8a054b3bf92` | {0} [grey]({1}, nível {2})[/] | {0} [grey]({1}, level {2})[/] |
@@ -694,8 +706,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b70df43208bb917d` | Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado. | Use only one optimizer. Uninstall the others and use NOVAIS boost to review what they left altered. |
 | `legacy.b7287cdeb0917889` | Revisar os ajustes recomendados para este hardware? | Review the recommended settings for this hardware? |
 | `legacy.b729c0ec44e496e0` | Procurando jogos instalados... | Looking for installed games... |
+| `legacy.b7399f784154fc4e` | Tipo de inicialização inválido. | Invalid startup type. |
 | `legacy.b77f79fc22e7179a` | Confira a velocidade do seu kit{0} e ative XMP/EXPO na BIOS. | Check your memory kit{0} speed and enable XMP/EXPO in the BIOS. |
 | `legacy.b89960b06f3659c6` | Otimização do SSD | SSD Optimization |
+| `legacy.b9ad14a294d4a3eb` | desligado (sem arquivo de paginação) | disabled (no paging file) |
 | `legacy.b9e9a5109c70abe9` | Desligar o início automático | Disable automatic startup |
 | `legacy.b9edc45a158bc7d5` | [grey](75% do upload, para sobrar banda para o jogo)[/] | [grey](75% of upload speed, leaving bandwidth for the game)[/] |
 | `legacy.bacd32b6caf4afcd` | Desativa a saída de áudio HDMI/DisplayPort "{0}" no Gerenciador de Dispositivos. Use só se o som não sai pelo monitor/TV:  | Disables the HDMI/DisplayPort audio output "{0}" in Device Manager. Use this only if you do not use audio through the monitor/TV:  |
@@ -705,12 +719,14 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |
 | `legacy.bd662364b7c72151` | Placa de rede sem moderação de interrupções | Network adapter with interrupt moderation disabled |
 | `legacy.be2130ca058b9890` | Números dos ajustes (ex.: 1 4 7):  | Adjustment numbers (e.g. 1 4 7):  |
+| `legacy.bfac082e10e7d336` | não definido | not set |
 | `legacy.c00ff8218a56a05a` | Cache de miniaturas | Thumbnail cache |
 | `legacy.c05ec9c3b7d6cf36` | Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue "Taxa de atualização variável". | Settings > System > Display > Graphics > Change default graphics settings: turn on "Variable refresh rate". |
 | `legacy.c0af1789e03171ba` | Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois. | These enhancements add audio processing and delay, and can change how footsteps and gunshots sound. Restart the audio or game app afterward. |
 | `legacy.c0daf2a1ca3efb42` | [bold]Agora aplique só o grupo {0}.[/] Tire itens se quiser; o resultado vale para o que for aplicado. | [bold]Now apply only group {0}.[/] Remove any settings you want; the result applies to the settings you actually use. |
 | `legacy.c161ec42532d87f4` | O disco não conseguiu ler alguns dados. Costuma ser o primeiro sinal de falha. | The drive could not read some data. This is often an early sign of failure. |
 | `legacy.c1640061feb1c317` | Toda sexta: apaga temporários, despejos de erro e logs antigos. | Every Friday: delete temporary files, crash dumps, and old logs. |
+| `legacy.c25be07e3b379897` | automático (DHCP) | automatic (DHCP) |
 | `legacy.c2f2fed3baddf659` | Aviso de driver antigo | Old Driver Warning |
 | `legacy.c32a5c043f6ffee0` | Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais. | This is the factory speed (JEDEC). Most gamer kits support more. |
 | `legacy.c3a1574b76cf70d6` | Rótulo [[antes/depois]] (padrão: antes):  | Label [[before/after]] (default: before):  |
@@ -718,6 +734,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c3e5ad2ed0dbe517` | Será ligado na otimização universal. | It will be enabled during universal optimization. |
 | `legacy.c47f1d9640858e6f` | Ao entrar no Windows, confirma que o PC iniciou bem e desliga a proteção depois do reinício. | When Windows starts, it confirms the PC booted successfully and then turns off restart protection. |
 | `legacy.c48ecf25ae2438fb` | Troque de porta USB (de preferência traseira, direto na placa-mãe), tire hubs e extensões e atualize o firmware do mouse. | Try another USB port, preferably a rear port directly on the motherboard. Remove hubs and extension cables, and update the mouse firmware. |
+| `legacy.c50bfe51757c9632` | não encontrado | not found |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
 | `legacy.c6bc546eeeb5b709` | Mostra a versão. | Show the version. |
 | `legacy.c6e64cd4c09286bd` | BIOS de {0} | {0} BIOS |

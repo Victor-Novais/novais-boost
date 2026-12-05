@@ -22,6 +22,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Program.cs` extraiu 17 literais e preserva os delimitadores do CLI em inglês (`--apply`, `--game`, `--confirm`, `--vrr`). Build Release passou sem avisos; baseline 323 em 47 arquivos, catálogo com 1.116 chaves. Próximo: `SystemInterfaces.cs` (17 textos).
 
+`SystemInterfaces.cs` extraiu 17 textos de estados e políticas do sistema. Corrigi termos de paginação, valores padrão e a mensagem de Proteção do Sistema. `docs/REVISAO_EN.md` lista 1.133 chaves e o baseline está em 306 ocorrências em 46 arquivos. Próximo: `TweakEngine.cs` (17 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
