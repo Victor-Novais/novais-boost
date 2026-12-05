@@ -102,6 +102,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `WindowsTasksAndPower.cs` extraiu os dois erros de configuração de energia e remoção de plano ativo. A mensagem exige ativar outro plano antes da remoção. Build sem avisos; 922 Core + 502 App passaram. Baseline 9 em 7 arquivos; 754 chaves novas e 1.420 no catálogo. Próximo: `Wmi.cs` (2 textos).
 
+`Wmi.cs` extraiu dois estados da criação do ponto de restauração, mantendo o código hexadecimal e a recomendação de verificar a Proteção do Sistema quando o Windows não confirma um ponto utilizável. Build sem avisos; 922 Core + 502 App passaram. Baseline 7 em 6 arquivos; 756 chaves novas e 1.422 no catálogo. Próximo: `Community.cs` (2 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

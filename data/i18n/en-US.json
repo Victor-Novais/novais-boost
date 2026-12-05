@@ -1418,5 +1418,7 @@
   "legacy.c10f049fbc1195fa": "Defender rejected the exclusion (code 0x{0:X8}). If Tamper Protection ",
   "legacy.e697a983e137f15d": "is enabled, add the exclusion under Windows Security > Virus & threat protection > Exclusions.",
   "legacy.84b54101f2b014ab": "Failed to {0} power setting (code {1}).",
-  "legacy.93601de69f0bfac7": "Plan {0} is active; activate another plan before removing it."
+  "legacy.93601de69f0bfac7": "Plan {0} is active; activate another plan before removing it.",
+  "legacy.38efcd46a7caa862": "Windows did not confirm a usable restore point. Check System Protection.",
+  "legacy.98b65eda8b100053": "Failed to request a restore point (code 0x{0:X8})."
 }

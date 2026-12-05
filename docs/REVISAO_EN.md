@@ -531,6 +531,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.37f95635a0d3d7b2` | Ver exatamente o que seria enviado deste PC? | See exactly what would be sent from this PC? |
 | `legacy.38e24898a3608d5f` | [grey]Durante o jogo, o Guardian baixa a prioridade destes programas automaticamente.[/] | [grey]During the game, Guardian automatically lowers the priority of these programs. [/] |
 | `legacy.38e69e7cb64b3a81` | Teste de rede semanal | Weekly network test |
+| `legacy.38efcd46a7caa862` | O Windows não confirmou um ponto de restauração utilizável. Verifique a Proteção do Sistema. | Windows did not confirm a usable restore point. Check System Protection. |
 | `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
 | `legacy.390e89220c3954b1` | <li>Gargalo no jogo: {0}</li>  | <li>In-game bottleneck: {0}</li>  |
 | `legacy.3a8641cabe5e95f9` | O catálogo contém identificadores de ajuste repetidos. | The catalog contains duplicate tweak IDs. |
@@ -817,6 +818,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.97fdb36363ed0370` | NVML (nvml.dll do driver NVIDIA) | NVML (nvml.dll NVIDIA driver) |
 | `legacy.98356cf081f1b4df` | Medir o upload da internet para sugerir o bitrate da transmissão (~10 s, envia 25 MB de dados aleatórios)? | Measure the upload of the internet to suggest the transmission bitrate (~10 s, send 25 MB of random data)? |
 | `legacy.9867c6940a06f392` | Integridade de memória (VBS/HVCI) ligada | Memory integrity (VBS/HVCI) on |
+| `legacy.98b65eda8b100053` | Falha ao solicitar o ponto de restauração (código 0x{0:X8}). | Failed to request a restore point (code 0x{0:X8}). |
 | `legacy.98e0633d65e14586` | Potência em watts (ex.: 650): | Power in watts (e.g. 650): |
 | `legacy.99c28ad853e0fc32` | Verifique a temperatura (cooler, pasta térmica, curva das ventoinhas) e os limites de energia na BIOS.  | Check the temperature (cooler, thermal paste, fan curve) and power limits in the BIOS.  |
 | `legacy.9a04fcaac4d4d360` | Use sempre a mesma cena (ex.: mapa de treino, mesmo ponto, sem bots). | Always use the same scene (e.g. training map, same point, no bots). |
