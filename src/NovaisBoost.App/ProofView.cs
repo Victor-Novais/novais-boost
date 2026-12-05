@@ -44,7 +44,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
                     break;
                 case "D":
                     Discard();
-                    AnsiConsole.MarkupLine("[grey]Teste descartado. Os ajustes já aplicados continuam (desfaça em Reverter / Backups).[/]");
+                    AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c83f5b9c29d792ba"));
                     return;
                 default:
                     return;
@@ -69,8 +69,8 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
 
         if (state.NeedsReboot && !(rebootedSince?.Invoke(state.AppliedAt) ?? RebootedSince(state.AppliedAt)))
         {
-            AnsiConsole.MarkupLine("[yellow]Este grupo só vale depois de reiniciar.[/] Reinicie o PC e volte em " +
-                "[bold]Benchmark → Provar ajustes[/] para medir o \"depois\".");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4b4843ce091161e4") +
+                global::NovaisBoost.Core.Strings.T("legacy.ae558ae89656449a"));
             return;
         }
 
@@ -81,26 +81,26 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
 
     private ProofState? Start()
     {
-        AnsiConsole.MarkupLine($"Como funciona: {BenchmarkSession.MinRounds} a {BenchmarkSession.MaxRounds} rodadas de {RoundSeconds} s " +
-            "[bold]antes[/], aplicar [bold]um grupo[/] de ajustes, reiniciar se precisar e repetir as rodadas [bold]depois[/]. " +
-            "Use sempre a mesma cena (ex.: mapa de treino, mesmo ponto, sem bots).");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.67e04a55f0668959", ((object?)(BenchmarkSession.MinRounds) ?? string.Empty), ((object?)(BenchmarkSession.MaxRounds) ?? string.Empty), ((object?)(RoundSeconds) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.53f746fc697e3749") +
+            global::NovaisBoost.Core.Strings.T("legacy.9a04fcaac4d4d360"));
         var game = Views.PickGame(app);
         if (game is null)
             return null;
 
-        var groups = Spin("Procurando grupos com ajustes pendentes...", PendingGroups);
+        var groups = Spin(global::NovaisBoost.Core.Strings.T("legacy.df64a8572b1d6ef3"), PendingGroups);
         if (groups.Count == 0)
         {
-            AnsiConsole.MarkupLine("[green]Não há ajustes pendentes para testar: tudo já está aplicado.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.68d0e5227bb2ee72"));
             return null;
         }
         for (var index = 0; index < groups.Count; index++)
-            AnsiConsole.MarkupLine($"{ConsoleUi.Item(index + 1, groups[index].Group)} [grey]({groups[index].Count} ajuste(s))[/]");
-        AnsiConsole.Write("Grupo para testar: ");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.2675563ea1a785ad", ((object?)(ConsoleUi.Item(index + 1, groups[index].Group)) ?? string.Empty), ((object?)(groups[index].Count) ?? string.Empty)));
+        AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.f1343534fd5fdc3a"));
         if (!int.TryParse(Console.ReadLine(), out var chosen) || chosen < 1 || chosen > groups.Count)
             return null;
 
-        AnsiConsole.Write($"Rodadas por lado ({BenchmarkSession.MinRounds} a {BenchmarkSession.MaxRounds}, padrão {BenchmarkSession.MinRounds}): ");
+        AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.4e3745f4e51531d1", ((object?)(BenchmarkSession.MinRounds) ?? string.Empty), ((object?)(BenchmarkSession.MaxRounds) ?? string.Empty), ((object?)(BenchmarkSession.MinRounds) ?? string.Empty)));
         var rounds = int.TryParse(Console.ReadLine(), out var typed) ? Math.Clamp(typed, BenchmarkSession.MinRounds, BenchmarkSession.MaxRounds)
             : BenchmarkSession.MinRounds;
 
@@ -140,10 +140,10 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         {
             var round = runs.Count + 1;
             AnsiConsole.MarkupLine($"[bold #C084FC]Rodada {round}/{state.Rounds} ({side})[/]: abra {Markup.Escape(state.Game)} na mesma cena. " +
-                $"Os primeiros {BenchmarkSession.WarmupSeconds:0} s são descartados.");
-            if (!ConsoleUi.Confirm("Começar a captura agora?"))
+                global::NovaisBoost.Core.Strings.T("legacy.e0d29a26342dfa5e", ((object?)(BenchmarkSession.WarmupSeconds) ?? string.Empty)));
+            if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.6f1cd798bc704ea9")))
             {
-                AnsiConsole.MarkupLine("[grey]Teste pausado. Continue depois em Benchmark → Provar ajustes.[/]");
+                AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.455a5fbd4d568dd2"));
                 return false;
             }
             try
@@ -158,7 +158,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
             {
                 app.Log.Warning($"Rodada {round} ({side}) falhou: {error.Message}");
                 AnsiConsole.MarkupLine($"[red]{Markup.Escape(error.Message)}[/]");
-                if (!ConsoleUi.Confirm("Tentar esta rodada de novo?"))
+                if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.62a18ee6a4074490")))
                     return false;
             }
         }
@@ -167,12 +167,12 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
 
     private ProofState? Apply(ProofState state)
     {
-        AnsiConsole.MarkupLine($"[bold]Agora aplique só o grupo {Markup.Escape(state.Group)}.[/] Tire itens se quiser; o resultado vale para o que for aplicado.");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c0daf2a1ca3efb42", ((object?)(Markup.Escape(state.Group)) ?? string.Empty)));
         var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.Ordinal)).ToArray();
         var applied = ui.ReviewAndApply(candidates).Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
         if (applied.Length == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]Nenhum ajuste foi aplicado; não há o que comparar.[/] O \"antes\" continua salvo.");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.432635e6211d5b6c"));
             return null;
         }
         state = state with
@@ -199,28 +199,28 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         CommunityClient.Send(app, evidence.Entries.TakeLast(state.AppliedIds!.Length).ToArray());
         app.Refresh();
 
-        var report = SaveReport(state, result);
+        var report = SaveReport(state, result) ?? string.Empty;
         app.Log.Info($"Teste A/B de {state.Group} em {state.Game}: {BenchmarkSession.Describe(result.Overall)} " +
-            $"({BenchmarkSession.Name(oneLow.Metric)} {oneLow.ChangePercent:+0.0;-0.0}%, IC {oneLow.CiLowPercent:+0.0;-0.0}% a {oneLow.CiHighPercent:+0.0;-0.0}%). Relatório: {report}.");
-        AnsiConsole.MarkupLine($"Relatório: [bold]{Markup.Escape(report)}[/]");
+            global::NovaisBoost.Core.Strings.T("legacy.645d51c28d576498", ((object?)(BenchmarkSession.Name(oneLow.Metric)) ?? string.Empty), ((object?)(oneLow.ChangePercent) ?? string.Empty), ((object?)(oneLow.CiLowPercent) ?? string.Empty), ((object?)(oneLow.CiHighPercent) ?? string.Empty), ((object?)(report) ?? string.Empty)));
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(report ?? string.Empty)) ?? string.Empty)));
         Discard();
 
         if (result.Overall != Verdict.RealGain &&
-            ConsoleUi.Confirm($"O grupo {state.Group} deu \"{BenchmarkSession.Describe(result.Overall)}\". Reverter só este grupo?"))
+            ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.03451f7ce50bf6ac", ((object?)(state.Group) ?? string.Empty), ((object?)(BenchmarkSession.Describe(result.Overall)) ?? string.Empty))))
             RevertGroup(state.AppliedIds!);
-        if (ConsoleUi.Confirm("Abrir o relatório?"))
-            OpenReport(report, app.Log);
+        if (ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.4a5ae11110a2f745")))
+            OpenReport(report!, app.Log);
     }
 
     private void RevertGroup(string[] ids)
     {
         var changes = app.Engine.RevertLatest(ids);
         ConsoleUi.DrawPreview(changes);
-        if (changes.Count == 0 || !ConsoleUi.Confirm("Confirmar a reversão deste grupo?"))
+        if (changes.Count == 0 || !ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.ad2d91b8077dce52")))
             return;
         app.Engine.RevertLatest(ids, dryRun: false, reviewedChanges: changes);
         app.Refresh();
-        AnsiConsole.MarkupLine("[green]Grupo revertido.[/] Reinicie o PC se algum ajuste do grupo pedia reinício.");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.5f2e20a99370d4cb"));
     }
 
     private static void DrawResult(ProofState state, SessionResult result)
@@ -238,16 +238,16 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
                 VerdictMarkup(metric.Verdict));
         }
         AnsiConsole.Write(table);
-        AnsiConsole.MarkupLine($"Veredito: {VerdictMarkup(result.Overall)} [grey](FPS médio e {Markup.Escape(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps))}; IC por bootstrap com {BenchmarkSession.Resamples:N0} reamostragens)[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.7910f5c153fc49c2", ((object?)(VerdictMarkup(result.Overall)) ?? string.Empty), ((object?)(Markup.Escape(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps))) ?? string.Empty), ((object?)(BenchmarkSession.Resamples) ?? string.Empty)));
         if (state.After.Concat(state.Before).Select(run => run.Stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown) is var bottleneck and not Bottleneck.Unknown)
-            AnsiConsole.MarkupLine($"[grey]Gargalo no jogo: {Markup.Escape(BenchmarkReport.Describe(bottleneck))}.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.fede15636137bfc3", ((object?)(Markup.Escape(BenchmarkReport.Describe(bottleneck))) ?? string.Empty)));
     }
 
     private static string VerdictMarkup(Verdict verdict) => verdict switch
     {
         Verdict.RealGain => "[bold green]Ganho real[/]",
         Verdict.Worse => "[bold red]Piorou[/]",
-        _ => "[bold yellow]Dentro do ruído[/]"
+        _ => global::NovaisBoost.Core.Strings.T("legacy.7b3942dcc43ccaf1")
     };
 
     private string SaveReport(ProofState state, SessionResult result)
@@ -288,7 +288,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         }
         catch (System.ComponentModel.Win32Exception error)
         {
-            AnsiConsole.MarkupLine($"[yellow]Não foi possível abrir o relatório: {Markup.Escape(error.Message)}[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.2a74b5ff8bf5ed95", ((object?)(Markup.Escape(error.Message)) ?? string.Empty)));
         }
     }
 
