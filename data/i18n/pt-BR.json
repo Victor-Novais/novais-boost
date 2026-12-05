@@ -1347,5 +1347,12 @@
   "legacy.9cbfdffe0e4a0457": "usando {0:0}% da CPU durante o jogo",
   "legacy.c38aab0a59eb4544": "RAM em {0:0}%: feche programas abertos atrás do jogo para evitar travadas.",
   "legacy.cff2a4d620e395b4": "transmissão durante o jogo",
-  "legacy.d3098f3ac59a5a8f": "na lista do usuário para baixar durante o jogo"
+  "legacy.d3098f3ac59a5a8f": "na lista do usuário para baixar durante o jogo",
+  "legacy.09cbf976f71cc10c": "Pacotes perdidos viram teleporte e tiros que não registram.",
+  "legacy.0d8dfdd7594f2a67": "Perda de pacotes: {0:0.#}%",
+  "legacy.3d37efcdcb0d6b04": "Ative SQM/QoS (Smart Queue) no roteador ou limite a banda de downloads.",
+  "legacy.41ecee1da585c98f": "O ping dispara quando alguém usa a internet (download, stream, atualização).",
+  "legacy.6b0a24fa24024b1b": "Use cabo, troque o cabo/porta e fale com o provedor se continuar.",
+  "legacy.af340a5779da5adb": "Use cabo e evite downloads durante o jogo.",
+  "legacy.c817414e6977c1a6": "Nome DNS inválido: {0}."
 }

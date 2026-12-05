@@ -1347,5 +1347,12 @@
   "legacy.9cbfdffe0e4a0457": "using {0:0}% of CPU while gaming",
   "legacy.c38aab0a59eb4544": "RAM at {0:0}%: close programs running in the background to prevent stutters.",
   "legacy.cff2a4d620e395b4": "streaming while gaming",
-  "legacy.d3098f3ac59a5a8f": "on the user list to lower priority during gameplay"
+  "legacy.d3098f3ac59a5a8f": "on the user list to lower priority during gameplay",
+  "legacy.09cbf976f71cc10c": "Packet loss causes teleporting and shots that do not register.",
+  "legacy.0d8dfdd7594f2a67": "Packet loss: {0:0.#}%",
+  "legacy.3d37efcdcb0d6b04": "Enable SQM/QoS (Smart Queue) on your router or limit download bandwidth.",
+  "legacy.41ecee1da585c98f": "Ping spikes when someone uses the internet (downloads, streaming, or updates).",
+  "legacy.6b0a24fa24024b1b": "Use Ethernet, try another cable or port, and contact your ISP if the issue continues.",
+  "legacy.af340a5779da5adb": "Use Ethernet and avoid downloads while gaming.",
+  "legacy.c817414e6977c1a6": "Invalid DNS name: {0}."
 }

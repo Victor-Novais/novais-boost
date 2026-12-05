@@ -412,9 +412,11 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.083046e3d1a07ea1` | Ajuste inválido em {0}. {1} | Invalid tweak in {0}. {1} |
 | `legacy.09273a861536eab2` | [grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/] | [grey](the game needs to be closed; the entire file goes to backup)[/] |
 | `legacy.09aeeb32cc207e43` | o perfil deste hardware desaconselha este ajuste | this hardware profile recommends against this setting |
+| `legacy.09cbf976f71cc10c` | Pacotes perdidos viram teleporte e tiros que não registram. | Packet loss causes teleporting and shots that do not register. |
 | `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
 | `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
+| `legacy.0d8dfdd7594f2a67` | Perda de pacotes: {0:0.#}% | Packet loss: {0:0.#}% |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
 | `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
@@ -527,6 +529,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.3c5179d6681bb3df` | Dispositivos estão gerando interrupções demais. | Devices are generating too many interrupts. |
 | `legacy.3c886f39204cdaf0` | Fechar {0} programa(s)? Trabalho não salvo neles será perdido. | Close {0} program(s)? Unsaved work in them will be lost. |
 | `legacy.3cc21982df542139` | PCIe da GPU | GPU PCIe |
+| `legacy.3d37efcdcb0d6b04` | Ative SQM/QoS (Smart Queue) no roteador ou limite a banda de downloads. | Enable SQM/QoS (Smart Queue) on your router or limit download bandwidth. |
 | `legacy.3d54d628c692c165` | Cache de gravação desligado: {0} | Recording cache off: {0} |
 | `legacy.3d640b6b138ba360` | Falha ao {0} configurações do driver NVIDIA (NVAPI {1}). | Failed to {0} NVIDIA driver settings (NVAPI {1}). |
 | `legacy.3d9adeff67205c49` | Com um único pente a memória trabalha em single channel, o que derruba o FPS em jogos competitivos. | With one memory stick, RAM runs in single-channel mode, which can reduce FPS in competitive games. |
@@ -538,6 +541,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.410c36f901ee93ba` | Faça backup dos seus arquivos agora e planeje a troca do disco. | Back up your files now and plan the disk exchange. |
 | `legacy.41253288953d1012` | Despejos da Steam | Steam crash dumps |
 | `legacy.41abfed1fa7ed995` | Verifique no site da fabricante se há uma versão mais nova. | Check the manufacturer's website for a newer version. |
+| `legacy.41ecee1da585c98f` | O ping dispara quando alguém usa a internet (download, stream, atualização). | Ping spikes when someone uses the internet (downloads, streaming, or updates). |
 | `legacy.428031bc71597e02` | Analisando hardware, dispositivos e jogos... | Analyzing hardware, devices and games... |
 | `legacy.42addd3223c2a075` | dia {0} às {1:HH\:mm} | day {0} at {1:HH\:mm} |
 | `legacy.432635e6211d5b6c` | [yellow]Nenhum ajuste foi aplicado; não há o que comparar.[/] O "antes" continua salvo. | [yellow]No settings were applied, so there is nothing to compare.[/] The "before" results are still saved. |
@@ -655,6 +659,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6a363767f1ef3bb8` | Se aparecerem junto com travadas, teste sem overclock/XMP e com a BIOS atualizada. | If these errors occur along with stuttering, test without an overclock/XMP and update the BIOS. |
 | `legacy.6ae64ac7b385f1c1` | Process Guardian ativo. Aguardando um jogo abrir... | Process Guardian is active. Waiting for a game to launch... |
 | `legacy.6afd8efbfc13ea44` | processador ou sistema (ajustes de CPU, energia e latência podem ajudar) | processor or system (CPU, power, and latency tweaks may help) |
+| `legacy.6b0a24fa24024b1b` | Use cabo, troque o cabo/porta e fale com o provedor se continuar. | Use Ethernet, try another cable or port, and contact your ISP if the issue continues. |
 | `legacy.6bbb139982be93c9` | quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado  | how much performance changed on PCs similar to yours. Shared data: CPU/GPU model, RAM (GB and MT/s), Windows build, tested settings, and the  |
 | `legacy.6c3e98cecac229fe` | Cache web da Steam | Steam web cache |
 | `legacy.6c72a8658158a070` | Proteção depois do reinício | Protection after restart |
@@ -833,6 +838,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.adebc01a633c2191` | O plano equilibrado estaciona núcleos e reduz o clock em cargas leves. | The Balanced power plan parks CPU cores and lowers clock speeds under light loads. |
 | `legacy.ae558ae89656449a` | [bold]Benchmark → Provar ajustes[/] para medir o "depois". | [bold]Benchmark → Run an A/B test[/] to measure the "after" results. |
 | `legacy.ae9e0d8628b79fd9` | {0} não existe. Abra o jogo uma vez e feche para ele criar o arquivo. | {0} does not exist. Open and close the game once to create the file. |
+| `legacy.af340a5779da5adb` | Use cabo e evite downloads durante o jogo. | Use Ethernet and avoid downloads while gaming. |
 | `legacy.b1c4a9224dbc0aab` | (Configurações > Sistema > Tela > Gráficos). Evita o jogo rodar na GPU integrada. | (Settings > System > Display > Graphics). Keeps the game from running on the integrated GPU. |
 | `legacy.b1c4abe33b879a26` | Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa. | Leave only the overlay you use (e.g. Discord or NVIDIA) and turn off the others in each program settings. |
 | `legacy.b2c021cd08e08593` | [grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/] | [grey]No specific profile for this hardware. Universal optimization already covers this PC.[/] |
@@ -907,6 +913,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c7a7c54c83b9dc17` | Aplica um nível sem perguntas (para testes em VM; sempre com backup). | Apply a level without questions (for VM tests; always with backup). |
 | `legacy.c7e6e3b0288ba6f5` |  [bold yellow]⚠ Aviso de anti-cheat abaixo[/] |  [bold yellow] Anti-cheat warning below[/] |
 | `legacy.c810fc2498b9c3ab` | {0} desligamento(s) inesperado(s) ou tela(s) azul(is) nos últimos {1} dias | {0} unexpected shutdown(s) or blue screen(s) in the last {1} days |
+| `legacy.c817414e6977c1a6` | Nome DNS inválido: {0}. | Invalid DNS name: {0}. |
 | `legacy.c83f5b9c29d792ba` | [grey]Teste descartado. Os ajustes já aplicados continuam (desfaça em Reverter / Backups).[/] | [grey]Test canceled. Previously applied settings remain in place. Revert them from Revert / Backups.[/] |
 | `legacy.c85cf55b67df3210` | Há um ajuste incompleto. Use Reverter tudo antes de aplicar outro ajuste. | A setting is only partially applied. Use Revert All before applying another setting. |
 | `legacy.c86511dd71940744` | A Microsoft Store não confirmou a reinstalação de {0}. Use Reverter tudo de novo; o backup continua guardado. | Microsoft Store did not confirm reinstalling {0}. Run Revert all again; the backup is still available. |
