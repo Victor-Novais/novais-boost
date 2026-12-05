@@ -84,18 +84,28 @@ public sealed class ExplainTests
         Assert.Null(Find("hags-on", LocalEvidence.Empty)!.LocalResult);
     }
 
-    [Fact]
-    public void CompatibilityExplainsOperatingSystemBuildEditionHardwareAndAntiCheat()
+    [Theory]
+    [InlineData(Strings.Portuguese, "Windows 10 / Windows 11 (build 26100 ou mais nova) · Pro, Education · só desktop, unknown-hardware-token · pode conflitar com Vanguard, EAC")]
+    [InlineData(Strings.English, "Windows 10 / Windows 11 (build 26100 or newer) · Pro, Education · desktop only, unknown-hardware-token · may conflict with Vanguard, EAC")]
+    public void CompatibilityExplainsOperatingSystemBuildEditionHardwareAndAntiCheat(string language, string expected)
     {
-        var tweak = new TweakDefinition("compat-test", "test.name", "test.description", "System", TweakLevel.Safe,
-            TweakEvidence.Documented, "test.risk", false,
-            new TweakCompatibility(["desktop", "unknown-hardware-token"], ["Vanguard", "EAC"],
-                new OsCompatibility(["win10", "win11"], 26100, ["Pro", "Education"])), []);
+        var originalLanguage = Strings.Language;
+        try
+        {
+            Strings.Use(language);
+            var tweak = new TweakDefinition("compat-test", "test.name", "test.description", "System", TweakLevel.Safe,
+                TweakEvidence.Documented, "test.risk", false,
+                new TweakCompatibility(["desktop", "unknown-hardware-token"], ["Vanguard", "EAC"],
+                    new OsCompatibility(["win10", "win11"], 26100, ["Pro", "Education"])), []);
 
-        var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
+            var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
 
-        Assert.Equal("Windows 10 / Windows 11 (build 26100 ou mais nova) · Pro, Education · só desktop, unknown-hardware-token · pode conflitar com Vanguard, EAC",
-            explanation.Compatibility);
+            Assert.Equal(expected, explanation.Compatibility);
+        }
+        finally
+        {
+            Strings.Use(originalLanguage);
+        }
     }
 
     [Fact]
