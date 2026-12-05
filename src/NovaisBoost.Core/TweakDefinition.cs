@@ -132,12 +132,12 @@ public sealed record RegistryAction(
 /// <param name="Accept">Startup types that already satisfy the action (repairs: only fix a service that is disabled).</param>
 public sealed record ServiceAction(string Name, ServiceStartup Expected, ServiceStartup[]? Accept = null) : TweakAction
 {
-    internal override string Target => $"Serviço {Name}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e79abac5f69a611f", ((object?)(Name) ?? string.Empty));
 }
 
 public sealed record PowerAction(Guid Expected) : TweakAction
 {
-    internal override string Target => "Plano de energia ativo";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.73d291e5b1ca7ae7");
 }
 
 public sealed record ScheduledTaskAction(string Path, TaskSetting Expected) : TweakAction
@@ -157,7 +157,7 @@ public sealed record NvidiaSettingAction(uint SettingId, string Name, uint Expec
 /// <summary>IPv4 DNS servers of one network adapter. An empty list means "automatic (DHCP)".</summary>
 public sealed record DnsAction(Guid InterfaceId, string Alias, string[] Servers) : TweakAction
 {
-    internal override string Target => $"DNS de {Alias}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.89cacffcad53591f", ((object?)(Alias) ?? string.Empty));
     internal override string Identity => $"dns:{InterfaceId:D}";
 }
 
@@ -171,7 +171,7 @@ public sealed record NumberRange(long Min, long Max);
 public sealed record BcdAction(string Element, string? Expected,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? Accept = null) : TweakAction
 {
-    internal override string Target => $"Inicialização (BCD): {Element}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a9626793920c7ec2", ((object?)(Element) ?? string.Empty));
     internal override string Identity => $"bcd:{Element.ToLowerInvariant()}";
 }
 
@@ -181,7 +181,7 @@ public sealed record BcdAction(string Element, string? Expected,
 /// </summary>
 public sealed record PagefileAction(bool SystemManaged) : TweakAction
 {
-    internal override string Target => "Arquivo de paginação";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.ca3eff0d9ef4927b");
     internal override string Identity => "pagefile";
 }
 
@@ -223,7 +223,7 @@ public sealed record AmdSettingAction(string Feature, bool Enabled) : TweakActio
 /// <summary>A Microsoft Defender folder exclusion (17.7). Revert removes it again; the antivirus itself is never turned off.</summary>
 public sealed record DefenderExclusionAction(string Path) : TweakAction
 {
-    internal override string Target => $"Exclusão do Defender: {Path}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e8fad5b1349dc626", ((object?)(Path) ?? string.Empty));
     internal override string Identity => $"defender:{Path.TrimEnd('\\').ToLowerInvariant()}";
 }
 
@@ -234,7 +234,7 @@ public sealed record DefenderExclusionAction(string Path) : TweakAction
 /// <param name="Name">Package name (Package.Id.Name), e.g. "Clipchamp.Clipchamp".</param>
 public sealed record AppxPackageAction(string Name, string StoreId) : TweakAction
 {
-    internal override string Target => $"App da Store {Name}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.4ce6472a25a08a30", ((object?)(Name) ?? string.Empty));
     internal override string Identity => $"appx:{Name.ToLowerInvariant()}";
 }
 
@@ -246,7 +246,7 @@ public sealed record SystemFeatureAction(SystemFeature Feature, bool Enabled) : 
     internal override string Target => Feature switch
     {
         SystemFeature.Hibernation => "Hibernação",
-        SystemFeature.MemoryCompression => "Compressão de memória",
+        SystemFeature.MemoryCompression => global::NovaisBoost.Core.Strings.T("legacy.22f06326c10180c9"),
         _ => Feature.ToString()
     };
     internal override string Identity => $"feature:{Feature}";
@@ -258,7 +258,7 @@ public sealed record SystemFeatureAction(SystemFeature Feature, bool Enabled) : 
 /// </summary>
 public sealed record DirectXSettingAction(string Key, string? Value) : TweakAction
 {
-    internal override string Target => $"DirectX (gráficos do Windows): {Key}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.7d5eec0b95ec40c0", ((object?)(Key) ?? string.Empty));
     internal override string Identity => $"directx:{Key.ToLowerInvariant()}";
 }
 
@@ -272,7 +272,7 @@ public sealed record DeviceAction(string InstanceId, string Name, bool Enabled) 
 /// <summary>A power plan owned by NOVAIS boost: created from a template on apply, deleted on revert.</summary>
 public sealed record PowerPlanAction(Guid Id, string Name, Guid Template, PowerSettingValue[] Settings) : TweakAction
 {
-    internal override string Target => $"Plano de energia {Name}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.50b5208f7e5435a3", ((object?)(Name) ?? string.Empty));
     internal override string Identity => $"plan:{Id:D}";
 }
 
@@ -300,6 +300,6 @@ public sealed record RegistryValue(RegistryValueType Kind, JsonElement Value)
             _ => false
         };
         if (!valid)
-            throw new InvalidDataException($"Valor de registro inválido para o tipo {Kind}.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.2e7a1b43747ac718", ((object?)(Kind) ?? string.Empty)));
     }
 }

@@ -495,6 +495,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
 | `legacy.3439641f91c5dd31` | Função NVAPI 0x{0:X8} indisponível neste driver. | NVAPI function 0x{0:X8} is unavailable in this driver. |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
+| `legacy.359db0bc70a48008` | Arquivo: {0}. O arquivo inteiro é copiado para o backup antes da primeira mudança. | File: {0}. The entire file is copied to the backup before the first change. |
 | `legacy.35e33e4cabde6486` | Cache do Battle.net | Battle.net cache |
 | `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
 | `legacy.35f0da8170dc4852` | Roda o Process Guardian (usado pela tarefa de logon). | Run Process Guardian (used by the logon task). |
@@ -523,6 +524,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.428031bc71597e02` | Analisando hardware, dispositivos e jogos... | Analyzing hardware, devices and games... |
 | `legacy.42addd3223c2a075` | dia {0} às {1:HH\:mm} | day {0} at {1:HH\:mm} |
 | `legacy.432635e6211d5b6c` | [yellow]Nenhum ajuste foi aplicado; não há o que comparar.[/] O "antes" continua salvo. | [yellow]No settings were applied, so there is nothing to compare.[/] The "before" results are still saved. |
+| `legacy.4388da8b808e734d` | Altera o arquivo de configuração do jogo: {0}. {1}  | Changes the game configuration file: {0}. {1}  |
 | `legacy.43aa61543fea76f7` | Sem TRIM o SSD perde velocidade de escrita com o tempo e se desgasta mais. | Without TRIM the SSD loses writing speed over time and wears out more. |
 | `legacy.43db6cba3088d679` | Desinstalar o NOVAIS boost (desfaz tudo e remove tarefas, perfis e plano de energia) | Uninstall NOVAIS boost (undo everything and remove tasks, profiles and power plan) |
 | `legacy.444bf3e9d7225653` | Propriedades avançadas (*ReceiveBuffers) | Advanced properties (*ReceiveBuffers) |
@@ -569,6 +571,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.53f746fc697e3749` | [bold]antes[/], aplicar [bold]um grupo[/] de ajustes, reiniciar se precisar e repetir as rodadas [bold]depois[/].  | [bold]before[/], apply [bold]one group[/] of settings, restart if needed, and repeat the rounds [bold]after[/].  |
 | `legacy.5412f29f5dbfda59` | Desfaz tudo sem perguntas (para testes em VM). | Undo everything without questions (for VM tests). |
 | `legacy.548d62a1c0c7a85f` | Protege o sistema, mas custa alguns % de FPS. | Protects the system but costs some % of FPS. |
+| `legacy.54fb28ca7d5403ad` | {0} espera um número. | {0} expects a number. |
 | `legacy.56185270f1e2da7b` | Quando a RAM enche, o Windows usa o disco da paginação. No HD isso trava o jogo. | When RAM is full, Windows uses the paging file. On a hard drive, this can make the game freeze. |
 | `legacy.563f4be964ba2263` | O fabricante garante a gravação até 100%. Depois disso, o SSD pode virar somente leitura ou perder dados. | The drive's rated write endurance has reached 100%. The SSD may become read-only or lose data after that point. |
 | `legacy.565c0632a1afbd7e` | Mova o jogo para o SSD pelo próprio launcher (Steam: Propriedades > Arquivos instalados > Mover). | Move the game to SSD by the launcher itself (Steam: Properties > Files installed > Move). |
@@ -682,6 +685,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.801b5e55ffd14f15` | Use o dissipador do slot M.2 da placa-mãe e melhore o fluxo de ar do gabinete. | Use the motherboard's M.2 heatsink and improve airflow through the case. |
 | `legacy.80907a21eeea5289` | O valor de registro mudou durante a leitura. | The registry value changed while it was being read. |
 | `legacy.811795a92c2ed49a` | Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele. | Place the card on the first x16 slot (the closest to the CPU), without riser, and check the manual if any M.2 shares the lines with it. |
+| `legacy.814f1ab91eb70855` | Baixo. Feche o jogo antes; ao reverter, o arquivo volta igual ao original. | Low risk. Close the game first; reverting restores the file exactly as it was. |
 | `legacy.82c1434c2991402c` | Disco do Windows ({0}) | Windows disk ({0}) |
 | `legacy.8309345f5ad62461` | A capacidade cheia é {0} mWh contra {1} mWh de projeto. | Full charge capacity is {0} mWh versus a design capacity of {1} mWh. |
 | `legacy.834be6709e6a5910` | excluída da verificação | excluded from the check |
@@ -822,6 +826,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.bacd32b6caf4afcd` | Desativa a saída de áudio HDMI/DisplayPort "{0}" no Gerenciador de Dispositivos. Use só se o som não sai pelo monitor/TV:  | Disables the HDMI/DisplayPort audio output "{0}" in Device Manager. Use this only if you do not use audio through the monitor/TV:  |
 | `legacy.baf4cdea8390c6dc` | O estado do backup não corresponde à operação. | The backup state does not match the operation. |
 | `legacy.bb17a61da1bab2b2` | Modo de Jogo desligado | Game Mode Off |
+| `legacy.bb2629c23c24df44` | A chave {0} não tinha valor para restaurar. | Key {0} had no value to restore. |
 | `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
 | `legacy.bbb1d63d92b1d8d3` | Versão do Windows | Windows version |
 | `legacy.bbfc813e94f5934b` | Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {0}.  | Sets {0} update, diagnostic, and telemetry services to Manual.  |
@@ -850,6 +855,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c48ecf25ae2438fb` | Troque de porta USB (de preferência traseira, direto na placa-mãe), tire hubs e extensões e atualize o firmware do mouse. | Try another USB port, preferably a rear port directly on the motherboard. Remove hubs and extension cables, and update the mouse firmware. |
 | `legacy.c4beb2544592bb41` | {0}: fixado nos núcleos do jogo (experimental). | {0}: pinned to the game's CPU cores (experimental). |
 | `legacy.c50bfe51757c9632` | não encontrado | not found |
+| `legacy.c578f9f67721463e` | A chave {0} não existe no arquivo; o formato do jogo pode ter mudado. | Key {0} does not exist in the file; the game configuration format may have changed. |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
 | `legacy.c6383b2da071df94` | abrir a sessão de | open the session for |
 | `legacy.c6af1357971e9a4c` | Integridade de memória | Memory integrity |
@@ -866,6 +872,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c8775524890cb765` | OneDrive e Teams fora da inicialização | Keep OneDrive and Teams out of startup |
 | `legacy.c8f63bef4440e5d2` | CPU · todos os núcleos | CPU · all cores |
 | `legacy.c902f21c4b8c13a1` | Carga de DPC/ISR (%) e resolução do timer — 20 segundos | DPC/ISR (%) load and timer resolution — 20 seconds |
+| `legacy.c979fde232fcc4e6` | Formato de configuração desconhecido. | Unknown configuration format. |
 | `legacy.c99909df6216d84a` | O Docker Desktop e o WSL reservam memória e não devolvem ao Windows enquanto estão abertos. | Docker Desktop and WSL reserve memory and do not return to Windows while they are open. |
 | `legacy.c99bfa58a0550dde` | Plano de energia anterior restaurado. | Previous energy plan restored. |
 | `legacy.c9c1eee66e54ac90` | Disco do sistema ({0}) com {1:0}% livre | System disk ({0}) with free {1:0}% |
@@ -999,6 +1006,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f99a489f9628379e` | <li class="muted">nenhum</li>  | <li class="muted">none</li>  |
 | `legacy.f9ed449b0eb3e76c` | O processador, a memória ou o PCIe reportaram um erro que travou o PC. Overclock, undervolt ou XMP/EXPO instáveis são as causas mais comuns. | The processor, memory or PCIe reported an error that locked the PC. Overclock, undervolt or unstable XMP/EXPO are the most common causes. |
 | `legacy.fa1cae32324e46cf` | Mede a CPU (1 núcleo e todos), a banda da memória e a leitura do disco do Windows (grava e apaga um arquivo de 1 GB).  | Measures single-core and all-core CPU performance, memory bandwidth, and Windows drive read speed (writes and deletes a 1 GB file).  |
+| `legacy.fa63b871b394f19e` | A seção [{0}] aparece {1} vezes no arquivo; nada foi alterado. | Section [{0}] appears {1} times in the file; nothing was changed. |
 | `legacy.fa9531ff61677736` | {0}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos. | {0}. Each overlay intercepts the game frames; several together increase frame time and cause conflicts. |
 | `legacy.fafde6b88473100b` | [grey]Nenhum jogo conhecido encontrado. Abra o jogo e volte a esta tela para detectá-lo pelo processo.[/] | [grey] No known game found. Open the game and return to this screen to detect it through the process. [/] |
 | `legacy.fb0a9904e7405725` | Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups. | Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups. |

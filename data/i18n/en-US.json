@@ -1286,5 +1286,13 @@
   "legacy.b8e7f30a5a36d288": "</ul>\n<div style=\"margin-top:12px\"><b>Adjustments applied between measurements</b></div>\n<ul>\n",
   "legacy.dcdb46ca6381759a": "<svg viewBox=\"0 0 {0} {1}\" role=\"img\" aria-label=\"Frame time before and after\">\n",
   "legacy.f7908086ae436e5e": "unknown",
-  "legacy.f99a489f9628379e": "<li class=\"muted\">none</li>\n"
+  "legacy.f99a489f9628379e": "<li class=\"muted\">none</li>\n",
+  "legacy.359db0bc70a48008": "File: {0}. The entire file is copied to the backup before the first change.",
+  "legacy.4388da8b808e734d": "Changes the game configuration file: {0}. {1} ",
+  "legacy.54fb28ca7d5403ad": "{0} expects a number.",
+  "legacy.814f1ab91eb70855": "Low risk. Close the game first; reverting restores the file exactly as it was.",
+  "legacy.bb2629c23c24df44": "Key {0} had no value to restore.",
+  "legacy.c578f9f67721463e": "Key {0} does not exist in the file; the game configuration format may have changed.",
+  "legacy.c979fde232fcc4e6": "Unknown configuration format.",
+  "legacy.fa63b871b394f19e": "Section [{0}] appears {1} times in the file; nothing was changed."
 }
