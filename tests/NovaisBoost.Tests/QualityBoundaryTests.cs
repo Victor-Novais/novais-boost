@@ -197,7 +197,7 @@ public sealed class QualityBoundaryTests
         else
             LocalizedAssert.Contains("Instale um SSD", "Install an NVMe SSD", game.Recommendation);
         LocalizedAssert.Contains("backup", "Back up", Assert.Single(findings, item => item.Id == "disk-health").Recommendation);
-        LocalizedAssert.Contains("carregamentos", "loading times", Assert.Single(findings, item => item.Id == "system-hdd").Detail);
+        LocalizedAssert.Contains("carregamentos", "load times", Assert.Single(findings, item => item.Id == "system-hdd").Detail);
         Assert.Equal(ssd, findings.Any(item => item.Id == "pagefile-hdd"));
         Assert.Equal(ssd, findings.Any(item => item.Id == "trim-off"));
         AssertComplete(findings);

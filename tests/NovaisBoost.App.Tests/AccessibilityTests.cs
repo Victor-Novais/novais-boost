@@ -6,14 +6,8 @@ using NovaisBoost.Gui;
 namespace NovaisBoost.App.Tests;
 
 [Collection("Console")]
-public sealed class AccessibilityTests : IDisposable
+public sealed class AccessibilityTests
 {
-    private readonly string _language = Strings.Language;
-
-    public AccessibilityTests() => Strings.Use(Strings.Portuguese);
-
-    public void Dispose() => Strings.Use(_language);
-
     [Fact]
     public void EveryEmbeddedScreenHasKeyboardFocusNameAndWordPlusGlyphState()
     {
@@ -21,8 +15,8 @@ public sealed class AccessibilityTests : IDisposable
         foreach (var screen in GuiScreens.All)
         {
             Assert.Equal(GuiAccess.Embedded, screen.Access);
-            var title = Strings.T(screen.MenuKey);
-            var state = Strings.T("gui.screen.available");
+            var title = Strings.In(Strings.Portuguese, screen.MenuKey);
+            var state = Strings.In(Strings.Portuguese, "gui.screen.available");
             var button = AccessibleButtonFactory.Create(title, state);
 
             Assert.True(button.Focusable, screen.Id);
