@@ -236,7 +236,7 @@ internal static class Program
                 return 0;
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
-            HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
+            HardwareCard.Draw(app.HardwareSummary());
             var ui = new ConsoleUi(app);
             GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));
             ui.Run();

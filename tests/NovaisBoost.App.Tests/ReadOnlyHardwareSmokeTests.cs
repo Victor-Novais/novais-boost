@@ -42,7 +42,8 @@ public sealed class ReadOnlyHardwareSmokeTests
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(new NullLog(), FormFactorPreference.Auto), app, "");
+        var card = HardwareCard.Read(new NullLog(), FormFactorPreference.Auto);
+        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(card), app, "");
         Assert.Contains("Windows", output);
         var command = Path.Combine(Environment.SystemDirectory, "cmd.exe");
         Assert.Contains("f33-output-fixture", WindowsCommand.Run(command, "/d", "/c", "echo f33-output-fixture"));

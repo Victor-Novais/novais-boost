@@ -1,4 +1,6 @@
 {
+  "hardwareCard.title": "Este PC",
+  "hardwareCard.unavailable": "Indisponível",
   "privacy.setting.description": "Define a política documentada para o recurso indicado. Feche e reabra o aplicativo afetado para conferir o resultado.",
   "privacy.setting.risk": "O recurso fica restrito enquanto a política estiver aplicada. Restaure o backup para voltar à preferência anterior.",
   "privacy-clipboard-history.name": "Bloquear histórico da área de transferência",

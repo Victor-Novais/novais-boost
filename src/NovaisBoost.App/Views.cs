@@ -257,7 +257,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             "(veja o diagnóstico); áudio pelo Voicemeeter ou cabo; no PC do jogo, limite de FPS e G-Sync como sempre — a captura não precisa de V-Sync.[/]");
     }
 
-    private static string EncoderAdvice(GpuInfo gpu) => gpu.Vendor switch
+    internal static string EncoderAdvice(GpuInfo gpu) => gpu.Vendor switch
     {
         GpuVendor.Nvidia when System.Text.RegularExpressions.Regex.IsMatch(gpu.Name, @"RTX\s?(40|50)") =>
             "NVENC AV1 (YouTube) ou NVENC H.264 (Twitch), preset P5/P6, sem impacto perceptível no FPS.",

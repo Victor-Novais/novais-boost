@@ -1,4 +1,6 @@
 {
+  "hardwareCard.title": "This PC",
+  "hardwareCard.unavailable": "Unavailable",
   "privacy.setting.description": "Sets the documented policy for the named feature. Close and reopen the affected app to check the result.",
   "privacy.setting.risk": "The feature stays restricted while the policy is applied. Restore the backup to return to the earlier preference.",
   "privacy-clipboard-history.name": "Disable clipboard history",

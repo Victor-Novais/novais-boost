@@ -40,7 +40,7 @@ internal static partial class ScreenCapture
     {
         "diagnostic" => Render(() => DiagnosticViewText(app)),
         "universal" => Render(() => new ConsoleUi(app).Preview(TweakLevel.Competitive)),
-        "hardware" => Render(() => HardwareCard.Draw(app.Log, app.Settings.PcOrDefault.FormFactor)),
+        "hardware" => Render(() => HardwareCard.Draw(app.HardwareSummary())),
         "repair" => Render(() => RepairView.Draw(RepairView.Scan(app))),
         "metrics" => Render(() => MetricsView.Draw(Core.Telemetry.MetricCatalog.LoadEmbedded())),
         "input" => Render(() => InputReportView.Draw(InputReportView.Build(app))),

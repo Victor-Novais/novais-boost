@@ -10,7 +10,7 @@ internal sealed record AppRuntime(
     IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
     IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null,
     IManagedPcSource? ManagedPcSource = null, IWifiReader? WifiReader = null, IUsbTopology? UsbTopology = null,
-    IInputSettings? InputSettings = null, IUpdateFileSystem? UpdateFileSystem = null);
+    IInputSettings? InputSettings = null, IUpdateFileSystem? UpdateFileSystem = null, Func<HardwareCardData>? ReadHardwareCard = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -42,8 +42,8 @@ internal sealed class AppServices
 
     private AppRuntime CreateWindowsRuntime(string? userSid, string? hardwareSettingsDirectory)
     {
-        var probe = new WindowsHardwareProbe(Log, () => Games, () =>
-            AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor,
+        FormFactorPreference Preference() => AppSettings.Load(hardwareSettingsDirectory ?? DataDirectory, Log).PcOrDefault.FormFactor;
+        var probe = new WindowsHardwareProbe(Log, () => Games, Preference,
             () => RepairView.Scan(this, TimeSpan.FromMilliseconds(900)));
         var packageSystem = OperatingSystem.IsWindows()
             ? (IStorePackageSystem)new WindowsStorePackageSystem()
@@ -61,7 +61,7 @@ internal sealed class AppServices
             tweak => ManagedPc.BlockReason ?? (tweak.Level == TweakLevel.Safe ? null : HardwareCoverage.BlockReason(tweak.Level)));
         return new(probe, engine, TweakCatalog.LoadEmbedded(), () => GameLibrary.Detect(DataCatalog.Games(), Log), () =>
             [.. new DeviceTweaks(Log).Generate(Games, Pc), .. DebloatTweaks.Generate(Log, appx, services)],
-            ManagedPcSource: WindowsManagedPcSource.Instance);
+            ManagedPcSource: WindowsManagedPcSource.Instance, ReadHardwareCard: () => HardwareCard.Read(Log, Preference()));
     }
 
     public string DataDirectory { get; }
@@ -92,6 +92,8 @@ internal sealed class AppServices
     public string Owner { get; }
 
     public HardwareSnapshot Pc => _pc ??= CaptureAndRecord();
+    public HardwareCardData HardwareSummary() => _pc is { } pc ? HardwareCardData.FromSnapshot(pc)
+        : _runtime.ReadHardwareCard?.Invoke() ?? HardwareCardData.FromSnapshot(Pc);
     public HardwareCoverage HardwareCoverage => _hardwareCoverage ??= Pc.Coverage;
 
     /// <summary>F29.9: domain, Entra ID or MDM. A managed PC stays read-only (every tweak is blocked with the reason).</summary>

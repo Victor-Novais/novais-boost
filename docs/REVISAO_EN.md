@@ -352,6 +352,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `guides.source` | Fonte: {0} | Source: {0} |
 | `guides.valorant` | Em Vídeo > Qualidade de gráficos, compare a renderização multithread quando a opção aparecer. Use o mesmo treino para comparar FPS e latência. | Under Video > Graphics Quality, compare multithreaded rendering when the option is available. Use the same practice drill to compare FPS and latency. |
 | `hardware.safeOnly` | CPU ou GPU sem identificação no catálogo. A otimização fica no nível 1. Se quiser ajudar a incluir o perfil, gere um relatório com --doctor --json, revise o conteúdo e compartilhe com o suporte. | The CPU or GPU could not be identified in the catalog. Optimization is limited to level 1. To help add a profile, run --doctor --json, review the report, and share it with support. |
+| `hardwareCard.title` | Este PC | This PC |
+| `hardwareCard.unavailable` | Indisponível | Unavailable |
 | `history.added` | Novo · {0} | New · {0} |
 | `history.changed` | Alterado · {0} ({1}) → {2} ({3}) | Changed · {0} ({1}) → {2} ({3}) |
 | `history.removed` | Resolvido · {0} | Resolved · {0} |

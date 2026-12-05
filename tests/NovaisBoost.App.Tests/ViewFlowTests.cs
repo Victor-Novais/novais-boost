@@ -96,6 +96,63 @@ public sealed class ViewFlowTests
     }
 
     [Fact]
+    public void GamesScreenShowsVendorAndStreamingGuidanceUsingOnlyFakes()
+    {
+        using var fixture = new MenuFixture();
+        var definitions = DataCatalog.Games().ToDictionary(game => game.Id);
+        var games = new[]
+        {
+            new InstalledGame(definitions["cs2"], Path.Combine(fixture.Directory, "cs2.exe")),
+            new InstalledGame(definitions["obs"], Path.Combine(fixture.Directory, "obs64.exe"))
+        };
+        fixture.Hardware = fixture.Hardware with
+        {
+            Cpu = new CpuInfo("AMD Ryzen 7 7800X3D", "AuthenticAMD", 8, 16, 4200),
+            Gpus = [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, 12L << 30, true),
+                new GpuInfo("AMD Radeon RX 9070", null, null, 16L << 30, true)],
+            Displays = [new DisplayInfo("Monitor teste", 2560, 1440, 144, 240)]
+        };
+        var tools = new Tools { NvidiaAvailable = true, UploadSpeed = 50 };
+        var app = fixture.Create([], games, viewTools: tools,
+            cpuTopologyReader: () => new CpuTopology([], new Dictionary<byte, long> { [0] = 96L << 20, [1] = 32L << 20 }));
+
+        var output = ConsoleReviewTests.Draw(_ => new Views(app, new ConsoleUi(app)).Games(), app, "N\nS\n", width: 260);
+
+        Assert.Contains("cs2.exe", output);
+        Assert.Contains("Radeon: confira Anti-Lag", output);
+        Assert.Contains("NVENC AV1", output);
+        Assert.Contains($"Upload: {50d:0.0} Mbps", output);
+        Assert.Contains("E-cores", output);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Theory]
+    [InlineData("NVIDIA GeForce RTX 4070", GpuVendor.Nvidia, "NVENC AV1")]
+    [InlineData("NVIDIA GeForce RTX 3070", GpuVendor.Nvidia, "NVENC H.264")]
+    [InlineData("AMD Radeon RX 7800 XT", GpuVendor.Amd, "AMF AV1/HEVC")]
+    [InlineData("Intel Arc A770", GpuVendor.Intel, "QuickSync AV1")]
+    [InlineData("Unknown display adapter", GpuVendor.Other, "Use o codificador da GPU")]
+    public void EncoderAdviceCoversEveryVendor(string name, GpuVendor vendor, string expected)
+    {
+        Assert.Equal(vendor, new GpuInfo(name, null, null, null, null).Vendor);
+        Assert.Contains(expected, Views.EncoderAdvice(new GpuInfo(name, null, null, null, null)));
+    }
+
+    [Fact]
+    public void GuardianScheduleToggleUsesOnlyTheFakeScheduler()
+    {
+        using var fixture = new MenuFixture();
+        var scheduler = new Scheduler();
+        var app = fixture.Create([], bootSystem: scheduler);
+
+        var output = ConsoleReviewTests.Draw(_ => new Views(app, new ConsoleUi(app)).Guardian(), app, "4\n");
+
+        Assert.Contains("Início automático com o Windows: desligado", output);
+        Assert.Equal(["guardian"], scheduler.Registered);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
     public void BiosGuideShowsTheExampleManualAndRemainsReadOnly()
     {
         using var fixture = new MenuFixture();
@@ -224,13 +281,15 @@ public sealed class ViewFlowTests
         InstallPresentMonFixture(fixture.Directory);
         var tweak = MenuFixture.Tweak("proof", "Ajuste de teste") with { RequiresReboot = true };
         var tools = new Tools();
-        var app = fixture.Create([tweak], viewTools: tools);
+        var scheduler = new Scheduler();
+        var app = fixture.Create([tweak], viewTools: tools, bootSystem: scheduler);
 
         var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui, _ => false).Run(), app, "fixture.exe\n1\n3\nS\nS\nS\nA\nS\n");
 
         Assert.Contains("Reinicie o PC", output);
         Assert.Equal(3, tools.Captures.Count);
         Assert.True(ReadProof(fixture.Directory).NeedsReboot);
+        Assert.Equal(["protecao-boot", "protecao-logon"], scheduler.Registered);
         Assert.Equal(["restore-point", "write:proof"], fixture.Events);
     }
 
@@ -346,10 +405,12 @@ public sealed class ViewFlowTests
         public List<bool> CleanupCalls { get; } = [];
         public List<string> Captures { get; } = [];
         public int CaptureFailures { get; set; }
-        public bool NvidiaProfilesAvailable => false;
+        public bool NvidiaAvailable { get; init; }
+        public bool NvidiaProfilesAvailable => NvidiaAvailable;
+        public double UploadSpeed { get; init; } = 12;
         public bool AmdProfilesAvailable(AppServices app) => false;
         public IReadOnlyList<(GamePreset Preset, IReadOnlyList<ResolvedPresetFile> Files)> GamePresets(IReadOnlyList<InstalledGame> games) => Presets;
-        public double UploadMbps() => 12;
+        public double UploadMbps() => UploadSpeed;
         public IReadOnlyList<(string Name, long Memory)> Processes() => [("OneDrive", 1L << 30), ("audiodg", 1L << 20)];
         public void CloseProcesses(string name, IActionLog log) => Closed.Add(name);
         public IReadOnlyList<StartupEntry> StartupEntries() =>
