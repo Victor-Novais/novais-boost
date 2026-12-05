@@ -1394,5 +1394,8 @@
   "legacy.33ae31fdb76f0ab0": "Real gain in {0} class(es); at least 2 are required.",
   "legacy.751f5abb68a991a1": "At least one class has a proven regression; do not promote.",
   "legacy.ab7d1a84514b4ab3": "No lab runs have been recorded.",
-  "legacy.eaa154eac32c620b": "Within the noise across all classes; remove from automatic levels."
+  "legacy.eaa154eac32c620b": "Within the noise across all classes; remove from automatic levels.",
+  "legacy.0a9cc52ae8d22e22": "Windows did not provide the ProgramData directory.",
+  "legacy.59e1a39bcec87627": "Data folder {0} must be restricted to Administrators and SYSTEM.",
+  "legacy.faa867f5ce538603": "Data folder {0} is a reparse point."
 }

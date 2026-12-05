@@ -415,6 +415,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.09cbf976f71cc10c` | Pacotes perdidos viram teleporte e tiros que não registram. | Packet loss causes teleporting and shots that do not register. |
 | `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
 | `legacy.0a4b14051d82d9ac` | Não foi possível bloquear o backup para escrita. Verifique se outra instância está alterando o sistema. | Could not lock the backup for writing. Check whether another instance is changing the system. |
+| `legacy.0a9cc52ae8d22e22` | O Windows não informou o diretório ProgramData. | Windows did not provide the ProgramData directory. |
 | `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d8dfdd7594f2a67` | Perda de pacotes: {0:0.#}% | Packet loss: {0:0.#}% |
@@ -615,6 +616,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.5864d19c129a0e83` | Atualize pelo AMD Software ou em amd.com/support. | Update using AMD Software or download drivers from amd.com/support. |
 | `legacy.588beca14fc029cc` | {0} (tamanho do sistema) | {0} (system-managed size) |
 | `legacy.592b04a21bea6c77` | não instalado | not installed |
+| `legacy.59e1a39bcec87627` | A pasta de dados {0} precisa ter acesso restrito a Administradores e SYSTEM. | Data folder {0} must be restricted to Administrators and SYSTEM. |
 | `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
 | `legacy.5b4be28fecb2968c` | o mesmo alvo aparece mais de uma vez. | the same target appears more than once. |
 | `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
@@ -1103,6 +1105,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.fa1cae32324e46cf` | Mede a CPU (1 núcleo e todos), a banda da memória e a leitura do disco do Windows (grava e apaga um arquivo de 1 GB).  | Measures single-core and all-core CPU performance, memory bandwidth, and Windows drive read speed (writes and deletes a 1 GB file).  |
 | `legacy.fa63b871b394f19e` | A seção [{0}] aparece {1} vezes no arquivo; nada foi alterado. | Section [{0}] appears {1} times in the file; nothing was changed. |
 | `legacy.fa9531ff61677736` | {0}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos. | {0}. Each overlay intercepts the game frames; several together increase frame time and cause conflicts. |
+| `legacy.faa867f5ce538603` | A pasta de dados {0} é um redirecionamento. | Data folder {0} is a reparse point. |
 | `legacy.fafde6b88473100b` | [grey]Nenhum jogo conhecido encontrado. Abra o jogo e volte a esta tela para detectá-lo pelo processo.[/] | [grey] No known game found. Open the game and return to this screen to detect it through the process. [/] |
 | `legacy.fb0a9904e7405725` | Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups. | Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups. |
 | `legacy.fb4b35e27090fc3f` | NOVAIS boost · Driver de vídeo antigo | NOVAIS boost · Outdated graphics driver |

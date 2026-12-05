@@ -2,12 +2,12 @@
 
 Atualizado em 05/12/2026 · Branch `parte5-f42` · F41 mesclada em `3ee2866` (PR #20).
 
-**Retomada:** F42.1, arquivo `src/NovaisBoost.App/AppStorage.cs`. F41 foi mesclada em `3ee2866` com o PR #20. A criação automática do PR de evidência semanal ainda depende da configuração Actions do repositório. Baseline da F42: 1.424 testes
+**Retomada:** F42.1, arquivo `src/NovaisBoost.App/GameConfigFiles.cs`. F41 foi mesclada em `3ee2866` com o PR #20. A criação automática do PR de evidência semanal ainda depende da configuração Actions do repositório. Baseline da F42: 1.424 testes
 (922 Core + 502 App), Core 92,34%, App 80,2%, mutação 84,28%, 136 métricas (119 `native`, 15 `bridge`, 2 `declared`),
-68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`), 33 textos fixos em 16 arquivos e média 7,7 nas 26 áreas.
+68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`), 30 textos fixos em 15 arquivos e média 7,7 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — extrair os textos de `src/NovaisBoost.App/AppStorage.cs` na F42.1.**
+**Próxima ação — extrair os textos de `src/NovaisBoost.App/GameConfigFiles.cs` na F42.1.**
 
 ### F41 — tarefas e baseline
 
@@ -42,7 +42,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
-| F42 | 🛠 em andamento | `parte5-f42` | — | F42.3/F42.4 no código: 14 telas embutidas, títulos acessíveis e captura sem interação. F42.1 extraiu 742 expressões e adicionou 730 chaves em 41 arquivos; baseline 33 em 16 arquivos. 1.396 chaves pt-BR/en-US. Suíte: 922 Core + 502 App. P-10 aguarda revisão humana do inglês. |
+| F42 | 🛠 em andamento | `parte5-f42` | — | F42.3/F42.4 no código: 14 telas embutidas, títulos acessíveis e captura sem interação. F42.1 extraiu 745 expressões e adicionou 733 chaves em 42 arquivos; baseline 30 em 15 arquivos. 1.399 chaves pt-BR/en-US. Suíte: 922 Core + 502 App. P-10 aguarda revisão humana do inglês. |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |
 | F45 | ⏳ pendente | — | — | — |

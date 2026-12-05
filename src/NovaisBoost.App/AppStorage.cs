@@ -29,17 +29,17 @@ internal static class AppStorage
     internal static string Open(string commonData, Func<string, IStorageFolder> openFolder)
     {
         if (string.IsNullOrWhiteSpace(commonData))
-            throw new InvalidOperationException("O Windows não informou o diretório ProgramData.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.0a9cc52ae8d22e22"));
 
         var root = openFolder(Path.Combine(commonData, "NOVAIS boost"));
         if (!root.Exists)
             root.CreateRestricted(TrustedAccounts);
         if (root.IsRedirected())
-            throw new UnauthorizedAccessException($"A pasta de dados {root.FullPath} é um redirecionamento.");
+            throw new UnauthorizedAccessException(global::NovaisBoost.Core.Strings.T("legacy.faa867f5ce538603", ((object?)(root.FullPath) ?? string.Empty)));
         var permissions = root.ReadPermissions();
         if (!TrustedAccounts.Contains(permissions.Owner, StringComparer.Ordinal) || !permissions.Protected ||
             permissions.AllowedAccounts.Any(account => !TrustedAccounts.Contains(account, StringComparer.Ordinal)))
-            throw new UnauthorizedAccessException($"A pasta de dados {root.FullPath} precisa ter acesso restrito a Administradores e SYSTEM.");
+            throw new UnauthorizedAccessException(global::NovaisBoost.Core.Strings.T("legacy.59e1a39bcec87627", ((object?)(root.FullPath) ?? string.Empty)));
         return root.FullPath;
     }
 }
