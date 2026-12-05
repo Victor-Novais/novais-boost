@@ -1097,5 +1097,22 @@
   "legacy.bd662364b7c72151": "Network adapter with interrupt moderation disabled",
   "legacy.c0af1789e03171ba": "These enhancements add audio processing and delay, and can change how footsteps and gunshots sound. Restart the audio or game app afterward.",
   "legacy.d88c02ebfc8a8e0d": "Audio without enhancements",
-  "legacy.f3da4fb2423d3709": "Do not use NLA"
+  "legacy.f3da4fb2423d3709": "Do not use NLA",
+  "legacy.13fd1e56a441e01d": "Full read-only diagnostic. Does not require administrator privileges.",
+  "legacy.1461f201f197faa0": "[green]Previous version restored. Open NOVAIS boost again.[/]",
+  "legacy.35f0da8170dc4852": "Run Process Guardian (used by the logon task).",
+  "legacy.4aa71d993b6937ea": "What it does",
+  "legacy.5412f29f5dbfda59": "Undo everything without questions (for VM tests).",
+  "legacy.6498b6e0f43ec454": "Look for changes to other optimizers without changing anything.",
+  "legacy.67c8622d1ba7ac15": "Roll back to the version before the last automatic update.",
+  "legacy.776ce3e2975accdd": "--apply <1|2|3> --confirm",
+  "legacy.90cd8f790641f973": "Could not identify Windows account.",
+  "legacy.9c5f6961f3532954": "Run a scheduled task: reapply, cleanup, SSD, health, drivers, network, boot-protection, or logon-protection.",
+  "legacy.9ddb6d844b6f25a1": "Shows what optimization would change on this PC without changing anything.",
+  "legacy.9e865d70621f86aa": "Undo everything and remove tasks, profiles and the NOVAIS boost energy plan.",
+  "legacy.c3ac6b284120b203": "[yellow]The administrator request was canceled.[/]",
+  "legacy.c6bc546eeeb5b709": "Show the version.",
+  "legacy.c7a7c54c83b9dc17": "Apply a level without questions (for VM tests; always with backup).",
+  "legacy.db7e8052b39128b9": "[yellow]No previous version is available.[/]",
+  "legacy.fe39b94724bcc314": "--game <id> [[--confirm]] [[--vrr]]"
 }

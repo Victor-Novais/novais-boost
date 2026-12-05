@@ -20,6 +20,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `DeviceTweaks.cs` acrescentou 18 entradas e revelou o literal inglês `Do not use NLA` no catálogo pt-BR; corrigi a origem localizada para `Não use NLA`. Build e suíte completa passaram (922 Core + 502 App). Baseline 340 em 48 arquivos, 1.099 chaves. Próximo: `Program.cs` (17 textos).
 
+`Program.cs` extraiu 17 literais e preserva os delimitadores do CLI em inglês (`--apply`, `--game`, `--confirm`, `--vrr`). Build Release passou sem avisos; baseline 323 em 47 arquivos, catálogo com 1.116 chaves. Próximo: `SystemInterfaces.cs` (17 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

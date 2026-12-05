@@ -1097,5 +1097,22 @@
   "legacy.bd662364b7c72151": "Placa de rede sem moderação de interrupções",
   "legacy.c0af1789e03171ba": "Elas adicionam processamento e atraso ao som, e mudam os passos e tiros que você ouve. Reinicie o app de áudio/jogo depois.",
   "legacy.d88c02ebfc8a8e0d": "Áudio sem \"melhorias\"",
-  "legacy.f3da4fb2423d3709": "Não use NLA"
+  "legacy.f3da4fb2423d3709": "Não use NLA",
+  "legacy.13fd1e56a441e01d": "Diagnóstico completo, somente leitura, sem administrador.",
+  "legacy.1461f201f197faa0": "[green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/]",
+  "legacy.35f0da8170dc4852": "Roda o Process Guardian (usado pela tarefa de logon).",
+  "legacy.4aa71d993b6937ea": "O que faz",
+  "legacy.5412f29f5dbfda59": "Desfaz tudo sem perguntas (para testes em VM).",
+  "legacy.6498b6e0f43ec454": "Procura alterações de outros otimizadores, sem alterar nada.",
+  "legacy.67c8622d1ba7ac15": "Volta para a versão anterior à última atualização automática.",
+  "legacy.776ce3e2975accdd": "--aplicar <1|2|3> --confirmar",
+  "legacy.90cd8f790641f973": "Não foi possível identificar a conta do Windows.",
+  "legacy.9c5f6961f3532954": "Executa uma tarefa agendada: reaplicar, limpeza, ssd, saude, drivers, rede, protecao-boot, protecao-logon.",
+  "legacy.9ddb6d844b6f25a1": "Mostra o que a otimização mudaria neste PC, sem alterar nada.",
+  "legacy.9e865d70621f86aa": "Desfaz tudo e remove tarefas, perfis e o plano de energia do NOVAIS boost.",
+  "legacy.c3ac6b284120b203": "[yellow]A solicitação de administrador foi cancelada.[/]",
+  "legacy.c6bc546eeeb5b709": "Mostra a versão.",
+  "legacy.c7a7c54c83b9dc17": "Aplica um nível sem perguntas (para testes em VM; sempre com backup).",
+  "legacy.db7e8052b39128b9": "[yellow]Não há versão anterior guardada.[/]",
+  "legacy.fe39b94724bcc314": "--jogo <id> [[--confirmar]] [[--vrr]]"
 }

@@ -208,8 +208,8 @@ internal static class Program
 
             if (Has("--voltar-versao"))
             {
-                AnsiConsole.MarkupLine(app.Updater.Rollback(log) ? "[green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/]"
-                    : "[yellow]Não há versão anterior guardada.[/]");
+                AnsiConsole.MarkupLine(app.Updater.Rollback(log) ? global::NovaisBoost.Core.Strings.T("legacy.1461f201f197faa0")
+                    : global::NovaisBoost.Core.Strings.T("legacy.db7e8052b39128b9"));
                 return 0;
             }
             if (Has("--desinstalar"))
@@ -286,9 +286,9 @@ internal static class Program
 
     private static void Help()
     {
-        var table = new Table().Border(TableBorder.Rounded).AddColumn("Comando").AddColumn("O que faz");
+        var table = new Table().Border(TableBorder.Rounded).AddColumn("Comando").AddColumn(global::NovaisBoost.Core.Strings.T("legacy.4aa71d993b6937ea"));
         table.AddRow("(sem argumentos)", "Abre o menu (pede administrador).");
-        table.AddRow("--diagnostico", "Diagnóstico completo, somente leitura, sem administrador.");
+        table.AddRow("--diagnostico", global::NovaisBoost.Core.Strings.T("legacy.13fd1e56a441e01d"));
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
@@ -298,18 +298,18 @@ internal static class Program
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
-        table.AddRow("--simular [[--extremo]]", "Mostra o que a otimização mudaria neste PC, sem alterar nada.");
+        table.AddRow("--simular [[--extremo]]", global::NovaisBoost.Core.Strings.T("legacy.9ddb6d844b6f25a1"));
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));
-        table.AddRow("--jogo <id> [[--confirmar]] [[--vrr]]", Markup.Escape(Strings.T("optimization.gameHelp")));
-        table.AddRow("--reparar", "Procura alterações de outros otimizadores, sem alterar nada.");
+        table.AddRow(global::NovaisBoost.Core.Strings.T("legacy.fe39b94724bcc314"), Markup.Escape(Strings.T("optimization.gameHelp")));
+        table.AddRow("--reparar", global::NovaisBoost.Core.Strings.T("legacy.6498b6e0f43ec454"));
         table.AddRow("--json", Markup.Escape(Strings.T("cli.jsonHelp")));
-        table.AddRow("--guardian", "Roda o Process Guardian (usado pela tarefa de logon).");
-        table.AddRow("--tarefa <id>", "Executa uma tarefa agendada: reaplicar, limpeza, ssd, saude, drivers, rede, protecao-boot, protecao-logon.");
-        table.AddRow("--aplicar <1|2|3> --confirmar", "Aplica um nível sem perguntas (para testes em VM; sempre com backup).");
-        table.AddRow("--reverter-tudo --confirmar", "Desfaz tudo sem perguntas (para testes em VM).");
-        table.AddRow("--desinstalar", "Desfaz tudo e remove tarefas, perfis e o plano de energia do NOVAIS boost.");
-        table.AddRow("--voltar-versao", "Volta para a versão anterior à última atualização automática.");
-        table.AddRow("--versao", "Mostra a versão.");
+        table.AddRow("--guardian", global::NovaisBoost.Core.Strings.T("legacy.35f0da8170dc4852"));
+        table.AddRow("--tarefa <id>", global::NovaisBoost.Core.Strings.T("legacy.9c5f6961f3532954"));
+        table.AddRow(global::NovaisBoost.Core.Strings.T("legacy.776ce3e2975accdd"), global::NovaisBoost.Core.Strings.T("legacy.c7a7c54c83b9dc17"));
+        table.AddRow("--reverter-tudo --confirmar", global::NovaisBoost.Core.Strings.T("legacy.5412f29f5dbfda59"));
+        table.AddRow("--desinstalar", global::NovaisBoost.Core.Strings.T("legacy.9e865d70621f86aa"));
+        table.AddRow("--voltar-versao", global::NovaisBoost.Core.Strings.T("legacy.67c8622d1ba7ac15"));
+        table.AddRow("--versao", global::NovaisBoost.Core.Strings.T("legacy.c6bc546eeeb5b709"));
         AnsiConsole.Write(table);
     }
 
@@ -336,7 +336,7 @@ internal static class Program
         }
         catch (Win32Exception error) when (error.NativeErrorCode == 1223)
         {
-            AnsiConsole.MarkupLine("[yellow]A solicitação de administrador foi cancelada.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c3ac6b284120b203"));
             return 1;
         }
     }
@@ -372,7 +372,7 @@ internal sealed class WindowsProgramHost : IProgramHost
     {
         using var identity = WindowsIdentity.GetCurrent();
         var admin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-        var owner = identity.User?.Value ?? throw new InvalidOperationException("Não foi possível identificar a conta do Windows.");
+        var owner = identity.User?.Value ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.90cd8f790641f973"));
         return (admin, owner);
     }
 
