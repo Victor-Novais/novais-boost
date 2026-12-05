@@ -42,6 +42,10 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `MaintenanceV2.cs` extraiu 12 mensagens de fonte, memória, armazenamento e drivers. Corrigi nomes de fabricantes, placeholders de potência/data e instruções de segurança da fonte. O build Release passou com `-warnaserror`, e a suíte completa aprovou 922 testes Core + 502 App. Baseline 183 em 37 arquivos; 585 chaves novas na F42 e 1.251 no catálogo. Próximo: `TweakDefinition.cs` (11 textos).
 
+`TweakDefinition.cs` extraiu 11 rótulos de estado usados pelo catálogo de ajustes. A suíte apontou que o relatório P-10 precisava ser regerado; após a atualização, os 922 testes Core + 502 App passaram. Baseline 172 em 36 arquivos; 596 chaves novas na F42 e 1.262 no catálogo. Próximo: `NvidiaDrs.cs` (10 textos).
+
+`NvidiaDrs.cs` extraiu dez expressões em nove chaves; preservei os fragmentos minúsculos usados para compor mensagens e o formato hexadecimal NVAPI. Build Release sem avisos e suíte completa com 922 Core + 502 App. Baseline 162 em 35 arquivos; 605 chaves novas na F42 e 1.271 no catálogo. Próximo: `HardwareProbe.cs` (9 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

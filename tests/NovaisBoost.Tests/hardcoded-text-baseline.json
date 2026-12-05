@@ -11,7 +11,6 @@
   "src/NovaisBoost.App/MaintenanceService.cs": 5,
   "src/NovaisBoost.App/MemoryProbe.cs": 1,
   "src/NovaisBoost.App/NetworkTools.cs": 3,
-  "src/NovaisBoost.App/NvidiaDrs.cs": 10,
   "src/NovaisBoost.App/RepairSystems.cs": 5,
   "src/NovaisBoost.App/RepairView.cs": 8,
   "src/NovaisBoost.App/WindowsTasksAndPower.cs": 2,
@@ -34,6 +33,5 @@
   "src/NovaisBoost.Core/Repairs.cs": 5,
   "src/NovaisBoost.Core/Settings.cs": 6,
   "src/NovaisBoost.Core/SnapshotManager.cs": 5,
-  "src/NovaisBoost.Core/TweakCatalog.cs": 8,
-  "src/NovaisBoost.Core/TweakDefinition.cs": 11
+  "src/NovaisBoost.Core/TweakCatalog.cs": 8
 }

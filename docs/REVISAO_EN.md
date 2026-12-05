@@ -422,6 +422,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.11fb3e2a78245b53` | Limpe a poeira, melhore a ventilação do gabinete e confira a curva das ventoinhas da GPU. | Clean the dust, improve the cabinet ventilation and check the curve of the GPU fans. |
 | `legacy.12a3d88c43398173` | RAM em canal único (1 pente) | Single-channel RAM (1 stick) |
 | `legacy.133532c55645fc85` | Afinidade de interrupções forçada em {0} dispositivo(s) | Forced interrupt affinity on {0} device(s) |
+| `legacy.135001bf015cbe1f` | restaurar o padrão de | restore the default for |
 | `legacy.136f1507e123ac7c` | Propriedades avançadas → "Buffers de recepção" no padrão do fabricante (512 ou mais). | Advanced properties → "Receive Buffers": use the manufacturer's default (512 or higher). |
 | `legacy.1394bfb19202a841` | Abrir o último relatório | Open the latest report |
 | `legacy.13fd1e56a441e01d` | Diagnóstico completo, somente leitura, sem administrador. | Full read-only diagnostic. Does not require administrator privileges. |
@@ -454,6 +455,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.20f79ccfbd71ca48` | Use 2 pentes iguais nos slots indicados pelo manual da placa-mãe (geralmente A2 e B2). | Use two matching memory sticks in the slots specified in the motherboard manual (usually A2 and B2). |
 | `legacy.21a47dde8d3ae108` | [bold #C084FC]Base anônima de resultados (opcional)[/] | [bold #C084FC]Anonymous results database (optional)[/] |
 | `legacy.22bcab30323f2d8c` | Não foi possível criar a chave {0}. | Could not create registry key {0}. |
+| `legacy.22f06326c10180c9` | Compressão de memória | Memory compression |
 | `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
 | `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
 | `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
@@ -475,7 +477,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2cee28b6ce3558de` | Baixo. O som fica "cru", como o jogo o gerou. | Low impact. Audio is left unprocessed, just as the game produced it. |
 | `legacy.2e0908fa8ec7c293` | Feche o jogo antes ({0} está aberto): ele regrava a configuração ao fechar. | Close the game first ({0} is running); it rewrites its configuration when it exits. |
 | `legacy.2e28b18411a8e628` | Será desligada na otimização universal. | It will be shut down in universal optimization. |
+| `legacy.2e7a1b43747ac718` | Valor de registro inválido para o tipo {0}. | Invalid registry value for type {0}. |
 | `legacy.2ed70bff2e7e209f` | Conectado só por Wi-Fi | Connected over Wi-Fi only |
+| `legacy.2f440945525e0105` | adicionar o jogo ao perfil nas | add the game to the profile in |
 | `legacy.2ff5e17c272cbd5f` | [green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/] | [green]Update complete. Close and reopen NOVAIS boost. To roll back, run --voltar-versao.[/] |
 | `legacy.301a4b0e6d41f1ea` | {0} não negociou 1 Gbps. | {0} did not negotiate 1 Gbps. |
 | `legacy.30b20ebae0b10263` | Sem Receive Side Scaling, todo o tráfego de rede é processado num único núcleo, que também atende o jogo. | Without Receive Side Scaling, one CPU core processes all network traffic while also handling the game. |
@@ -485,6 +489,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.320c4cb967b2e7db` | [bold]Maiores consumidores de RAM[/] | [bold]Most RAM consumers[/] |
 | `legacy.32820dcf03c9d87e` | Informado pelo usuário (settings.json: pc.psuWatts) | User-provided value (settings.json: pc.psuWatts) |
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
+| `legacy.3439641f91c5dd31` | Função NVAPI 0x{0:X8} indisponível neste driver. | NVAPI function 0x{0:X8} is unavailable in this driver. |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
 | `legacy.35e33e4cabde6486` | Cache do Battle.net | Battle.net cache |
 | `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
@@ -501,6 +506,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.3c886f39204cdaf0` | Fechar {0} programa(s)? Trabalho não salvo neles será perdido. | Close {0} program(s)? Unsaved work in them will be lost. |
 | `legacy.3cc21982df542139` | PCIe da GPU | GPU PCIe |
 | `legacy.3d54d628c692c165` | Cache de gravação desligado: {0} | Recording cache off: {0} |
+| `legacy.3d640b6b138ba360` | Falha ao {0} configurações do driver NVIDIA (NVAPI {1}). | Failed to {0} NVIDIA driver settings (NVAPI {1}). |
 | `legacy.3d9adeff67205c49` | Com um único pente a memória trabalha em single channel, o que derruba o FPS em jogos competitivos. | With one memory stick, RAM runs in single-channel mode, which can reduce FPS in competitive games. |
 | `legacy.3dfba10ff65e7e11` | Carga de interrupções (ISR) alta (% da CPU): média {0:0.0}% (pico {1:0.0}%) | High interrupt load (ISR) (% CPU): average {0:0.0}% (peak {1:0.0}%) |
 | `legacy.3fa1e595cd22adf2` | Carga de DPC alta (% da CPU): média {0:0.0}% (pico {1:0.0}%) | High DPC load (% CPU): average {0:0.0}% (peak {1:0.0}%) |
@@ -537,6 +543,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4c0f94855a40ecce` | O Modo de Jogo dá prioridade ao jogo e segura o Windows Update durante a partida. | Game Mode gives priority to the game and holds Windows Update during the match. |
 | `legacy.4ca145799f842703` | Se o monitor suporta mais Hz, use um cabo DisplayPort (ou HDMI 2.1 certificado) e escolha a taxa máxima nas Configurações de tela. | If your monitor supports a higher refresh rate, use DisplayPort (or a certified HDMI 2.1 cable) and select the maximum rate in Display settings. |
 | `legacy.4cb1ec7fff27da94` | Wi-Fi tem mais ping, jitter e perda de pacote que cabo. | Wi-Fi usually has higher ping, more jitter, and more packet loss than a wired connection. |
+| `legacy.4ce6472a25a08a30` | App da Store {0} | Store app {0} |
 | `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
 | `legacy.4e3745f4e51531d1` | Rodadas por lado ({0} a {1}, padrão {2}):  | Rounds per side ({0} to {1}, default {2}):  |
 | `legacy.4e43202a17175887` | Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados. | Game closed. Priorities, efficiency mode, CPU core assignments, and the power plan were restored. |
@@ -546,6 +553,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.507122efa158f10a` | Medindo a latência até os servidores... | Measuring latency to servers... |
 | `legacy.5088dbdc0a8e58ce` | Uma leitura térmica alta em repouso ou durante a coleta pode reduzir o clock sob carga. | High thermal reading at rest or during collection can reduce the clock under load. |
 | `legacy.50a0569147a65747` | Cache de shader NVIDIA (GL) | NVIDIA Shader Cache (GL) |
+| `legacy.50b5208f7e5435a3` | Plano de energia {0} | Power plan {0} |
 | `legacy.50c3921aa87d342d` | Use uma base ventilada, limpe as saídas e confira o modo térmico oficial do fabricante; confirme com um teste sob carga. | Use a cooling pad, clear the vents, and check the manufacturer's official thermal mode. Verify the result with a load test. |
 | `legacy.50c40dce72c90030` | Para achar o culpado de travadas, deixe tocando um vídeo ou o jogo aberto durante a gravação. | To identify the cause of stutter, keep a video playing or leave the game open during the capture. |
 | `legacy.5154241116cc7441` | Microcódigo da CPU desatualizado: 0x{0:X} ({1} 0x{2:X}) | Out-of-date CPU Microcode: 0x{0:X} ({1} 0x{2:X}) |
@@ -636,6 +644,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.72a8b2284b268b9a` | {0} · {1}x{2} · {3} Hz (máx. {4} Hz) | {0} · {1}x{2} · {3} Hz (max. {4} Hz) |
 | `legacy.72d2709d683d6681` | Opção:  | Option:  |
 | `legacy.73728eb781f13d69` | Todos os usuários | All users |
+| `legacy.73d291e5b1ca7ae7` | Plano de energia ativo | Active power plan |
 | `legacy.74087a7eac9b2a0d` | [grey]Faça uma captura 'antes' e outra 'depois' do mesmo jogo para comparar.[/] | [grey]Capture the same game once before and once after to compare.[/] |
 | `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
 | `legacy.75ea8db32cdc38c5` | Fonte de {0} W abaixo do recomendado para a {1} ({2} W) | The {0} W power supply is below the recommended {2} W for {1}. |
@@ -658,6 +667,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7b41288898714030` | todo dia às {0:HH\:mm} | Every day at {0:HH\:mm} |
 | `legacy.7baa03968937c47a` | {0} {1}, versão {2}. BIOS novas melhoram estabilidade de RAM e CPU. | {0} {1}, version {2}. New BIOS improve RAM and CPU stability. |
 | `legacy.7c4ee59c85c97eaa` | Não faça overclock nem ligue PBO até trocar a fonte. Se o PC desliga sozinho em jogos, a fonte é a primeira suspeita. | Do not overclock or enable PBO until you replace the power supply. If the PC shuts down during games, the power supply is the first thing to check. |
+| `legacy.7d5eec0b95ec40c0` | DirectX (gráficos do Windows): {0} | DirectX (Windows graphics): {0} |
 | `legacy.7dd358b822f2647a` | O Windows não confirmou o estado esperado em {0}. | Windows did not confirm the expected state in {0}. |
 | `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
 | `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
@@ -676,21 +686,25 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.85baccd78c133bdf` | {0}: transmissão nos núcleos de segundo plano, separada do jogo. | {0}: streaming assigned to background CPU cores, separate from the game. |
 | `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
 | `legacy.86dfa96738056275` | automático (atrasado) | automatic (delayed) |
+| `legacy.8756cee9b07c690b` | apagar o perfil de | delete the profile for |
 | `legacy.879ab777a8403137` | Todo dia: reaplica ajustes que o Windows Update desfez e limpa o cache de shader quando o driver da GPU muda. | Every day: reapply settings reverted by Windows Update and clear the shader cache when the graphics driver changes. |
 | `legacy.879e0bd8f4464829` | Aplicar {0} ajuste(s) com ponto de restauração e backup? | Apply {0} adjustment(s) with restore point and backup? |
 | `legacy.87fce8a054b3bf92` | {0} [grey]({1}, nível {2})[/] | {0} [grey]({1}, level {2})[/] |
 | `legacy.881fd126ba44cd36` | {0} ({1}x{2}) está rodando abaixo da capacidade. | {0} ({1}x{2}) is running below capacity. |
 | `legacy.884fb19f905ce7a2` | Capturar FPS de um jogo (uma rodada) | Capture a game's FPS (one run) |
+| `legacy.88b805e08233bfa4` | Driver NVIDIA (NVAPI) não encontrado. | NVIDIA driver (NVAPI) not found. |
 | `legacy.88c427235e3f8c39` | Use um monitor externo ligado à GPU dedicada ou o modo MUX/Only dGPU do utilitário oficial do notebook, se existir. | Use an external monitor connected to the dedicated GPU or the official laptop utility MUX/Only dGPU mode, if any. |
 | `legacy.88e667b53766a8f0` | Revisar os presets dos jogos? | Review game presets? |
 | `legacy.894dbe8879bea90a` | [grey](veja o menu [[3]])[/] | [grey](see menu [[3]])[/] |
 | `legacy.899f0bcc312c3473` | O HAGS é necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU. | HAGS is required for Frame Generation (DLSS 3/4, FSR 3) and reduces CPU load. |
+| `legacy.89cacffcad53591f` | DNS de {0} | DNS for {0} |
 | `legacy.89d84934b87ca681` | Atualize drivers de rede, áudio, chipset e GPU. Desconecte dispositivos USB um a um para achar o culpado. | Update the network, audio, chipset, and graphics drivers. Disconnect USB devices one at a time to find the cause. |
 | `legacy.8a4bb4e7b17c7ef8` | Teste de polling do mouse — mexa o mouse por 5 segundos | Mouse Polling Test — Move your mouse for 5 seconds |
 | `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
 | `legacy.8b0b35bb9f5f505d` | Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU. | Each packet triggers an interrupt immediately instead of being batched. This can reduce network latency but increase CPU usage. |
 | `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
 | `legacy.8c81d0d75724307b` | Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo. | Applying the setting and rolling it back both failed. The active backup was preserved so you can use Revert All. |
+| `legacy.8ce850580fbeebd9` | abrir o perfil global de | open the global profile for |
 | `legacy.8d1eb15b0631527d` | Nada a fazer se o modelo do notebook é assim de fábrica. | There is nothing to change if this is how the laptop was designed. |
 | `legacy.8d2f26841f972881` | O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC. | Windows failed to start properly after the settings changed, so they were all reverted. Restart your PC. |
 | `legacy.8e201a211f672a5b` | durante o jogo, separado dos núcleos do jogo.[/] | during the game, separated from the cores of the game. [/] |
@@ -757,6 +771,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a75c4dcf1a1633ae` | NOVAIS boost · Proteção | NOVAIS boost · Protection |
 | `legacy.a823d4a157e25128` | Cache de shader AMD | Shader Cache AMD |
 | `legacy.a949419f9fb68e77` | Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo. | A power supply at its limit can cause shutdowns under load (Kernel-Power 41 without a blue screen) and stutters during power spikes. |
+| `legacy.a9626793920c7ec2` | Inicialização (BCD): {0} | Startup (BCD): {0} |
 | `legacy.a98d06630817866a` | Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem "Y"). | Check that the power supply meets the recommended wattage, and use separate power cables (no splitters). |
 | `legacy.aa3321f2f25385bb` | Desliga as melhorias de áudio (equalizador, som espacial do driver, realce de graves) nos dispositivos de reprodução.  | Turns off audio enhancements (equalizer, driver spatial audio, bass boost) on playback devices.  |
 | `legacy.aab9eeed52bb5bc5` | Relatório: [bold]{0}[/] | Report: [bold]{0}[/] |
@@ -789,6 +804,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b7399f784154fc4e` | Tipo de inicialização inválido. | Invalid startup type. |
 | `legacy.b77f79fc22e7179a` | Confira a velocidade do seu kit{0} e ative XMP/EXPO na BIOS. | Check your memory kit{0} speed and enable XMP/EXPO in the BIOS. |
 | `legacy.b89960b06f3659c6` | Otimização do SSD | SSD Optimization |
+| `legacy.b986a4339d05bd0f` | procurar o perfil do jogo nas | find the game profile in |
 | `legacy.b9ad14a294d4a3eb` | desligado (sem arquivo de paginação) | disabled (no paging file) |
 | `legacy.b9e9a5109c70abe9` | Desligar o início automático | Disable automatic startup |
 | `legacy.b9edc45a158bc7d5` | [grey](75% do upload, para sobrar banda para o jogo)[/] | [grey](75% of upload speed, leaving bandwidth for the game)[/] |
@@ -823,6 +839,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c4beb2544592bb41` | {0}: fixado nos núcleos do jogo (experimental). | {0}: pinned to the game's CPU cores (experimental). |
 | `legacy.c50bfe51757c9632` | não encontrado | not found |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
+| `legacy.c6383b2da071df94` | abrir a sessão de | open the session for |
 | `legacy.c6bc546eeeb5b709` | Mostra a versão. | Show the version. |
 | `legacy.c6cee26ced399337` | Rendeu menos da metade do esperado para {0}. | Scored less than half the expected performance for {0}. |
 | `legacy.c6e64cd4c09286bd` | BIOS de {0} | {0} BIOS |
@@ -840,6 +857,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c99bfa58a0550dde` | Plano de energia anterior restaurado. | Previous energy plan restored. |
 | `legacy.c9c1eee66e54ac90` | Disco do sistema ({0}) com {1:0}% livre | System disk ({0}) with free {1:0}% |
 | `legacy.c9d51332d05c4010` | PCIe Gen {0} x{1} (máx. Gen {2} x{3}) | PCIe Gen {0} x{1} (max. Gen {2} x{3}) |
+| `legacy.ca3eff0d9ef4927b` | Arquivo de paginação | Page file |
 | `legacy.cac83a1afe868d01` | Ajustes da placa de rede e QoS | Network card and QoS adjustments |
 | `legacy.cad2157525e5e6a2` | RAM abaixo da velocidade nominal: {0} de {1} MT/s | RAM below rated speed: {0} {1} MT/s |
 | `legacy.cb4edeb0de39bbf3` | [bold]tools[/] ao lado do exe; reinstale o pacote completo. Também vale copiar o PresentMon (console) para  | [bold]tools[/] next to exe; reinstall the complete package. Also worth copying the PresentMon (console) to  |
@@ -918,7 +936,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |
 | `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
 | `legacy.e7847889e7262054` | Plano de energia NOVAIS boost ativado durante o jogo. | NOVAIS boost power plan activated while gaming. |
+| `legacy.e79abac5f69a611f` | Serviço {0} | Service {0} |
 | `legacy.e7e55274dd309541` | . A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço. | . Fast startup is also disabled. This does not affect FPS; it frees disk space. |
+| `legacy.e8fad5b1349dc626` | Exclusão do Defender: {0} | Defender exclusion: {0} |
 | `legacy.e913b2cb59d69619` | Atualize pelo app da NVIDIA ou em nvidia.com/drivers. | Update using the NVIDIA app or download drivers from nvidia.com/drivers. |
 | `legacy.e960aff8264cae0f` | Poucos buffers de recepção na placa {0} ({1}) | Too few receive buffers on network adapter {0} ({1}) |
 | `legacy.e96dc67866b4e24d` | PC ligado há {0} dias sem reiniciar | PC has been running for {0} days without a restart |
