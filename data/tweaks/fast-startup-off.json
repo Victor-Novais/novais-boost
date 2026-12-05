@@ -1,12 +1,13 @@
 {
   "id": "fast-startup-off",
   "name": "Desligar a inicialização rápida",
-  "description": "Faz o Windows desligar de verdade. Evita drivers e memória acumulados entre sessões.",
+  "description": "f41.fastStartupDescription",
   "category": "Energia",
   "level": "safe",
   "evidence": "documented",
   "risk": "Baixo. O boot pode demorar alguns segundos a mais.",
   "requiresReboot": true,
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wininit",
   "compat": {
     "hardware": [],
     "antiCheat": [],

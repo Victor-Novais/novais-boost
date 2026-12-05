@@ -1,12 +1,13 @@
 {
   "id": "game-mode",
   "name": "Ligar o Modo de Jogo",
-  "description": "Dá prioridade de CPU/GPU ao jogo em primeiro plano e segura o Windows Update durante a partida.",
+  "description": "f41.gameModeDescription",
   "category": "Jogos",
   "level": "safe",
   "evidence": "documented",
   "risk": "Nenhum. É um recurso padrão do Windows.",
   "requiresReboot": false,
+  "source": "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11",
   "compat": {
     "hardware": [],
     "antiCheat": [],
@@ -18,17 +19,6 @@
       "hive": "currentUser",
       "path": "Software\\Microsoft\\GameBar",
       "valueName": "AutoGameModeEnabled",
-      "operation": "set",
-      "expected": {
-        "kind": "dword",
-        "value": 1
-      }
-    },
-    {
-      "type": "registry",
-      "hive": "currentUser",
-      "path": "Software\\Microsoft\\GameBar",
-      "valueName": "AllowAutoGameMode",
       "operation": "set",
       "expected": {
         "kind": "dword",

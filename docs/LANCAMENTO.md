@@ -341,6 +341,13 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Rode o workflow `mutation.yml` no branch da fase. O Stryker deve medir os cinco módulos citados pela tarefa, passar
       com pelo menos 83% e publicar os relatórios; os testes de limite e dados ausentes devem permanecer ativos.
 
+### Portão C da F41.5
+
+- [ ] Rode `pwsh .\scripts\audit.ps1 -Quick` e confirme que A22 exige fonte oficial em todo ajuste selecionável por
+      nível. Cada item experimental sem fonte deve ter `individualOnly: true` e ficar fora dos níveis.
+- [ ] Confira que `game-mode` só grava `AutoGameModeEnabled`, `unused-services` não desativa `RemoteRegistry` e os
+      serviços Xbox desativados são elegíveis para voltar a `Manual`.
+
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 
 Um otimizador que mexe no registro e roda como administrador **precisa** ser assinado.

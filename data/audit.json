@@ -119,7 +119,7 @@
     ] },
     { "id": "A22", "name": "Transparência", "today": 9, "criteria": [
       { "text": "--explicar para todo ajuste, reparo e métrica", "check": "explain" },
-      { "text": "Fonte oficial em todo ajuste", "check": "sources" },
+      { "text": "Fonte oficial em todo ajuste selecionável por nível", "check": "sources" },
       { "text": "RESULTADOS.md e DECISOES.md no repositório", "check": "exists", "paths": ["docs/RESULTADOS.md", "docs/DECISOES.md"] },
       { "text": "Builds reprodutíveis comprovados", "pending": "P-01", "why": "Deterministic configurado; falta comparar o hash de duas builds limpas" }
     ] },

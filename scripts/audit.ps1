@@ -150,8 +150,9 @@ try {
                 return Result $(if ($measured.Explain -ge $expected) { "ok" } else { "failed" }) "$($measured.Explain) ids explicáveis (esperado $expected)"
             }
             "sources" {
-                $with = @($tweaks | Where-Object { $_.source }).Count
-                return Result $(if ($with -eq $tweaks.Count) { "ok" } else { "failed" }) "$with de $($tweaks.Count) ajustes com fonte oficial"
+                $scope = @($tweaks | Where-Object { $_.level -in @("safe", "competitive", "extreme") -and -not $_.individualOnly -and $_.evidence -ne "experimental" })
+                $with = @($scope | Where-Object { $_.source }).Count
+                return Result $(if ($with -eq $scope.Count) { "ok" } else { "failed" }) "$with de $($scope.Count) ajustes selecionáveis por nível com fonte oficial"
             }
             "hardcoded" {
                 $baseline = Get-Content -LiteralPath (Join-Path $root "tests/NovaisBoost.Tests/hardcoded-text-baseline.json") -Raw | ConvertFrom-Json

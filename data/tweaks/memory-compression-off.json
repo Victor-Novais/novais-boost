@@ -1,12 +1,14 @@
 {
   "id": "memory-compression-off",
   "name": "Desligar a compressão de memória",
-  "description": "Com 32 GB ou mais, a RAM raramente enche e comprimir páginas só gasta CPU. Sem efeito comprovado em FPS: use Provar ajustes para medir neste PC. Exige o serviço SysMain ligado para mudar.",
+  "description": "f41.memoryCompressionDescription",
   "category": "Memória",
   "level": "extreme",
   "evidence": "experimental",
+  "individualOnly": true,
   "risk": "Baixo com 32 GB+. Se a RAM encher, o Windows usa mais o arquivo de paginação.",
   "requiresReboot": true,
+  "source": "https://learn.microsoft.com/en-us/powershell/module/mmagent/disable-mmagent?view=windowsserver2025-ps",
   "compat": {
     "hardware": [
       "desktop",

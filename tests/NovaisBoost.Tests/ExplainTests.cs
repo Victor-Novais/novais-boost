@@ -119,10 +119,20 @@ public sealed class ExplainTests
     }
 
     [Fact]
-    public void EverySourceIsAnHttpsPageAndOnlyAKnownShortListStillLacksOne()
+    public void EverySelectableTweakHasAnOfficialSourceAndUnverifiedTweaksStayIndividual()
     {
         Assert.All(Tweaks.Where(tweak => tweak.Source is not null), tweak => Assert.Equal("https", tweak.Source!.Scheme));
-        // Ratchet: tweaks without a verified official page. Add a source instead of raising this number.
-        Assert.True(Tweaks.Count(tweak => tweak.Source is null) <= 18, string.Join(", ", Tweaks.Where(tweak => tweak.Source is null).Select(tweak => tweak.Id)));
+        var selectable = TweakLevels.Select(Tweaks, TweakLevel.Extreme);
+        Assert.All(selectable, tweak => Assert.NotNull(tweak.Source));
+
+        var withoutOfficialSource = Tweaks.Where(tweak => tweak.Source is null).ToArray();
+        Assert.Equal(["mpo-off", "nvidia-power-max", "nvidia-texture-performance", "priority-separation", "telemetry-tasks"],
+            withoutOfficialSource.Select(tweak => tweak.Id));
+        Assert.All(withoutOfficialSource, tweak =>
+        {
+            Assert.Equal(TweakEvidence.Experimental, tweak.Evidence);
+            Assert.True(tweak.IndividualOnly, tweak.Id);
+            Assert.DoesNotContain(selectable, selected => selected.Id == tweak.Id);
+        });
     }
 }

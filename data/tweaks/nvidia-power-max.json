@@ -1,10 +1,11 @@
 {
   "id": "nvidia-power-max",
   "name": "NVIDIA: modo de energia em desempenho máximo",
-  "description": "Impede a GPU de baixar o clock entre quadros (perfil global do driver). Evita quedas de FPS em cenas leves que viram picos de frametime.",
+  "description": "f41.nvidiaPowerDescription",
   "category": "GPU",
   "level": "competitive",
-  "evidence": "documented",
+  "evidence": "experimental",
+  "individualOnly": true,
   "risk": "Baixo. A GPU consome mais energia parada.",
   "requiresReboot": false,
   "compat": {

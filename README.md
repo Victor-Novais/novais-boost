@@ -444,11 +444,11 @@ Todo ajuste declara o campo obrigatório `evidence`, que diz como sabemos que el
 | Valor | Quando usar | Onde aparece |
 |---|---|---|
 | `measured` | Ganho provado em benchmark (antes × depois). No PC do usuário, um "Ganho real" em Provar ajustes também conta | Níveis e ajustes individuais |
-| `documented` | A Microsoft ou o fabricante documenta a opção e o efeito (política, opção das Configurações, painel do driver, palavra-chave NDIS) | Níveis e ajustes individuais |
-| `experimental` | Nenhum dos dois, ou na dúvida | Só em "Ajustes individuais", com o aviso "Efeito não comprovado" |
+| `documented` | A Microsoft ou o fabricante documenta a opção e o efeito (política, opção das Configurações, painel do driver, palavra-chave NDIS); ajustes selecionáveis por nível têm URL oficial em `source` | Níveis e ajustes individuais |
+| `experimental` | Sem comprovação oficial ou de benchmark; na dúvida fica em `individualOnly` | Só em "Ajustes individuais", com o aviso "Efeito não comprovado" |
 
 O teste `LevelsOnlyContainProvenTweaks` falha se um nível (ou um perfil de hardware) incluir um ajuste `experimental`.
-Ajustes gerados no código (`DeviceTweaks.cs`, `StartupApps`, DNS) também informam a evidência.
+O audit exige uma URL oficial em todo ajuste selecionável por nível; a exceção é um valor individual marcado como `experimental` e `individualOnly`. Ajustes gerados no código (`DeviceTweaks.cs`, `StartupApps`, DNS) também informam a evidência.
 
 `compat.hardware` bloqueia o ajuste quando o PC não atende ao requisito. `compat.antiCheat` (`Vanguard`, `FACEIT`,
 `Easy Anti-Cheat`, `BattlEye`, `Ricochet`, `VAC`) não bloqueia: mostra um aviso na revisão quando um jogo com esse
