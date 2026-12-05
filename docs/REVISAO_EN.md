@@ -389,6 +389,320 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `lab.missingGroup` | Informe --grupo com o grupo de ajustes a testar. | Pass --grupo with the tweak group to test. |
 | `lab.missingScenario` | Informe --laboratorio com o ID de um cenário. | Pass --laboratorio with a scenario ID. |
 | `lab.unknownScenario` | Cenário não encontrado: {0}. | Scenario not found: {0}. |
+| `legacy.022c667a66e3799e` | Latência de DPC/ISR por driver (µs, ETW) — 20 segundos | DPC/ISR latency per driver (μs, ETW) — 20 seconds |
+| `legacy.02558433f085d1d4` | A opção "Taxa de atualização variável" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos. | The "Variable refresh rate" setting enables G-Sync/FreeSync in games that do not support VRR on their own. |
+| `legacy.02a59bf476f85195` | Apagar {0} de arquivos temporários? | Delete {0} temporary files? |
+| `legacy.02fa25c17bfce7d0` | [yellow]PresentMon não encontrado.[/] O pacote do NOVAIS boost traz o PresentMon {0} na pasta  | [yellow]PresentMon not found.[/] The NOVAIS boost package includes PresentMon {0} in the folder |
+| `legacy.05d2d34e44558bb5` | Causas comuns: overclock instável, driver com defeito, temperatura ou fonte. | Common causes include an unstable overclock, a faulty driver, high temperatures, or a failing power supply. |
+| `legacy.05f930d79e03e990` | Erro fatal de hardware (WHEA) nos últimos {0} dias: {1} | Fatal hardware error (WHEA) in the latest {0} days: {1} |
+| `legacy.06be50590821ecc5` | CPU · 1 núcleo (SHA-256) | CPU · 1 core (SHA-256) |
+| `legacy.072f69c48c259f0f` | Memória do kernel alta: {0} no pool não paginado | High kernel memory usage: {0} in the nonpaged pool |
+| `legacy.09273a861536eab2` | [grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/] | [grey](the game needs to be closed; the entire file goes to backup)[/] |
+| `legacy.09aeeb32cc207e43` | o perfil deste hardware desaconselha este ajuste | this hardware profile recommends against this setting |
+| `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
+| `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
+| `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
+| `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
+| `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
+| `legacy.11c5cb7b3d6b820c` | {0}: em notebook, menos linhas costuma ser o projeto do fabricante. | {0}: on laptops, fewer lanes are often part of the manufacturer's design. |
+| `legacy.11fb3e2a78245b53` | Limpe a poeira, melhore a ventilação do gabinete e confira a curva das ventoinhas da GPU. | Clean the dust, improve the cabinet ventilation and check the curve of the GPU fans. |
+| `legacy.12a3d88c43398173` | RAM em canal único (1 pente) | Single-channel RAM (1 stick) |
+| `legacy.133532c55645fc85` | Afinidade de interrupções forçada em {0} dispositivo(s) | Forced interrupt affinity on {0} device(s) |
+| `legacy.136f1507e123ac7c` | Propriedades avançadas → "Buffers de recepção" no padrão do fabricante (512 ou mais). | Advanced properties → "Receive Buffers": use the manufacturer's default (512 or higher). |
+| `legacy.1394bfb19202a841` | Abrir o último relatório | Open the latest report |
+| `legacy.14d48c522a951d09` | Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar? | When prompted, move the mouse in quick circles for 5 seconds. Start? |
+| `legacy.187ae0a5c2023bb5` | [bold #C084FC]Simulação[/] | [bold #C084FC]Simulation[/] |
+| `legacy.18c5f98858a8341d` | TRIM desligado com SSD instalado | TRIM off with SSD installed |
+| `legacy.1935f2b2b811d650` | Plano de energia personalizado: {0} | Custom energy plan: {0} |
+| `legacy.19580313a5afb5d0` | Polling medido: [bold]{0:0} Hz[/] (configuração provável: {1} Hz) ·  | Polling measured: [bold]{0:0} Hz[/] (probable configuration: {1} Hz) · |
+| `legacy.1ab5bcb96aac1c90` | {0} a {1}% de uso está no limite de energia. É comum em GPUs modernas, mas fontes fracas ou cabos adaptados pioram. | {0} at {1}% usage is power-limited. This is common on modern GPUs, but an undersized power supply or adapter cables can make it worse. |
+| `legacy.1bc1a64de4e89f48` | Achar o DNS mais rápido | Find the fastest DNS |
+| `legacy.1d3c705b92163bfb` | Com poucos buffers, rajadas de pacotes podem ser descartadas. | With too few buffers, bursts of network packets can be dropped. |
+| `legacy.1d3fd9adaed31d59` | Sem o cache, gravações pequenas ficam bem mais lentas. | Without the cache, small write operations are much slower. |
+| `legacy.1e0e6be9e194d5e4` | Inicialização rápida ligada | Fast startup is enabled |
+| `legacy.1e5d35a485f9e76f` | Mouse no mesmo controlador USB que {0} | Mouse on the same USB controller as {0} |
+| `legacy.1ec93640eeb1ae84` | [bold]Drivers com a DPC/ISR mais longa[/] | [bold]Drivers with the longest DPC/ISR[/] |
+| `legacy.2062e8000815504b` | {0} está usando menos linhas PCIe do que suporta. Causas comuns: slot errado, riser, sujeira no contato ou M.2 dividindo as linhas. | {0} is using fewer PCIe lines than it supports. Common causes: wrong slot, riser, contact dirt or M.2 dividing the lines. |
+| `legacy.20c16edad0be020f` | [grey]Nenhum relatório ainda. Rode "Provar ajustes" para gerar um.[/] | [grey]No report yet. Run "Prove tweaks" to generate one.[/] |
+| `legacy.20f79ccfbd71ca48` | Use 2 pentes iguais nos slots indicados pelo manual da placa-mãe (geralmente A2 e B2). | Use two matching memory sticks in the slots specified in the motherboard manual (usually A2 and B2). |
+| `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
+| `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
+| `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
+| `legacy.259cabb3e377e8b0` | [bold] Carga de DPC/ISR (%) [/] | [bold] DPC/ISR load (%) [/] |
+| `legacy.259db485cf3d0eb1` | Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: "Gerenciar automaticamente". | Settings > System > About > Advanced Settings > Performance > Virtual Memory: "Auto-Manage". |
+| `legacy.288ede0988fad61c` | [grey]Acima de 1.000 Hz a medição por mensagens do Windows pode ficar abaixo do real; compare com o software do mouse.[/] | [grey]Above 1,000 Hz, Windows message-based measurements may read lower than the actual rate. Compare with the mouse software.[/] |
+| `legacy.29a8d9b67c670cef` | Simulando os ajustes... | Simulating the adjustments... |
+| `legacy.2acd89547c598489` | [grey]Dica: com `guardian.obsCpuSets: true` em settings.json, o Guardian põe o OBS nos E-cores / no CCD sem V-Cache  | [grey]Tip: with `guardian.obsCpuSets: true` in settings.json, the Guardian puts the OBS in the E-cores / in the CCD without V-Cache |
+| `legacy.2ad4e38ec360e93b` | Reinicie o PC pelo menos uma vez por semana. | Restart the PC at least once a week. |
+| `legacy.2bee406479aec915` | Deixe a paginação gerenciada pelo sistema no SSD do Windows. | Keep the paging file system-managed on the Windows SSD. |
+| `legacy.2c90802be8ab8633` | NVENC AV1 (YouTube) ou NVENC H.264 (Twitch), preset P5/P6, sem impacto perceptível no FPS. | NVENC AV1 (YouTube) or NVENC H.264 (Twitch), preset P5/P6, without noticeable impact on FPS. |
+| `legacy.2ce55618dd3afdb6` | Resolução do timer | Timer resolution |
+| `legacy.2e28b18411a8e628` | Será desligada na otimização universal. | It will be shut down in universal optimization. |
+| `legacy.2ed70bff2e7e209f` | Conectado só por Wi-Fi | Connected over Wi-Fi only |
+| `legacy.301a4b0e6d41f1ea` | {0} não negociou 1 Gbps. | {0} did not negotiate 1 Gbps. |
+| `legacy.30b20ebae0b10263` | Sem Receive Side Scaling, todo o tráfego de rede é processado num único núcleo, que também atende o jogo. | Without Receive Side Scaling, one CPU core processes all network traffic while also handling the game. |
+| `legacy.312708b52d0b1b34` | latência do PC {0:0.0} ms | PC latency {0:0.0} ms |
+| `legacy.31e238f7af763ee9` | Prioridade do jogo: [bold]{0}[/]  | Game priority: [bold]{0}[/] |
+| `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
+| `legacy.37a752381ee5d02c` | Sem paginação, jogos e programas fecham sozinhos quando a RAM enche, mesmo com memória sobrando para o Windows. | Without a paging file, games and apps may close when RAM fills, even if Windows still has some memory available. |
+| `legacy.38e24898a3608d5f` | [grey]Durante o jogo, o Guardian baixa a prioridade destes programas automaticamente.[/] | [grey]During the game, Guardian automatically lowers the priority of these programs. [/] |
+| `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
+| `legacy.3c886f39204cdaf0` | Fechar {0} programa(s)? Trabalho não salvo neles será perdido. | Close {0} program(s)? Unsaved work in them will be lost. |
+| `legacy.3d54d628c692c165` | Cache de gravação desligado: {0} | Recording cache off: {0} |
+| `legacy.3d9adeff67205c49` | Com um único pente a memória trabalha em single channel, o que derruba o FPS em jogos competitivos. | With one memory stick, RAM runs in single-channel mode, which can reduce FPS in competitive games. |
+| `legacy.400e709b20065a73` | Feche os programas listados ou use o Process Guardian para identificar consumo inútil. | Close the listed programs or use Process Guardian to identify useless consumption. |
+| `legacy.401d8d0721d50909` | [yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/] | [yellow] You're on Wi-Fi. To play competitive, use cable. [/] |
+| `legacy.410c36f901ee93ba` | Faça backup dos seus arquivos agora e planeje a troca do disco. | Back up your files now and plan the disk exchange. |
+| `legacy.41abfed1fa7ed995` | Verifique no site da fabricante se há uma versão mais nova. | Check the manufacturer's website for a newer version. |
+| `legacy.428031bc71597e02` | Analisando hardware, dispositivos e jogos... | Analyzing hardware, devices and games... |
+| `legacy.42addd3223c2a075` | dia {0} às {1:HH\:mm} | day {0} at {1:HH\:mm} |
+| `legacy.43aa61543fea76f7` | Sem TRIM o SSD perde velocidade de escrita com o tempo e se desgasta mais. | Without TRIM the SSD loses writing speed over time and wears out more. |
+| `legacy.43db6cba3088d679` | Desinstalar o NOVAIS boost (desfaz tudo e remove tarefas, perfis e plano de energia) | Uninstall NOVAIS boost (undo everything and remove tasks, profiles and power plan) |
+| `legacy.444bf3e9d7225653` | Propriedades avançadas (*ReceiveBuffers) | Advanced properties (*ReceiveBuffers) |
+| `legacy.44a77f420f9fe419` | [grey]Nenhum backup ativo para esta conta.[/] | [grey]There is no active backup for this account.[/] |
+| `legacy.44aaa9aee1aa85f3` | Teste de ping, jitter, perda e bufferbloat (~30 s, usa a internet) | Ping test, jitter, loss and bufferbloat (~30 s, uses the internet) |
+| `legacy.46651e45a5ba5da4` | Nível 1 · Seguro — para qualquer PC | Level 1 · Safe — for any PC |
+| `legacy.46c941b474f50b43` | SSD perto do fim da vida útil: {0} ({1}% usado) | SSD near end of service life: {0} ({1}% used) |
+| `legacy.46d1ec79ae6a5efa` | Será ajustado na otimização universal. | It will be adjusted in universal optimization. |
+| `legacy.4766c86e4a993a0e` | {0}   {1}   {2}   [grey]ou o número para ligar/desligar[/]   {3} | {0} {1} {2} [grey]or the number to turn on/off[/] {3} |
+| `legacy.49be8ce8397229c2` | Polling do mouse instável ({0:0}% estável a ~{1} Hz) | Unstable mouse polling ({0:0}% stable at ~{1} Hz) |
+| `legacy.49c3ff9d0cca2753` | {0}. Normalmente é coisa de outro otimizador ou guia. | {0}. It's usually something from another optimizer or guide. |
+| `legacy.49f354cce023d4ec` | NVENC H.264, preset P5. Evite x264 na CPU durante o jogo. | NVENC H.264, preset P5. Avoid x264 on CPU during the game. |
+| `legacy.4b1c7fc45fc7a5ec` | [green]Nenhum driver passou de 500 µs: latência de DPC/ISR saudável.[/] | [green]No driver has passed 500 μs: healthy DPC/ISR latency. [/] |
+| `legacy.4bfd0edc19998e57` | Atualize a BIOS da placa-mãe para uma versão com o microcódigo {0} ou mais novo e use as "Intel Default Settings". | Update the BIOS of the motherboard to a version with the microcode {0} or newer and use the "Intel Default Settings". |
+| `legacy.4c0f94855a40ecce` | O Modo de Jogo dá prioridade ao jogo e segura o Windows Update durante a partida. | Game Mode gives priority to the game and holds Windows Update during the match. |
+| `legacy.4ca145799f842703` | Se o monitor suporta mais Hz, use um cabo DisplayPort (ou HDMI 2.1 certificado) e escolha a taxa máxima nas Configurações de tela. | If your monitor supports a higher refresh rate, use DisplayPort (or a certified HDMI 2.1 cable) and select the maximum rate in Display settings. |
+| `legacy.4cb1ec7fff27da94` | Wi-Fi tem mais ping, jitter e perda de pacote que cabo. | Wi-Fi usually has higher ping, more jitter, and more packet loss than a wired connection. |
+| `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
+| `legacy.507122efa158f10a` | Medindo a latência até os servidores... | Measuring latency to servers... |
+| `legacy.5088dbdc0a8e58ce` | Uma leitura térmica alta em repouso ou durante a coleta pode reduzir o clock sob carga. | High thermal reading at rest or during collection can reduce the clock under load. |
+| `legacy.50c3921aa87d342d` | Use uma base ventilada, limpe as saídas e confira o modo térmico oficial do fabricante; confirme com um teste sob carga. | Use a cooling pad, clear the vents, and check the manufacturer's official thermal mode. Verify the result with a load test. |
+| `legacy.50c40dce72c90030` | Para achar o culpado de travadas, deixe tocando um vídeo ou o jogo aberto durante a gravação. | To identify the cause of stutter, keep a video playing or leave the game open during the capture. |
+| `legacy.5154241116cc7441` | Microcódigo da CPU desatualizado: 0x{0:X} ({1} 0x{2:X}) | Out-of-date CPU Microcode: 0x{0:X} ({1} 0x{2:X}) |
+| `legacy.51cabca39ea74183` | Teste rápido de gargalo: CPU, memória e disco — 30 segundos | Quick bottleneck test: CPU, memory and disk — 30 seconds |
+| `legacy.52ed449296cc5176` | O NVMe carrega mapas e texturas mais rápido que o SSD SATA (menos travada ao entrar na partida). | An NVMe drive loads maps and textures faster than a SATA SSD, reducing stutters when joining a match. |
+| `legacy.538cb1e81bd9d9b1` | [green]Nada a fazer: tudo já está aplicado.[/] | [green]Nothing to do: everything is already applied.[/] |
+| `legacy.548d62a1c0c7a85f` | Protege o sistema, mas custa alguns % de FPS. | Protects the system but costs some % of FPS. |
+| `legacy.56185270f1e2da7b` | Quando a RAM enche, o Windows usa o disco da paginação. No HD isso trava o jogo. | When RAM is full, Windows uses the paging file. On a hard drive, this can make the game freeze. |
+| `legacy.563f4be964ba2263` | O fabricante garante a gravação até 100%. Depois disso, o SSD pode virar somente leitura ou perder dados. | The drive's rated write endurance has reached 100%. The SSD may become read-only or lose data after that point. |
+| `legacy.565c0632a1afbd7e` | Mova o jogo para o SSD pelo próprio launcher (Steam: Propriedades > Arquivos instalados > Mover). | Move the game to SSD by the launcher itself (Steam: Properties > Files installed > Move). |
+| `legacy.57790f5280592be7` | Pouca memória livre para jogos. | Little free memory for games. |
+| `legacy.57c84ceb7291e869` | Tela interna ligada à GPU integrada | Internal screen connected to integrated GPU |
+| `legacy.585e5e0d69fd5ae9` | Também limitar o FPS pelo driver para o G-Sync ({0} Hz)? Só para jogos sem limite próprio | Also cap FPS in the driver for G-Sync ({0} Hz)? Only for games without their own limit |
+| `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
+| `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
+| `legacy.5cc3a71e5c975239` | Jogo em SSD SATA com um NVMe disponível: {0} | SATA SSD game with an NVMe available: {0} |
+| `legacy.5d0c6b2b876355f0` | Programas que abrem com o Windows | Programs that open with Windows |
+| `legacy.5de001a8886d70ba` | Provar ajustes: teste A/B com estatística (antes × depois de um grupo) | Prove tweaks: statistical A/B test (before × after a group) |
+| `legacy.5ded3a7b9463f7c6` | Arquivo de paginação desligado | Paging file is disabled |
+| `legacy.5f3b6a7627ce8c4c` | Placa de vídeo em PCIe x{0} (suporta x{1}) | Video card in PCIe x{0} (support x{1}) |
+| `legacy.5fc758ce44c72769` | [green]Seu DNS atual já está entre os mais rápidos.[/] | [green]Your current DNS is already among the fastest. [/] |
+| `legacy.6005a4979e69c5d2` | RSS desligado na placa de rede {0} | RSS off on network card {0} |
+| `legacy.601a44f18c80d8d3` | Arquivo de paginação em HD mecânico ({0}) | Paging file is on a mechanical hard drive ({0}) |
+| `legacy.60fba6f8c9debb19` | Abra o jogo e entre numa partida/cena repetível. A captura dura 60 segundos. | Open the game and enter a repeatable match or scene. The capture lasts 60 seconds. |
+| `legacy.60fc6bfa65f52fdb` | [yellow]Reinicie o PC para concluir os ajustes que precisam de reinício.[/] | [yellow]Restart your PC to complete settings that require a restart.[/] |
+| `legacy.615ac7227dd70f2f` | O processador fica limitado para economizar energia. | The processor is limited to save energy. |
+| `legacy.62683af82288a200` | No HD os mapas e texturas carregam devagar e o jogo trava ao entrar em áreas novas (stutter de streaming). | On a hard drive, maps and textures load slowly, and the game can stutter when entering new areas (streaming stutter). |
+| `legacy.6289608e59d6a693` | Teste 1.000 ou 2.000 Hz com Provar ajustes: muitas vezes o FPS e o 1% low melhoram sem diferença perceptível na mira. | Test 1,000 or 2,000 Hz with Benchmark: FPS and 1% low often improve without a noticeable difference in aim. |
+| `legacy.62ba7182cfc33598` |  [yellow]experimental · efeito não comprovado[/] | [yellow]experimental · unproven effect[/] |
+| `legacy.64510e49b58f6fd6` | [green]A placa de rede já está ajustada.[/] | [green] The network card is already set. [/] |
+| `legacy.64d0efb057900e82` | Medindo CPU, memória e disco (~30 s)... | Measuring CPU, memory and disk (~30 s)... |
+| `legacy.656baf204e3ec86c` | [green]Nenhum programa ativo na inicialização.[/] | [green]No program active on startup. [/] |
+| `legacy.661c86e4618b4212` | Exclusões do Defender para as pastas dos jogos (opcional) | Defender exclusions for game folders (optional) |
+| `legacy.67f3c7554a4d1a1d` | Pasta do jogo (GameLibrary) → MSFT_Partition → MSFT_PhysicalDisk.MediaType | Game folder (GameLibrary) → MSFT_Partition → MSFT_PhysicalDisk.MediaType |
+| `legacy.6909e7ba23ef05a1` | Números para DESATIVAR na inicialização (Enter para nenhum):  | Numbers to disable at startup (Enter for none): |
+| `legacy.6942f8dcfb9e6e55` | Criado manualmente ou por outro otimizador. Ajustes de outros otimizadores podem conflitar entre si. | Created manually or by another optimizer. Adjustments from other optimizers may conflict with each other. |
+| `legacy.69432914d83fffcb` | Ao otimizar, vamos fixar jogos e OBS na GPU dedicada. Se não usa a integrada, desative-a na BIOS. | During optimization, games and OBS will be set to use the dedicated GPU. If you do not use the integrated GPU, disable it in the BIOS. |
+| `legacy.6950101a5c9ad2b2` | (veja o diagnóstico); áudio pelo Voicemeeter ou cabo; no PC do jogo, limite de FPS e G-Sync como sempre — a captura não precisa de V-Sync.[/] | (see diagnosis); audio by Voicemeter or cable; on the game PC, FPS limit and G-Sync as always — capture does not need V-Sync.[/] |
+| `legacy.69a6a24d233957ea` | Plano de energia: {0} | Energy plan: {0} |
+| `legacy.6a363767f1ef3bb8` | Se aparecerem junto com travadas, teste sem overclock/XMP e com a BIOS atualizada. | If these errors occur along with stuttering, test without an overclock/XMP and update the BIOS. |
+| `legacy.6eece6f98e93df2d` | e desligam serviços úteis. Use só em PC dedicado a jogos. | and disable useful services. Use only on a PC dedicated to gaming. |
+| `legacy.6ef303720d4cf740` | Reiniciar limpa memória presa e aplica atualizações pendentes. | Restarting clears stuck memory and applies pending updates. |
+| `legacy.6f1cd798bc704ea9` | Começar a captura agora? | Start the capture now? |
+| `legacy.6fa952c1923b1ed3` | Libere espaço se houver jogos instalados nesse disco. | Clear space if there are games installed on this disk. |
+| `legacy.7141768ea074361e` | só chegam a 144 Hz ou mais por DisplayPort ou HDMI 2.1. | They only reach 144 Hz or more by DisplayPort or HDMI 2.1. |
+| `legacy.718ff579efea4106` | Ligar o início automático | Enable automatic startup |
+| `legacy.725275ca028eed05` | [bold]Preset competitivo nos arquivos do jogo:[/] {0}  | [bold]Competitive preset in game files:[/] {0} |
+| `legacy.72d2709d683d6681` | Opção:  | Option:  |
+| `legacy.74087a7eac9b2a0d` | [grey]Faça uma captura 'antes' e outra 'depois' do mesmo jogo para comparar.[/] | [grey]Capture the same game once before and once after to compare.[/] |
+| `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
+| `legacy.7664d6e986a39096` |  [yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/] | [yellow]Unproven effect (experimental; within noise on this PC)[/] |
+| `legacy.7670b97204b5ab0c` | Só é desligada no nível Extremo, com aviso de segurança. | It is disabled only at the Extreme level, with a safety warning. |
+| `legacy.7748114baa90ad93` | Atualize drivers de rede e chipset. Se esse valor crescer a cada dia, há um driver vazando memória. | Update network drivers and chipset. If that value grows every day, there's a driver leaking memory. |
+| `legacy.789e47ff7cd7d92c` | Mova o jogo pelo próprio launcher (Steam: Armazenamento → Mover) para o NVMe. | Move the game by the launcher itself (Steam: Storage → Move) to NVMe. |
+| `legacy.7955b898568f635f` | Números para NÃO aplicar (ex.: 2 5 9):  | Numbers to skip (e.g. 2 5 9):  |
+| `legacy.79ad83ecbae94192` | FPS médio | Average FPS |
+| `legacy.7b41288898714030` | todo dia às {0:HH\:mm} | Every day at {0:HH\:mm} |
+| `legacy.7baa03968937c47a` | {0} {1}, versão {2}. BIOS novas melhoram estabilidade de RAM e CPU. | {0} {1}, version {2}. New BIOS improve RAM and CPU stability. |
+| `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
+| `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
+| `legacy.801b5e55ffd14f15` | Use o dissipador do slot M.2 da placa-mãe e melhore o fluxo de ar do gabinete. | Use the motherboard's M.2 heatsink and improve airflow through the case. |
+| `legacy.811795a92c2ed49a` | Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele. | Place the card on the first x16 slot (the closest to the CPU), without riser, and check the manual if any M.2 shares the lines with it. |
+| `legacy.82c1434c2991402c` | Disco do Windows ({0}) | Windows disk ({0}) |
+| `legacy.8309345f5ad62461` | A capacidade cheia é {0} mWh contra {1} mWh de projeto. | Full charge capacity is {0} mWh versus a design capacity of {1} mWh. |
+| `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
+| `legacy.879e0bd8f4464829` | Aplicar {0} ajuste(s) com ponto de restauração e backup? | Apply {0} adjustment(s) with restore point and backup? |
+| `legacy.87fce8a054b3bf92` | {0} [grey]({1}, nível {2})[/] | {0} [grey]({1}, level {2})[/] |
+| `legacy.881fd126ba44cd36` | {0} ({1}x{2}) está rodando abaixo da capacidade. | {0} ({1}x{2}) is running below capacity. |
+| `legacy.884fb19f905ce7a2` | Capturar FPS de um jogo (uma rodada) | Capture a game's FPS (one run) |
+| `legacy.88c427235e3f8c39` | Use um monitor externo ligado à GPU dedicada ou o modo MUX/Only dGPU do utilitário oficial do notebook, se existir. | Use an external monitor connected to the dedicated GPU or the official laptop utility MUX/Only dGPU mode, if any. |
+| `legacy.88e667b53766a8f0` | Revisar os presets dos jogos? | Review game presets? |
+| `legacy.899f0bcc312c3473` | O HAGS é necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU. | HAGS is required for Frame Generation (DLSS 3/4, FSR 3) and reduces CPU load. |
+| `legacy.8a4bb4e7b17c7ef8` | Teste de polling do mouse — mexa o mouse por 5 segundos | Mouse Polling Test — Move your mouse for 5 seconds |
+| `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
+| `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
+| `legacy.8d1eb15b0631527d` | Nada a fazer se o modelo do notebook é assim de fábrica. | There is nothing to change if this is how the laptop was designed. |
+| `legacy.8e201a211f672a5b` | durante o jogo, separado dos núcleos do jogo.[/] | during the game, separated from the cores of the game. [/] |
+| `legacy.8e5d05e99f0216b0` | Zona térmica do notebook em {0:0} °C | Thermal zone of notebook in {0:0} °C |
+| `legacy.903a6105f2ce2f1c` | Para jogar competitivo, use cabo de rede. | For competitive gaming, use a wired network connection. |
+| `legacy.903bce42ed5869ec` | Ping até os servidores dos jogos (CS2, Fortnite, Apex...) | Ping game servers (CS2, Fortnite, Apex...) |
+| `legacy.913eff9ffa917448` | Migre o Windows e os jogos para um SSD NVMe. | Migrate Windows and games to an NVMe SSD. |
+| `legacy.91597a98c46c756f` | [yellow]Não foi possível medir o upload: {0}[/] | [yellow] Unable to measure upload: {0}[/] |
+| `legacy.9205adfddd609318` | Grava as chamadas de DPC/ISR de todos os drivers por 20 segundos (somente leitura).  | Saves DPC/ISR calls from all drivers for 20 seconds (read only). |
+| `legacy.9251153db888091f` | Sem medição (Provar ajustes) mostrando ganho, o padrão do Windows costuma ser melhor. Use o Microsoft Interrupt Affinity Tool para voltar. | Unless benchmark results show an improvement, the Windows default is usually the better choice. Use Microsoft's Interrupt Affinity Tool to restore it. |
+| `legacy.92ee96134918fe4f` | Bateria com {0:0}% de desgaste | Battery with {0:0}% wear |
+| `legacy.932435a0ca9a49c8` | {0} livres de {1}. Pouco espaço deixa o SSD e o Windows mais lentos. | {0} free {1}. Little space makes SSD and Windows slower. |
+| `legacy.933adcc1bc0a5d12` | Desfaça overclocks, atualize drivers de vídeo e chipset e a BIOS. Desligamentos sem tela azul podem ser a fonte ou a temperatura. | Remove overclocks and update the graphics and chipset drivers and BIOS. Shutdowns without a blue screen can point to a power supply or temperature problem. |
+| `legacy.937b954c7308a82b` | Quer informar a potência da fonte (PSU)? Ajuda a avisar sobre desligamentos e overclock. | Would you like to enter the power supply wattage? This helps flag shutdown and overclocking risks. |
+| `legacy.940513b4d4bab828` | [grey]{0}: sem VRR o limite de FPS do jogo não é alterado.[/] | [grey]{0}: without VRR the game's FPS limit is not changed. [/] |
+| `legacy.95d044ae4cf01b74` | Começar agora? | Start now? |
+| `legacy.9656a7cc39488222` | Configurações > Sistema > Tela > Avançado: escolha {0} Hz. Use cabo DisplayPort ou HDMI 2.1. | Settings > System > Display > Advanced display: select {0} Hz. Use a DisplayPort or HDMI 2.1 cable. |
+| `legacy.970f457410a03354` | [grey]{0}: chaves conferidas em fontes públicas ({1}), ainda não testadas numa instalação.[/] | [grey]{0}: keys checked in public sources ({1}), not yet tested in an installation. [/] |
+| `legacy.98356cf081f1b4df` | Medir o upload da internet para sugerir o bitrate da transmissão (~10 s, envia 25 MB de dados aleatórios)? | Measure the upload of the internet to suggest the transmission bitrate (~10 s, send 25 MB of random data)? |
+| `legacy.9867c6940a06f392` | Integridade de memória (VBS/HVCI) ligada | Memory integrity (VBS/HVCI) on |
+| `legacy.98e0633d65e14586` | Potência em watts (ex.: 650): | Power in watts (e.g. 650): |
+| `legacy.9adf9b9a51476ac6` | [yellow]O ajuste '{0}' é bloqueado neste PC pelo perfil de hardware.[/] | [yellow]The hardware profile blocks the {0} tweak on this PC.[/] |
+| `legacy.9b6e4f7e361cd372` | Disco com problema de saúde: {0} | Disco with health problem: {0} |
+| `legacy.9bb8c931f8ed0f69` | NVMe acima de ~70 °C reduz a velocidade para se proteger (thermal throttling), o que vira travada ao carregar mapas. | Above about 70 °C, an NVMe drive may slow down to protect itself (thermal throttling), which can cause stutters while loading maps. |
+| `legacy.9d03ed357c29b6f2` | Faça backup agora e planeje a troca do SSD. | Back up your data now and plan to replace the SSD. |
+| `legacy.9e3e2603fe7fe37c` | Ainda funciona normalmente, mas já gastou boa parte da resistência a gravações. | It still works normally, but much of its write endurance has been used. |
+| `legacy.9e839673faa145fb` | Abrir a Proteção do Sistema para ativá-la? | Open System Protection to turn it on? |
+| `legacy.9f292335b63c8582` | PCIe da placa de vídeo em Gen {0} agora (suporta Gen {1}) | Video card PCIe in Gen {0} now (supports Gen {1}) |
+| `legacy.a034a201605136b4` | Propriedades avançadas da placa de rede → "Receive Side Scaling" = Habilitado. | Advanced network card properties → "Receive Side Scaling" = Enabled. |
+| `legacy.a04a8d3887d7d778` | Início automático com o Windows: {0} | Automatic start with Windows: {0} |
+| `legacy.a0770903a74477de` | Erros de hardware corrigidos (WHEA) nos últimos {0} dias: {1} | Fixed hardware errors (WHEA) in the last {0} days: {1} |
+| `legacy.a4c7066c6e627edb` | Máquina virtual do WSL/Docker segurando {0} de RAM | WSL/Docker virtual machine is using {0} of RAM |
+| `legacy.a5e6e3af4d0b1c1d` | O estado já corresponde ao esperado. | The current state already matches the expected state. |
+| `legacy.a6035ccb11686302` | {0} às {1:HH\:mm} | {0} to {1:HH\:mm} |
+| `legacy.a66014dde6946b70` | Instale um SSD NVMe e mova os jogos competitivos para ele. | Install an NVMe SSD and move the competitive games to it. |
+| `legacy.a6c96f93e209bd38` | Controlador: {0}. Webcam e placa de captura usam muita banda e podem atrasar os relatórios do mouse. | Controller: {0}. A webcam and capture card use substantial bandwidth and can delay mouse reports. |
+| `legacy.a70809d06c5e28b5` | HD mecânico causa travadas e carregamentos lentos. | A mechanical hard drive can cause stuttering and slow load times. |
+| `legacy.a98d06630817866a` | Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem "Y"). | Check that the power supply meets the recommended wattage, and use separate power cables (no splitters). |
+| `legacy.ab0398ff37f424a1` | {0} livres de {1}. | {0} free {1}. |
+| `legacy.ab04dd51a5973d01` | O perfil XMP/EXPO está desligado ou não aplicado. | The XMP/EXPO profile is either off or not applied. |
+| `legacy.abba140a6db7f156` | [yellow]Há uma operação pendente neste backup.[/] | [yellow]This backup has a pending operation.[/] |
+| `legacy.abd5c43eb4f0ae67` | Volte a BIOS para os padrões (ou desligue o overclock/undervolt), atualize a BIOS e teste a RAM (MemTest86) e a CPU. | Go back to BIOS to standards (or turn off overclock/undervolt), update BIOS and test RAM (MemTest86) and CPU. |
+| `legacy.acb716416a6822d1` | [green]{0} ajuste(s) já aplicados.[/] | [green]{0} adjustment(s) already applied.[/] |
+| `legacy.adebc01a633c2191` | O plano equilibrado estaciona núcleos e reduz o clock em cargas leves. | The Balanced power plan parks CPU cores and lowers clock speeds under light loads. |
+| `legacy.b1c4abe33b879a26` | Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa. | Leave only the overlay you use (e.g. Discord or NVIDIA) and turn off the others in each program settings. |
+| `legacy.b2c021cd08e08593` | [grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/] | [grey]No specific profile for this hardware. Universal optimization already covers this PC.[/] |
+| `legacy.b442fe926e3f5c00` | GPU ocupada {0:0}% do quadro | Busy GPU {0:0}% of frame |
+| `legacy.b514078913c21844` |  Vários dispositivos presos no mesmo núcleo disputam esse núcleo. | Multiple devices assigned to the same core compete for CPU time on that core. |
+| `legacy.b5f6c4d35de1cecd` | Nível 2 · Competitivo — inclui o nível 1 | Level 2 · Competitive — includes level 1 |
+| `legacy.b70df43208bb917d` | Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado. | Use only one optimizer. Uninstall the others and use NOVAIS boost to review what they left altered. |
+| `legacy.b7287cdeb0917889` | Revisar os ajustes recomendados para este hardware? | Review the recommended settings for this hardware? |
+| `legacy.b729c0ec44e496e0` | Procurando jogos instalados... | Looking for installed games... |
+| `legacy.b77f79fc22e7179a` | Confira a velocidade do seu kit{0} e ative XMP/EXPO na BIOS. | Check your memory kit{0} speed and enable XMP/EXPO in the BIOS. |
+| `legacy.b9e9a5109c70abe9` | Desligar o início automático | Disable automatic startup |
+| `legacy.b9edc45a158bc7d5` | [grey](75% do upload, para sobrar banda para o jogo)[/] | [grey](75% of upload speed, leaving bandwidth for the game)[/] |
+| `legacy.bb17a61da1bab2b2` | Modo de Jogo desligado | Game Mode Off |
+| `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
+| `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |
+| `legacy.be2130ca058b9890` | Números dos ajustes (ex.: 1 4 7):  | Adjustment numbers (e.g. 1 4 7):  |
+| `legacy.c05ec9c3b7d6cf36` | Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue "Taxa de atualização variável". | Settings > System > Display > Graphics > Change default graphics settings: turn on "Variable refresh rate". |
+| `legacy.c161ec42532d87f4` | O disco não conseguiu ler alguns dados. Costuma ser o primeiro sinal de falha. | The drive could not read some data. This is often an early sign of failure. |
+| `legacy.c32a5c043f6ffee0` | Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais. | This is the factory speed (JEDEC). Most gamer kits support more. |
+| `legacy.c3a1574b76cf70d6` | Rótulo [[antes/depois]] (padrão: antes):  | Label [[before/after]] (default: before): |
+| `legacy.c3e5ad2ed0dbe517` | Será ligado na otimização universal. | It will be enabled during universal optimization. |
+| `legacy.c48ecf25ae2438fb` | Troque de porta USB (de preferência traseira, direto na placa-mãe), tire hubs e extensões e atualize o firmware do mouse. | Try another USB port, preferably a rear port directly on the motherboard. Remove hubs and extension cables, and update the mouse firmware. |
+| `legacy.c6e64cd4c09286bd` | BIOS de {0} | {0} BIOS |
+| `legacy.c7464c989d4c2a80` | O Windows não reinicia de verdade ao desligar, o que acumula problemas de driver. | Fast startup can prevent a full shutdown and carry driver state into the next session. |
+| `legacy.c7e6e3b0288ba6f5` |  [bold yellow]⚠ Aviso de anti-cheat abaixo[/] | [bold yellow] Anti-cheat warning below[/] |
+| `legacy.c810fc2498b9c3ab` | {0} desligamento(s) inesperado(s) ou tela(s) azul(is) nos últimos {1} dias | {0} unexpected shutdown(s) or blue screen(s) in the last {1} days |
+| `legacy.c8680347e828e0ee` | [grey]– {0} não se aplica: {1}[/] | [grey]– {0} does not apply: {1}[/] |
+| `legacy.c8f63bef4440e5d2` | CPU · todos os núcleos | CPU · all cores |
+| `legacy.c902f21c4b8c13a1` | Carga de DPC/ISR (%) e resolução do timer — 20 segundos | DPC/ISR (%) load and timer resolution — 20 seconds |
+| `legacy.c99909df6216d84a` | O Docker Desktop e o WSL reservam memória e não devolvem ao Windows enquanto estão abertos. | Docker Desktop and WSL reserve memory and do not return to Windows while they are open. |
+| `legacy.c9c1eee66e54ac90` | Disco do sistema ({0}) com {1:0}% livre | System disk ({0}) with free {1:0}% |
+| `legacy.cac83a1afe868d01` | Ajustes da placa de rede e QoS | Network card and QoS adjustments |
+| `legacy.cad2157525e5e6a2` | RAM abaixo da velocidade nominal: {0} de {1} MT/s | RAM below rated speed: {0} {1} MT/s |
+| `legacy.cb4edeb0de39bbf3` | [bold]tools[/] ao lado do exe; reinstale o pacote completo. Também vale copiar o PresentMon (console) para  | [bold]tools[/] next to exe; reinstall the complete package. Also worth copying the PresentMon (console) to |
+| `legacy.cb887490304cfe54` | Pentes de RAM no mesmo canal ({0}): {1} | RAM sticks on the same channel ({0}): {1} |
+| `legacy.cc3ebe9be82861c4` | Máx. DPC (µs) | Max. DPC (μs) |
+| `legacy.ce25d4a4586f2549` | Polling de 4.000/8.000 Hz gera milhares de interrupções por segundo e pode custar FPS em CPUs com poucos núcleos. | Polling at 4,000/8,000 Hz generates thousands of interrupts per second and can reduce FPS on CPUs with few cores. |
+| `legacy.cf949faf91e85552` | [grey]Fonte informada: {0} W ({1}). Para mudar, use Configurações.[/] | [grey] Source informed: {0} W ({1}). To change, use Settings. [/] |
+| `legacy.d059ffb36c4945ba` | Libere espaço até ter pelo menos 15% livre (a limpeza agendada da F6 ajuda a manter). | Free up space until at least 15% is available. The scheduled F6 cleanup can help maintain that margin. |
+| `legacy.d0d898acbe0b9594` | Certificação 80 Plus: | 80 Plus Certification: |
+| `legacy.d1095de4e5e27af4` | Criando ponto de restauração... | Creating a restore point... |
+| `legacy.d20e1f94d8e90e61` | Máx. ISR (µs) | Max. ISR (μs) |
+| `legacy.d3106bc8273d884d` | É memória usada por drivers. Valores altos podem indicar vazamento de driver (rede, RGB, antivírus, captura). | It's memory used by drivers. High values may indicate driver leak (network, RGB, antivirus, capture). |
+| `legacy.d39d3a18b9065fba` | Ligue a webcam/placa de captura numa porta de outro controlador (ex.: portas traseiras da placa-mãe × frontais do gabinete). | Connect the webcam or capture card to a port on another controller (for example, a rear motherboard port instead of a front-panel port). |
+| `legacy.d44f036060770f45` | Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC. | Multiple optimizer apps can change the same settings and undo one another's work. Some leave changes that can make the PC perform worse. |
+| `legacy.d49926818b30931b` | [green]Polling estável.[/] | [green] Polling steady. [/] |
+| `legacy.d62671bffb710e79` | Disco {0} com {1:0}% livre | Disk {0} has {1:0}% free |
+| `legacy.d74a8a9765f57ac4` | [bold]Dois PCs ou placa de captura:[/] [grey]PC do jogo sem OBS; placa de captura em porta USB de outro controlador  | [bold]Two PCs or capture card:[/] [grey]PC game without OBS; capture card on USB port of other controller |
+| `legacy.d842770674194fca` |  [yellow]Efeito não comprovado (experimental)[/] | [yellow]Unproven effect (experimental)[/] |
+| `legacy.d8cf44b80a7f8a1a` | Ver processos que gastam recursos à toa | See processes that spend resources for nothing |
+| `legacy.d9431cf499fc1ff5` | Feche o Docker Desktop antes de jogar (ou rode "wsl --shutdown") e limite o WSL em %UserProfile%\.wslconfig com [wsl2] memory=8GB. | Close Docker Desktop before playing (or run "wsl --shutdown") and limit WSL to %UserProfile%\.wslconfig with [wsl2] memory=8GB. |
+| `legacy.d9fc019bcdf3e1f9` | Placa de vídeo limitada por temperatura ({0} °C) | Temperature limited video card ({0} °C) |
+| `legacy.da0cc560991ceb13` | Na bateria o processador e a GPU são limitados. | On the battery the processor and the GPU are limited. |
+| `legacy.da2629bdf8d78dc5` | Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2 | Level 3 · Extreme — PC dedicated to games, includes 1 and 2 |
+| `legacy.dac772aa3068aa13` | [grey](para mudar: "guardian": {{{{ "gamePriority": "high" }}}} em {0})[/] | [grey](to change: "guardian": {{ "gamePriority": "high" }} in {0})[/] |
+| `legacy.dbabe32c006e9bbe` | Faça backup agora e troque o disco. | Back up your data now and replace the drive. |
+| `legacy.dc48991d3361cac9` | Parada, a GPU reduz a geração do PCIe para economizar energia; isso é normal. Só importa se continuar baixa durante o jogo. | At idle, the GPU lowers its PCIe link speed to save power. This is normal unless it stays low during a game. |
+| `legacy.de43c0f0472f8dac` | Processos em execução | Running processes |
+| `legacy.df0bcc09f62ff742` | {0} ({1}x{2}) só oferece até {3} Hz por este cabo/porta. Muitos monitores gamer  | {0} ({1}x{2}) supports only up to {3} Hz through this cable/port. Many gaming monitors  |
+| `legacy.dfa81c7b512a23e1` | SetupAPI (CM_Get_Parent até o controlador PCI) | SetupAPI (CM Get Parent to PCI controller) |
+| `legacy.e1641e0242cb78f1` | [bold]Streaming com {0}:[/] {1} | [bold]Streaming with {0}:[/] {1} |
+| `legacy.e21a66bbca02f6c2` | Plano de energia em Economia | Power plan is set to Power saver |
+| `legacy.e2a362f753450a43` | [green]Reversão concluída. Reinicie o PC para desfazer os ajustes que dependem de reinício.[/] | [green]Reversal complete. Restart your PC to undo settings that require a restart.[/] |
+| `legacy.e2fe5924632b5a28` | [bold]Checklist de BIOS[/] [grey](o NOVAIS boost não altera a BIOS; confira manualmente)[/] | [bold]BIOS[/] checklist [grey](NOVAIS boost does not change BIOS; manually check)[/] |
+| `legacy.e30ebc615ed3431c` | [grey]Mais FPS · Menos latência · Otimizador para Windows 11 · v{0}[/] | [grey]More FPS · Less latency · Optimizer for Windows 11 · v{0}[/] |
+| `legacy.e378a73107fecdcb` | Rodar o Guardian agora nesta janela (Ctrl+C para parar) | Run Guardian in this window now (Ctrl+C to stop) |
+| `legacy.e43ae9f808fbd2c2` | [grey]{0}: limite de FPS calculado em {1} (VRR{2}, {3} Hz).[/] | [grey]{0}: FPS limit calculated in {1} (VRR{2}, {3} Hz). [/] |
+| `legacy.e4e45106240b455d` | Placa de vídeo no limite de energia sob carga | Video card at power limit under load |
+| `legacy.e5387fca6a5325cb` | Agendamento de GPU acelerado por hardware desligado | Hardware-accelerated GPU scheduling off |
+| `legacy.e5877183d18b3e94` | SSD com {0}% da vida útil usada: {1} | SSD with {0}% of lifespan used: {1} |
+| `legacy.e6153d09d86270dc` | [bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória)  | [bold red]Extreme level[/]: includes settings that [bold]reduce Windows security[/] (VBS/Memory Integrity)  |
+| `legacy.e6275cdc39ac9c93` | Será ligado na otimização universal para GPUs compatíveis. | It will be enabled during universal optimization for compatible GPUs. |
+| `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |
+| `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
+| `legacy.e960aff8264cae0f` | Poucos buffers de recepção na placa {0} ({1}) | Too few receive buffers on network adapter {0} ({1}) |
+| `legacy.e96dc67866b4e24d` | PC ligado há {0} dias sem reiniciar | PC has been running for {0} days without a restart |
+| `legacy.e984b869e31d690b` | Driver de vídeo antigo ({0}) | Old Video Driver ({0}) |
+| `legacy.e98b4794670f9608` | DPC, % da CPU (média / pico) | DPC, CPU % (average/peak) |
+| `legacy.e9e8bcd008fb0717` | Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima. | If the link speed stays low while the game is running, check in the BIOS that the slot is set to Auto or the highest supported generation. |
+| `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
+| `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
+| `legacy.edc6b863715b3958` | RAM {0} na velocidade padrão: {1} MT/s | {0} RAM at standard speed: {1} MT/s |
+| `legacy.ede8899abdcc7e25` | O driver de vídeo parou de responder {0} vez(es) nos últimos {1} dias | Video driver stopped responding {0} times in the last {1} days |
+| `legacy.eea5f8b346bff707` | {0} com driver {1}. Drivers novos trazem ganhos e correções para jogos recentes. | {0} with {1} driver. New drivers bring wins and fixes to recent games. |
+| `legacy.ef4219eb6b7af68c` | Troque o cabo (Cat5e ou melhor) ou a porta do roteador. | Replace the cable with Cat5e or better, or try another router port. |
+| `legacy.ef437054c6b94f45` | Faça uma instalação limpa do driver de vídeo, desfaça overclock da GPU e confira a temperatura e os cabos de energia da placa. | Make a clean installation of the video driver, undo GPU overclock and check the temperature and power cables of the board. |
+| `legacy.ef63a4628354bbda` | Memória ({0}) | Memory ({0}) |
+| `legacy.efb6a1e900f98c89` | Mouse a {0} Hz numa CPU de {1} núcleos | Mouse polling at {0} Hz on a {1}-core CPU |
+| `legacy.efd4e1775fbaa5b9` | Número do jogo ou nome do executável (ex.: cs2.exe):  | Game number or executable name (e.g. cs2.exe): |
+| `legacy.f020db6e6ad73f5e` | Feche jogos e programas pesados antes. | Close heavy games and programs first. |
+| `legacy.f11bf837b68051d3` | Números para FECHAR agora (Enter para nenhum):  | Numbers to Close Now (Enter for None): |
+| `legacy.f18e33a924965d8d` | Gerenciador de Dispositivos → Unidades de disco → Propriedades → Políticas → "Habilitar cache de gravação" (só com no-break ou notebook). | Device Manager → Disk drives → Properties → Policies → "Enable write caching on the device" (only with a UPS or laptop). |
+| `legacy.f1c5c4b783a0f2d4` | Use o codificador da GPU, nunca x264, enquanto joga. | Use the GPU encoder, never x264 while playing. |
+| `legacy.f3e7f98a93756892` | [green]Nenhum componente rendeu muito abaixo do esperado para a classe dele.[/] | [green]No component performed significantly below expectations for its class.[/] |
+| `legacy.f5aa437bd928f4ad` | {0} está reduzindo o clock para não esquentar mais. | {0} is reducing the clock so it doesn't heat anymore. |
+| `legacy.f6c08a902ec7af01` | Atualize o driver da GPU (de preferência com instalação limpa). | Update the GPU driver (preferably with clean installation). |
+| `legacy.f7e250c8485afd45` | Faça backup e procure a assistência/fabricante se a autonomia ou o inchaço da bateria estiverem anormais. | Back up your data and contact the manufacturer or a repair service if battery life or swelling is abnormal. |
+| `legacy.f82c425ca2b8379a` | [grey]Nenhuma pasta de jogo detectada.[/] | [grey] No game folder detected. [/] |
+| `legacy.f8dc226e560bbb21` | [bold green]{0} ajuste(s) aplicados[/]{1} | [bold green]{0} adjustment(s) applied[/]{1} |
+| `legacy.f8dc95196c35f0d1` | Jogo instalado em HD mecânico: {0} | Game installed on a mechanical hard drive: {0} |
+| `legacy.f995d00fa01ddd3b` |   Opções de inicialização: [bold]{0}[/] | Startup options: [bold]{0}[/] |
+| `legacy.f9ed449b0eb3e76c` | O processador, a memória ou o PCIe reportaram um erro que travou o PC. Overclock, undervolt ou XMP/EXPO instáveis são as causas mais comuns. | The processor, memory or PCIe reported an error that locked the PC. Overclock, undervolt or unstable XMP/EXPO are the most common causes. |
+| `legacy.fa1cae32324e46cf` | Mede a CPU (1 núcleo e todos), a banda da memória e a leitura do disco do Windows (grava e apaga um arquivo de 1 GB).  | Measures single-core and all-core CPU performance, memory bandwidth, and Windows drive read speed (writes and deletes a 1 GB file). |
+| `legacy.fa9531ff61677736` | {0}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos. | {0}. Each overlay intercepts the game frames; several together increase frame time and cause conflicts. |
+| `legacy.fafde6b88473100b` | [grey]Nenhum jogo conhecido encontrado. Abra o jogo e volte a esta tela para detectá-lo pelo processo.[/] | [grey] No known game found. Open the game and return to this screen to detect it through the process. [/] |
+| `legacy.fb7beac4cc200de5` | Propriedades avançadas (*RSS) | Advanced properties (*RSS) |
+| `legacy.fccf7d2819dcc192` | Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)? | Review settings for detected games (dedicated GPU and network priority)? |
+| `legacy.fd85d371db9edd1d` | Acima do normal | Above normal |
+| `legacy.fdd1c2fad46402fe` | Taxa de atualização variável do Windows desligada | Windows variable refresh rate is disabled |
+| `legacy.fddcf986af5be61d` | Medindo a carga de DPC/ISR por 20 segundos (deixe o PC parado)... | Measuring the load of DPC/ISR for 20 seconds (leave PC stopped)... |
 | `maintenance.shaderCleaned` | Driver de vídeo mudou: cache de shader antigo removido (os jogos recompilam na primeira partida). | The video driver changed: the old shader cache was removed (games rebuild it on the first match). |
 | `maintenance.shaderPostponed` | Driver de vídeo mudou, mas {0} está aberto. O cache de shader fica para a próxima execução, com o jogo fechado. | The video driver changed, but {0} is open. The shader cache waits for the next run, with the game closed. |
 | `managed.domain` | domínio do Active Directory | Active Directory domain |

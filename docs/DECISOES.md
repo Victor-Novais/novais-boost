@@ -1,5 +1,15 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F42.1/F42.2 · Lote de interface de Views
+
+As 112 expressões visíveis de `Views.cs` agora usam chaves estáveis em `data/i18n`. O lote trouxe 110 chaves, porque mensagens repetidas compartilham a mesma entrada. Os textos pt-BR foram traduzidos localmente com Argos Translate e inspecionados. A revisão editorial completa de inglês continua pendente em P-10. O relatório de revisão é gerado por `scripts/i18n-review.ps1`.
+
+No lote seguinte, as 131 expressões visíveis de `Diagnostics.cs` entraram em 131 chaves, sem enviar fontes para serviços externos. O baseline caiu para 534 ocorrências em 55 arquivos e o catálogo chegou a 907 chaves. A próxima fila continua pelo arquivo com mais textos restantes, `DeviceRules.cs`. O lote foi verificado pela paridade de placeholders e pela suíte completa. A revisão editorial por P-10 ainda está pendente.
+
+O lote de `DeviceRules.cs` extraiu 38 expressões em 38 chaves. O baseline ficou em 496 ocorrências em 54 arquivos; `docs/REVISAO_EN.md` lista 945 chaves. Próximo arquivo: `ConsoleUi.cs` (35 textos fixos).
+
+O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e prompts que preservam espaços finais. A build e a suíte completa passaram após corrigir o agrupamento dos argumentos de interpolação. O baseline está em 461 ocorrências em 53 arquivos e o catálogo tem 980 chaves. Próximo arquivo: `Maintenance.cs` (34 textos fixos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
