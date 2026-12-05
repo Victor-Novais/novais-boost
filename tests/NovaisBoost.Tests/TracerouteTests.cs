@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class TracerouteTests
 {
     private static TracerouteHop Hop(int ttl, string? address, double loss, double ms) =>

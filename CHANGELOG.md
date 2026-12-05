@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F41.6 / A21: `mutation.yml` atualiza `docs/audit-evidence.json` após passar 83% e abre/atualiza PR semanal; o script tem `-WhatIf` e testes para score, mínimo, log ausente e preservação dos outros campos. Os gates agora exigem Core ≥ 90%, App ≥ 75% e mutação ≥ 83%.
 - F41.5 / A22: confrontados com fonte oficial os 16 ajustes antes sem fonte; 11 receberam URL, cinco sem confirmação do valor ficaram experimentais e individuais. O catálogo não desativa mais `RemoteRegistry`, Modo de Jogo usa apenas `AutoGameModeEnabled`, e os serviços Xbox desativados podem voltar a `Manual`.
 - F41.4 / BUG-25: Stryker também mede `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; testes de borda elevam a mutação do Core para 84,28%, e o workflow falha abaixo de 83%.
 - F41.3 / BUG-24: `Program.Run` recebe o idioma da execução, limita a mudança ao escopo do comando e restaura o idioma do chamador; os testes podem forçar `pt-BR` ou `en-US` sem ler o locale do Windows.

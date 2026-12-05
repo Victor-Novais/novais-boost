@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class DistributionTests
 {
     private static readonly DateTimeOffset Armed = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
@@ -186,6 +187,7 @@ public sealed class DistributionTests
     }
 }
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class StringsTests
 {
     [Fact]

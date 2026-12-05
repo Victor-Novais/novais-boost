@@ -2,12 +2,12 @@
 
 Atualizado em 05/12/2026 · Branch `parte5-f41` · Plano e prompt mesclados em `c141cc3` (PR #18).
 
-**Retomada:** F41.1–F41.4 concluídas em código; próxima ação F41.5. Baseline de 05/12/2026: 1.361 testes
+**Retomada:** F41.1–F41.5 concluídas em código; próxima ação F41.6. Baseline de 05/12/2026: 1.361 testes
 (902 Core + 459 App), zero avisos, Core 92,29%, App 77,1%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`,
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.5 — verificar as fontes oficiais dos ajustes sem fonte e mantê-los fora dos níveis quando necessário.**
+**Próxima ação: F41.6 — validar o workflow semanal, atualizar a evidência de mutação e abrir/atualizar o PR automático.**
 
 ### F41 — tarefas e baseline
 
@@ -22,14 +22,14 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | F41.3 | ✅C | BUG-24: `Program.Run` recebe idioma injetável, aplica durante o comando e restaura o estado do chamador. As suítes completas passaram forçando pt-BR (902 Core + 466 App) e en-US (902 + 466); inicializador temporário removido. |
 | F41.4 | ✅C | BUG-25: cinco alvos F30–F32 incluídos no Stryker; testes de fronteira elevaram a mutação para 84,28% (1.295 mortos, 221 sobreviventes, 2 timeouts). Configuração quebra abaixo de 83%. |
 | F41.5 | ✅C | A22: 11 dos 16 ajustes receberam fonte oficial; os cinco sem confirmação do valor são experimentais e `individualOnly`. `game-mode` escreve só `AutoGameModeEnabled`; `RemoteRegistry` saiu; serviços Xbox desativados voltam a `Manual`. Auditoria: 30/30 ajustes selecionáveis por nível com fonte. |
-| F41.6 | ⏳ pendente | Workflow semanal de mutação e atualização automatizada de `docs/audit-evidence.json`. |
+| F41.6 | 🛠 em andamento | Workflow semanal/manual com mínimo 83%, script PowerShell testável e PR automático na branch `automation/mutation-evidence`; script passou. Build sem avisos, 916 Core + 466 App; cobertura Core 92,28%, App 77,06%. Falta validar a execução no GitHub. |
 
 ## Parte 5 — fases
 
 | Fase | Estado | Branch | PR / CI | Observação |
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
-| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1–F41.5 concluídas; 916 Core + 466 App passaram localmente; próxima ação F41.6. |
+| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1–F41.5 concluídas; 916 Core + 466 App passaram localmente; Core 92,28%, App 77,06%, mutação 84,28%; gates 90%/75%/83%; workflow F41.6 pronto para validação. |
 | F42 | ⏳ pendente | — | — | — |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |

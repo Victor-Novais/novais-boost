@@ -112,8 +112,8 @@
     ] },
     { "id": "A21", "name": "Engenharia e testes", "today": 9, "criteria": [
       { "text": "Zero avisos com analisadores", "check": "warnings", "max": 0 },
-      { "text": "Cobertura Core ≥ 90% e App ≥ 70%", "check": "coverage", "core": 90, "app": 70 },
-      { "text": "Mutação ≥ 75%", "check": "mutation", "min": 75 },
+      { "text": "Cobertura Core ≥ 90% e App ≥ 75%", "check": "coverage", "core": 90, "app": 75 },
+      { "text": "Mutação ≥ 83%", "check": "mutation", "min": 83 },
       { "text": "Fuzzing dos parsers", "check": "exists", "paths": ["tests/NovaisBoost.Tests/ParserFuzzTests.cs"] },
       { "text": "CI em 2 imagens do Windows e Core no Linux", "check": "grep", "path": ".github/workflows/ci.yml", "pattern": "windows-2022[\\s\\S]*windows-2025[\\s\\S]*core-linux" }
     ] },

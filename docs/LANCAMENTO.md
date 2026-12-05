@@ -69,7 +69,7 @@
       operação pendente e o fechamento do backup. Os testes com fakes cobrem os 18 tipos de ação.
 - [ ] Valide o PresentMon do build de desenvolvimento com o cache presente e ausente, e execute uma captura em VM com
       acesso a GPU ou em bancada separada. Confira os dois tipos de low FPS e as classes de travadas na tela, JSON e HTML.
-- [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 70%,
+- [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 75%,
       mutação ≥ 83% (incluindo `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`) e CI em menos de 15 min.
 
 ### Portão V da F34
@@ -323,7 +323,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 ### Portão V da etapa Q
 
 - [ ] Na VM (P-01), rode `& '.\NOVAIS boost.exe' --simular --extremo --json` em pt-BR e en-US. Confira `pending[].evidence` e abra Ajustes individuais para verificar o aviso de evidência dos experimentais.
-- [ ] Confira as anotações de cobertura da App na CI para Windows 2022 e Windows 2025. Cada execução precisa de pelo menos 72%.
+- [ ] Confira as anotações de cobertura da App na CI para Windows 2022 e Windows 2025. Cada execução precisa de pelo menos 75%.
 
 ### Portão C da F41.2
 
@@ -347,6 +347,12 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
       nível. Cada item experimental sem fonte deve ter `individualOnly: true` e ficar fora dos níveis.
 - [ ] Confira que `game-mode` só grava `AutoGameModeEnabled`, `unused-services` não desativa `RemoteRegistry` e os
       serviços Xbox desativados são elegíveis para voltar a `Manual`.
+
+### Portão C da F41.6
+
+- [ ] Rode `pwsh -NoProfile -File scripts/tests/mutation-evidence.tests.ps1`; score abaixo de 83% e log sem score devem
+      ser recusados, `WhatIf` não pode gravar e propriedades não relacionadas precisam ser preservadas.
+- [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
 
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 

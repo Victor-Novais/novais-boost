@@ -430,8 +430,8 @@ data/anticheat.json    requisitos de segurança por jogo e edição, com fonte e
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
 tests/NovaisBoost.App.Tests  testes de telas e fluxos; quatro fluxos portáveis também rodam no job Linux, os que usam APIs nativas do Windows ficam na CI Windows
-.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core e quatro fluxos App também no Ubuntu; cobertura Core 90% e App 72%
-.github/workflows/mutation.yml  mutação semanal ou manual do Core crítico e dos alvos F41.4, com mínimo de 83%
+.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core e quatro fluxos App também no Ubuntu; cobertura Core 90% e App 75%
+.github/workflows/mutation.yml  mutação semanal do Core crítico; atualiza audit-evidence.json em um PR e exige 83%
 scripts/vm-test.ps1          só em VM: aplica o nível 3, reverte e compara o registro antes × depois
 scripts/changelog.ps1        gera o CHANGELOG.md da versão a partir dos commits
 ```

@@ -4,6 +4,7 @@ using NovaisBoost.Core;
 namespace NovaisBoost.Tests;
 
 /// <summary>F15: game configuration files (ini, KeyValues, cfg, json), presets, frame cap. All on in-memory files.</summary>
+[Collection(LanguageSensitiveTests.Name)]
 public sealed partial class TweakEngineTests
 {
     private const string Cs2Video = @"C:\Steam\userdata\123\730\local\cfg\cs2_video.txt";

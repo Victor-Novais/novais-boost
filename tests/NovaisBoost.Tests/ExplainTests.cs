@@ -3,6 +3,7 @@ using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class ExplainTests
 {
     private static readonly IReadOnlyList<TweakDefinition> Tweaks = TweakCatalog.LoadEmbedded();

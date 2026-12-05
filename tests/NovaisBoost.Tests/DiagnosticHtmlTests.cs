@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class DiagnosticHtmlTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);

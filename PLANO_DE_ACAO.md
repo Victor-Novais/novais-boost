@@ -924,7 +924,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F41 | Dívida e correções | 🛠 em andamento | F41.1–F41.5 concluídas; F41.6 pendente. BUG-22 bloqueia escrita na GUI no Windows 10; BUG-23 testa quatro fluxos App com fakes no Linux; BUG-24 isola o idioma em `Program.Run`; BUG-25 mede cinco alvos adicionais e exige mutação ≥ 83% (84,28% local); A22 confirma 30/30 ajustes selecionáveis com fonte oficial. |
+| F41 | Dívida e correções | 🛠 em andamento | F41.1–F41.5 concluídas; F41.6 em validação. BUG-22 bloqueia escrita na GUI no Windows 10; BUG-23 testa quatro fluxos App com fakes no Linux; BUG-24 isola o idioma em `Program.Run`; BUG-25 mede cinco alvos adicionais e exige mutação ≥ 83% (84,28% local); A22 confirma 30/30 ajustes selecionáveis com fonte oficial; build sem avisos, 916 Core + 466 App, cobertura Core 92,28% e App 77,06%. |
 | F42 | Textos 100% e GUI com paridade total | ⏳ pendente | Extração progressiva dos textos fixos, teste com baseline zero e 13 telas dentro da janela. |
 | F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
 | F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |

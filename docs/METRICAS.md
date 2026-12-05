@@ -10,8 +10,9 @@ O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um e
 A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
-A cobertura de mutação é uma medida separada da telemetria do PC. O workflow `mutation.yml` mede o Core crítico e inclui
-`Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; o portão exige pelo menos 83%.
+A cobertura de mutação é uma medida separada da telemetria do PC. O workflow semanal `mutation.yml` mede o Core crítico e
+inclui `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; o portão exige pelo menos 83%, atualiza
+`docs/audit-evidence.json` e abre ou atualiza um PR automático.
 
 O catálogo de ajustes também separa fonte e recomendação: níveis só selecionam ajustes `documented`/`measured` com URL
 oficial, enquanto valores não confirmados permanecem experimentais, individuais e sujeitos à reversão testada.

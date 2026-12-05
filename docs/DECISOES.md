@@ -1,5 +1,13 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F41.6 / testes · Serializar testes que alteram o idioma global
+
+As suítes compartilham `Strings.Language` dentro de cada processo. Com xUnit em paralelo, um teste que muda o idioma pode alterar a saída observada por outra classe. No Core, as classes que leem ou alteram esse estado usam a coleção `Language-sensitive` com `DisableParallelization`; no App, entram na coleção `Console`, que já tem a mesma restrição. Os testes continuam ativos e rodam serialmente, evitando resultados dependentes da ordem.
+
+## 05/12/2026 · F41.6 / A21 · Evidência semanal de mutação
+
+O workflow `mutation.yml` publica uma pontuação somente após o Stryker passar pelo limiar de 83%, preserva os demais campos de `docs/audit-evidence.json` e usa o `GITHUB_TOKEN` restrito a `contents: write` e `pull-requests: write` para abrir ou atualizar `automation/mutation-evidence`. Não há segredo pessoal, alteração no PC nem escrita direta na `main`. O atualizador tem `-WhatIf` e testes para score válido, mínimo, log sem score, preservação de dados e caminho sem gravação. A CI e o audit também passam a exigir App ≥ 75%: a medição local foi 77,06% com os 466 testes ativos.
+
 ## 05/12/2026 · F41.5 / A22 · Fontes dos 16 ajustes
 
 Os 16 ajustes sem fonte foram confrontados com documentação primária. As opções e valores que têm apoio oficial receberam `source`; ajustes sem confirmação suficiente saíram dos níveis via `individualOnly` e ficaram `experimental`. O gate A22 agora exige fonte HTTPS em cada ajuste que um nível realmente seleciona; itens experimentais individuais podem continuar sem fonte, mas não são promovidos por evidência coletiva.
