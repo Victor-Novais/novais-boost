@@ -10,6 +10,8 @@ O lote de `DeviceRules.cs` extraiu 38 expressões em 38 chaves. O baseline ficou
 
 O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e prompts que preservam espaços finais. A build e a suíte completa passaram após corrigir o agrupamento dos argumentos de interpolação. O baseline está em 461 ocorrências em 53 arquivos e o catálogo tem 980 chaves. Próximo arquivo: `Maintenance.cs` (34 textos fixos).
 
+`Maintenance.cs` acrescentou 34 chaves, inclusive mensagens das tarefas agendadas, e o relatório de revisão agora lista 1.014 traduções. A validação completa passou com 922 testes Core e 502 App; baseline 427 em 52 arquivos. Próximo arquivo: `ProofView.cs` (27 textos fixos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
