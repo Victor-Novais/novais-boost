@@ -51,7 +51,7 @@ internal static partial class ScreenCapture
         "benchmark" => Render(() => new Views(app, new ConsoleUi(app)).Benchmark()),
         "backups" => Render(() => new ConsoleUi(app).ShowBackups()),
         "network" => Render(() => new Views(app, new ConsoleUi(app)).Network()),
-        "repair" => Render(() => RepairView.Draw(RepairView.Scan(app))),
+        "repair" => Render(() => RepairView.Draw(RepairView.Scan(app), RepairView.FindRecentCrashSuggestion(app), showTerminalHint: true)),
         "settings" => Render(() => new SettingsView(app).Run()),
         "metrics" => Render(() => MetricsView.Draw(Core.Telemetry.MetricCatalog.LoadEmbedded())),
         "input" => Render(() => InputReportView.Draw(InputReportView.Build(app))),

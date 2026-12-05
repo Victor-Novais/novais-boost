@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using NovaisBoost.App;
@@ -38,6 +39,17 @@ public sealed class RepairAndFileAdapterTests
         Assert.DoesNotContain(clean.Name, output);
         Assert.Contains(Strings.T("legacy.9fa0070c0a6e2a05").Replace("[green]", "").Replace("[/]", ""),
             Render(() => RepairView.Draw(new RepairScan([], []))));
+    }
+
+    [Fact]
+    public void EmbeddedRepairScreenShowsTheHistoryBasedCrashSuggestion()
+    {
+        var applied = DateTimeOffset.UnixEpoch.AddHours(2);
+        var suggestion = new CrashAfterAdjustmentSuggestion("GPU", ["gpu-profile"], ["GPU profile"], applied, applied.AddMinutes(1));
+        var output = Render(() => RepairView.Draw(new RepairScan([], []), suggestion, showTerminalHint: true));
+
+        Assert.Contains(Strings.T("repair.crashAfterAdjustment", "GPU", applied.ToLocalTime(), suggestion.CrashAt.ToLocalTime()), output);
+        Assert.Contains(Strings.T("repair.crashOpenTerminal"), output);
     }
 
     [Fact]
@@ -265,6 +277,23 @@ public sealed class RepairAndFileAdapterTests
         Assert.Contains(Strings.T("frames.pacingTitle", insights.PacingMs), screen);
         var plain = Render(() => Views.DrawRun(run with { Insights = null }));
         Assert.DoesNotContain(Strings.T("frames.queueTitle", insights.RenderQueueFrames!.Value), plain);
+    }
+
+    [Fact]
+    public void CaptureShowsLikelyProcessForEveryKnownSpikeAndMarksCorrelation()
+    {
+        var samples = Enumerable.Repeat(new FrameSample(8), 20).ToArray();
+        var run = new BenchmarkRun("antes", "Jogo", DateTimeOffset.UnixEpoch, FrameAnalysis.Compute(samples), null,
+            SpikeAttributions:
+            [new FrameSpikeAttribution(3, 0.4, 36, "updater", 14, 2 * 1_048_576),
+             new FrameSpikeAttribution(8, 1.1, 50, null, null, null)]);
+
+        var screen = Render(() => Views.DrawRun(run));
+
+        var culture = CultureInfo.GetCultureInfo(Strings.Language);
+        Assert.Contains(Strings.T("benchmark.spikeAttribution", 4, "updater", 14d.ToString("0.0", culture) + "%",
+            2d.ToString("0.00", culture) + " MiB/s", 36d.ToString("0.0", culture)).Trim(), screen);
+        Assert.Contains(Strings.T("benchmark.spikeAttributionUnavailable", 9, 50d).Trim(), screen);
     }
 
     [WindowsFact]

@@ -114,6 +114,19 @@ public sealed class CommandLineTests
     }
 
     [Fact]
+    public void RepairJsonIncludesAHistoryBasedRevertSuggestionWithoutClaimingCause()
+    {
+        var at = DateTimeOffset.UnixEpoch.AddHours(3);
+        var suggestion = new CrashAfterAdjustmentSuggestion("GPU", ["gpu-profile"], ["GPU profile"], at, at.AddMinutes(2));
+        using var json = Serialize(ReadOnlyCommand.RepairReport(new RepairScan([], []), suggestion));
+        var proposed = json.RootElement.GetProperty("suggestedRevert");
+
+        Assert.Equal("GPU", proposed.GetProperty("category").GetString());
+        Assert.Equal("gpu-profile", proposed.GetProperty("tweakIds")[0].GetString());
+        Assert.True(proposed.GetProperty("correlationOnly").GetBoolean());
+    }
+
+    [Fact]
     public void SimulationJsonIncludesLevelSkippedChangesAndAntiCheatWarnings()
     {
         var tweak = Sample("pending-id");

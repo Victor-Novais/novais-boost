@@ -179,11 +179,13 @@ internal static class Program
                 else
                 {
                     var scan = RepairView.Scan(preview);
+                    var history = host.CreateServices(host.DefaultDirectory, log, owner, host.DefaultDirectory);
+                    var suggestion = RepairView.FindRecentCrashSuggestion(history);
                     if (readOnly.Json)
-                        ReadOnlyCommand.WriteJson(Console.Out, ReadOnlyCommand.RepairReport(scan));
+                        ReadOnlyCommand.WriteJson(Console.Out, ReadOnlyCommand.RepairReport(scan, suggestion));
                     else
                     {
-                        RepairView.Draw(scan);
+                        RepairView.Draw(scan, suggestion);
                         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.8651dc1300042a4b"));
                     }
                 }
