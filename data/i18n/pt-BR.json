@@ -1367,5 +1367,9 @@
   "legacy.789707054271bd69": "community.endpoint precisa ser um endereço https.",
   "legacy.87c1dd7854d0afe5": "guardian.gamePriority aceita só \"aboveNormal\" ou \"high\".",
   "legacy.b71183a22464d652": "o arquivo está vazio.",
-  "legacy.e5d0f61fc32b3167": "updates.manifestUrl precisa ser um endereço https."
+  "legacy.e5d0f61fc32b3167": "updates.manifestUrl precisa ser um endereço https.",
+  "legacy.2f89b3106df54f49": "Conta do Windows não identificada.",
+  "legacy.a382dbf9a26508e0": "Lixeira (itens com mais de {0} dias)",
+  "legacy.ca4c92ce95d8c7b3": "Trocamos o DNS para {0}, que ficou mais rápido no teste desta semana.",
+  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Driver de vídeo antigo"
 }

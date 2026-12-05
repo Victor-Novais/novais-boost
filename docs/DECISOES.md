@@ -72,6 +72,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Settings.cs` extraiu seis erros de configuração JSON e endpoints. Mantive os nomes exatos das propriedades e o protocolo HTTPS como restrição explícita. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 61 em 22 arquivos; 703 chaves novas e 1.369 no catálogo. Próximo: `MaintenanceService.cs` (5 textos).
 
+`MaintenanceService.cs` extraiu cinco estados de conta, executável, lixeira, driver e DNS. O rótulo da Store mantém o nome NOVAIS boost e não afirma atualização sem medição local. Build sem avisos; 922 Core + 502 App passaram. Baseline 56 em 21 arquivos; 707 chaves novas e 1.373 no catálogo. Próximo: `RepairSystems.cs` (5 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

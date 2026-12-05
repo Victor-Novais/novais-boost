@@ -1367,5 +1367,9 @@
   "legacy.789707054271bd69": "community.endpoint must be an https URL.",
   "legacy.87c1dd7854d0afe5": "guardian.gamePriority only accepts \"aboveNormal\" or \"high\".",
   "legacy.b71183a22464d652": "the file is empty.",
-  "legacy.e5d0f61fc32b3167": "updates.manifestUrl must be an https URL."
+  "legacy.e5d0f61fc32b3167": "updates.manifestUrl must be an https URL.",
+  "legacy.2f89b3106df54f49": "Windows account not identified.",
+  "legacy.a382dbf9a26508e0": "Recycle Bin (items older than {0} days)",
+  "legacy.ca4c92ce95d8c7b3": "We changed the DNS to {0}, which was faster in this week's test.",
+  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Outdated graphics driver"
 }
