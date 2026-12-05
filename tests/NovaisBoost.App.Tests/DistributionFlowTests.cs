@@ -167,16 +167,12 @@ public sealed class DistributionFlowTests
     {
         using var fixture = new MenuFixture();
         var source = Package(fixture);
-        source.LockDownload = true;
-        var app = fixture.Create([], configure: runtime => runtime with { UpdateSystem = source });
-        try
+        var app = fixture.Create([], configure: runtime => runtime with
         {
-            Assert.ThrowsAny<IOException>(() => app.Updater.Install(app.Updater.Check(app.Log)!, app.Log));
-        }
-        finally
-        {
-            source.ReleaseLock();
-        }
+            UpdateSystem = source,
+            UpdateFileSystem = new UpdateFiles(source.CurrentExecutable!)
+        });
+        Assert.ThrowsAny<IOException>(() => app.Updater.Install(app.Updater.Check(app.Log)!, app.Log));
         Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
         Assert.Contains(fixture.Messages, message => message.Contains("A versão atual foi mantida", StringComparison.Ordinal));
     }
@@ -216,17 +212,25 @@ public sealed class DistributionFlowTests
             new UpdateManifest("99.0.0", "https://github.com/example/release.exe", Convert.ToHexString(SHA256.HashData(NewExe))), ReportStore.Json);
         public byte[] Download(string url) { Downloads.Add(url); return NewExe; }
         public string? RequestedManifest { get; private set; }
-        public bool LockDownload { get; set; }
-        private FileStream? _lock;
-        public void ReleaseLock() => _lock?.Dispose();
-        public void Dispose() => ReleaseLock();
-        public bool IsTrusted(string file)
-        {
-            if (LockDownload)
-                _lock = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
-            return Trusted && File.Exists(file);
-        }
+        public void Dispose() { }
+        public bool IsTrusted(string file) => Trusted && File.Exists(file);
         public string? Publisher(string file) => file == CurrentExecutable ? "Fixture publisher" : OfferedPublisher;
+    }
+
+    private sealed class UpdateFiles(string currentExecutable) : IUpdateFileSystem
+    {
+        public bool Exists(string path) => File.Exists(path);
+        public void WriteAllBytes(string path, byte[] bytes) => File.WriteAllBytes(path, bytes);
+        public void Delete(string path) => File.Delete(path);
+        public void Move(string source, string destination, bool overwrite = false)
+        {
+            if (Path.GetFileName(source).Equals("NOVAIS boost.novo.exe", StringComparison.Ordinal) && destination == currentExecutable)
+                throw new IOException("Fixture blocks placing the new executable.");
+            if (overwrite)
+                File.Move(source, destination, overwrite: true);
+            else
+                File.Move(source, destination);
+        }
     }
 
     private sealed class UninstallDouble : IUninstallSystem

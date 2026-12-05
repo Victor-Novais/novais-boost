@@ -26,7 +26,11 @@ public sealed class GuiScreensTests : IDisposable
     public void EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff()
     {
         using var fixture = new MenuFixture();
-        var app = fixture.Create([MenuFixture.Tweak("first", "A [Primeiro]")]);
+        var app = fixture.Create([MenuFixture.Tweak("first", "A [Primeiro]")], configure: runtime => runtime with
+        {
+            UsbTopology = new EmptyInputTopology(),
+            InputSettings = new EmptyInputSettings()
+        });
         foreach (var screen in GuiScreens.All)
         {
             var text = ScreenCapture.Screen(screen.Id, app);
@@ -53,5 +57,16 @@ public sealed class GuiScreensTests : IDisposable
         var before = Spectre.Console.AnsiConsole.Console;
         Assert.Throws<InvalidOperationException>(() => ScreenCapture.Render(() => throw new InvalidOperationException()));
         Assert.Same(before, Spectre.Console.AnsiConsole.Console);
+    }
+
+    private sealed class EmptyInputTopology : IUsbTopology
+    {
+        public IReadOnlyList<UsbInputDevice> InputDevices() => [];
+        public byte[]? Connection(string hubPath, int port) => null;
+    }
+
+    private sealed class EmptyInputSettings : IInputSettings
+    {
+        public MouseAccelerationState? ReadMouse() => null;
     }
 }

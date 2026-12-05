@@ -7,7 +7,7 @@ Atualizado em 05/12/2026 · Branch `parte5-plano` · Plano e prompt mesclados em
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.2 — corrigir os quatro testes App que ainda dependem do Windows (BUG-23).**
+**Próxima ação: F41.3 — isolar a cultura global em `Program.Run` (BUG-24).**
 
 ### F41 — tarefas e baseline
 
@@ -18,7 +18,7 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | ID | Estado | Observação |
 |---|---|---|
 | F41.1 | ✅C | BUG-22: GUI e terminal compartilham `WindowsSupport.Level`; Aplicar e Reverter são desabilitados no Windows 10 e o motivo fica visível. 6 testes de política passaram; build Release com `-warnaserror`, 0 avisos. |
-| F41.2 | 🛠 em andamento | BUG-23: tornar portáveis os quatro testes App. |
+| F41.2 | ✅C | BUG-23: fakes de reboot, USB/registro e operações de arquivo; os quatro testes passaram localmente junto com 902 Core + 465 App. O job `core-linux` agora os executa no Ubuntu. |
 | F41.3 | ⏳ pendente | BUG-24: isolamento da cultura em `Program.Run`. |
 | F41.4 | ⏳ pendente | BUG-25: testes adicionais para mutação nas F30–F32, meta ≥ 83%. |
 | F41.5 | ⏳ pendente | Conferir fonte oficial dos 16 ajustes sem fonte e removê-los dos níveis se necessário. |
@@ -29,7 +29,7 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | Fase | Estado | Branch | PR / CI | Observação |
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
-| F41 | ⏳ pendente | — | — | Próxima ação: F41.1. |
+| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1 e F41.2 concluídas; próxima ação F41.3. |
 | F42 | ⏳ pendente | — | — | — |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |

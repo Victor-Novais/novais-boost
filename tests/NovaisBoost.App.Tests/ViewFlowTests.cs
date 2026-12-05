@@ -226,7 +226,7 @@ public sealed class ViewFlowTests
         var tools = new Tools();
         var app = fixture.Create([tweak], viewTools: tools);
 
-        var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n1\n3\nS\nS\nS\nA\nS\n");
+        var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui, _ => false).Run(), app, "fixture.exe\n1\n3\nS\nS\nS\nA\nS\n");
 
         Assert.Contains("Reinicie o PC", output);
         Assert.Equal(3, tools.Captures.Count);

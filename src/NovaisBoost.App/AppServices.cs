@@ -9,7 +9,8 @@ internal sealed record AppRuntime(
     IBootProtectionSystem? BootProtection = null, INetworkDiagnostics? NetworkDiagnostics = null,
     IGuardianRuntime? GuardianRuntime = null, IMaintenanceSystem? MaintenanceSystem = null, IViewTools? ViewTools = null,
     IUpdateSystem? UpdateSystem = null, IUninstallSystem? UninstallSystem = null, IBenchmarkCaptureSystem? BenchmarkCapture = null,
-    IManagedPcSource? ManagedPcSource = null, IWifiReader? WifiReader = null);
+    IManagedPcSource? ManagedPcSource = null, IWifiReader? WifiReader = null, IUsbTopology? UsbTopology = null,
+    IInputSettings? InputSettings = null, IUpdateFileSystem? UpdateFileSystem = null);
 
 /// <summary>Everything a screen or scheduled task needs, created once per run. Expensive data is loaded lazily.</summary>
 internal sealed class AppServices
@@ -73,7 +74,10 @@ internal sealed class AppServices
     public INetworkDiagnostics Network => _runtime.NetworkDiagnostics ?? WindowsNetworkDiagnostics.Instance;
     public IMaintenanceSystem Maintenance => _runtime.MaintenanceSystem ?? WindowsMaintenanceSystem.Instance;
     public IViewTools ViewTools => _runtime.ViewTools ?? WindowsViewTools.Instance;
-    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance, Updates.ResolveManifestUrl(Settings.UpdatesOrDefault));
+    public Updater Updater => new(_runtime.UpdateSystem ?? WindowsUpdateSystem.Instance,
+        Updates.ResolveManifestUrl(Settings.UpdatesOrDefault), _runtime.UpdateFileSystem);
+    internal IUsbTopology UsbTopology => _runtime.UsbTopology ?? WindowsUsbTopology.Instance;
+    internal IInputSettings InputSettings => _runtime.InputSettings ?? WindowsInputSettings.Instance;
     public IUninstallSystem UninstallSystem => _runtime.UninstallSystem ?? WindowsUninstallSystem.Instance;
     public IWifiReader WifiReader => _runtime.WifiReader ?? WindowsWifiReader.Instance;
     public IBenchmarkCaptureSystem BenchmarkCapture => _runtime.BenchmarkCapture ?? WindowsBenchmarkCapture.Instance;

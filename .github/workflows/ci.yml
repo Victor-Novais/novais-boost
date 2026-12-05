@@ -60,12 +60,19 @@ jobs:
         if: always()
         shell: pwsh
         run: ./scripts/ci-test-summary.ps1 -Directories 'tests/NovaisBoost.Tests/TestResults'
+      - name: Testes App portáveis (BUG-23)
+        run: >-
+          dotnet test tests/NovaisBoost.App.Tests -c Release
+          --filter "FullyQualifiedName~ProofWaitsForRebootBeforeCapturingAfter|FullyQualifiedName~InputCommandIsReadOnlyAndReturnsJsonWithFindings|FullyQualifiedName~EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff|FullyQualifiedName~UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace"
+          --logger "trx;LogFileName=app-portable.trx"
       - name: Resultados Core no Linux
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-ubuntu
-          path: tests/NovaisBoost.Tests/TestResults/*
+          path: |
+            tests/NovaisBoost.Tests/TestResults/*
+            tests/NovaisBoost.App.Tests/TestResults/*
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 5

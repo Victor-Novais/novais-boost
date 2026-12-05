@@ -218,7 +218,11 @@ public sealed class ProgramFlowTests
     public void InputCommandIsReadOnlyAndReturnsJsonWithFindings()
     {
         using var fixture = new MenuFixture();
-        var host = new Host(fixture.Create([]));
+        var host = new Host(fixture.Create([], configure: runtime => runtime with
+        {
+            UsbTopology = new EmptyInputTopology(),
+            InputSettings = new EmptyInputSettings()
+        }));
         var json = Invoke(host, "--entrada", "--json");
         Assert.Equal(0, json.Code);
         using (var document = JsonDocument.Parse(json.Json))
@@ -413,5 +417,16 @@ public sealed class ProgramFlowTests
             return new DoctorInput(new DoctorWindows("Windows de teste", "25H2", "Fixture", 26200, 1),
                 "X64", isAdmin, [], false, false, null, null, null, PresentMonTool.Sha256, true, [], [], false, false, []);
         }
+    }
+
+    private sealed class EmptyInputTopology : IUsbTopology
+    {
+        public IReadOnlyList<UsbInputDevice> InputDevices() => [];
+        public byte[]? Connection(string hubPath, int port) => null;
+    }
+
+    private sealed class EmptyInputSettings : IInputSettings
+    {
+        public MouseAccelerationState? ReadMouse() => null;
     }
 }

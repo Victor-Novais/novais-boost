@@ -426,8 +426,8 @@ data/gpus.json         famílias de GPU por fabricante e dispositivo PCI
 data/anticheat.json    requisitos de segurança por jogo e edição, com fonte e data de conferência
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
-tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)
-.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core também no Ubuntu, cobertura Core 90% e App 70%
+tests/NovaisBoost.App.Tests  testes de telas e fluxos; quatro fluxos portáveis também rodam no job Linux, os que usam APIs nativas do Windows ficam na CI Windows
+.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core e quatro fluxos App também no Ubuntu; cobertura Core 90% e App 72%
 .github/workflows/mutation.yml  mutação semanal ou manual do Core crítico, com mínimo de 75%
 scripts/vm-test.ps1          só em VM: aplica o nível 3, reverte e compara o registro antes × depois
 scripts/changelog.ps1        gera o CHANGELOG.md da versão a partir dos commits

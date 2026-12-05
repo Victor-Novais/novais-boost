@@ -16,7 +16,7 @@ internal sealed record ProofState(
 /// "Provar ajustes": benchmark before → apply ONE group of tweaks → reboot if needed → benchmark after → statistical verdict.
 /// The verdict becomes local evidence (evidence.json) and an HTML report; a group that did not help can be reverted alone.
 /// </summary>
-internal sealed class ProofView(AppServices app, ConsoleUi ui)
+internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffset?, bool>? rebootedSince = null)
 {
     private const int RoundSeconds = 60;
     private static readonly Color Purple = new(168, 85, 247);
@@ -67,7 +67,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui)
                 return;
         }
 
-        if (state.NeedsReboot && !RebootedSince(state.AppliedAt))
+        if (state.NeedsReboot && !(rebootedSince?.Invoke(state.AppliedAt) ?? RebootedSince(state.AppliedAt)))
         {
             AnsiConsole.MarkupLine("[yellow]Este grupo só vale depois de reiniciar.[/] Reinicie o PC e volte em " +
                 "[bold]Benchmark → Provar ajustes[/] para medir o \"depois\".");

@@ -325,6 +325,12 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Na VM (P-01), rode `& '.\NOVAIS boost.exe' --simular --extremo --json` em pt-BR e en-US. Confira `pending[].evidence` e abra Ajustes individuais para verificar o aviso de evidência dos experimentais.
 - [ ] Confira as anotações de cobertura da App na CI para Windows 2022 e Windows 2025. Cada execução precisa de pelo menos 72%.
 
+### Portão C da F41.2
+
+- [ ] No job `core-linux`, os quatro fluxos portáveis do App (`ProofWaitsForRebootBeforeCapturingAfter`,
+      `InputCommandIsReadOnlyAndReturnsJsonWithFindings`, `EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff` e
+      `UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace`) passam com fakes de reinício, USB, registro e troca de arquivo.
+
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 
 Um otimizador que mexe no registro e roda como administrador **precisa** ser assinado.
