@@ -1318,5 +1318,13 @@
   "legacy.5cc92b80dc11ecf2": "Use the NOVAIS boost or High performance power plan and check that the minimum/maximum processor state is not reduced.",
   "legacy.99c28ad853e0fc32": "Check the temperature (cooler, thermal paste, fan curve) and power limits in the BIOS. ",
   "legacy.e5005506118eb5eb": "On laptops, use the manufacturer performance mode and play while plugged in.",
-  "legacy.f7dd06f4b36b0042": "During {0:0} seconds at full load, firmware reduced performance (temperature, power limit, or current limit). "
+  "legacy.f7dd06f4b36b0042": "During {0:0} seconds at full load, firmware reduced performance (temperature, power limit, or current limit). ",
+  "legacy.083046e3d1a07ea1": "Invalid tweak in {0}. {1}",
+  "legacy.10b90296e1754ee3": "check the {0} fields against the schema.",
+  "legacy.187d2af2d0946c6f": "Invalid JSON in {0} (line {1}, field {2}).",
+  "legacy.32cdce886b3567a1": "Missing catalog resource: {0}.",
+  "legacy.3a8641cabe5e95f9": "The catalog contains duplicate tweak IDs.",
+  "legacy.407af154526e0203": "Repair {0} must use category \"{1}\" and an ID beginning with \"repair-\".",
+  "legacy.5b4be28fecb2968c": "the same target appears more than once.",
+  "legacy.6f8a9b8eb9166e5d": "required fields are missing or unknown properties are present."
 }

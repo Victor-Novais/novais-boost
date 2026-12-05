@@ -409,6 +409,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.06be50590821ecc5` | CPU · 1 núcleo (SHA-256) | CPU · 1 core (SHA-256) |
 | `legacy.072f69c48c259f0f` | Memória do kernel alta: {0} no pool não paginado | High kernel memory usage: {0} in the nonpaged pool |
 | `legacy.073fcfc331b6ec7f` | [bold] exemplo do envio [/] | [bold] sample submission [/] |
+| `legacy.083046e3d1a07ea1` | Ajuste inválido em {0}. {1} | Invalid tweak in {0}. {1} |
 | `legacy.09273a861536eab2` | [grey](o jogo precisa estar fechado; o arquivo inteiro vai para o backup)[/] | [grey](the game needs to be closed; the entire file goes to backup)[/] |
 | `legacy.09aeeb32cc207e43` | o perfil deste hardware desaconselha este ajuste | this hardware profile recommends against this setting |
 | `legacy.09ce4e931779e6f6` | Revisar o perfil de cada jogo no driver NVIDIA (desempenho máximo só no jogo)? | Review the profile of each game on the NVIDIA driver (maximum performance only in the game)? |
@@ -420,6 +421,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0f9dafd88562642f` | Conexão dos monitores | Monitor connection |
 | `legacy.0fc3b65de6af5190` | relógio de plataforma forçado, paginação desligada, serviços essenciais desativados, Defender e Windows Update  | forced platform clock, disabled paging file, disabled essential services, Defender and Windows Update  |
 | `legacy.0fdb85f576cf86e3` | Reverta primeiro o ajuste mais recente ou escolha Reverter tudo. | Revert the most recent setting first or choose Revert All. |
+| `legacy.10b90296e1754ee3` | confira os campos {0} de acordo com o schema. | check the {0} fields against the schema. |
 | `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
 | `legacy.11c5cb7b3d6b820c` | {0}: em notebook, menos linhas costuma ser o projeto do fabricante. | {0}: on laptops, fewer lanes are often part of the manufacturer's design. |
@@ -438,6 +440,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1804f76f1701aefd` | Nenhum perfil do Firewall do Windows está habilitado. | No Windows Firewall profile is enabled. |
 | `legacy.182923546df36791` | Relatórios de erro (arquivo) | Error reports (file) |
 | `legacy.187ae0a5c2023bb5` | [bold #C084FC]Simulação[/] | [bold #C084FC]Simulation[/] |
+| `legacy.187d2af2d0946c6f` | JSON inválido em {0} (linha {1}, campo {2}). | Invalid JSON in {0} (line {1}, field {2}). |
 | `legacy.18c5f98858a8341d` | TRIM desligado com SSD instalado | TRIM off with SSD installed |
 | `legacy.18eed32fc77357d9` | [green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/] | [green]Done. You can now delete the NOVAIS boost.exe folder.[/] |
 | `legacy.1935f2b2b811d650` | Plano de energia personalizado: {0} | Custom energy plan: {0} |
@@ -498,6 +501,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.31e238f7af763ee9` | Prioridade do jogo: [bold]{0}[/]  | Game priority: [bold]{0}[/]  |
 | `legacy.320c4cb967b2e7db` | [bold]Maiores consumidores de RAM[/] | [bold]Most RAM consumers[/] |
 | `legacy.32820dcf03c9d87e` | Informado pelo usuário (settings.json: pc.psuWatts) | User-provided value (settings.json: pc.psuWatts) |
+| `legacy.32cdce886b3567a1` | Recurso de catálogo ausente: {0}. | Missing catalog resource: {0}. |
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
 | `legacy.3405f058de9d1006` | [bold yellow]Encontramos {0} alteração(ões) de outros otimizadores ou pacotes de FPS:[/] | [bold yellow]Found {0} change(s) from other optimizers or FPS packs:[/] |
 | `legacy.3439641f91c5dd31` | Função NVAPI 0x{0:X8} indisponível neste driver. | NVAPI function 0x{0:X8} is unavailable in this driver. |
@@ -513,6 +517,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.38e69e7cb64b3a81` | Teste de rede semanal | Weekly network test |
 | `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
 | `legacy.390e89220c3954b1` | <li>Gargalo no jogo: {0}</li>  | <li>In-game bottleneck: {0}</li>  |
+| `legacy.3a8641cabe5e95f9` | O catálogo contém identificadores de ajuste repetidos. | The catalog contains duplicate tweak IDs. |
 | `legacy.3be18175e952ef5c` | Nenhum. Roteadores sem QoS ignoram a marcação. | None. Routers without QoS ignore this marking. |
 | `legacy.3c2def5fa1c317d7` | A atualização automática só funciona na versão publicada (NOVAIS boost.exe). | Automatic updates work only in the published build (NOVAIS boost.exe). |
 | `legacy.3c5179d6681bb3df` | Dispositivos estão gerando interrupções demais. | Devices are generating too many interrupts. |
@@ -525,6 +530,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.3fa1e595cd22adf2` | Carga de DPC alta (% da CPU): média {0:0.0}% (pico {1:0.0}%) | High DPC load (% CPU): average {0:0.0}% (peak {1:0.0}%) |
 | `legacy.400e709b20065a73` | Feche os programas listados ou use o Process Guardian para identificar consumo inútil. | Close the listed programs or use Process Guardian to identify useless consumption. |
 | `legacy.401d8d0721d50909` | [yellow]Você está no Wi-Fi. Para jogar competitivo, use cabo.[/] | [yellow] You're on Wi-Fi. To play competitive, use cable. [/] |
+| `legacy.407af154526e0203` | O reparo {0} precisa da categoria "{1}" e de um id começando com "repair-". | Repair {0} must use category "{1}" and an ID beginning with "repair-". |
 | `legacy.410c36f901ee93ba` | Faça backup dos seus arquivos agora e planeje a troca do disco. | Back up your files now and plan the disk exchange. |
 | `legacy.41253288953d1012` | Despejos da Steam | Steam crash dumps |
 | `legacy.41abfed1fa7ed995` | Verifique no site da fabricante se há uma versão mais nova. | Check the manufacturer's website for a newer version. |
@@ -593,6 +599,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.588beca14fc029cc` | {0} (tamanho do sistema) | {0} (system-managed size) |
 | `legacy.592b04a21bea6c77` | não instalado | not installed |
 | `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
+| `legacy.5b4be28fecb2968c` | o mesmo alvo aparece mais de uma vez. | the same target appears more than once. |
 | `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
 | `legacy.5cb08942b6011228` | Desfazer todos os ajustes antes (Reverter tudo)? Recomendado. | Undo all settings first (Revert All)? Recommended. |
 | `legacy.5cc3a71e5c975239` | Jogo em SSD SATA com um NVMe disponível: {0} | SATA SSD game with an NVMe available: {0} |
@@ -655,6 +662,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6eece6f98e93df2d` | e desligam serviços úteis. Use só em PC dedicado a jogos. | and disable useful services. Use only on a PC dedicated to gaming. |
 | `legacy.6ef303720d4cf740` | Reiniciar limpa memória presa e aplica atualizações pendentes. | Restarting clears stuck memory and applies pending updates. |
 | `legacy.6f1cd798bc704ea9` | Começar a captura agora? | Start the capture now? |
+| `legacy.6f8a9b8eb9166e5d` | campos obrigatórios ausentes ou propriedades desconhecidas. | required fields are missing or unknown properties are present. |
 | `legacy.6fa952c1923b1ed3` | Libere espaço se houver jogos instalados nesse disco. | Clear space if there are games installed on this disk. |
 | `legacy.70554e36bef6e165` | {0}: driver {1} de {2:dd/MM/yyyy} ({3} dias).  | {0}: driver {1} dated {2:dd/MM/yyyy} ({3} days old).  |
 | `legacy.70e6adbce7ecd1a1` | Modo de Jogo | Game Mode |

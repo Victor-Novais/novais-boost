@@ -26,6 +26,5 @@
   "src/NovaisBoost.Core/Notebook.cs": 7,
   "src/NovaisBoost.Core/Repairs.cs": 5,
   "src/NovaisBoost.Core/Settings.cs": 6,
-  "src/NovaisBoost.Core/SnapshotManager.cs": 5,
-  "src/NovaisBoost.Core/TweakCatalog.cs": 8
+  "src/NovaisBoost.Core/SnapshotManager.cs": 5
 }

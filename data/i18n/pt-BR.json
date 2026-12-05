@@ -1318,5 +1318,13 @@
   "legacy.5cc92b80dc11ecf2": "Use o plano de energia NOVAIS boost ou Alto desempenho e confira se o estado mínimo/máximo do processador não está reduzido.",
   "legacy.99c28ad853e0fc32": "Verifique a temperatura (cooler, pasta térmica, curva das ventoinhas) e os limites de energia na BIOS. ",
   "legacy.e5005506118eb5eb": "Em notebook, use o modo de desempenho do fabricante e jogue na tomada.",
-  "legacy.f7dd06f4b36b0042": "Durante {0:0} s de carga total o firmware reduziu o desempenho (temperatura, limite de energia ou de corrente). "
+  "legacy.f7dd06f4b36b0042": "Durante {0:0} s de carga total o firmware reduziu o desempenho (temperatura, limite de energia ou de corrente). ",
+  "legacy.083046e3d1a07ea1": "Ajuste inválido em {0}. {1}",
+  "legacy.10b90296e1754ee3": "confira os campos {0} de acordo com o schema.",
+  "legacy.187d2af2d0946c6f": "JSON inválido em {0} (linha {1}, campo {2}).",
+  "legacy.32cdce886b3567a1": "Recurso de catálogo ausente: {0}.",
+  "legacy.3a8641cabe5e95f9": "O catálogo contém identificadores de ajuste repetidos.",
+  "legacy.407af154526e0203": "O reparo {0} precisa da categoria \"{1}\" e de um id começando com \"repair-\".",
+  "legacy.5b4be28fecb2968c": "o mesmo alvo aparece mais de uma vez.",
+  "legacy.6f8a9b8eb9166e5d": "campos obrigatórios ausentes ou propriedades desconhecidas."
 }
