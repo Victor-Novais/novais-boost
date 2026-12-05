@@ -1302,5 +1302,13 @@
   "legacy.b661aa7494c524af": "Baixo. Com o limite, o FPS não passa desse valor.",
   "legacy.c02b9ce0a17aaac6": "NVIDIA: limite de {0} FPS no {1}",
   "legacy.d9453b878c3cc381": "Limita o {0} a {1} FPS pelo driver (Max Frame Rate), para ficar dentro da faixa do G-Sync. ",
-  "legacy.f1d992ad5586c6e5": "Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil \"NOVAIS boost\" é criado."
+  "legacy.f1d992ad5586c6e5": "Vale só para o jogo, sem deixar a GPU em clock alto no resto do tempo. Se o jogo não tiver perfil, um perfil \"NOVAIS boost\" é criado.",
+  "legacy.0fc3b65de6af5190": "relógio de plataforma forçado, paginação desligada, serviços essenciais desativados, Defender e Windows Update ",
+  "legacy.2873f8daaccb2ded": "Revisar e restaurar o padrão do Windows nesses itens?",
+  "legacy.3405f058de9d1006": "[bold yellow]Encontramos {0} alteração(ões) de outros otimizadores ou pacotes de FPS:[/]",
+  "legacy.78c4bb285a73b42e": "Procurando alterações de outros otimizadores...",
+  "legacy.84aae5073d0c9f31": "[grey]– {0}: não verificado ({1})[/]",
+  "legacy.9fa0070c0a6e2a05": "[green]Nenhuma alteração suspeita encontrada.[/]",
+  "legacy.a90453e3db599031": "Procura alterações que \"pacotes de FPS\" e outros otimizadores deixam no Windows e que pioram o PC: ",
+  "legacy.bbe825ee2a4d979c": "desligados por política, mitigações da CPU desligadas, valores de latência inválidos e pilha TCP alterada."
 }

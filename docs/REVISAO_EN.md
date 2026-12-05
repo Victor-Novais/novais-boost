@@ -418,6 +418,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
 | `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
 | `legacy.0f9dafd88562642f` | Conexão dos monitores | Monitor connection |
+| `legacy.0fc3b65de6af5190` | relógio de plataforma forçado, paginação desligada, serviços essenciais desativados, Defender e Windows Update  | forced platform clock, disabled paging file, disabled essential services, Defender and Windows Update  |
 | `legacy.0fdb85f576cf86e3` | Reverta primeiro o ajuste mais recente ou escolha Reverter tudo. | Revert the most recent setting first or choose Revert All. |
 | `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
@@ -467,6 +468,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.259cabb3e377e8b0` | [bold] Carga de DPC/ISR (%) [/] | [bold] DPC/ISR load (%) [/] |
 | `legacy.259db485cf3d0eb1` | Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: "Gerenciar automaticamente". | Settings > System > About > Advanced Settings > Performance > Virtual Memory: "Auto-Manage". |
 | `legacy.2675563ea1a785ad` | {0} [grey]({1} ajuste(s))[/] | {0} [grey]({1} adjustment(s))[/] |
+| `legacy.2873f8daaccb2ded` | Revisar e restaurar o padrão do Windows nesses itens? | Review these items and restore the Windows defaults? |
 | `legacy.28848e4144731a67` | Teste rápido de gargalo (NOVAIS boost) | Quick bottleneck test (NOVAIS boost) |
 | `legacy.288ede0988fad61c` | [grey]Acima de 1.000 Hz a medição por mensagens do Windows pode ficar abaixo do real; compare com o software do mouse.[/] | [grey]Above 1,000 Hz, Windows message-based measurements may read lower than the actual rate. Compare with the mouse software.[/] |
 | `legacy.298dbc74ad33ec62` | C-states profundos coincidem com latência DPC elevada. | Deep C-states coincide with high DPC latency. |
@@ -494,6 +496,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.320c4cb967b2e7db` | [bold]Maiores consumidores de RAM[/] | [bold]Most RAM consumers[/] |
 | `legacy.32820dcf03c9d87e` | Informado pelo usuário (settings.json: pc.psuWatts) | User-provided value (settings.json: pc.psuWatts) |
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
+| `legacy.3405f058de9d1006` | [bold yellow]Encontramos {0} alteração(ões) de outros otimizadores ou pacotes de FPS:[/] | [bold yellow]Found {0} change(s) from other optimizers or FPS packs:[/] |
 | `legacy.3439641f91c5dd31` | Função NVAPI 0x{0:X8} indisponível neste driver. | NVAPI function 0x{0:X8} is unavailable in this driver. |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
 | `legacy.359db0bc70a48008` | Arquivo: {0}. O arquivo inteiro é copiado para o backup antes da primeira mudança. | File: {0}. The entire file is copied to the backup before the first change. |
@@ -669,6 +672,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7867727a032fd96e` | A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups. | Automatic rollback was incomplete. Open NOVAIS boost and use Revert / Backups. |
 | `legacy.789e47ff7cd7d92c` | Mova o jogo pelo próprio launcher (Steam: Armazenamento → Mover) para o NVMe. | Move the game by the launcher itself (Steam: Storage → Move) to NVMe. |
 | `legacy.78a809e89abb6494` | evita o Windows ou o jogo trocarem a saída sozinhos e remove um driver a mais. | prevents Windows or the game from switching audio outputs automatically and removes an extra driver. |
+| `legacy.78c4bb285a73b42e` | Procurando alterações de outros otimizadores... | Checking for changes left by other optimizers... |
 | `legacy.7910f5c153fc49c2` | Veredito: {0} [grey](FPS médio e {1}; IC por bootstrap com {2:N0} reamostragens)[/] | Verdict: {0} [grey](average FPS and {1}; bootstrap confidence interval from {2:N0} resamples)[/] |
 | `legacy.7955b898568f635f` | Números para NÃO aplicar (ex.: 2 5 9):  | Numbers to skip (e.g. 2 5 9):  |
 | `legacy.79ad83ecbae94192` | FPS médio | Average FPS |
@@ -698,6 +702,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.83b9df9c9143a706` | Tipo de valor de registro desconhecido. | Unknown registry value type. |
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
 | `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
+| `legacy.84aae5073d0c9f31` | [grey]– {0}: não verificado ({1})[/] | [grey]– {0}: not checked ({1})[/] |
 | `legacy.85baccd78c133bdf` | {0}: transmissão nos núcleos de segundo plano, separada do jogo. | {0}: streaming assigned to background CPU cores, separate from the game. |
 | `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
 | `legacy.86dfa96738056275` | automático (atrasado) | automatic (delayed) |
@@ -770,6 +775,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.9e839673faa145fb` | Abrir a Proteção do Sistema para ativá-la? | Open System Protection to turn it on? |
 | `legacy.9e865d70621f86aa` | Desfaz tudo e remove tarefas, perfis e o plano de energia do NOVAIS boost. | Undo everything and remove tasks, profiles and the NOVAIS boost energy plan. |
 | `legacy.9f292335b63c8582` | PCIe da placa de vídeo em Gen {0} agora (suporta Gen {1}) | Video card PCIe in Gen {0} now (supports Gen {1}) |
+| `legacy.9fa0070c0a6e2a05` | [green]Nenhuma alteração suspeita encontrada.[/] | [green]No suspicious changes found.[/] |
 | `legacy.a034a201605136b4` | Propriedades avançadas da placa de rede → "Receive Side Scaling" = Habilitado. | Advanced network card properties → "Receive Side Scaling" = Enabled. |
 | `legacy.a04a8d3887d7d778` | Início automático com o Windows: {0} | Automatic start with Windows: {0} |
 | `legacy.a0770903a74477de` | Erros de hardware corrigidos (WHEA) nos últimos {0} dias: {1} | Fixed hardware errors (WHEA) in the last {0} days: {1} |
@@ -787,6 +793,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a714c7f66c02f306` | Desempenho médio: [bold]{0:0}%[/] do clock base ·  | Average performance: [bold]{0:0}%[/] base clock ·  |
 | `legacy.a75c4dcf1a1633ae` | NOVAIS boost · Proteção | NOVAIS boost · Protection |
 | `legacy.a823d4a157e25128` | Cache de shader AMD | Shader Cache AMD |
+| `legacy.a90453e3db599031` | Procura alterações que "pacotes de FPS" e outros otimizadores deixam no Windows e que pioram o PC:  | Looks for changes that "FPS packs" and other optimizers leave in Windows and that can harm the PC:  |
 | `legacy.a949419f9fb68e77` | Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo. | A power supply at its limit can cause shutdowns under load (Kernel-Power 41 without a blue screen) and stutters during power spikes. |
 | `legacy.a9626793920c7ec2` | Inicialização (BCD): {0} | Startup (BCD): {0} |
 | `legacy.a98d06630817866a` | Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem "Y"). | Check that the power supply meets the recommended wattage, and use separate power cables (no splitters). |
@@ -834,6 +841,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.bb2629c23c24df44` | A chave {0} não tinha valor para restaurar. | Key {0} had no value to restore. |
 | `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
 | `legacy.bbb1d63d92b1d8d3` | Versão do Windows | Windows version |
+| `legacy.bbe825ee2a4d979c` | desligados por política, mitigações da CPU desligadas, valores de latência inválidos e pilha TCP alterada. | turned off by policy, disabled CPU mitigations, invalid latency values, and a modified TCP stack. |
 | `legacy.bbfc813e94f5934b` | Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {0}.  | Sets {0} update, diagnostic, and telemetry services to Manual.  |
 | `legacy.bc5740e1f80e60bd` | O que fazer | What to do |
 | `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |

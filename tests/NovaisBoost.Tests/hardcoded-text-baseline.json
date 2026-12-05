@@ -11,7 +11,6 @@
   "src/NovaisBoost.App/MemoryProbe.cs": 1,
   "src/NovaisBoost.App/NetworkTools.cs": 3,
   "src/NovaisBoost.App/RepairSystems.cs": 5,
-  "src/NovaisBoost.App/RepairView.cs": 8,
   "src/NovaisBoost.App/WindowsTasksAndPower.cs": 2,
   "src/NovaisBoost.App/Wmi.cs": 2,
   "src/NovaisBoost.Core/Community.cs": 2,

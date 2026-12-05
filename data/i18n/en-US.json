@@ -1302,5 +1302,13 @@
   "legacy.b661aa7494c524af": "Low risk. With the limit enabled, FPS cannot exceed this value.",
   "legacy.c02b9ce0a17aaac6": "NVIDIA: {0} FPS cap for {1}",
   "legacy.d9453b878c3cc381": "Limits {0} to {1} FPS through the driver (Max Frame Rate) to stay within the G-Sync range. ",
-  "legacy.f1d992ad5586c6e5": "Applies only to the game, without keeping the GPU clock high the rest of the time. If the game has no profile, a \"NOVAIS boost\" profile is created."
+  "legacy.f1d992ad5586c6e5": "Applies only to the game, without keeping the GPU clock high the rest of the time. If the game has no profile, a \"NOVAIS boost\" profile is created.",
+  "legacy.0fc3b65de6af5190": "forced platform clock, disabled paging file, disabled essential services, Defender and Windows Update ",
+  "legacy.2873f8daaccb2ded": "Review these items and restore the Windows defaults?",
+  "legacy.3405f058de9d1006": "[bold yellow]Found {0} change(s) from other optimizers or FPS packs:[/]",
+  "legacy.78c4bb285a73b42e": "Checking for changes left by other optimizers...",
+  "legacy.84aae5073d0c9f31": "[grey]– {0}: not checked ({1})[/]",
+  "legacy.9fa0070c0a6e2a05": "[green]No suspicious changes found.[/]",
+  "legacy.a90453e3db599031": "Looks for changes that \"FPS packs\" and other optimizers leave in Windows and that can harm the PC: ",
+  "legacy.bbe825ee2a4d979c": "turned off by policy, disabled CPU mitigations, invalid latency values, and a modified TCP stack."
 }
