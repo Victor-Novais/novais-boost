@@ -1,8 +1,18 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F45.2 · Saturação por thread de jogo
+
+**Decisão:** CP-22 soma, para executáveis conhecidos de jogos, o tempo entre cada entrada e a saída seguinte da mesma thread nos eventos `CSwitch`, e divide pela duração total da captura explícita. Intervalos incompletos no começo/fim da captura ficam de fora. O relatório exibe a thread de jogo mais ocupada; ETW não estabelece que ela seja a thread principal lógica do jogo.
+
+**Regra:** um alerta aparece somente quando a soma supera 90% de um processador lógico na janela capturada. Esse valor indica uma thread observada muito ocupada na cena, não perda percentual de FPS. O texto diz que ajustes gerais de sistema não removem um gargalo serial e pede uma captura durante a partida para confirmar a cena.
+
+**Evidência:** a [classe ETW CSwitch](https://learn.microsoft.com/en-us/windows/win32/etw/cswitch) define NewThreadId e OldThreadId e avisa que esses eventos têm alto volume. O [guia CPU Analysis do Windows Performance Toolkit](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/cpu-analysis) descreve o uso de eventos de troca para apurar tempo de CPU por thread. O coletor usa a captura de 20 s já confirmada pelo usuário, mantém somente agregados por thread de jogo e não lê memória, injeta código ou altera afinidade.
+
+**Limite:** confirmar a saturação e a relação com frametime/FPS em jogos e hardware reais (P-03/P-09). A conclusão sobre gargalo serial é uma orientação, não uma atribuição causal de queda de FPS.
+
 ## 05/12/2026 · F45.1 · Atribuição de thread de jogo por ETW e topologia
 
-**Decisão:** CP-21 conta as entradas de contexto `CSwitch` em processos cujo executável aparece no catálogo de jogos. O processador do evento é associado ao conjunto de CPU por grupo e índice lógico. A classificação só é habilitada para CPUs reconhecidas como Intel híbridas com `EfficiencyClass` distinto ou para modelos AMD X3D catalogados como dois CCDs assimétricos, quando a leitura local também encontra os domínios L3 de tamanhos diferentes. O conjunto preferido é o de maior `EfficiencyClass` no híbrido e o de maior L3 no X3D. Amostras com processador/topologia ambíguos ficam indisponíveis.
+**Decisão:** CP-21 conta as entradas de contexto `CSwitch` em processos de jogos do catálogo (OBS é excluído). O número de processador do evento é associado por ordem ao índice lógico dos CPU Sets, mas a regra só opera com um grupo de processadores, índices contíguos e sem duplicatas; múltiplos grupos ou mapeamento incompleto ficam indisponíveis. A classificação só é habilitada para CPUs reconhecidas como Intel híbridas com `EfficiencyClass` distinto ou para modelos AMD X3D catalogados como dois CCDs assimétricos, quando a leitura local também encontra os domínios L3 de tamanhos diferentes. O conjunto preferido é o de maior `EfficiencyClass` no híbrido e o de maior L3 no X3D. Amostras com processador/topologia ambíguos ficam indisponíveis.
 
 **Regra:** a captura só avisa quando pelo menos 100 entradas de contexto foram observadas e mais de 5% caíram fora do conjunto preferido. O percentual é a fração das trocas observadas, não o tempo de CPU, e não prova perda de desempenho. A recomendação é repetir a mesma cena e não fixar afinidade automaticamente.
 

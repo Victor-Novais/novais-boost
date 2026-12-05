@@ -628,6 +628,23 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         }
         else
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.gamePlacementUnavailable"))}[/]");
+        if (report.GameSaturation is { } saturation)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.threadSaturationObserved"))}[/]");
+            if (saturation.Games.Count > 0)
+            {
+                var threadTable = new Table().Border(TableBorder.Rounded)
+                    .AddColumn(Strings.T("kernel.gamePlacementGame"))
+                    .AddColumn(new TableColumn(Strings.T("kernel.threadSaturationCpu")).RightAligned())
+                    .AddColumn(new TableColumn(Strings.T("kernel.gamePlacementSwitches")).RightAligned());
+                foreach (var game in saturation.Games)
+                    threadTable.AddRow(Markup.Escape(game.Game), game.CpuPercent.ToString("0.0", CultureInfo.CurrentCulture) + "%",
+                        game.CompletedSlices.ToString("N0", CultureInfo.CurrentCulture));
+                AnsiConsole.Write(threadTable);
+            }
+            else
+                AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.threadSaturationUnavailable"))}[/]");
+        }
         if (report.UsbController is { } usb)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.usb", usb.Module, usb.MaxMicroseconds))}[/]");
         if (report.Findings.Count == 0)

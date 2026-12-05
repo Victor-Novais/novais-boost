@@ -44,13 +44,15 @@ public sealed class GameThreadPlacementAccumulator
         }
 
         _processorOrder = topology?.Sets.OrderBy(set => set.Group).ThenBy(set => set.LogicalProcessorIndex).ToArray() ?? [];
-        if (_processorOrder.GroupBy(set => (set.Group, set.LogicalProcessorIndex)).Any(group => group.Count() != 1))
+        if (_processorOrder.Select(set => set.Group).Distinct().Count() != 1 ||
+            _processorOrder.Select(set => (int)set.LogicalProcessorIndex).Where((index, position) => index != position).Any() ||
+            _processorOrder.GroupBy(set => (set.Group, set.LogicalProcessorIndex)).Any(group => group.Count() != 1))
         {
             _placementClass = string.Empty;
             _preferredSetIds.Clear();
         }
 
-        _gamesByExecutable = games
+        _gamesByExecutable = games.Where(game => !game.Id.Equals("obs", StringComparison.OrdinalIgnoreCase))
             .SelectMany(game => game.Executables.Select(executable => (Executable: Normalize(executable), game.Name)))
             .Where(entry => entry.Executable.Length > 0)
             .GroupBy(entry => entry.Executable, StringComparer.OrdinalIgnoreCase)
@@ -103,8 +105,7 @@ public sealed class GameThreadPlacementAccumulator
 
     private static string Normalize(string executable)
     {
-        var name = Path.GetFileName(executable.Trim().Trim('"'));
-        return Path.GetFileNameWithoutExtension(name);
+        return WindowsPath.GetFileNameWithoutExtension(executable.Trim().Trim('"'));
     }
 
     private sealed class Counts

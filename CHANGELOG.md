@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F45.2 / CP-22: mede a fração da captura ocupada pela thread de jogo mais ativa a partir de intervalos CSwitch completos; avisa acima de 90% de um processador lógico, identifica a incerteza sobre a thread principal e evita atribuir perda de FPS sem medição.
 - F45.1 / CP-21: a captura explícita ETW mostra a distribuição de trocas de contexto de executáveis de jogos conhecidos em CPU Sets híbridos ou no CCD X3D com maior L3. Atribuição ambígua fica indisponível; alertas exigem pelo menos 100 trocas e mais de 5% fora do conjunto preferido. Não altera afinidade nem afirma perda de desempenho.
 - F44.5: Modo Reparar detecta travamento de jogo registrado depois do backup mais recente e oferece uma reversão simulada do grupo mais recente; aplicar segue com revisão e confirmação explícitas.
 - F44.4: adiciona timer, suporte MSI por dispositivo, CPMinCores/EcoQoS e uma pista de processo para cada pico de frametime. CPU/I/O são amostrados por processo a cada 250 ms; a associação é temporal, não causal.

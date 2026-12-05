@@ -233,6 +233,15 @@ public static class ExistingMetrics
         else
             yield return Number("CP-21", timestamp, null,
                 "Windows ETW CSwitch + CPU Sets + processor topology; unavailable without classified topology and known game events");
+        var saturation = report.GameSaturation;
+        if (saturation?.Games.Count > 0)
+            foreach (var game in saturation.Games)
+                yield return Number("CP-22", timestamp, game.CpuPercent,
+                    "Windows ETW CSwitch-in/out elapsed runtime divided by the explicit capture duration; partial boundary slices omitted",
+                    game.Game);
+        else
+            yield return Number("CP-22", timestamp, null,
+                "Windows ETW CSwitch-in/out; unavailable without completed intervals for known game threads");
     }
 
     public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)

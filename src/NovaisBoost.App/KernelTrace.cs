@@ -44,7 +44,9 @@ internal sealed class EtwKernelTrace(IActionLog log) : IKernelTrace
             Processor: data.ProcessorNumber, TimestampMicroseconds: data.TimeStampRelativeMSec * 1000));
         kernel.ThreadCSwitch += data => sink(new KernelEvent(KernelEventKind.ContextSwitch, 0, ThreadId: data.NewThreadID,
             Processor: data.ProcessorNumber, TimestampMicroseconds: data.TimeStampRelativeMSec * 1000,
-            ProcessId: data.NewProcessID, ProcessName: data.NewProcessName, OldThreadId: data.OldThreadID));
+            ProcessId: data.NewProcessID, ProcessName: data.NewProcessName, OldThreadId: data.OldThreadID,
+            OldProcessId: data.OldProcessID, OldProcessName: data.OldProcessName,
+            OldThreadTerminated: data.OldThreadState == System.Diagnostics.ThreadState.Terminated));
 
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         stop.CancelAfter(duration);

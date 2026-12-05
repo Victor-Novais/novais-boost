@@ -8,12 +8,13 @@ public sealed class GameThreadPlacementTests
     [Fact]
     public void DualCcdX3dCountsKnownGameSwitchesByObservedL3Domain()
     {
-        var analyzer = new GameThreadPlacementAccumulator(X3dModel(), DualCcdTopology(), [Game()]);
+        var analyzer = new GameThreadPlacementAccumulator(X3dModel(), DualCcdTopology(), [Game(), Obs()]);
         var kernel = new KernelLatencyAccumulator(analyzer);
         for (var index = 0; index < 90; index++)
             kernel.Add(Switch(index, processor: 2, process: "cs2.exe"));
         for (var index = 90; index < 100; index++)
             kernel.Add(Switch(index, processor: 0, process: "cs2.exe"));
+        kernel.Add(Switch(100, processor: 0, process: "obs64.exe"));
 
         var report = kernel.Build(TimeSpan.FromSeconds(20));
         var game = Assert.Single(report.GamePlacement!.Games);
@@ -62,11 +63,15 @@ public sealed class GameThreadPlacementTests
         analyzer.Add(Switch(1, processor: 0, process: "unknown.exe"));
         analyzer.Add(Switch(2, processor: 99, process: "cs2.exe"));
         analyzer.Add(Switch(3, processor: 0, process: null));
+        analyzer.Add(Switch(4, processor: 0, process: "obs64.exe"));
         Assert.Empty(analyzer.Build()!.Games);
 
         var unknownModel = new GameThreadPlacementAccumulator(null, DualCcdTopology(), [Game()]);
         Assert.False(unknownModel.IsAvailable);
         Assert.Null(unknownModel.Build());
+
+        var multiGroup = new GameThreadPlacementAccumulator(X3dModel(), DualCcdMultiGroupTopology(), [Game()]);
+        Assert.False(multiGroup.IsAvailable);
     }
 
     [Theory]
@@ -84,6 +89,7 @@ public sealed class GameThreadPlacementTests
             ProcessId: 40, ProcessName: process, OldThreadId: thread);
 
     private static GameDefinition Game() => new("cs2", "Counter-Strike 2", ["cs2.exe"], "VAC", null, [], []);
+    private static GameDefinition Obs() => new("obs", "OBS Studio", ["obs64.exe"], "none", null, [], []);
 
     private static CpuModelMatch X3dModel() => new("Ryzen 9 7950X3D", "AMD", "Zen 4", CpuSegment.Desktop,
         ExpectedCpuTopology.AsymmetricCache, true, true, "fixture", new Uri("https://example.invalid/cpu"));
@@ -106,4 +112,8 @@ public sealed class GameThreadPlacementTests
         [new CpuSetInfo(10, 0, 0, 0, 0, 0), new CpuSetInfo(11, 0, 0, 0, 1, 1),
             new CpuSetInfo(12, 1, 0, 0, 2, 2), new CpuSetInfo(13, 1, 0, 0, 3, 3)],
         new Dictionary<byte, long> { [0] = 32L << 20 });
+
+    private static CpuTopology DualCcdMultiGroupTopology() => new(
+        [new CpuSetInfo(10, 0, 0, 0, 0, 0), new CpuSetInfo(11, 0, 0, 1, 0, 1)],
+        new Dictionary<byte, long>(), new Dictionary<(ushort, byte), long> { [(0, 0)] = 32L << 20, [(0, 1)] = 96L << 20 });
 }

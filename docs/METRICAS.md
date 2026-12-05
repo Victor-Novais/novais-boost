@@ -41,12 +41,13 @@ Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 us
 | ID | Fonte | Leitura e limite |
 |---|---|---|
 | CP-21 | ETW `CSwitch`, nome/PID de processo do parser TraceEvent, CPU Sets e topologia L3 | Proporção de entradas de contexto de executáveis conhecidos de jogos que ocorreram fora do conjunto preferido durante a captura explícita. Só habilitada para modelos X3D catalogados com CCDs assimétricos ou CPU híbrida catalogada; processador/topologia ambíguos ficam indisponíveis. Não mede tempo de CPU nem prova perda de desempenho. O alerta exige pelo menos 100 entradas e mais de 5% fora do conjunto. |
+| CP-22 | ETW `CSwitch` entrada/saída por thread de processo de jogo conhecido | Soma os intervalos completos entre entrada e saída da thread, dividida pela duração da captura; fatias abertas nos limites da captura não são estimadas. Mostra a thread mais ocupada e avisa acima de 90% de um processador lógico. O evento não identifica a thread principal lógica do jogo, então o texto deixa essa incerteza explícita. |
 
 O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 151 métricas em 9 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 152 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
@@ -78,7 +79,7 @@ verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a se
 |---|---|---|
 | `hardware` | GPU (NVML, cfgmgr32), RAM (GetPerformanceInfo, SMBIOS), disco (MSFT_StorageReliabilityCounter, fsutil), sistema, rede | A cada diagnóstico |
 | `presentmon` | FR-01 a FR-06, FR-08, FR-11, LT-01, LT-02, GP-17 | A cada rodada de benchmark |
-| `etw-kernel` | LT-10, LT-11, CP-21 | Na captura ETW explícita de 20 s no teste de DPC/ISR por driver |
+| `etw-kernel` | LT-10, LT-11, CP-21, CP-22 | Na captura ETW explícita de 20 s no teste de DPC/ISR por driver |
 | `guardian` | SY-05, SY-06, SY-10, SY-11, RM-21 | A cada amostra do Guardian |
 | `network` | NW-01 a NW-06 | Nos testes de ping, DNS e servidores |
 | `input` | LT-07 | No teste do mouse |

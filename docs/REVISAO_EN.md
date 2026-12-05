@@ -71,7 +71,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 151 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 151 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 152 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 152 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -441,6 +441,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `kernel.gamePlacementUnavailable` | Distribuição de threads de jogos indisponível: não foi possível confirmar o modelo, a topologia ou eventos de jogos conhecidos. | Game thread placement is unavailable: the CPU model, topology, or known game events could not be confirmed. |
 | `kernel.gamePlacementVcacheTitle` | Thread de {0} observada fora do CCD com maior cache L3 | A {0} thread was observed outside the CCD with the largest L3 cache |
 | `kernel.scheduling` | Agendamento: uma thread pronta espera {0:0} µs (mediana) e {1:0} µs (p99) para rodar · {2:N0} trocas de núcleo por segundo. | Scheduling: a ready thread waits {0:0} µs (median) and {1:0} µs (p99) to run · {2:N0} core changes per second. |
+| `kernel.threadSaturationAdvice` | Nesta cena, o limite provável está numa thread de CPU; ajustes gerais de sistema não removem um gargalo serial. Confirme com uma captura durante a partida. | In this scene, the likely limit is one CPU thread; general system tweaks do not remove a serial bottleneck. Confirm with a capture during gameplay. |
+| `kernel.threadSaturationCpu` | CPU da thread | Thread CPU |
+| `kernel.threadSaturationDetail` | A thread de jogo mais ocupada usou {0:0.0}% de um processador lógico em {1} intervalos completos da captura. O ETW não identifica se ela é a thread principal lógica do jogo. | The busiest game thread used {0:0.0}% of one logical processor across {1} complete intervals in this capture. ETW does not identify whether it is the game's logical main thread. |
+| `kernel.threadSaturationObserved` | CPU estimada da thread de jogo mais ocupada; só intervalos completos dentro da captura entram na soma: | Estimated CPU share of the busiest game thread; only complete intervals inside the capture are counted: |
+| `kernel.threadSaturationTitle` | Thread de jogo mais ocupada próxima do limite em {0} | Busiest game thread is near its limit in {0} |
+| `kernel.threadSaturationUnavailable` | Indisponível: nenhum intervalo completo de um processo de jogo conhecido foi observado. | Unavailable: no complete interval from a known game process was observed. |
 | `kernel.usb` | Controlador USB ({0}): DPC/ISR mais longa de {1:0} µs. | USB controller ({0}): longest DPC/ISR of {1:0} µs. |
 | `lab.badRounds` | Use --rodadas com um número de 3 a 5. | Use --rodadas with a number from 3 to 5. |
 | `lab.blocked` | Execução real e promoção para measured aguardam P-01 (VM) e P-03 (hardware). Nenhum ajuste foi aplicado. | Real execution and measured promotion await P-01 (VM) and P-03 (hardware). No tweak was applied. |

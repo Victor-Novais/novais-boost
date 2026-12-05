@@ -66,7 +66,8 @@ internal sealed class WindowsViewTools : IViewTools
         IReadOnlyList<GameDefinition> games)
     {
         var placement = new GameThreadPlacementAccumulator(model, topology, games);
-        var accumulator = new KernelLatencyAccumulator(placement);
+        var saturation = new GameThreadSaturationAccumulator(games);
+        var accumulator = new KernelLatencyAccumulator(placement, saturation);
         new EtwKernelTrace(log).Record(duration, accumulator.Add);
         return accumulator.Build(duration);
     }

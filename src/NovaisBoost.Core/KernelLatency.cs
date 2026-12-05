@@ -11,7 +11,8 @@ public enum KernelEventKind { ImageLoad, Dpc, Isr, ReadyThread, ContextSwitch }
 /// ReadyThread/ContextSwitch: ThreadId became ready, or started running on Processor, at TimestampMicroseconds.
 public sealed record KernelEvent(KernelEventKind Kind, ulong Address, double DurationMicroseconds = 0, ulong Size = 0, string? FileName = null,
     int ThreadId = 0, int Processor = 0, double TimestampMicroseconds = 0, int ProcessId = 0,
-    string? ProcessName = null, int OldThreadId = 0);
+    string? ProcessName = null, int OldThreadId = 0, int OldProcessId = 0, string? OldProcessName = null,
+    bool OldThreadTerminated = false);
 
 /// <summary>Records DPC, ISR and image load events from the Windows kernel (ETW). The fake in the tests replays a recording.</summary>
 public interface IKernelTrace
@@ -38,6 +39,9 @@ public sealed record KernelLatencyReport(TimeSpan Duration, long Events, IReadOn
 
     /// <summary>F45.1: observed placement of known game threads, when the CPU and its topology can be classified.</summary>
     public GameThreadPlacementReport? GamePlacement { get; init; }
+
+    /// <summary>F45.2: CPU time observed for each game's busiest known thread during the capture window.</summary>
+    public GameThreadSaturationReport? GameSaturation { get; init; }
 }
 
 /// <summary>
@@ -47,12 +51,18 @@ public sealed record KernelLatencyReport(TimeSpan Duration, long Events, IReadOn
 public sealed class KernelLatencyAccumulator
 {
     private readonly GameThreadPlacementAccumulator? _gamePlacement;
+    private readonly GameThreadSaturationAccumulator? _gameSaturation;
     private readonly List<(ulong Base, ulong End, string Name)> _images = [];
     private readonly Dictionary<ulong, Routine> _routines = [];
     private readonly SchedulingAccumulator _scheduling = new();
     private long _events;
 
-    public KernelLatencyAccumulator(GameThreadPlacementAccumulator? gamePlacement = null) => _gamePlacement = gamePlacement;
+    public KernelLatencyAccumulator(GameThreadPlacementAccumulator? gamePlacement = null,
+        GameThreadSaturationAccumulator? gameSaturation = null)
+    {
+        _gamePlacement = gamePlacement;
+        _gameSaturation = gameSaturation;
+    }
 
     public void Add(KernelEvent item)
     {
@@ -73,6 +83,7 @@ public sealed class KernelLatencyAccumulator
             case KernelEventKind.ContextSwitch:
                 _scheduling.Switch(item.ThreadId, item.Processor, item.TimestampMicroseconds);
                 _gamePlacement?.Add(item);
+                _gameSaturation?.Add(item);
                 break;
         }
     }
@@ -101,12 +112,14 @@ public sealed class KernelLatencyAccumulator
         var byMax = drivers.OrderByDescending(driver => driver.MaxMicroseconds).Take(KernelLatencyAnalysis.Top).ToArray();
         var byTotal = drivers.OrderByDescending(driver => driver.TotalMicroseconds).Take(KernelLatencyAnalysis.Top).ToArray();
         var gamePlacement = _gamePlacement?.Build();
+        var gameSaturation = _gameSaturation?.Build(duration);
         return new KernelLatencyReport(duration, _events, byMax, byTotal,
-            [.. KernelLatencyAnalysis.Evaluate(drivers), .. gamePlacement?.Findings ?? []], _scheduling.Build(duration))
+            [.. KernelLatencyAnalysis.Evaluate(drivers), .. gamePlacement?.Findings ?? [], .. gameSaturation?.Findings ?? []], _scheduling.Build(duration))
         {
             UsbController = drivers.Where(driver => driver.Module.StartsWith("usbxhci", StringComparison.OrdinalIgnoreCase))
                 .MaxBy(driver => driver.MaxMicroseconds),
-            GamePlacement = gamePlacement
+            GamePlacement = gamePlacement,
+            GameSaturation = gameSaturation
         };
     }
 
