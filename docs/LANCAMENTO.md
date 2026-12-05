@@ -353,6 +353,9 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Rode `pwsh -NoProfile -File scripts/tests/mutation-evidence.tests.ps1`; score abaixo de 83% e log sem score devem
       ser recusados, `WhatIf` não pode gravar e propriedades não relacionadas precisam ser preservadas.
 - [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
+- [ ] Rode `scripts/perf-budget.ps1` com os executáveis `win-x64` da fase e da `main` de partida. Confirme os limites de doctor, p95 do diagnóstico e crescimento do pacote.
+- [ ] Se o GitHub recusar `createPullRequest` ao token do workflow, confira a opção **Allow GitHub Actions to create and approve pull requests** em **Settings → Actions → General → Workflow permissions**. A medição e o branch de evidência podem ter sido publicados antes da recusa. [Permissões de workflow](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
+- [ ] Rode `--monitor --segundos 2 --csv monitor.csv` e confira `GP-14` quando o adaptador oferecer o orçamento DXGI. Rode `--diagnostico --json` e confira `SY-22` com fonte no cache local ou nos marcadores de reinício.
 
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 

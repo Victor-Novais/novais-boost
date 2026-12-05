@@ -7,7 +7,7 @@ Atualizado em 05/12/2026 · Branch `parte5-f41` · Plano e prompt mesclados em `
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — fechar a cobertura Windows do [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20) e acompanhar o novo disparo manual de mutação (F41.6).**
+**Próxima ação — validar a criação do PR automático da F41.6 após autorizar a permissão do GitHub Actions.**
 
 ### F41 — tarefas e baseline
 
@@ -20,16 +20,28 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | F41.1 | ✅C | BUG-22: GUI e terminal compartilham `WindowsSupport.Level`; Aplicar e Reverter são desabilitados no Windows 10 e o motivo fica visível. 6 testes de política passaram; build Release com `-warnaserror`, 0 avisos. |
 | F41.2 | ✅C | BUG-23: fakes de reboot, USB/registro e operações de arquivo; os quatro testes passaram localmente junto com 902 Core + 465 App. O job `core-linux` agora os executa no Ubuntu. |
 | F41.3 | ✅C | BUG-24: `Program.Run` recebe idioma injetável, aplica durante o comando e restaura o estado do chamador. As suítes completas passaram forçando pt-BR (902 Core + 466 App) e en-US (902 + 466); inicializador temporário removido. |
-| F41.4 | ✅C | BUG-25: cinco alvos F30–F32 incluídos no Stryker; testes de fronteira elevaram a mutação para 84,28% (1.295 mortos, 221 sobreviventes, 2 timeouts). Configuração quebra abaixo de 83%. |
+| F41.4 | ✅C | BUG-25: cinco alvos F30–F32 incluídos no Stryker. Mutação hospedada de 84,28% com gate de 83%. [Execução](https://github.com/Victor-Novais/novais-boost/actions/runs/47508965219). |
 | F41.5 | ✅C | A22: 11 dos 16 ajustes receberam fonte oficial; os cinco sem confirmação do valor são experimentais e `individualOnly`. `game-mode` escreve só `AutoGameModeEnabled`; `RemoteRegistry` saiu; serviços Xbox desativados voltam a `Manual`. Auditoria: 30/30 ajustes selecionáveis por nível com fonte. |
-| F41.6 | 🛠 em andamento | GitHub mediu 83,17% no Stryker. A publicação falhou porque o arquivo já modificado bloqueou a troca de branch. A correção aplica a pontuação à evidência depois de trocar de branch. Pendem a nova execução e 75% de cobertura nos Windows hospedados. |
+| F41.6 | ⛔ permissão do repositório | Stryker passou com 84,28% e publicou a evidência em `automation/mutation-evidence` (`e90d1c7`). A política do repositório recusou `createPullRequest` para o token do workflow. [Mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47508965219). |
+
+No commit `51295e1`, 921 testes Core e 502 App passaram em cada idioma, sem avisos no build Release. A cobertura local
+ficou em 92,34% no Core e 80,20% na App na execução final da auditoria. A CI passou nos seis jobs. A cobertura Core / App foi 92,36% / 78,02% no
+Windows 2022 e 92,32% / 77,91% no Windows 2025. O Core atingiu 92,28% no Linux.
+[Execução da CI](https://github.com/Victor-Novais/novais-boost/actions/runs/47510591187).
+
+Nas cinco execuções de leitura após BUG-30, `--doctor` levou até 1,292 s (limite 3 s) e `--diagnostico` levou
+até 6,066 s (p95 com cinco amostras, limite 15 s). O monitor registrou `GP-14` no CSV deste PC.
+Após BUG-31, `scripts/perf-budget.ps1` confirmou os limites de leitura com os pacotes `win-x64` da fase e de `1314996`.
+O máximo de `--doctor` foi 1,35 s, o p95 do diagnóstico foi 6,16 s e o executável ficou em 45,05 MiB (limite de 49,54 MiB).
+O monitor consumiu 0,245% da capacidade total da CPU em uma janela de 25 s. Os limites do Guardian, a abertura do menu
+e a validação em máquinas do laboratório continuam pendentes.
 
 ## Parte 5 — fases
 
 | Fase | Estado | Branch | PR / CI | Observação |
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
-| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1–F41.5 concluídas; 916 Core + 466 App passaram localmente; Core 92,28%, App 77,06%, mutação 84,28%; gates 90%/75%/83%; workflow F41.6 pronto para validação. |
+| F41 | 🛠 em andamento | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20) | Build com 0 avisos. 921 Core + 502 App aprovados em pt-BR e en-US. BUG-26 a BUG-31 corrigidos. Falta concluir a abertura automática do PR de evidência. |
 | F42 | ⏳ pendente | — | — | — |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |

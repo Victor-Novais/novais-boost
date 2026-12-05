@@ -22,3 +22,10 @@ A ordem acima vem de `docs/AUDITORIA.md` (seção "O que mais destrava"): P-03 d
 ## Estado atual
 
 Em 03/12/2026, P-01 a P-11 continuam pendentes. O código, fixtures, fakes, scripts `-WhatIf` e documentação que não dependem desses recursos devem continuar avançando. Não criar contas, aceitar termos, comprar recursos, publicar ou fazer deploy em nome do usuário.
+
+## Permissão do GitHub Actions para F41.6
+
+O token do workflow atualizou `automation/mutation-evidence`. O GitHub recusou a criação do PR. A opção
+**Allow GitHub Actions to create and approve pull requests** fica em **Settings → Actions → General → Workflow permissions**
+e vale para os workflows do repositório que tenham a permissão de PR. Após autorização, `gh workflow run mutation.yml
+--ref parte5-f41` verifica a abertura automática. [Configurações do repositório](https://github.com/Victor-Novais/novais-boost/settings/actions) · [Execução que publicou a evidência](https://github.com/Victor-Novais/novais-boost/actions/runs/47508965219).

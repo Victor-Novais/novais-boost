@@ -2,9 +2,10 @@
 
 ## Não lançado
 
+- BUG-31 restaura a execução da medição F38 e confere os totais de CPUs e GPUs usando os catálogos testados.
 - BUG-30 mantém a leitura de atualizações do diagnóstico no cache local. Um estado que o Windows não retornou fica indisponível na telemetria.
 - BUG-28: corrigida a consulta DXGI de orçamento de VRAM que podia fechar o monitor. BUG-29: a ponte HWiNFO rejeita registros incompletos antes de ler os valores.
-- F41.6 / A21: `mutation.yml` atualiza `docs/audit-evidence.json` após passar 83% e abre/atualiza PR semanal; o script tem `-WhatIf` e testes para score, mínimo, log ausente e preservação dos outros campos. Os gates agora exigem Core ≥ 90%, App ≥ 75% e mutação ≥ 83%.
+- F41.6 / A21: `mutation.yml` atualiza `docs/audit-evidence.json` no branch de evidência após alcançar 83%. O PR semanal depende da permissão de criação de PRs do GitHub Actions. O script tem `-WhatIf` e testa a nota, o mínimo, log ausente e preservação dos outros campos. Os limites da CI subiram para 90% no Core, 75% na App e 83% na mutação.
 - F41.5 / A22: confrontados com fonte oficial os 16 ajustes antes sem fonte; 11 receberam URL, cinco sem confirmação do valor ficaram experimentais e individuais. O catálogo não desativa mais `RemoteRegistry`, Modo de Jogo usa apenas `AutoGameModeEnabled`, e os serviços Xbox desativados podem voltar a `Manual`.
 - F41.4 / BUG-25: Stryker também mede `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; testes de borda elevam a mutação do Core para 84,28%, e o workflow falha abaixo de 83%.
 - F41.3 / BUG-24: `Program.Run` recebe o idioma da execução, limita a mudança ao escopo do comando e restaura o idioma do chamador; os testes podem forçar `pt-BR` ou `en-US` sem ler o locale do Windows.

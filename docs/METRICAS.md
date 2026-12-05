@@ -38,6 +38,13 @@ verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a se
 | `quick-bench` | DK-05 | No teste rápido |
 | `startup` | SY-08 | Na tela de inicialização |
 | `pdh` | CP-01, CP-15, CP-16, RM-17 | No `--monitor` e no teste de latência |
+| `dxgi` | GP-14 | No `--monitor`, por adaptador compatível |
+
+`GP-14` lê `Budget`, em bytes, em `IDXGIAdapter3::QueryVideoMemoryInfo` com o segmento de memória local. É o orçamento
+que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).
+
+`SY-22` combina o cache local do Windows Update e os marcadores de reinício. A leitura vale `1` se uma das fontes indicar pendência,
+`0` quando ambas confirmarem ausência e `Unavailable` quando faltar uma resposta para concluir. [Consulta local do Windows Update](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/nf-wuapi-iupdatesearcher-put_online).
 
 `FR-11` (travadas por minuto) é `60 × travadas ÷ duração analisada em segundos`. `NW-04` (bufferbloat) é
 `max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center
