@@ -1354,5 +1354,12 @@
   "legacy.41ecee1da585c98f": "Ping spikes when someone uses the internet (downloads, streaming, or updates).",
   "legacy.6b0a24fa24024b1b": "Use Ethernet, try another cable or port, and contact your ISP if the issue continues.",
   "legacy.af340a5779da5adb": "Use Ethernet and avoid downloads while gaming.",
-  "legacy.c817414e6977c1a6": "Invalid DNS name: {0}."
+  "legacy.c817414e6977c1a6": "Invalid DNS name: {0}.",
+  "legacy.21b2152952928302": "The internal display is connected directly to the dedicated GPU.",
+  "legacy.64237221d033ae9e": "requires confirmation that the computer is plugged in",
+  "legacy.7d088c31f87ba57d": "There is not enough evidence to recommend changing the graphics mode.",
+  "legacy.a3fdf4dc863ed3dd": "The laptop switches the internal panel connection; verify the manufacturer mode before comparing FPS.",
+  "legacy.c2871567c4076300": "requires the laptop to be plugged in; we do not reduce battery life or increase heat while on battery",
+  "legacy.d09aa17bc7aec88c": "The internal display is connected to the iGPU; a game on the dGPU requires frame copying and may lose FPS. Use an external monitor or the manufacturer MUX/Only dGPU mode, if available.",
+  "legacy.d8e6810b51a3a43a": "An iGPU and dedicated GPU are present; the internal panel connection could not be confirmed."
 }

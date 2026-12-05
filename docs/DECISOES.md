@@ -68,6 +68,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Network.cs` extraiu sete alertas de bufferbloat, DNS e perda de pacotes. Preservei a formatação decimal e dei instruções concretas de conexão cabeada e contato com o provedor. Build sem avisos; 922 Core + 502 App passaram. Baseline 74 em 24 arquivos; 690 chaves novas e 1.356 no catálogo. Próximo: `Notebook.cs` (7 textos).
 
+`Notebook.cs` extraiu sete recomendações de MUX/iGPU e uso em tomada. O inglês deixa clara a incerteza do roteamento do painel e não promete ganho de FPS. Build sem avisos; suíte 922 Core + 502 App. Baseline 67 em 23 arquivos; 697 chaves novas e 1.363 no catálogo. Próximo: `Settings.cs` (6 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

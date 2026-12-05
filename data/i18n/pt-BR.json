@@ -1354,5 +1354,12 @@
   "legacy.41ecee1da585c98f": "O ping dispara quando alguém usa a internet (download, stream, atualização).",
   "legacy.6b0a24fa24024b1b": "Use cabo, troque o cabo/porta e fale com o provedor se continuar.",
   "legacy.af340a5779da5adb": "Use cabo e evite downloads durante o jogo.",
-  "legacy.c817414e6977c1a6": "Nome DNS inválido: {0}."
+  "legacy.c817414e6977c1a6": "Nome DNS inválido: {0}.",
+  "legacy.21b2152952928302": "A tela interna está ligada diretamente à GPU dedicada.",
+  "legacy.64237221d033ae9e": "requer confirmação de que o computador está na tomada",
+  "legacy.7d088c31f87ba57d": "Não há evidência suficiente para recomendar uma troca de modo gráfico.",
+  "legacy.a3fdf4dc863ed3dd": "O notebook alterna a ligação do painel interno; valide o modo do fabricante antes de comparar FPS.",
+  "legacy.c2871567c4076300": "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria",
+  "legacy.d09aa17bc7aec88c": "A tela interna está ligada à iGPU; o jogo na dGPU passa por cópia de quadros e pode perder FPS. Use um monitor externo ou o modo MUX/Only dGPU do fabricante, se disponível.",
+  "legacy.d8e6810b51a3a43a": "Há iGPU e GPU dedicada; a ligação do painel interno não pôde ser confirmada."
 }
