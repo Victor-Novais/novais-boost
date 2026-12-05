@@ -142,9 +142,11 @@ internal sealed class DeviceTweaks(IActionLog log)
             "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["desktop", "gpu-discrete"], []), actions);
     }
 
-    private static TweakDefinition? Qos(InstalledGame[] games)
+    private static TweakDefinition? Qos(InstalledGame[] games) => BuildQos(games);
+
+    internal static TweakDefinition? BuildQos(IReadOnlyList<InstalledGame> games)
     {
-        if (games.Length == 0)
+        if (games.Count == 0)
             return null;
         var actions = new List<TweakAction>
         {
@@ -217,9 +219,12 @@ internal sealed class DeviceTweaks(IActionLog log)
     }
 
     /// <summary>F19: HDMI/DisplayPort audio of the graphics card, one tweak each (custom list: only if you do not use the monitor speakers).</summary>
-    private static IReadOnlyList<TweakDefinition> DisplayAudio() => Wmi.Query(
+    private static IReadOnlyList<TweakDefinition> DisplayAudio() => BuildDisplayAudio(Wmi.Query(
             "SELECT PNPDeviceID, Name FROM Win32_PnPEntity WHERE PNPClass = 'MEDIA'",
             item => (Id: item["PNPDeviceID"] as string, Name: (item["Name"] as string ?? "?").Trim()))
+        );
+
+    internal static IReadOnlyList<TweakDefinition> BuildDisplayAudio(IEnumerable<(string? Id, string Name)> devices) => devices
         .Where(device => device.Id is not null && Regex.IsMatch(device.Name, @"NVIDIA High Definition Audio|AMD High Definition Audio|Intel\(R\) Display Audio|HDMI|DisplayPort", RegexOptions.IgnoreCase))
         .Select((device, index) => new TweakDefinition($"display-audio-off-{index + 1}", $"Desativar {device.Name}",
             $"Desativa a saída de áudio HDMI/DisplayPort \"{device.Name}\" no Gerenciador de Dispositivos. Use só se o som não sai pelo monitor/TV: " +
