@@ -693,6 +693,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.70554e36bef6e165` | {0}: driver {1} de {2:dd/MM/yyyy} ({3} dias).  | {0}: driver {1} dated {2:dd/MM/yyyy} ({3} days old).  |
 | `legacy.70e6adbce7ecd1a1` | Modo de Jogo | Game Mode |
 | `legacy.7141768ea074361e` | só chegam a 144 Hz ou mais por DisplayPort ou HDMI 2.1. | They only reach 144 Hz or more by DisplayPort or HDMI 2.1. |
+| `legacy.714a90b3b7a99a1a` | Troca o DNS de {0} para {1} e {2}, o mais rápido no teste. | Changes DNS for {0} to {1} and {2}, the fastest option in the test. |
 | `legacy.718ff579efea4106` | Ligar o início automático | Enable automatic startup |
 | `legacy.7220cf320295d738` | Relatórios de erro (fila) | Error reports (queue) |
 | `legacy.725275ca028eed05` | [bold]Preset competitivo nos arquivos do jogo:[/] {0}  | [bold]Competitive preset in game files:[/] {0}  |
@@ -770,6 +771,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
 | `legacy.8a984051f1eb3a6b` | (atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão.  | (updates, audio, network, WMI, or scheduler, depending on the service). Restores the default startup type.  |
 | `legacy.8b0b35bb9f5f505d` | Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU. | Each packet triggers an interrupt immediately instead of being batched. This can reduce network latency but increase CPU usage. |
+| `legacy.8b456cf27d0a4ced` | Adaptador {0} não encontrado. | Adapter {0} not found. |
 | `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
 | `legacy.8c7c95b22c218a14` | requer 32 GB de RAM ou mais | requires 32 GB of RAM or more |
 | `legacy.8c81d0d75724307b` | Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo. | Applying the setting and rolling it back both failed. The active backup was preserved so you can use Revert All. |
@@ -991,6 +993,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.d39d3a18b9065fba` | Ligue a webcam/placa de captura numa porta de outro controlador (ex.: portas traseiras da placa-mãe × frontais do gabinete). | Connect the webcam or capture card to a port on another controller (for example, a rear motherboard port instead of a front-panel port). |
 | `legacy.d44f036060770f45` | Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC. | Multiple optimizer apps can change the same settings and undo one another's work. Some leave changes that can make the PC perform worse. |
 | `legacy.d49926818b30931b` | [green]Polling estável.[/] | [green] Polling steady. [/] |
+| `legacy.d5bed80b551625b9` | Nenhum. Reverter volta ao DNS anterior (automático ou manual). | None. Revert restores the previous DNS setting (automatic or manual). |
 | `legacy.d62671bffb710e79` | Disco {0} com {1:0}% livre | Disk {0} has {1:0}% free |
 | `legacy.d66666e534451f81` | Disco do Windows lento | Slow Windows Disk |
 | `legacy.d724f8f886946776` | Controlador de armazenamento | Storage controller |

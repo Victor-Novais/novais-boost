@@ -88,6 +88,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `GameConfigFiles.cs` extraiu três motivos que impedem a alteração do arquivo do jogo: somente leitura, ausência do arquivo e nenhuma gravação realizada. O en-US mantém o nome da propriedade do Windows e a mensagem não sugere contornar o bloqueio do processo. Build sem avisos; suíte 922 Core + 502 App. Baseline 27 em 14 arquivos; 736 chaves novas e 1.402 no catálogo. Próximo: `NetworkTools.cs` (3 textos).
 
+`NetworkTools.cs` extraiu três mensagens do ajuste de DNS: adaptador ausente, estado restaurável e seleção do servidor mais rápido no teste. O compilador exigiu explicitar o contrato não nulo do adaptador e dos dois endereços DNS na ação; a entrada continua tipada como `string`. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 24 em 13 arquivos; 739 chaves novas e 1.405 no catálogo. Próximo: `Distribution.cs` (3 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

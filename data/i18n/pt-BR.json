@@ -1400,5 +1400,8 @@
   "legacy.faa867f5ce538603": "A pasta de dados {0} é um redirecionamento.",
   "legacy.202560562bc39631": "{0} não existe mais.",
   "legacy.a63cbece48cb16cb": "{0} está como somente leitura (o jogo ou você travou o arquivo). ",
-  "legacy.ec478e1329a2208b": "Nada foi alterado. Tire o \"Somente leitura\" nas propriedades do arquivo se quiser aplicar."
+  "legacy.ec478e1329a2208b": "Nada foi alterado. Tire o \"Somente leitura\" nas propriedades do arquivo se quiser aplicar.",
+  "legacy.714a90b3b7a99a1a": "Troca o DNS de {0} para {1} e {2}, o mais rápido no teste.",
+  "legacy.8b456cf27d0a4ced": "Adaptador {0} não encontrado.",
+  "legacy.d5bed80b551625b9": "Nenhum. Reverter volta ao DNS anterior (automático ou manual)."
 }

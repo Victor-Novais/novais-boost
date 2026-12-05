@@ -1400,5 +1400,8 @@
   "legacy.faa867f5ce538603": "Data folder {0} is a reparse point.",
   "legacy.202560562bc39631": "{0} no longer exists.",
   "legacy.a63cbece48cb16cb": "{0} is read-only (the game or you locked the file). ",
-  "legacy.ec478e1329a2208b": "Nothing was changed. Clear the \"Read-only\" attribute in the file properties if you want to apply."
+  "legacy.ec478e1329a2208b": "Nothing was changed. Clear the \"Read-only\" attribute in the file properties if you want to apply.",
+  "legacy.714a90b3b7a99a1a": "Changes DNS for {0} to {1} and {2}, the fastest option in the test.",
+  "legacy.8b456cf27d0a4ced": "Adapter {0} not found.",
+  "legacy.d5bed80b551625b9": "None. Revert restores the previous DNS setting (automatic or manual)."
 }
