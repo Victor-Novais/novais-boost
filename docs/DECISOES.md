@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 05/12/2026 · BUG-28 · Interfaces COM da DXGI
+
+A leitura de `GP-14` encerrava o processo na chamada a `QueryVideoMemoryInfo` neste PC. A implementação agora usa os IIDs e a ordem dos métodos herdados do Windows SDK nas declarações `ComImport`. O teste de leitura valida o orçamento quando o adaptador oferece o contador e a liberação dos objetos COM. [Declarações do Windows SDK](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/shared/dxgi1_4.h) · [QueryVideoMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).
+
 ## 05/12/2026 · F41.6 / testes · Serializar testes que alteram o idioma global
 
 As suítes compartilham `Strings.Language` dentro de cada processo. Com xUnit em paralelo, um teste que muda o idioma pode alterar a saída observada por outra classe. No Core, as classes que leem ou alteram esse estado usam a coleção `Language-sensitive` com `DisableParallelization`; no App, entram na coleção `Console`, que já tem a mesma restrição. Os testes continuam ativos e rodam serialmente, evitando resultados dependentes da ordem.
