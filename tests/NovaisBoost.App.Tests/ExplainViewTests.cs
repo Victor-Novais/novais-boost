@@ -60,6 +60,39 @@ public sealed class ExplainViewTests : IDisposable
         Assert.DoesNotContain(Strings.T("explain.noSource"), screen);
     }
 
+    [Theory]
+    [InlineData(Strings.Portuguese)]
+    [InlineData(Strings.English)]
+    public void VrrGuideShowsManufacturerStepsAndOfficialSourcesInBothLanguages(string language)
+    {
+        var previousLanguage = Strings.Language;
+        Strings.Use(language);
+        try
+        {
+            var (code, screen, _) = Run("display.vrr", false);
+
+            Assert.Equal(0, code);
+            Assert.Contains(Strings.T("explain.vrr.intro"), screen);
+            Assert.Contains("G-SYNC", screen);
+            Assert.Contains("FreeSync", screen);
+            Assert.Contains("Adaptive Sync", screen);
+            Assert.Contains("nvidia.com", screen);
+            Assert.Contains("amd.com", screen);
+            Assert.Contains("intel.com", screen);
+            Assert.Contains(Strings.T("explain.reversal.guide"), screen);
+            Assert.DoesNotContain(Strings.T("explain.noSource"), screen);
+
+            var (_, _, json) = Run("display.vrr", true);
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            Assert.Equal("guide", document.RootElement.GetProperty("kind").GetString());
+            Assert.Equal(3, document.RootElement.GetProperty("additionalSources").GetArrayLength());
+        }
+        finally
+        {
+            Strings.Use(previousLanguage);
+        }
+    }
+
     [Fact]
     public void UnknownIdExitsWithTwoAndSuggestsSimilarOnes()
     {
@@ -84,7 +117,7 @@ public sealed class ExplainViewTests : IDisposable
 
         var (_, _, json) = Run(null, true);
         using var document = System.Text.Json.JsonDocument.Parse(json);
-        Assert.Equal(Tweaks.Count + Repairs.Count + Catalog.Entries.Count, document.RootElement.GetArrayLength());
+        Assert.Equal(Tweaks.Count + Repairs.Count + Catalog.Entries.Count + 1, document.RootElement.GetArrayLength());
     }
 
     [Fact]

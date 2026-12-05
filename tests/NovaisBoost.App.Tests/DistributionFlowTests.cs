@@ -31,10 +31,10 @@ public sealed class DistributionFlowTests
     }
 
     [Theory]
-    [InlineData("hash", "SHA256")]
-    [InlineData("trust", "assinatura digital")]
-    [InlineData("publisher", "mesmo autor")]
-    public void UpdateVerificationFailureKeepsTheInstalledFixtureIntact(string fail, string expected)
+    [InlineData("hash")]
+    [InlineData("trust")]
+    [InlineData("publisher")]
+    public void UpdateVerificationFailureKeepsTheInstalledFixtureIntact(string fail)
     {
         using var fixture = new MenuFixture();
         var source = Package(fixture);
@@ -47,7 +47,13 @@ public sealed class DistributionFlowTests
         if (fail == "publisher")
             source.OfferedPublisher = "Other publisher";
 
-        Assert.Contains(expected, Assert.Throws<InvalidDataException>(() => updater.Install(offer, fixture)).Message);
+        var message = Assert.Throws<InvalidDataException>(() => updater.Install(offer, fixture)).Message;
+        switch (fail)
+        {
+            case "trust": LocalizedAssert.Contains("assinatura digital", "Authenticode signature", message); break;
+            case "hash": LocalizedAssert.Contains("SHA256", "SHA-256", message); break;
+            case "publisher": LocalizedAssert.Contains("mesmo autor", "same publisher", message); break;
+        }
         Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
         Assert.Single(Directory.GetFiles(fixture.Directory));
     }
@@ -61,9 +67,9 @@ public sealed class DistributionFlowTests
         var offer = Assert.IsType<UpdateManifest>(updater.Check(fixture));
         source.RawManifest = "{partial";
         Assert.Null(updater.Check(fixture));
-        Assert.Contains(fixture.Messages, message => message.Contains("não foi possível verificar", StringComparison.Ordinal));
+        Assert.Contains(fixture.Messages, message => message.Contains("Atualização:", StringComparison.Ordinal));
         source.CurrentExecutable = Path.Combine(fixture.Directory, "dotnet.exe");
-        Assert.Contains("versão publicada", Assert.Throws<InvalidOperationException>(() => updater.Install(offer, fixture)).Message);
+        Assert.Contains(Strings.T("legacy.3c2def5fa1c317d7"), Assert.Throws<InvalidOperationException>(() => updater.Install(offer, fixture)).Message);
         Assert.Empty(source.Downloads);
     }
 
@@ -83,8 +89,8 @@ public sealed class DistributionFlowTests
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, $"8\n2\nS\n{answer}\n0\n");
 
-        Assert.Contains("perfis", output, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Pronto", output);
+        LocalizedAssert.Contains("perfil(is) NVIDIA próprios", "NOVAIS boost NVIDIA profile(s)", output);
+        LocalizedAssert.Contains("Pronto. Agora é só apagar", "Done. You can now delete", output);
         Assert.Equal(Schedules.BootGuard.Id, Assert.Single(scheduler.Removed));
         Assert.Equal(deletedPlan, system.PlanDeleted);
         Assert.Equal(answer == "S" ? fixture.Directory : null, system.DeleteAfterExit);
@@ -138,7 +144,7 @@ public sealed class DistributionFlowTests
 
         var text = ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, "S\nN\n");
 
-        Assert.Contains("exemplo do envio", text);
+        LocalizedAssert.Contains("exemplo do envio", "sample submission", text);
         Assert.Contains("power-plan", text);
         Assert.True(app.Settings.CommunityOrDefault.Prompted);
         Assert.False(app.Settings.CommunityOrDefault.Enabled);
@@ -156,8 +162,8 @@ public sealed class DistributionFlowTests
         Assert.Contains("99.0.0", declined);
         Assert.Empty(source.Downloads);
         var confirmed = ConsoleReviewTests.Draw(_ => FirstRun.OfferUpdate(app, redirected: false), app, "S\n");
-        Assert.Contains("Atualização não instalada", confirmed);
-        Assert.Contains("assinatura digital", confirmed);
+        LocalizedAssert.Contains("Atualização não instalada", "Update was not installed", confirmed);
+        LocalizedAssert.Contains("assinatura digital", "digital signature", confirmed);
         Assert.Equal("previous fixture", File.ReadAllText(source.CurrentExecutable!));
         Assert.Single(source.Downloads);
     }

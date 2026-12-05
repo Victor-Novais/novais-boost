@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- F43.5: diagnóstico ordena `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; os demais achados seguem a penalidade do score. A leitura de fallback do `netsh` reconhece rótulos dos dois idiomas do Windows; o estado do Guardian, a remoção de perfis e as recomendações de notebook têm texto em pt-BR/en-US.
+- F43.4: `--explicar display.vrr` orienta a conferência de VRR nos painéis NVIDIA, AMD e Intel com fontes oficiais e sem escrever no driver.
+- F43.3: `display.refresh_max` usa a maior taxa anunciada pelo driver na resolução atual; guarda o modo anterior, exige confirmação da imagem e reverte por timer em 15 s. Testes usam fakes e não chamam a API nativa.
+- F43.2: diagnósticos de taxa máxima, VRR somente com capacidade confirmada, modos Composed Flip/MPO observados na captura; sinais de cabo e MPO são informativos, sem afirmar limite físico nem causa de travadas.
+- F43.1: catálogo de métricas de monitor chega a 141 entradas. DS-01 mede modos publicados pelo driver; DS-02 fica declarada; DS-03/05 usam somente capturas PresentMon; DS-04 informa a tecnologia de conexão sem estimar largura de banda.
 - F42.6: `Strings.T` aceita argumentos de formatação anuláveis; os 215 casts e coalescências redundantes foram removidos sem alterar a formatação de valor nulo. Teste explícito confirma placeholder vazio; auditoria local mede 92,56% Core, 80,35% App e Stryker 84,09%.
 - F42.3/F42.4: Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações agora renderizam dentro da janela. Capturas de tela usam entrada vazia, não aceitam uma escolha por acidente e mantêm os fluxos de mutação protegidos pelas confirmações existentes. Todas as 14 telas têm título de menu localizado e nomes de automação.
 - BUG-31 restaura a execução da medição F38 e confere os totais de CPUs e GPUs usando os catálogos testados.

@@ -18,7 +18,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      "pattern": "^[a-z0-9]+(?:[-.][a-z0-9_]+)*$"
     },
     "name": {
       "$ref": "#/$defs/nonblank"
@@ -191,6 +191,9 @@
           },
           {
             "$ref": "#/$defs/device"
+          },
+          {
+            "$ref": "#/$defs/displayRefreshMax"
           }
         ]
       }
@@ -894,6 +897,15 @@
         "enabled": {
           "type": "boolean"
         }
+      }
+    },
+    "displayRefreshMax": {
+      "description": "Selects the highest driver-reported refresh mode at the currently active display resolution.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "displayRefreshMax" }
       }
     }
   }

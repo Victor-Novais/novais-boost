@@ -142,7 +142,7 @@ Além de RAM, disco, monitor, energia e rede, o diagnóstico procura os problema
 | GPU limitada por temperatura ou energia | NVML (driver NVIDIA) |
 | CPU limitada sob carga (teste opcional de 20 s no fim do diagnóstico) | Contadores `% Performance Limit` e `% Processor Performance` |
 | Jogo ou arquivo de paginação em HD, paginação desligada, TRIM desligado | Pastas dos jogos, `Win32_PageFileUsage`, `fsutil` |
-| Monitor por HDMI preso em 60/120 Hz, VRR do Windows desligado | `QueryDisplayConfig`, configurações de gráficos do DirectX |
+| Taxa atual abaixo do maior modo anunciado; modos HDMI com máximo baixo (conferir especificações); VRR desligado só quando a compatibilidade for confirmada | `EnumDisplaySettings`, `QueryDisplayConfig` e configuração do Windows |
 | Overlays demais abertos, outro otimizador instalado | Processos, programas instalados + `data/optimizers.json` |
 
 **Nota v2:** cada categoria (estabilidade, memória, vídeo, armazenamento, monitor, energia, Windows, rede, programas) tem
@@ -226,7 +226,7 @@ Em Jogos & Streaming, o NOVAIS boost aplica um preset competitivo direto no arqu
 | Diagnóstico | **Mapa USB**: mouse no mesmo controlador que webcam ou placa de captura. **SMART/NVMe**: temperatura, desgaste, erros de leitura e horas ligado (`MSFT_StorageReliabilityCounter`), cache de gravação. **Placa de rede**: RSS desligado e poucos buffers. **Afinidade de interrupções** forçada por outro otimizador. **Jogo em SSD SATA** com um NVMe disponível. BypassIO no cartão de hardware |
 | Nível 1 | **Otimizações para jogos em janela** (`SwapEffectUpgradeEnable` dentro de `DirectXUserGlobalSettings`, sem apagar VRR/Auto HDR) |
 | Nível 2 | **Áudio sem melhorias** nos dispositivos de reprodução ativos |
-| Individual | **MPO desligado** (`experimental`, só para flicker; pode não ter efeito no 24H2/25H2). **Saída de áudio HDMI/DisplayPort** desativada, uma por placa (`experimental`) |
+| Individual | Taxa máxima do monitor com confirmação e retorno automático em 15 s; **MPO desligado** (`experimental`, só para flicker; pode não ter efeito no 24H2/25H2). **Saída de áudio HDMI/DisplayPort** desativada, uma por placa (`experimental`) |
 | Rede → 4 | **Ping até os servidores dos jogos**: relays oficiais da Valve (CS2, Dota 2) pela configuração pública do Steam, e a região da AWS para Fortnite, Apex e PUBG (`data/servers.json`) |
 | Guardian | **Varredura de Wi-Fi em segundo plano pausada** durante o jogo (`guardian.wifiScanOff`, padrão ligado) e **OBS nos núcleos de segundo plano** (`guardian.obsCpuSets`, opt-in) |
 | Jogos & Streaming | **Bitrate sugerido** pelo upload medido (Twitch, Kick, YouTube) e checklist de dois PCs / placa de captura |
@@ -300,9 +300,10 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 ## Métricas e telemetria
 
-- **`--metricas`**: lista as 136 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
+- **`--metricas`**: lista as 141 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
   sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
   com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
+- **`--explicar display.vrr`**: mostra como conferir G-SYNC, FreeSync e Adaptive Sync nos painéis oficiais. O guia é somente leitura; não confirma o VRR durante um jogo nem altera o driver.
 - **`--monitor [--segundos N] [--csv arquivo.csv]`**: painel ao vivo, atualizado a cada segundo, com CPU (PDH), memória e
   GPU NVIDIA (NVML): valor atual, média, mínimo e máximo. `--csv` grava cada leitura com a fonte. Não pede administrador.
 - O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura

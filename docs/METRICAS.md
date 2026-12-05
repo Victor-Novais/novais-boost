@@ -10,6 +10,10 @@
 | DS-04 | `QueryDisplayConfig.outputTechnology` | Tipo de conexão reportado pelo Windows. A largura de banda do cabo/link não é exposta e não é estimada. |
 | DS-05 | PresentMon `Hardware_Composed_Independent_Flip` | Percentual dos quadros da captura com observação explícita desse modo; indisponível sem modos. Isso observa uma apresentação compatível com MPO, não capacidade DXGI. |
 
+O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
+
+`--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
+
 O catálogo `data/metrics.json` tem 141 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste

@@ -95,14 +95,21 @@ internal sealed partial class WindowsHardwareProbe
     }
 
     internal static ManufacturerModeAdvice? ManufacturerAdvice(NotebookModeDefinition? mode, string? manufacturer,
-        string? product, IReadOnlyList<string> processes)
+        string? product, IReadOnlyList<string> processes, string? language = null)
     {
         if (mode is null || manufacturer is null)
             return null;
         var running = processes.Any(name => mode.ProcessNames.Contains(name, StringComparer.OrdinalIgnoreCase));
+        var useEnglish = (language ?? global::NovaisBoost.Core.Strings.Language) == global::NovaisBoost.Core.Strings.English;
+        var recommendation = useEnglish
+            ? mode.RecommendationEn ?? mode.Recommendation
+            : mode.Recommendation;
+        var source = useEnglish
+            ? mode.SourceEn ?? mode.Source
+            : mode.Source;
         return new ManufacturerModeAdvice(manufacturer, product,
-            mode.Recommendation + (running ? global::NovaisBoost.Core.Strings.T("legacy.ade95c5ccb32de62") : global::NovaisBoost.Core.Strings.T("legacy.4ba2606f69888b45")),
-            mode.Source);
+            recommendation + (running ? global::NovaisBoost.Core.Strings.T("legacy.ade95c5ccb32de62") : global::NovaisBoost.Core.Strings.T("legacy.4ba2606f69888b45")),
+            source);
     }
 
     private static HybridGraphicsInfo ReadHybridGraphics(IReadOnlyList<GpuInfo> gpus)

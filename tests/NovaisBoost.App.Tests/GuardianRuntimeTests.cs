@@ -54,8 +54,8 @@ public sealed class GuardianRuntimeTests
         Assert.Equal(2, system.Resumes);
         Assert.Equal(1, system.Purges);
         Assert.Equal(2, system.Notifications.Count);
-        Assert.Contains(log.Messages, line => line.Contains("Jogo fechado", StringComparison.Ordinal));
-        Assert.Contains(log.Messages, line => line.Contains("Process Guardian encerrado", StringComparison.Ordinal));
+        Assert.Contains(log.Messages, line => line.Contains(Strings.T("legacy.4e43202a17175887"), StringComparison.Ordinal));
+        Assert.Contains(log.Messages, line => line.Contains("Process Guardian", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -80,7 +80,9 @@ public sealed class GuardianRuntimeTests
         Assert.Empty(system.CpuAssignments);
         Assert.Empty(system.PlanChanges);
         Assert.Equal(0, system.Pauses);
-        Assert.Contains(log.Messages, line => line.Contains("anti-cheat protegido", StringComparison.Ordinal));
+        LocalizedAssert.Contains("anti-cheat protegido", "anti-cheat protected", string.Join("\n", log.Messages));
+        LocalizedAssert.Contains("Tudo restaurado", "All settings restored", Assert.Single(log.Messages,
+            line => line.Contains("Process Guardian", StringComparison.Ordinal)));
         Assert.Single(log.Messages, line => line.Contains("fixture memory failure", StringComparison.Ordinal));
     }
 

@@ -89,8 +89,8 @@ public sealed class NetworkAndWifiTests
         Assert.Contains("Roteador (192.0.2.1)", output);
         Assert.Contains("Bufferbloat", output);
         Assert.Contains("25 Mbps", output);
-        Assert.Contains("Você está no Wi-Fi", output);
-        Assert.Contains("placa de rede já está ajustada", output);
+        LocalizedAssert.Contains("Você está no Wi-Fi", "You're on Wi-Fi", output);
+        LocalizedAssert.Contains("placa de rede já está ajustada", "network card is already set", output);
         Assert.Equal(["192.0.2.1", "recorded-under-load", "recorded-upload"], probe.Requests);
         Assert.Contains(Strings.T("bufferbloat.underUpload"), output);
         Assert.Contains(Strings.T("bufferbloat.directions", "B", 47d, "C", 147d, 8d), output);

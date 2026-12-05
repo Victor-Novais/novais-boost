@@ -174,6 +174,15 @@
       janela só com Tab/Enter e com o Narrador (ou NVDA) ligado.
 - [ ] Gere um relatório de prova e `--diagnostico --html`; abra os dois num PC sem internet e num celular; envie o arquivo a alguém.
 
+### Portão C da F43
+
+- [x] `--metricas --json` lista 141 itens, cada um com estado e fonte; contagem verificada: 123 `native`, 15 `bridge`, 3 `declared`.
+- [x] `--explicar display.vrr` mostra as orientações e links oficiais NVIDIA, AMD e Intel em pt-BR e en-US; o JSON lista as mesmas três fontes.
+- [x] Testes verificam a prioridade de `refresh-rate` e a ordem dos demais achados pelo custo nos formatos que consomem o relatório.
+- [x] `display.refresh_max` tem backup, teste de modo, confirmação e rollback temporizado cobertos com fake; nenhuma API nativa foi chamada no PC de desenvolvimento.
+- [ ] Em VM/monitor de laboratório (P-03), confira a taxa, aplique `display.refresh_max`, confirme imagem normal em até 15 s e teste o timeout; revise backup e log. Não executar neste PC de desenvolvimento.
+- [ ] Em VM limpa (P-01), meça memória privada do Guardian e abertura do menu; não iniciar o Guardian nesta máquina de desenvolvimento.
+
 ## 2. Checklist de testes manuais (com administrador)
 
 Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\NOVAIS boost\logs`.
@@ -357,7 +366,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 
 ### Portão C da F42.1/F42.2/F42.5/F42.6
 
-- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.499 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
+- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.543 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
 - [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina sem avisos; Core e App passam na CI em Windows 2022 e 2025, e o Core passa em Linux.
 - [ ] `scripts/audit.ps1` marca A25 aprovado e A21 com mutação ≥ 83%; a evidência inclui o ID do run do Stryker.
 - [ ] A revisão editorial humana do inglês (P-10) é registrada em `docs/REVISAO_EN.md` antes da distribuição.

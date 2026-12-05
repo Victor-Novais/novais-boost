@@ -1,4 +1,5 @@
 using NovaisBoost.App;
+using NovaisBoost.Core;
 
 namespace NovaisBoost.App.Tests;
 
@@ -34,7 +35,9 @@ public sealed class StorageGuardTests
         using var fixture = new MenuFixture();
         var root = new Folder(fixture.Directory) { Redirected = redirected, Permissions = new StoragePermissions(owner, protectedAccess, [allowed]) };
         var error = Assert.Throws<UnauthorizedAccessException>(() => AppStorage.Open(fixture.Directory, _ => root));
-        Assert.Contains(redirected ? "redirecionamento" : "acesso restrito", error.Message);
+        Assert.Contains(redirected
+            ? Strings.T("legacy.faa867f5ce538603", fixture.Directory)
+            : Strings.T("legacy.59e1a39bcec87627", fixture.Directory), error.Message);
         Assert.Empty(root.CreatedFor);
         Assert.Equal(redirected ? 0 : 1, root.PermissionReads);
     }

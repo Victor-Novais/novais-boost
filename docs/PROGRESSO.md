@@ -2,11 +2,12 @@
 
 Atualizado em 05/12/2026 · Branch `parte5-f43` · F42 mesclada em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
-**Retomada:** F43.1 concluída; seguir para F43.2 em `parte5-f43`. Testes focados passaram. Catálogo: 141 métricas (123 `native`, 15 `bridge`, 3 `declared`), nove áreas, DS-01/03/04/05 com coletores e DS-02 declarada. A fase não alterou fontes do sistema. Baseline anterior: 1.426 testes, cobertura Core 92,56% / App 80,35%, mutação 84,09%, 68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`) e zero textos fixos em 57 arquivos. A auditoria está em 7,8; P-10 continua para revisão humana do inglês.
+**Retomada:** F43.1–F43.5 estão implementadas e as suítes completas passaram em pt-BR e en-US: 936 Core + 506 App em cada idioma. Build Release: 0 avisos; cobertura local 92,68% Core / 79,41% App; Stryker 83,50% (1.555 mutantes executados, Windows local). A auditoria será regenerada após o commit de implementação: 1.442 testes, 141 métricas (123 `native`, 15 `bridge`, 3 `declared`), 70 regras, 15 reparos, 74 ajustes (69 com fonte oficial, 0 `measured`), 1.543 chaves iguais e baseline de textos fixos vazio. `--explicar display.vrr` mostra fontes oficiais NVIDIA/AMD/Intel em terminal e JSON; DS-02 permanece declarada. `refresh-rate` lidera quando há perda observada. Nenhuma API de escrita de display foi chamada nesta máquina.
+Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
 O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — F43.2:** criar cinco regras com testes de disparo e não disparo para taxa atual, VRR, HDMI, Composed Flip e coocorrência MPO/frametime. Capacidade VRR desconhecida e ausência de captura permanecem silenciosas.
+**Próxima ação — F43 fechamento:** conferir o diff final, commitar F43.2–F43.5 e os registros, fazer push de `parte5-f43` e abrir o PR; aguardar a CI verde antes de marcar `✅C`.
 
 ### F41 — tarefas e baseline
 
@@ -42,7 +43,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
-| F43 | 🛠 em andamento | `parte5-f43` | — | F43.1: 141 métricas em 9 áreas (123 native/15 bridge/3 declared). DS-02 permanece declarada; DS-01/03/04/05 têm coletores. Próxima: regras F43.2. |
+| F43 | 🛠 em andamento | `parte5-f43` | — | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local anterior 92,68% / 79,41%; Stryker local 83,50%. CI/PR pendentes. P-01: memória do Guardian/menu em VM; P-03: display real. Nenhuma escrita de display no PC de desenvolvimento. |
 | F44 | ⏳ pendente | — | — | — |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
@@ -56,10 +57,10 @@ e a validação em máquinas do laboratório continuam pendentes.
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F43.1 | ✅C | DS-01–DS-05; `--metricas` lista 141 métricas. VRR ativo fica declarado até haver fonte de leitura integrada. |
-| F43.2 | 🛠 em andamento | Cinco regras com testes de disparo e não disparo; nenhuma causa MPO será afirmada sem evidência. |
-| F43.3 | ⏳ pendente | `display.refresh_max` com backup do modo, confirmação e rollback automático de 15 s; somente fakes nos testes. |
-| F43.4 | ⏳ pendente | Guia VRR NVIDIA/AMD/Intel via `--explicar`, leitura somente. |
-| F43.5 | ⏳ pendente | Monitor no topo quando houver perda; ordenar por custo observado. |
+| F43.2 | ✅C | Taxa máxima, VRR compatível, HDMI, Composed Flip e coocorrência MPO/frametime; testes de disparo/não disparo. MPO não penaliza a nota nem afirma causa. |
+| F43.3 | ✅C | `display.refresh_max` individual; backup antes da alteração, confirmação após mudar a tela e rollback automático em 15 s. Testes com fake, inclusive recusa, confirmação e reversão interrompida. |
+| F43.4 | ✅C | `--explicar display.vrr` documenta passos e fontes oficiais NVIDIA/AMD/Intel em terminal e JSON; guia validado em pt-BR e en-US, sem alegar estado ativo no jogo. |
+| F43.5 | ✅C | `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; restante ordenado por `Finding.Penalty`. Testes cobrem prioridade e ordem decrescente. A App aceita rótulos `netsh` no idioma do Windows e localiza o estado do Guardian. |
 
 ## Parte 4 — fases concluídas em código
 

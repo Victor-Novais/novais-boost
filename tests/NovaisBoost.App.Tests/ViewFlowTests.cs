@@ -16,10 +16,10 @@ public sealed class ViewFlowTests
 
         var text = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "6\nA\n6\nR\n6\nL\nN\n6\nL\nS\n0\n");
 
-        Assert.Contains("Todas as tarefas foram ativadas", text);
-        Assert.Contains("Tarefas removidas", text);
-        Assert.Contains("temporários de teste", text);
-        Assert.Contains("arquivo(s) em uso", text);
+        LocalizedAssert.Contains("Todas as tarefas foram ativadas", "All tasks were enabled", text);
+        LocalizedAssert.Contains("Tarefas removidas", "Tasks removed", text);
+        LocalizedAssert.Contains("temporários de teste", "temporary files", text);
+        LocalizedAssert.Contains("arquivo(s) em uso", "file(s) in use", text);
         Assert.Equal(Schedules.All.Select(item => item.Id), scheduler.Registered);
         Assert.Equal(scheduler.Registered, scheduler.Removed);
         Assert.Equal([true, true, false], view.CleanupCalls);
@@ -67,9 +67,9 @@ public sealed class ViewFlowTests
         var text = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "3\n4\nS\nN\nA\nS\n0\n");
 
         Assert.Contains("AMD Ryzen X3D (1 CCD)", text);
-        Assert.Contains("Fonte informada: 750 W", text);
-        Assert.Contains("Checklist de BIOS", text);
-        Assert.Contains("sem VRR", text);
+        LocalizedAssert.Contains("Fonte informada: 750 W", "Source informed: 750 W", text);
+        LocalizedAssert.Contains("Checklist de BIOS", "BIOS checklist", text);
+        LocalizedAssert.Contains("sem VRR", "without VRR", text);
         Assert.Contains(cs.Name, text);
         Assert.Equal("fps_max 100\nvsync 0\n", File.ReadAllText(file));
         Assert.NotNull(app.Snapshots.GetActive());
@@ -135,7 +135,10 @@ public sealed class ViewFlowTests
     public void EncoderAdviceCoversEveryVendor(string name, GpuVendor vendor, string expected)
     {
         Assert.Equal(vendor, new GpuInfo(name, null, null, null, null).Vendor);
-        Assert.Contains(expected, Views.EncoderAdvice(new GpuInfo(name, null, null, null, null)));
+        if (vendor == GpuVendor.Other)
+            Assert.Equal(Strings.T("legacy.f1c5c4b783a0f2d4"), Views.EncoderAdvice(new GpuInfo(name, null, null, null, null)));
+        else
+            Assert.Contains(expected, Views.EncoderAdvice(new GpuInfo(name, null, null, null, null)));
     }
 
     [Fact]
@@ -147,7 +150,7 @@ public sealed class ViewFlowTests
 
         var output = ConsoleReviewTests.Draw(_ => new Views(app, new ConsoleUi(app)).Guardian(), app, "4\n");
 
-        Assert.Contains("Início automático com o Windows: desligado", output);
+        Assert.Contains(Strings.T("legacy.a04a8d3887d7d778", Strings.T("guardian.disabled")), output);
         Assert.Equal(["guardian"], scheduler.Registered);
         Assert.Empty(fixture.Events);
     }
@@ -199,9 +202,9 @@ public sealed class ViewFlowTests
         Assert.Contains("fixture.sys", output);
         Assert.Contains(Strings.T("kernel.usb", "USBXHCI.SYS", 90d), output);
         Assert.Contains(Strings.T("kernel.scheduling", 25d, 25d, 0d), output);
-        Assert.Contains("Resolução do timer", output);
-        Assert.Contains("CPU · 1 núcleo", output);
-        Assert.Contains("Polling medido", output);
+        Assert.Contains(Strings.T("legacy.2ce55618dd3afdb6"), output);
+        LocalizedAssert.Contains("CPU · 1 núcleo", "CPU · 1 core", output);
+        LocalizedAssert.Contains("Polling medido", "Polling measured", output);
         Assert.Contains("fixture.exe", output);
         Assert.Equal("fixture.exe:antes:0", Assert.Single(tools.Captures));
         Assert.Empty(fixture.Events);
@@ -246,9 +249,9 @@ public sealed class ViewFlowTests
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "7\n1\nC\nS\nS\nN\n0\n");
 
-        Assert.Contains("Teste em andamento", output);
-        Assert.Contains("Piorou", output);
-        Assert.Contains("Grupo revertido", output);
+        LocalizedAssert.Contains("Teste em andamento", "Test in progress", output);
+        LocalizedAssert.Contains("Piorou", "Got worse", output);
+        LocalizedAssert.Contains("Grupo revertido", "Group reverted", output);
         Assert.Equal(Verdict.Worse, Assert.Single(app.LocalEvidence.Entries).Verdict);
         Assert.Null(app.Snapshots.GetActive());
         Assert.False(File.Exists(statePath));
@@ -265,7 +268,7 @@ public sealed class ViewFlowTests
         var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n1\n1\nS\nS\nS\nN\n");
 
         Assert.Contains("fixture capture failed", output);
-        Assert.Contains("Teste pausado", output);
+        Assert.Contains(Strings.T("legacy.455a5fbd4d568dd2").Replace("[grey]", "").Replace("[/]", ""), output);
         var expected = FormattableString.Invariant($"fixture.exe:prova-antes-1:{BenchmarkSession.WarmupSeconds}");
         Assert.Equal([expected, expected], tools.Captures);
         var state = ReadProof(fixture.Directory);
@@ -286,7 +289,7 @@ public sealed class ViewFlowTests
 
         var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui, _ => false).Run(), app, "fixture.exe\n1\n3\nS\nS\nS\nA\nS\n");
 
-        Assert.Contains("Reinicie o PC", output);
+        LocalizedAssert.Contains("Reinicie o PC", "Restart your PC", output);
         Assert.Equal(3, tools.Captures.Count);
         Assert.True(ReadProof(fixture.Directory).NeedsReboot);
         Assert.Equal(["protecao-boot", "protecao-logon"], scheduler.Registered);
@@ -325,7 +328,7 @@ public sealed class ViewFlowTests
 
         var output = ConsoleReviewTests.Draw(ui => new ProofView(app, ui).Run(), app, "fixture.exe\n");
 
-        Assert.Contains("Não há ajustes pendentes", output);
+        Assert.Contains(Strings.T("legacy.68d0e5227bb2ee72").Replace("[green]", "").Replace("[/]", ""), output);
         Assert.False(File.Exists(path));
         Assert.Empty(tools.Captures);
         Assert.Empty(fixture.Events);
@@ -375,7 +378,7 @@ public sealed class ViewFlowTests
         Assert.Contains("NVENC AV1", output);
         Assert.Contains("Twitch", output);
         Assert.Contains("E-cores", output);
-        Assert.Contains("Dois PCs ou placa de captura", output);
+        LocalizedAssert.Contains("Dois PCs ou placa de captura", "Two PCs or capture card", output);
         Assert.Empty(fixture.Events);
     }
 

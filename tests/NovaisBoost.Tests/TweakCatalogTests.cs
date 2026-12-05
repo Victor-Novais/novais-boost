@@ -171,6 +171,7 @@ public sealed class TweakCatalogTests
                 AppxPackageAction package => "appx|" + package.Name.ToLowerInvariant(),
                 DirectXSettingAction directx => "directx|" + directx.Key.ToLowerInvariant(),
                 DeviceAction device => "device|" + device.InstanceId.ToLowerInvariant(),
+                DisplayRefreshMaxAction => "display.refresh_max",
                 _ => throw new InvalidOperationException()
             })))
             .GroupBy(item => item.Key).Where(group => group.Count() > 1).Select(group => group.Key);
@@ -230,11 +231,23 @@ public sealed class TweakCatalogTests
     }
 
     [Fact]
+    public void DisplayRefreshMaxIsAnIndividualDocumentedAndReversibleAction()
+    {
+        var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "display.refresh_max");
+
+        Assert.True(tweak.IndividualOnly);
+        Assert.Equal(TweakEvidence.Documented, tweak.Evidence);
+        Assert.IsType<DisplayRefreshMaxAction>(Assert.Single(tweak.Actions));
+        Assert.DoesNotContain(TweakLevels.Select(TweakCatalog.LoadEmbedded(), TweakLevel.Safe), item => item.Id == tweak.Id);
+        Assert.Contains("changedisplaysettingsexa", tweak.Source!.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void InvalidJsonNamesTheFileAndLine()
     {
         var error = Assert.Throws<InvalidDataException>(() => TweakCatalog.Parse("{\nInvalid", "broken.json"));
         Assert.Contains("broken.json", error.Message);
-        Assert.Contains("linha 2", error.Message);
+        LocalizedAssert.Contains("linha 2", "line 2", error.Message);
     }
 
     [Theory]
@@ -268,6 +281,6 @@ public sealed class TweakCatalogTests
         var actions = json["actions"]!.AsArray();
         actions.Add(actions[0]!.DeepClone());
         var error = Assert.Throws<InvalidDataException>(() => TweakCatalog.Parse(json.ToJsonString(), "duplicate.json"));
-        Assert.Contains("mesmo alvo", error.Message);
+        LocalizedAssert.Contains("mesmo alvo", "same target", error.Message);
     }
 }

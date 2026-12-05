@@ -80,7 +80,7 @@ public sealed class DeviceCompatibilityTests
             {
                 var laptop = desktop with { Os = desktop.Os with { IsLaptop = true, OnBattery = onBattery } };
                 if (tweak.Compat.Hardware.Contains("laptop-ac-only"))
-                    Assert.Equal(onBattery ? "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria" : null,
+                    Assert.Equal(onBattery ? Strings.T("legacy.c2871567c4076300") : null,
                         Compatibility.Check(tweak.Compat, laptop, UniformTopology));
                 else
                     Assert.NotNull(Compatibility.Check(tweak.Compat, laptop, UniformTopology));

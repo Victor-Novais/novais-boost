@@ -16,7 +16,7 @@ public sealed class ExplainTests
     public void EveryTweakRepairAndMetricCanBeExplained()
     {
         var ids = Explainer.AllIds(Tweaks, Repairs, Catalog);
-        Assert.Equal(Tweaks.Count + Repairs.Count + Catalog.Entries.Count, ids.Count);
+        Assert.Equal(Tweaks.Count + Repairs.Count + Catalog.Entries.Count + 1, ids.Count);
         Assert.Equal(ids.Count, ids.Select(item => item.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         foreach (var (id, kind) in ids)
         {
@@ -26,8 +26,28 @@ public sealed class ExplainTests
             Assert.False(string.IsNullOrWhiteSpace(explanation.Name), id);
             Assert.False(string.IsNullOrWhiteSpace(explanation.Description), id);
             Assert.False(string.IsNullOrWhiteSpace(explanation.Reversal), id);
-            Assert.NotEmpty(explanation.Touches);
+            if (kind == ExplanationKind.Guide)
+                Assert.Empty(explanation.Touches);
+            else
+                Assert.NotEmpty(explanation.Touches);
         }
+    }
+
+    [Fact]
+    public void VrrGuideIsReadOnlyAndLinksOfficialVendorInstructions()
+    {
+        var guide = Find(" DISPLAY.VRR ")!;
+
+        Assert.Equal(ExplanationKind.Guide, guide.Kind);
+        Assert.Equal("display.vrr", guide.Id);
+        Assert.Contains("G-SYNC", guide.Description);
+        Assert.Contains("FreeSync", guide.Description);
+        Assert.Contains("Adaptive Sync", guide.Description);
+        Assert.Equal("https", guide.Source!.Scheme);
+        Assert.Equal(3, guide.AdditionalSources!.Count);
+        Assert.All(new[] { guide.Source }.Concat(guide.AdditionalSources), source => Assert.Equal("https", source!.Scheme));
+        Assert.Empty(guide.Touches);
+        Assert.Equal(Strings.T("explain.reversal.guide"), guide.Reversal);
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public sealed class BootProtectionTests
         var app = fixture.Create([action], bootSystem: system);
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n0\n");
-        Assert.Contains("Proteção ligada", output);
+        LocalizedAssert.Contains("Proteção ligada", "Protection is on", output);
         Assert.Equal([Schedules.BootGuard.Id, Schedules.BootConfirm.Id], system.Registered);
         Assert.Equal(app.Owner, BootGuard.Load(fixture.Directory)?.Owner);
         Assert.Equal(1, fixture.Values[action.Id].Value.GetInt32());
@@ -55,7 +55,7 @@ public sealed class BootProtectionTests
         Assert.Empty(fixture.Values);
         Assert.Null(app.Snapshots.GetActive());
         Assert.Null(BootGuard.Load(fixture.Directory));
-        Assert.Contains("tudo foi desfeito", Assert.Single(system.Notifications));
+        Assert.Contains(Strings.T("legacy.8d2f26841f972881"), Assert.Single(system.Notifications));
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class BootProtectionTests
         Assert.Equal(1, BootProtection.OnLogon(app));
         Assert.True(Assert.IsType<SnapshotInfo>(app.Snapshots.GetActive()).Pending);
         Assert.True(Assert.IsType<BootGuardState>(BootGuard.Load(fixture.Directory)).Triggered);
-        Assert.Contains("incompleta", Assert.Single(system.Notifications));
+        Assert.Contains(Strings.T("legacy.7867727a032fd96e"), Assert.Single(system.Notifications));
         Assert.Empty(system.Removed);
     }
 

@@ -108,7 +108,7 @@ public sealed partial class TweakEngineTests
         var tweaks = entries.Select(Debloat.AppxTweak).ToArray();
         Assert.All(tweaks, tweak => Assert.NotNull(tweak));
         Assert.Equal(tweaks.Length, tweaks.Select(tweak => tweak!.Id).Distinct().Count());
-        Assert.All(tweaks, tweak => Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", tweak!.Id));
+        Assert.All(tweaks, tweak => Assert.Matches("^[a-z0-9]+(?:[-.][a-z0-9_]+)*$", tweak!.Id));
         Assert.Null(Debloat.AppxTweak(new AppxBloatEntry("Microsoft.WindowsStore", "Store", "9WZDNCRFJBMP", "Loja")));
         Assert.Null(Debloat.AppxTweak(new AppxBloatEntry("Microsoft.XboxGamingOverlay", "Game Bar", "9NZKPSTSNW4P", "Game Bar")));
     }

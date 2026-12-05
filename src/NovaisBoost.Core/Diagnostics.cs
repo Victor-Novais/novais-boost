@@ -57,7 +57,8 @@ public static class Diagnostics
         DeviceRules.Evaluate(pc, findings);
         F36Diagnostics.Evaluate(pc, ExistingMetrics.Hardware(pc, "unknown").ToArray(), findings);
 
-        var ordered = findings.OrderBy(finding => finding.Severity).ThenBy(finding => finding.Id, StringComparer.Ordinal).ToArray();
+        var ordered = findings.OrderBy(finding => finding.Id == "refresh-rate" && finding.Penalty > 0 ? 0 : 1)
+            .ThenByDescending(finding => finding.Penalty).ThenBy(finding => finding.Id, StringComparer.Ordinal).ToArray();
         var lost = ordered.Where(finding => finding.Penalty > 0).GroupBy(finding => finding.Category)
             .ToDictionary(group => group.Key, group => Math.Min(CategoryCaps[group.Key], group.Sum(finding => finding.Penalty)));
         return new DiagnosticReport(Math.Clamp(100 - lost.Values.Sum(), 0, 100), ordered) { Categories = lost };
@@ -72,7 +73,7 @@ public static class Diagnostics
         "nvme-link-reduced" or "storage-driver-missing" or "disk-queue-high" => FindingCategory.Storage,
         "e-core-bound" or "cstate-latency" => FindingCategory.Power,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
-        "refresh-rate" or "display-hdmi" or "vrr-off" => FindingCategory.Display,
+        "refresh-rate" or "display-hdmi" or "vrr-off" or "composed-flip" or "mpo-frame-stutter" => FindingCategory.Display,
         "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
         "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" => FindingCategory.Network,
         "overlays" or "other-optimizers" or "third-party-antivirus" => FindingCategory.Software,
@@ -281,17 +282,16 @@ public static class Diagnostics
                 global::NovaisBoost.Core.Strings.T("legacy.9656a7cc39488222", display.MaxHz)));
 
         foreach (var display in pc.Displays.Where(display => display.Connection == DisplayConnection.Hdmi && display.MaxHz is > 1 and <= 120))
-            findings.Add(new Finding("display-hdmi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.46c569f0bee960f9", display.MaxHz),
-                global::NovaisBoost.Core.Strings.T("legacy.df0bcc09f62ff742", display.Name, display.Width, display.Height, display.MaxHz) +
-                global::NovaisBoost.Core.Strings.T("legacy.7141768ea074361e"),
-                global::NovaisBoost.Core.Strings.T("legacy.4ca145799f842703"),
-                "QueryDisplayConfig (outputTechnology), EnumDisplaySettings"));
+            findings.Add(new Finding("display-hdmi", Severity.Info, global::NovaisBoost.Core.Strings.T("display.hdmi.title", display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("display.hdmi.detail", display.Name, display.Width, display.Height, display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("display.hdmi.advice"),
+                "QueryDisplayConfig outputTechnology + EnumDisplaySettings mode list"));
 
-        if (pc.Deep?.WindowedVrr == false)
-            findings.Add(new Finding("vrr-off", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.fdd1c2fad46402fe"),
-                global::NovaisBoost.Core.Strings.T("legacy.02558433f085d1d4"),
-                global::NovaisBoost.Core.Strings.T("legacy.c05ec9c3b7d6cf36"),
-                @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences [DirectXUserGlobalSettings]"));
+        if (pc.Deep?.WindowedVrr == false && pc.Displays.Any(display => display.AdaptiveSyncCapable == true))
+            findings.Add(new Finding("vrr-off", Severity.Info, global::NovaisBoost.Core.Strings.T("display.vrr.title"),
+                global::NovaisBoost.Core.Strings.T("display.vrr.detail"),
+                global::NovaisBoost.Core.Strings.T("display.vrr.advice"),
+                @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences + confirmed Adaptive-Sync capability"));
     }
 
     private static void Power(HardwareSnapshot pc, List<Finding> findings)

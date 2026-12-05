@@ -30,6 +30,7 @@ public sealed partial class TweakEngineTests
         new SystemFeatureAction(SystemFeature.Hibernation, true),
         new DirectXSettingAction("SwapEffectUpgradeEnable", "1"),
         new DeviceAction("sample-device", "sample-device", false),
+        new DisplayRefreshMaxAction(),
         new PowerPlanAction(TestPlan, "sample-plan", TestTarget, [new(TestTarget, TestTarget, 1, 2)])
     ];
 

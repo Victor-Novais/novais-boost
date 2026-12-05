@@ -509,7 +509,10 @@ internal static class Uninstaller
         {
             var profiles = system.DeleteOwnProfiles();
             if (profiles > 0)
-                AnsiConsole.MarkupLine($"[grey]{profiles} perfil(is) NVIDIA \"NOVAIS boost - ...\" removido(s).[/]");
+            {
+                var message = global::NovaisBoost.Core.Strings.T("uninstall.removedNvidiaProfiles", profiles);
+                AnsiConsole.MarkupLine($"[grey]{message}[/]");
+            }
         }
         catch (Exception error) when (error is InvalidOperationException or DllNotFoundException)
         {

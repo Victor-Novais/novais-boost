@@ -86,7 +86,7 @@ public sealed class CompatibilityTests
     }
 
     [Fact]
-    public void UnknownTokenIsNeverSatisfied() => Assert.Contains("desconhecido", Check(Pc(), "warp-drive"));
+    public void UnknownTokenIsNeverSatisfied() => Assert.Contains("warp-drive", Check(Pc(), "warp-drive"));
 
     [Fact]
     public void XboxServicesAreNeverTouchedOnDualCcdX3d()

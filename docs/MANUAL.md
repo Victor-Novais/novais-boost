@@ -67,7 +67,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 | `--metricas [--json]` | Lista as 141 métricas, o estado de cada uma e a cobertura. |
 | `--monitor [--segundos N] [--csv arquivo.csv]` | Painel ao vivo das métricas que o app lê sozinho. |
 | `--entrada [--json]` | Polling de mouse e teclado, controladores USB compartilhados, aceleração do mouse. |
-| `--explicar [id] [--json]` | Explica um ajuste, reparo ou métrica. Sem id, lista todos. |
+| `--explicar [id] [--json]` | Explica um ajuste, reparo, métrica ou guia. `display.vrr` mostra fontes oficiais para G-SYNC, FreeSync e Adaptive Sync. Sem id, lista todos. |
 | `--analisar-csv arquivo.csv [--json]` | FPS, lows, pacing e latência de um CSV do PresentMon. |
 | `--laboratorio <cenario> --grupo <id> [--rodadas N]` | Plano A/B repetível; só leitura. |
 | `--simular [--extremo] [--json]` | Mostra o que a otimização mudaria, sem alterar nada. |
@@ -100,7 +100,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 
 **O que a base anônima envia?** Só se você ativar: modelo de CPU/GPU, RAM, build do Windows, ajustes testados e o resultado relativo. Nunca nome, e-mail, IP, nome do PC ou lista de programas. Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 
-**Como sei de onde vem um ajuste?** `NOVAIS boost.exe --explicar <id>` mostra o que faz, a fonte oficial, o risco, se pede reinício, o que ele altera e como desfazer.
+**Como sei de onde vem um ajuste ou guia?** `NOVAIS boost.exe --explicar <id>` mostra a fonte oficial, o risco, o que altera e como desfazer. `--explicar display.vrr` só orienta; não configura nem detecta o estado do VRR no jogo.
 
 **Por que o Windows 10 só mostra relatórios?** Os ajustes foram validados para o Windows 11. No Windows 10 ficam disponíveis o diagnóstico, o `--doctor`, as métricas e os demais modos somente leitura.
 

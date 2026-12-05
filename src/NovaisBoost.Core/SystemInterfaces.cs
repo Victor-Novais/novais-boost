@@ -116,6 +116,15 @@ public interface IDevices
     void SetEnabled(string instanceId, bool enabled);
 }
 
+/// <summary>Display mode access. Applying the refresh action must keep an automatic rollback armed until the user confirms.</summary>
+public interface IDisplayModeSettings
+{
+    DisplayModeState ReadCurrent(DisplayRefreshMaxAction action);
+    DisplayModeState ReadMaximum(DisplayRefreshMaxAction action);
+    bool ApplyWithRollback(DisplayModeState previous, DisplayModeState target, TimeSpan confirmationWindow);
+    void Write(DisplayModeState mode);
+}
+
 public interface IPowerPlans
 {
     PowerPlanState Read(PowerPlanAction plan);
@@ -164,6 +173,7 @@ public interface IActionLog
 [JsonDerivedType(typeof(SystemFeatureState), "systemFeature")]
 [JsonDerivedType(typeof(DirectXSettingState), "directxSetting")]
 [JsonDerivedType(typeof(DeviceState), "device")]
+[JsonDerivedType(typeof(DisplayModeState), "displayMode")]
 public abstract record SettingState
 {
     internal virtual bool Matches(SettingState other) => Equals(other);
@@ -298,6 +308,15 @@ public sealed record DirectXSettingState(string? Value) : SettingState
 public sealed record DeviceState(bool? Enabled) : SettingState
 {
     internal override string Display => Enabled switch { true => "ativado", false => "desativado", null => global::NovaisBoost.Core.Strings.T("legacy.c50bfe51757c9632") };
+}
+
+public sealed record DisplayModeState(string DeviceName, int Width, int Height, int RefreshRate) : SettingState
+{
+    internal override bool Matches(SettingState other) => other is DisplayModeState mode &&
+        string.Equals(DeviceName, mode.DeviceName, StringComparison.OrdinalIgnoreCase) &&
+        Width == mode.Width && Height == mode.Height && RefreshRate == mode.RefreshRate;
+
+    internal override string Display => Strings.T("display.refresh_max.mode", Width, Height, RefreshRate);
 }
 
 public sealed record TcpState(string Value) : SettingState

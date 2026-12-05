@@ -223,7 +223,11 @@ public sealed record VolumeInfo(string Letter, long TotalBytes, long FreeBytes, 
 }
 
 public sealed record DisplayInfo(string Name, int Width, int Height, int CurrentHz, int MaxHz,
-    DisplayConnection Connection = DisplayConnection.Unknown);
+    DisplayConnection Connection = DisplayConnection.Unknown)
+{
+    /// <summary>True only when a display or vendor source confirms Adaptive-Sync support; null when not read.</summary>
+    public bool? AdaptiveSyncCapable { get; init; }
+}
 
 public sealed record NetworkInfo(string Name, bool Wired, bool Connected, long LinkBitsPerSecond);
 

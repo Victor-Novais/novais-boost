@@ -14,7 +14,8 @@ public sealed class TweakEngine(
     IBcdStore? bcd = null, IPagefile? pagefile = null, ITcpSettings? tcp = null, IConfigFiles? configs = null,
     INvidiaProfiles? nvidiaProfiles = null, IAmdSettings? amd = null, IDefenderExclusions? defender = null,
     IAppxPackages? appx = null, ISystemFeatures? features = null, IDirectXSettings? directx = null, IDevices? devices = null,
-    Func<TweakDefinition, string?>? optimizationPolicy = null)
+    Func<TweakDefinition, string?>? optimizationPolicy = null,
+    IDisplayModeSettings? displayModes = null)
 {
     private RestorePoint? _batchPoint;
     private bool _inBatch;
@@ -111,7 +112,17 @@ public sealed class TweakEngine(
         try
         {
             foreach (var change in plan)
-                Write(change.Action, change.Expected);
+            {
+                if (change.Action is DisplayRefreshMaxAction && change.Current is DisplayModeState previous &&
+                    change.Expected is DisplayModeState target)
+                {
+                    log.Info($"Alteração em {change.Action.Target} → {target.Display}; reversão automática em 15 s até confirmação.");
+                    if (!Require(displayModes).ApplyWithRollback(previous, target, TimeSpan.FromSeconds(15)))
+                        throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("display.refresh_max.timeout"));
+                }
+                else
+                    Write(change.Action, change.Expected);
+            }
             Verify(plan.Select(change => new SettingBackup(change.Action, change.Expected)));
         }
         catch (Exception error)
@@ -288,6 +299,7 @@ public sealed class TweakEngine(
             DirectXSettingAction setting => new DirectXSettingState(setting.Value),
             DeviceAction when before is DeviceState { Enabled: null } => before,
             DeviceAction device => new DeviceState(device.Enabled),
+            DisplayRefreshMaxAction display => Require(displayModes).ReadMaximum(display),
             _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.dd4ceb05a52e75b2"))
         };
         return new PlannedChange(action, before, expected);
@@ -313,6 +325,7 @@ public sealed class TweakEngine(
         SystemFeatureAction feature => new SystemFeatureState(Require(features).IsEnabled(feature.Feature)),
         DirectXSettingAction setting => new DirectXSettingState(Require(directx).Read(setting.Key)),
         DeviceAction device => new DeviceState(Require(devices).IsEnabled(device.InstanceId)),
+        DisplayRefreshMaxAction display => Require(displayModes).ReadCurrent(display),
         _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.f533cb1df83307e7"))
     };
 
@@ -380,6 +393,9 @@ public sealed class TweakEngine(
                 break;
             case (DeviceAction device, DeviceState { Enabled: { } deviceEnabled }):
                 Require(devices).SetEnabled(device.InstanceId, deviceEnabled);
+                break;
+            case (DisplayRefreshMaxAction, DisplayModeState mode):
+                Require(displayModes).Write(mode);
                 break;
             default:
                 throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.baf4cdea8390c6dc"));
