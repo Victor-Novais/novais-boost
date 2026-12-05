@@ -419,6 +419,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0d8dfdd7594f2a67` | Perda de pacotes: {0:0.#}% | Packet loss: {0:0.#}% |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
+| `legacy.0f14b9970aa89793` | errorReports.endpoint precisa ser um endereço https. | errorReports.endpoint must be an https URL. |
 | `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
 | `legacy.0f9dafd88562642f` | Conexão dos monitores | Monitor connection |
 | `legacy.0fc3b65de6af5190` | relógio de plataforma forçado, paginação desligada, serviços essenciais desativados, Defender e Windows Update  | forced platform clock, disabled paging file, disabled essential services, Defender and Windows Update  |
@@ -659,6 +660,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.69a6a24d233957ea` | Plano de energia: {0} | Energy plan: {0} |
 | `legacy.6a1abe6d8c393004` | Todo domingo: TRIM nos SSDs e verificação de saúde dos discos. | Every Sunday: run TRIM on SSDs and check drive health. |
 | `legacy.6a363767f1ef3bb8` | Se aparecerem junto com travadas, teste sem overclock/XMP e com a BIOS atualizada. | If these errors occur along with stuttering, test without an overclock/XMP and update the BIOS. |
+| `legacy.6aad29a3839bfed9` | JSON inválido (linha {0}, campo {1}). | Invalid JSON (line {0}, field {1}). |
 | `legacy.6ae64ac7b385f1c1` | Process Guardian ativo. Aguardando um jogo abrir... | Process Guardian is active. Waiting for a game to launch... |
 | `legacy.6afd8efbfc13ea44` | processador ou sistema (ajustes de CPU, energia e latência podem ajudar) | processor or system (CPU, power, and latency tweaks may help) |
 | `legacy.6b0a24fa24024b1b` | Use cabo, troque o cabo/porta e fale com o provedor se continuar. | Use Ethernet, try another cable or port, and contact your ISP if the issue continues. |
@@ -694,6 +696,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7748114baa90ad93` | Atualize drivers de rede e chipset. Se esse valor crescer a cada dia, há um driver vazando memória. | Update network drivers and chipset. If that value grows every day, there's a driver leaking memory. |
 | `legacy.776ce3e2975accdd` | --aplicar <1\|2\|3> --confirmar | --apply <1\|2\|3> --confirm |
 | `legacy.7867727a032fd96e` | A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups. | Automatic rollback was incomplete. Open NOVAIS boost and use Revert / Backups. |
+| `legacy.789707054271bd69` | community.endpoint precisa ser um endereço https. | community.endpoint must be an https URL. |
 | `legacy.789e47ff7cd7d92c` | Mova o jogo pelo próprio launcher (Steam: Armazenamento → Mover) para o NVMe. | Move the game by the launcher itself (Steam: Storage → Move) to NVMe. |
 | `legacy.78a809e89abb6494` | evita o Windows ou o jogo trocarem a saída sozinhos e remove um driver a mais. | prevents Windows or the game from switching audio outputs automatically and removes an extra driver. |
 | `legacy.78c4bb285a73b42e` | Procurando alterações de outros otimizadores... | Checking for changes left by other optimizers... |
@@ -736,6 +739,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.8756cee9b07c690b` | apagar o perfil de | delete the profile for |
 | `legacy.879ab777a8403137` | Todo dia: reaplica ajustes que o Windows Update desfez e limpa o cache de shader quando o driver da GPU muda. | Every day: reapply settings reverted by Windows Update and clear the shader cache when the graphics driver changes. |
 | `legacy.879e0bd8f4464829` | Aplicar {0} ajuste(s) com ponto de restauração e backup? | Apply {0} adjustment(s) with restore point and backup? |
+| `legacy.87c1dd7854d0afe5` | guardian.gamePriority aceita só "aboveNormal" ou "high". | guardian.gamePriority only accepts "aboveNormal" or "high". |
 | `legacy.87fce8a054b3bf92` | {0} [grey]({1}, nível {2})[/] | {0} [grey]({1}, level {2})[/] |
 | `legacy.881fd126ba44cd36` | {0} ({1}x{2}) está rodando abaixo da capacidade. | {0} ({1}x{2}) is running below capacity. |
 | `legacy.884fb19f905ce7a2` | Capturar FPS de um jogo (uma rodada) | Capture a game's FPS (one run) |
@@ -858,6 +862,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b6b6a3e7d5b00334` | a verificação de hardware não está disponível | hardware check is unavailable |
 | `legacy.b6e644bbdb169b2b` | O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado. | The downloaded file was not signed by the same publisher as this version. No files were changed. |
 | `legacy.b70df43208bb917d` | Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado. | Use only one optimizer. Uninstall the others and use NOVAIS boost to review what they left altered. |
+| `legacy.b71183a22464d652` | o arquivo está vazio. | the file is empty. |
 | `legacy.b7287cdeb0917889` | Revisar os ajustes recomendados para este hardware? | Review the recommended settings for this hardware? |
 | `legacy.b729c0ec44e496e0` | Procurando jogos instalados... | Looking for installed games... |
 | `legacy.b7399f784154fc4e` | Tipo de inicialização inválido. | Invalid startup type. |
@@ -1013,6 +1018,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e52b4fc8135764ff` | Toda quinta: mede ping, jitter e DNS. Se você já usa o "DNS mais rápido" e outro ficou 10 ms mais rápido, troca para ele. | Every Thursday: measure ping, jitter, and DNS. If you already use "Find DNS faster" and another DNS server is 10 ms faster, switch to it. |
 | `legacy.e5387fca6a5325cb` | Agendamento de GPU acelerado por hardware desligado | Hardware-accelerated GPU scheduling off |
 | `legacy.e5877183d18b3e94` | SSD com {0}% da vida útil usada: {1} | SSD with {0}% of lifespan used: {1} |
+| `legacy.e5d0f61fc32b3167` | updates.manifestUrl precisa ser um endereço https. | updates.manifestUrl must be an https URL. |
 | `legacy.e6153d09d86270dc` | [bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória)  | [bold red]Extreme level[/]: includes settings that [bold]reduce Windows security[/] (VBS/Memory Integrity)  |
 | `legacy.e6275cdc39ac9c93` | Será ligado na otimização universal para GPUs compatíveis. | It will be enabled during universal optimization for compatible GPUs. |
 | `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |

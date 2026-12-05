@@ -1361,5 +1361,11 @@
   "legacy.a3fdf4dc863ed3dd": "The laptop switches the internal panel connection; verify the manufacturer mode before comparing FPS.",
   "legacy.c2871567c4076300": "requires the laptop to be plugged in; we do not reduce battery life or increase heat while on battery",
   "legacy.d09aa17bc7aec88c": "The internal display is connected to the iGPU; a game on the dGPU requires frame copying and may lose FPS. Use an external monitor or the manufacturer MUX/Only dGPU mode, if available.",
-  "legacy.d8e6810b51a3a43a": "An iGPU and dedicated GPU are present; the internal panel connection could not be confirmed."
+  "legacy.d8e6810b51a3a43a": "An iGPU and dedicated GPU are present; the internal panel connection could not be confirmed.",
+  "legacy.0f14b9970aa89793": "errorReports.endpoint must be an https URL.",
+  "legacy.6aad29a3839bfed9": "Invalid JSON (line {0}, field {1}).",
+  "legacy.789707054271bd69": "community.endpoint must be an https URL.",
+  "legacy.87c1dd7854d0afe5": "guardian.gamePriority only accepts \"aboveNormal\" or \"high\".",
+  "legacy.b71183a22464d652": "the file is empty.",
+  "legacy.e5d0f61fc32b3167": "updates.manifestUrl must be an https URL."
 }

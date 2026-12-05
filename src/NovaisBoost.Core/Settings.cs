@@ -74,25 +74,25 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         try
         {
             settings = JsonSerializer.Deserialize<AppSettings>(json, TweakCatalog.JsonOptions)
-                ?? throw new InvalidDataException("o arquivo está vazio.");
+                ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.b71183a22464d652"));
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException($"JSON inválido (linha {(error.LineNumber ?? 0) + 1}, campo {error.Path ?? "$"}).", error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.6aad29a3839bfed9", ((object?)((error.LineNumber ?? 0) + 1) ?? string.Empty), ((object?)(error.Path ?? "$") ?? string.Empty)), error);
         }
         if (settings.GuardianOrDefault.GamePriority is not (PriorityLevel.AboveNormal or PriorityLevel.High))
-            throw new InvalidDataException("guardian.gamePriority aceita só \"aboveNormal\" ou \"high\".");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.87c1dd7854d0afe5"));
         if (settings.PcOrDefault.PsuWatts is { } watts && watts is < 200 or > 3000)
             throw new InvalidDataException("pc.psuWatts precisa estar entre 200 e 3000.");
         if (settings.ErrorReportsOrDefault.Endpoint is { } endpoint &&
             (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidDataException("errorReports.endpoint precisa ser um endereço https.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.0f14b9970aa89793"));
         if (settings.UpdatesOrDefault.ManifestUrl is { } manifestUrl &&
             (!Uri.TryCreate(manifestUrl, UriKind.Absolute, out var manifestUri) || manifestUri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidDataException("updates.manifestUrl precisa ser um endereço https.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.e5d0f61fc32b3167"));
         if (settings.CommunityOrDefault.Endpoint is { } community &&
             (!Uri.TryCreate(community, UriKind.Absolute, out var communityUri) || communityUri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidDataException("community.endpoint precisa ser um endereço https.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.789707054271bd69"));
         if (settings.Language is { } language && language != "auto" && !Strings.Languages.Contains(language, StringComparer.OrdinalIgnoreCase))
             throw new InvalidDataException("language aceita \"auto\", \"pt-BR\" ou \"en-US\".");
         var minimum = settings.BenchmarkOrDefault.StutterMinimumMs;

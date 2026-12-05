@@ -1361,5 +1361,11 @@
   "legacy.a3fdf4dc863ed3dd": "O notebook alterna a ligação do painel interno; valide o modo do fabricante antes de comparar FPS.",
   "legacy.c2871567c4076300": "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria",
   "legacy.d09aa17bc7aec88c": "A tela interna está ligada à iGPU; o jogo na dGPU passa por cópia de quadros e pode perder FPS. Use um monitor externo ou o modo MUX/Only dGPU do fabricante, se disponível.",
-  "legacy.d8e6810b51a3a43a": "Há iGPU e GPU dedicada; a ligação do painel interno não pôde ser confirmada."
+  "legacy.d8e6810b51a3a43a": "Há iGPU e GPU dedicada; a ligação do painel interno não pôde ser confirmada.",
+  "legacy.0f14b9970aa89793": "errorReports.endpoint precisa ser um endereço https.",
+  "legacy.6aad29a3839bfed9": "JSON inválido (linha {0}, campo {1}).",
+  "legacy.789707054271bd69": "community.endpoint precisa ser um endereço https.",
+  "legacy.87c1dd7854d0afe5": "guardian.gamePriority aceita só \"aboveNormal\" ou \"high\".",
+  "legacy.b71183a22464d652": "o arquivo está vazio.",
+  "legacy.e5d0f61fc32b3167": "updates.manifestUrl precisa ser um endereço https."
 }
