@@ -1371,5 +1371,10 @@
   "legacy.2f89b3106df54f49": "Conta do Windows não identificada.",
   "legacy.a382dbf9a26508e0": "Lixeira (itens com mais de {0} dias)",
   "legacy.ca4c92ce95d8c7b3": "Trocamos o DNS para {0}, que ficou mais rápido no teste desta semana.",
-  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Driver de vídeo antigo"
+  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Driver de vídeo antigo",
+  "legacy.5fe7ce0788ef23d6": "O valor anterior de {0} não pôde ser lido; não há o que restaurar.",
+  "legacy.744833f568b515de": "Ler a configuração de inicialização (BCD) precisa de administrador.",
+  "legacy.cbd53ba246d58f1a": "Nível de Ajuste Automático da Janela de Recebimento",
+  "legacy.ef7417ea0c6e3b8d": "Configuração TCP desconhecida: {0}.",
+  "legacy.fc6ebe0750fe34fc": "Estado de Dimensionamento no Lado de Recepção"
 }

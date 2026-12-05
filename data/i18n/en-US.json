@@ -1371,5 +1371,10 @@
   "legacy.2f89b3106df54f49": "Windows account not identified.",
   "legacy.a382dbf9a26508e0": "Recycle Bin (items older than {0} days)",
   "legacy.ca4c92ce95d8c7b3": "We changed the DNS to {0}, which was faster in this week's test.",
-  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Outdated graphics driver"
+  "legacy.fb4b35e27090fc3f": "NOVAIS boost · Outdated graphics driver",
+  "legacy.5fe7ce0788ef23d6": "Could not read the previous value of {0}; there is nothing to restore.",
+  "legacy.744833f568b515de": "Reading boot configuration data (BCD) requires administrator privileges.",
+  "legacy.cbd53ba246d58f1a": "Receive Window Auto-Tuning Level",
+  "legacy.ef7417ea0c6e3b8d": "Unknown TCP configuration: {0}.",
+  "legacy.fc6ebe0750fe34fc": "Receive Side Scaling State"
 }

@@ -44,7 +44,7 @@ internal sealed partial class WindowsBcdStore(IRepairCommandSystem system) : IBc
         }
         catch (Win32Exception) when (!system.IsElevated())
         {
-            throw new UnauthorizedAccessException("Ler a configuração de inicialização (BCD) precisa de administrador.");
+            throw new UnauthorizedAccessException(global::NovaisBoost.Core.Strings.T("legacy.744833f568b515de"));
         }
         return Parse(output, element);
     }
@@ -149,7 +149,7 @@ internal sealed class WindowsTcpSettings(IRepairCommandSystem system) : ITcpSett
                     "SELECT AutoTuningLevelLocal FROM MSFT_NetTCPSetting WHERE SettingName = 'Internet'", "AutoTuningLevelLocal")),
                 "rss" => system.ReadTcpValue("SELECT ReceiveSideScaling FROM MSFT_NetOffloadGlobalSetting", "ReceiveSideScaling")
                     switch { 1 => "enabled", 0 => "disabled", _ => null },
-                _ => throw new InvalidDataException($"Configuração TCP desconhecida: {setting}.")
+                _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.ef7417ea0c6e3b8d", ((object?)(setting) ?? string.Empty)))
             };
         }
         catch (Exception error) when (error is ManagementException or COMException or UnauthorizedAccessException or TimeoutException)
@@ -167,8 +167,8 @@ internal sealed class WindowsTcpSettings(IRepairCommandSystem system) : ITcpSett
     {
         var (labels, values) = setting.ToLowerInvariant() switch
         {
-            "autotuninglevel" => (new[] { "Receive Window Auto-Tuning Level", "Nível de Ajuste Automático da Janela de Recebimento" }, AutoTuningLevels),
-            "rss" => (new[] { "Receive-Side Scaling State", "Estado de Dimensionamento no Lado de Recepção" }, new[] { "enabled", "disabled" }),
+            "autotuninglevel" => (new[] { "Receive Window Auto-Tuning Level", global::NovaisBoost.Core.Strings.T("legacy.cbd53ba246d58f1a") }, AutoTuningLevels),
+            "rss" => (new[] { "Receive-Side Scaling State", global::NovaisBoost.Core.Strings.T("legacy.fc6ebe0750fe34fc") }, new[] { "enabled", "disabled" }),
             _ => (Array.Empty<string>(), Array.Empty<string>())
         };
         foreach (var line in output.Split('\n'))
@@ -183,7 +183,7 @@ internal sealed class WindowsTcpSettings(IRepairCommandSystem system) : ITcpSett
     public void Write(string setting, TcpState state)
     {
         if (state.Value == "desconhecido")
-            throw new InvalidOperationException($"O valor anterior de {setting} não pôde ser lido; não há o que restaurar.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.5fe7ce0788ef23d6", ((object?)(setting) ?? string.Empty)));
         system.Run("netsh.exe", "int", "tcp", "set", "global", $"{setting.ToLowerInvariant()}={state.Value.ToLowerInvariant()}");
     }
 }

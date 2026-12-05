@@ -74,6 +74,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `MaintenanceService.cs` extraiu cinco estados de conta, executável, lixeira, driver e DNS. O rótulo da Store mantém o nome NOVAIS boost e não afirma atualização sem medição local. Build sem avisos; 922 Core + 502 App passaram. Baseline 56 em 21 arquivos; 707 chaves novas e 1.373 no catálogo. Próximo: `RepairSystems.cs` (5 textos).
 
+`RepairSystems.cs` extraiu cinco estados de restauração TCP e leitura de BCD. O idioma mantém os nomes técnicos Receive Side Scaling e Receive Window Auto-Tuning. Build Release sem avisos e suíte 922 Core + 502 App. Baseline 51 em 20 arquivos; 712 chaves novas e 1.378 no catálogo. Próximo: `Repairs.cs` (5 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

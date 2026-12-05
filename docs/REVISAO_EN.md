@@ -626,6 +626,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.5f2e20a99370d4cb` | [green]Grupo revertido.[/] Reinicie o PC se algum ajuste do grupo pedia reinício. | [green]Group reverted.[/] Restart your PC if any setting in the group required a restart. |
 | `legacy.5f3b6a7627ce8c4c` | Placa de vídeo em PCIe x{0} (suporta x{1}) | Video card in PCIe x{0} (support x{1}) |
 | `legacy.5fc758ce44c72769` | [green]Seu DNS atual já está entre os mais rápidos.[/] | [green]Your current DNS is already among the fastest. [/] |
+| `legacy.5fe7ce0788ef23d6` | O valor anterior de {0} não pôde ser lido; não há o que restaurar. | Could not read the previous value of {0}; there is nothing to restore. |
 | `legacy.6005a4979e69c5d2` | RSS desligado na placa de rede {0} | RSS off on network card {0} |
 | `legacy.601a44f18c80d8d3` | Arquivo de paginação em HD mecânico ({0}) | Paging file is on a mechanical hard drive ({0}) |
 | `legacy.60fba6f8c9debb19` | Abra o jogo e entre numa partida/cena repetível. A captura dura 60 segundos. | Open the game and enter a repeatable match or scene. The capture lasts 60 seconds. |
@@ -689,6 +690,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.73728eb781f13d69` | Todos os usuários | All users |
 | `legacy.73d291e5b1ca7ae7` | Plano de energia ativo | Active power plan |
 | `legacy.74087a7eac9b2a0d` | [grey]Faça uma captura 'antes' e outra 'depois' do mesmo jogo para comparar.[/] | [grey]Capture the same game once before and once after to compare.[/] |
+| `legacy.744833f568b515de` | Ler a configuração de inicialização (BCD) precisa de administrador. | Reading boot configuration data (BCD) requires administrator privileges. |
 | `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
 | `legacy.75ea8db32cdc38c5` | Fonte de {0} W abaixo do recomendado para a {1} ({2} W) | The {0} W power supply is below the recommended {2} W for {1}. |
 | `legacy.7664d6e986a39096` |  [yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/] |  [yellow]Unproven effect (experimental; within noise on this PC)[/] |
@@ -945,6 +947,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cb4edeb0de39bbf3` | [bold]tools[/] ao lado do exe; reinstale o pacote completo. Também vale copiar o PresentMon (console) para  | [bold]tools[/] next to exe; reinstall the complete package. Also worth copying the PresentMon (console) to  |
 | `legacy.cb887490304cfe54` | Pentes de RAM no mesmo canal ({0}): {1} | RAM sticks on the same channel ({0}): {1} |
 | `legacy.cbaa54f941238060` | O estado mudou após a simulação. Revise a nova simulação antes de confirmar. | The state changed after the simulation. Review the new simulation before confirming. |
+| `legacy.cbd53ba246d58f1a` | Nível de Ajuste Automático da Janela de Recebimento | Receive Window Auto-Tuning Level |
 | `legacy.cc350089fb1a658a` | CSV do PresentMon vazio. | Empty PresentMon CSV. |
 | `legacy.cc3ebe9be82861c4` | Máx. DPC (µs) | Max. DPC (μs) |
 | `legacy.cc6f814f3891f251` | Placas de rede (RSS/buffers) | Network adapters (RSS/buffers) |
@@ -1049,6 +1052,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.ef4219eb6b7af68c` | Troque o cabo (Cat5e ou melhor) ou a porta do roteador. | Replace the cable with Cat5e or better, or try another router port. |
 | `legacy.ef437054c6b94f45` | Faça uma instalação limpa do driver de vídeo, desfaça overclock da GPU e confira a temperatura e os cabos de energia da placa. | Make a clean installation of the video driver, undo GPU overclock and check the temperature and power cables of the board. |
 | `legacy.ef63a4628354bbda` | Memória ({0}) | Memory ({0}) |
+| `legacy.ef7417ea0c6e3b8d` | Configuração TCP desconhecida: {0}. | Unknown TCP configuration: {0}. |
 | `legacy.efb6a1e900f98c89` | Mouse a {0} Hz numa CPU de {1} núcleos | Mouse polling at {0} Hz on a {1}-core CPU |
 | `legacy.efd4e1775fbaa5b9` | Número do jogo ou nome do executável (ex.: cs2.exe):  | Game number or executable name (e.g. cs2.exe):  |
 | `legacy.f020db6e6ad73f5e` | Feche jogos e programas pesados antes. | Close heavy games and programs first. |
@@ -1087,6 +1091,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.fb7beac4cc200de5` | Propriedades avançadas (*RSS) | Advanced properties (*RSS) |
 | `legacy.fc28bd248cdebb3a` | Jogo instalado com anti-cheat que pode recusar este ajuste: {0}.  | Installed game has an anti-cheat that may reject this tweak: {0}.  |
 | `legacy.fc5be47dc6694cda` | Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas). | Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager. |
+| `legacy.fc6ebe0750fe34fc` | Estado de Dimensionamento no Lado de Recepção | Receive Side Scaling State |
 | `legacy.fcabe04ec982ca45` | requer um desktop (em notebook afeta bateria e temperatura) | requires a desktop PC (on laptops, it affects battery life and temperature) |
 | `legacy.fccf7d2819dcc192` | Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)? | Review settings for detected games (dedicated GPU and network priority)? |
 | `legacy.fd85d371db9edd1d` | Acima do normal | Above normal |
