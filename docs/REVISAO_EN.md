@@ -69,7 +69,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 136 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 136 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 141 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 141 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -126,6 +126,20 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `diagnosticHtml.privacy` | Autocontido: sem scripts, sem internet e sem nome, e-mail, IP ou nome do PC. | Self-contained: no scripts, no internet and no name, e-mail, IP or PC name. |
 | `diagnosticHtml.score` | Nota de saúde | Health score |
 | `diagnosticHtml.title` | Diagnóstico do PC | PC diagnostic |
+| `display.connection.internal` | Tela integrada | Internal display |
+| `display.connection.other` | Outra tecnologia | Other technology |
+| `display.hdmi.advice` | Compare as especificações do monitor e da GPU e teste uma porta/cabo certificados compatíveis. O NOVAIS não consegue identificar o cabo conectado. | Compare the monitor and GPU specifications and try a compatible certified port/cable. NOVAIS cannot identify the connected cable. |
+| `display.hdmi.detail` | {0} ({1}×{2}) não tem modos acima de {3} Hz na lista atual do driver. Isso não identifica se o limite vem do monitor, da porta ou do cabo. | {0} ({1}×{2}) has no modes above {3} Hz in the current driver list. This does not identify whether the limit comes from the monitor, port, or cable. |
+| `display.hdmi.title` | O Windows anuncia até {0} Hz neste modo HDMI | Windows lists up to {0} Hz for this HDMI mode |
+| `display.presentation.composed.advice` | Compare a mesma cena e configuração com uma captura repetida; não altere MPO nem atribua perda apenas ao modo. | Compare the same scene and settings in a repeated capture; do not change MPO or attribute loss to the mode alone. |
+| `display.presentation.composed.detail` | PresentMon observou Composed Flip em {0:0.#}% dos quadros com modo conhecido. Este modo não prova perda de desempenho por si só. | PresentMon observed Composed Flip on {0:0.#}% of frames with a known mode. This mode alone does not prove performance loss. |
+| `display.presentation.composed.title` | A captura usou Composed Flip na maioria dos quadros | The capture used Composed Flip for most frames |
+| `display.presentation.mpo.advice` | Repita a captura e compare os modos antes de atribuir a causa. Este sinal é experimental e não altera a pontuação. | Repeat the capture and compare modes before attributing cause. This signal is experimental and does not change the score. |
+| `display.presentation.mpo.detail` | {0} quadro(s) acima do limiar ocorreram com Hardware Composed Independent Flip. É coocorrência observada, não prova de que MPO ou um driver causou a travada. | {0} frame(s) above the threshold occurred with Hardware Composed Independent Flip. This is observed co-occurrence, not proof that MPO or a driver caused the stutter. |
+| `display.presentation.mpo.title` | MPO e frametime alto apareceram juntos na captura | MPO and high frametime occurred together in the capture |
+| `display.vrr.advice` | Revise as Configurações de gráficos do Windows e o painel oficial do fabricante; confirme o comportamento em uma captura do jogo. | Review Windows Graphics settings and the vendor control panel; confirm behavior in a game capture. |
+| `display.vrr.detail` | A capacidade Adaptive-Sync foi confirmada e a configuração variável do Windows está desativada. Isso não confirma o estado de VRR dentro do jogo. | Adaptive-Sync capability was confirmed and the Windows variable refresh setting is off. This does not confirm VRR state inside the game. |
+| `display.vrr.title` | VRR do Windows está desativado em um monitor compatível | Windows VRR is off on a confirmed compatible display |
 | `doctor.adlx` | ADLX | ADLX |
 | `doctor.admin` | Administrador | Administrator |
 | `doctor.adminNo` | Processo sem elevação. | Non-elevated process. |
@@ -1250,6 +1264,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `menu.universal` | Otimização Universal | Universal optimization |
 | `metrics.area` | Área | Area |
 | `metrics.area.cpu` | CPU | CPU |
+| `metrics.area.display` | Monitor | Display |
 | `metrics.area.frames` | Frames | Frames |
 | `metrics.area.gpu` | GPU | GPU |
 | `metrics.area.latency` | Latência | Latency |

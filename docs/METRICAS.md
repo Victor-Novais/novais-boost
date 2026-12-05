@@ -1,13 +1,23 @@
 # Métricas do NOVAIS boost
 
-O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um estado:
+## F43 — monitor e apresentação
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| DS-01 | `EnumDisplaySettings` | Hz atual e maior modo que o driver anuncia na resolução atual; a segunda dimensão é `maximum`. Não é uma leitura de taxa variável nem prova do limite físico do cabo. |
+| DS-02 | NVIDIA NVAPI / AMD ADL / Intel IGCL | `declared`: sem integração que confirme VRR ativo. Capacidade e configuração global do Windows não provam uso durante o jogo. |
+| DS-03 | PresentMon `PresentMode` | Modo mais frequente na captura; indisponível sem modo reconhecido no CSV. |
+| DS-04 | `QueryDisplayConfig.outputTechnology` | Tipo de conexão reportado pelo Windows. A largura de banda do cabo/link não é exposta e não é estimada. |
+| DS-05 | PresentMon `Hardware_Composed_Independent_Flip` | Percentual dos quadros da captura com observação explícita desse modo; indisponível sem modos. Isso observa uma apresentação compatível com MPO, não capacidade DXGI. |
+
+O catálogo `data/metrics.json` tem 141 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
 - `bridge`: leitura de uma ferramenta que o usuário já usa (HWiNFO ou LibreHardwareMonitor).
 - `declared`: ainda sem fonte segura. O motivo aparece em pt-BR e en-US.
 
-A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
+A cobertura de `--metricas` é `(native + bridge) ÷ total`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
 A cobertura de mutação é uma medida separada da telemetria do PC. O workflow semanal `mutation.yml` mede o Core crítico e
@@ -53,7 +63,7 @@ que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](h
 
 ## Leituras auxiliares do notebook no F27
 
-As leituras de bateria do painel `--monitor` não entram nas 136 métricas do catálogo: são linhas auxiliares no CSV, com IDs
+As leituras de bateria do painel `--monitor` não entram nas métricas do catálogo: são linhas auxiliares no CSV, com IDs
 `battery.power-source`, `battery.charge-percent`, `battery.discharge-watts`, `battery.estimated-runtime-minutes`,
 `battery.status`, `battery.wear-percent` e `battery.cycle-count`. A fonte nativa é `CallNtPowerInformation(SystemBatteryState)`;
 status, desgaste e ciclos usam `Win32_Battery` quando expostos. Ausência vira `Unavailable`, sem estimar valores.

@@ -64,7 +64,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 | `--assistente` | Repete o assistente do primeiro uso. |
 | `--diagnostico [--json]` | Diagnóstico somente leitura. |
 | `--doctor [--json]` | Verifica a instalação e o ambiente. |
-| `--metricas [--json]` | Lista as 136 métricas, o estado de cada uma e a cobertura. |
+| `--metricas [--json]` | Lista as 141 métricas, o estado de cada uma e a cobertura. |
 | `--monitor [--segundos N] [--csv arquivo.csv]` | Painel ao vivo das métricas que o app lê sozinho. |
 | `--entrada [--json]` | Polling de mouse e teclado, controladores USB compartilhados, aceleração do mouse. |
 | `--explicar [id] [--json]` | Explica um ajuste, reparo ou métrica. Sem id, lista todos. |

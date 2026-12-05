@@ -107,6 +107,14 @@ public static class ExistingMetrics
             var buffers = nic.ReceiveBuffers is int count ? FormattableString.Invariant($"ReceiveBuffers={count}") : null;
             yield return Text("NW-08", timestamp, string.Join("; ", new[] { rss, buffers }.OfType<string>()), "Network adapter class registry", nic.Name);
         }
+
+        foreach (var display in pc.Displays)
+        {
+            yield return Number("DS-01", timestamp, Positive(display.CurrentHz), "EnumDisplaySettings current mode", display.Name + ":current");
+            yield return Number("DS-01", timestamp, Positive(display.MaxHz), "EnumDisplaySettings modes at current resolution", display.Name + ":maximum");
+            yield return Text("DS-04", timestamp, DisplayConnectionText(display.Connection),
+                "QueryDisplayConfig DISPLAYCONFIG_PATH_INFO.outputTechnology", display.Name);
+        }
     }
 
     /// <summary>F36.7: clocks, power, power limit, memory controller load and estimated bandwidth from NVML.</summary>
@@ -141,6 +149,13 @@ public static class ExistingMetrics
         yield return Number("LT-02", timestamp, stats.AverageClickToPhotonMs, "PresentMon MsClickToPhotonLatency");
         var busy = frames.Select(frame => frame.GpuBusyMs).OfType<double>().Where(value => value >= 0 && double.IsFinite(value)).Order().ToArray();
         yield return Number("GP-17", timestamp, busy.Length < 10 ? null : FrameAnalysis.Median(busy), "PresentMon MsGPUBusy");
+        var modes = frames.Select(frame => frame.PresentMode).Where(mode => !string.IsNullOrWhiteSpace(mode)).ToArray();
+        var presentMode = modes.GroupBy(mode => mode!, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Count()).ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase).FirstOrDefault()?.Key;
+        yield return Text("DS-03", timestamp, presentMode, "PresentMon PresentMode (frame capture)");
+        var mpoObservations = modes.Count(IsHardwareComposedIndependentFlip);
+        yield return Number("DS-05", timestamp, modes.Length == 0 ? null : 100d * mpoObservations / modes.Length,
+            "PresentMon Hardware_Composed_Independent_Flip observations", "captured-frames-percent");
         if (insights is null)
             yield break;
 
@@ -253,4 +268,20 @@ public static class ExistingMetrics
             : new(id, time, null, source, Dimension: dimension, Text: value);
 
     private static double? Flag(bool? value) => value switch { true => 1, false => 0, _ => null };
+
+    private static string? DisplayConnectionText(DisplayConnection connection) => connection switch
+    {
+        DisplayConnection.Hdmi => "HDMI",
+        DisplayConnection.DisplayPort => "DisplayPort",
+        DisplayConnection.Dvi => "DVI",
+        DisplayConnection.Internal => global::NovaisBoost.Core.Strings.T("display.connection.internal"),
+        DisplayConnection.Other => global::NovaisBoost.Core.Strings.T("display.connection.other"),
+        _ => null
+    };
+
+    private static double? Positive(int value) => value > 0 ? value : null;
+
+    private static bool IsHardwareComposedIndependentFlip(string? mode) => mode is not null &&
+        (mode.Contains("Hardware_Composed_Independent_Flip", StringComparison.OrdinalIgnoreCase) ||
+         mode.Contains("Hardware Composed: Independent Flip", StringComparison.OrdinalIgnoreCase));
 }
