@@ -105,9 +105,9 @@ internal static class NetworkTools
 
     public static TweakDefinition DnsTweak(Guid adapterId, string adapterName, (string Name, string Primary, string Secondary) resolver) =>
         new("dns-fastest", $"Usar o DNS {resolver.Name}",
-            $"Troca o DNS de {adapterName} para {resolver.Primary} e {resolver.Secondary}, o mais rápido no teste.",
-            "Rede", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum. Reverter volta ao DNS anterior (automático ou manual).", false, new TweakCompatibility([], []),
-            [new DnsAction(adapterId, adapterName, [resolver.Primary, resolver.Secondary])]);
+            global::NovaisBoost.Core.Strings.T("legacy.714a90b3b7a99a1a", ((object?)(adapterName) ?? string.Empty), ((object?)(resolver.Primary) ?? string.Empty), ((object?)(resolver.Secondary) ?? string.Empty)),
+            "Rede", TweakLevel.Safe, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.d5bed80b551625b9"), false, new TweakCompatibility([], []),
+            [new DnsAction(adapterId, adapterName!, [resolver.Primary!, resolver.Secondary!])]);
 
     public static NetworkInterface? ActiveAdapter() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up &&
@@ -341,7 +341,7 @@ internal sealed class WindowsDnsSettings(IWindowsDnsSystem system) : IDnsSetting
     public void Write(DnsAction action, DnsState state)
     {
         var index = system.GetIndex(action.InterfaceId)?.ToString(CultureInfo.InvariantCulture)
-            ?? throw new InvalidOperationException($"Adaptador {action.Alias} não encontrado.");
+            ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.8b456cf27d0a4ced", ((object?)(action.Alias) ?? string.Empty)));
 
         if (state.Servers.Length == 0)
             system.Run("netsh.exe", "interface", "ipv4", "set", "dnsservers", $"name={index}", "source=dhcp");

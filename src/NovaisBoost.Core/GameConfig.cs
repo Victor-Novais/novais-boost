@@ -32,7 +32,7 @@ public static partial class ConfigText
         if (value.AsSpan().ContainsAny('\r', '\n', '\0'))
             throw new InvalidDataException(Strings.T("config.singleLine", key));
         var match = Find(format, text, section, key)
-            ?? throw new InvalidDataException($"A chave {key} não existe no arquivo; o formato do jogo pode ter mudado.");
+            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c578f9f67721463e", key));
         var group = match.Groups["value"];
         var edited = string.Concat(text.AsSpan(0, group.Index), value, text.AsSpan(group.Index + group.Length));
         if (!string.Equals(Get(format, edited, section, key), value, StringComparison.Ordinal))
@@ -53,7 +53,7 @@ public static partial class ConfigText
             ConfigFormat.KeyValue => $@"^[ \t]*""{Regex.Escape(key)}""[ \t]+""(?<value>[^""\r\n]*)""",
             // key value  |  key "value"   (a // comment may follow)
             ConfigFormat.Cfg => $@"^[ \t]*{Regex.Escape(key)}[ \t]+(?:""(?<value>[^""\r\n]*)""|(?<value>[^\s""/;]+))",
-            _ => throw new InvalidDataException("Formato de configuração desconhecido.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c979fde232fcc4e6"))
         };
         var matches = new Regex(pattern, RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
             .Matches(text[..end], start).Where(match => match.Index >= start).ToArray();
@@ -61,7 +61,7 @@ public static partial class ConfigText
         {
             0 => null,
             1 => matches[0],
-            _ => throw new InvalidDataException($"A chave {key} aparece {matches.Length} vezes no arquivo; nada foi alterado.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4738adbd39f98f67", key, matches.Length))
         };
     }
 
@@ -73,7 +73,7 @@ public static partial class ConfigText
         if (found.Length == 0)
             return (-1, -1);
         if (found.Length > 1)
-            throw new InvalidDataException($"A seção [{section}] aparece {found.Length} vezes no arquivo; nada foi alterado.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.fa63b871b394f19e", section, found.Length));
         var start = found[0].Index + found[0].Length;
         var next = headers.FirstOrDefault(header => header.Index > found[0].Index);
         return (start, next?.Index ?? text.Length);
@@ -96,12 +96,12 @@ public static partial class ConfigText
         var root = ParseJson(text) ?? throw new InvalidDataException("JSON vazio.");
         var (parent, node) = Locate(root, key);
         if (parent is null || node is null)
-            throw new InvalidDataException($"A chave {key} não existe no arquivo; o formato do jogo pode ter mudado.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c578f9f67721463e", key));
         // Keep the JSON type of the current value.
         var replacement = node.GetValueKind() switch
         {
             JsonValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
-                ? JsonValue.Create(number) : throw new InvalidDataException($"{key} espera um número."),
+                ? JsonValue.Create(number) : throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.54fb28ca7d5403ad", key)),
             JsonValueKind.True or JsonValueKind.False => bool.TryParse(value, out var flag)
                 ? JsonValue.Create(flag) : throw new InvalidDataException($"{key} espera true ou false."),
             JsonValueKind.String => JsonValue.Create(value),
@@ -153,7 +153,7 @@ public static class ConfigFiles
     public static byte[] Compute(ConfigFileAction action, byte[] current, ConfigFileState state)
     {
         if (state.Value is null)
-            throw new InvalidDataException($"A chave {action.Key} não tinha valor para restaurar.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.bb2629c23c24df44", action.Key));
         if (state.Original is { } original)
         {
             var originalBytes = Convert.FromBase64String(original);
@@ -234,7 +234,7 @@ public static class GamePresets
                 .Select(setting => (setting, value: setting.Value == FrameCapToken
                     ? frameCap?.ToString("0.000000", CultureInfo.InvariantCulture) : setting.Value))
                 .Where(item => item.value is not null)
-                .Select(item => (TweakAction)new ConfigFileAction(file.Path, file.File.Format, item.setting.Section, item.setting.Key,
+                .Select(item => (TweakAction)new ConfigFileAction(file.Path!, file.File.Format, item.setting.Section, item.setting.Key,
                     item.value!, preset.Processes))
                 .ToArray();
             if (actions.Length == 0)
@@ -244,10 +244,10 @@ public static class GamePresets
             var suffix = file.Account is null ? "" : $" (conta {file.Account})";
             tweaks.Add(new TweakDefinition(
                 $"game-{preset.Id}-{tweaks.Count + 1}", $"{preset.Name}: preset competitivo{suffix}",
-                $"Altera o arquivo de configuração do jogo: {string.Join("; ", labels)}. {preset.Notes} " +
-                $"Arquivo: {file.Path}. O arquivo inteiro é copiado para o backup antes da primeira mudança.",
-                $"Jogos: {preset.Name}", TweakLevel.Safe, preset.Evidence,
-                "Baixo. Feche o jogo antes; ao reverter, o arquivo volta igual ao original.", false,
+                global::NovaisBoost.Core.Strings.T("legacy.4388da8b808e734d", string.Join("; ", labels), preset.Notes) +
+                global::NovaisBoost.Core.Strings.T("legacy.359db0bc70a48008", file.Path),
+                global::NovaisBoost.Core.Strings.T("legacy.c18160c21dea3701", preset.Name), TweakLevel.Safe, preset.Evidence,
+                global::NovaisBoost.Core.Strings.T("legacy.814f1ab91eb70855"), false,
                 new TweakCompatibility([], []), actions));
         }
         return tweaks;

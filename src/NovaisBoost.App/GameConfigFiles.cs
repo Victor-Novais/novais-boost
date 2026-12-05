@@ -14,10 +14,10 @@ internal sealed class WindowsConfigFiles : IConfigFiles
     {
         var info = new FileInfo(action.Path);
         if (!info.Exists)
-            throw new FileNotFoundException($"{info.Name} não existe mais.", action.Path);
+            throw new FileNotFoundException(global::NovaisBoost.Core.Strings.T("legacy.202560562bc39631", ((object?)(info.Name) ?? string.Empty)), action.Path);
         if (info.IsReadOnly)
-            throw new InvalidOperationException($"{info.Name} está como somente leitura (o jogo ou você travou o arquivo). " +
-                "Nada foi alterado. Tire o \"Somente leitura\" nas propriedades do arquivo se quiser aplicar.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.a63cbece48cb16cb", ((object?)(info.Name) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.ec478e1329a2208b"));
 
         var updated = ConfigFiles.Compute(action, File.ReadAllBytes(action.Path), state);
         // Atomic replace: the game never sees a half-written file.

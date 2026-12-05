@@ -19,7 +19,7 @@ public sealed class QualityBoundaryTests
         var finding = report.Findings.SingleOrDefault(item => item.Id == "memory-pressure");
         Assert.Equal(severity, finding?.Severity);
         if (finding is not null)
-            Assert.Equal("Pouca memória livre para jogos.", finding.Detail);
+            LocalizedAssert.Equal("Pouca memória livre para jogos.", "Little free memory for games.", finding.Detail);
     }
 
     [Theory]
@@ -162,8 +162,16 @@ public sealed class QualityBoundaryTests
         Assert.Equal(laptop ? Severity.Info : Severity.Critical, width.Severity);
         Assert.Contains("PCIe x4", width.Title);
         Assert.Contains(graphics.Name, width.Detail);
-        Assert.Contains(laptop ? "fabricante" : "riser", width.Detail);
-        Assert.Contains(laptop ? "fábrica" : "x16", width.Recommendation);
+        if (laptop)
+        {
+            LocalizedAssert.Contains("fabricante", "manufacturer", width.Detail);
+            LocalizedAssert.Contains("fábrica", "designed", width.Recommendation);
+        }
+        else
+        {
+            Assert.Contains("riser", width.Detail);
+            Assert.Contains("x16", width.Recommendation);
+        }
         Assert.DoesNotContain(findings, item => item.Id == "gpu-pcie-gen");
         Assert.Contains("123.45", Assert.Single(findings, item => item.Id == "gpu-driver-age").Detail);
         Assert.Contains("Resizable BAR", Assert.Single(findings, item => item.Id == "resizable-bar").Recommendation);
@@ -184,9 +192,12 @@ public sealed class QualityBoundaryTests
         var findings = Evaluate(pc).Findings;
         var game = Assert.Single(findings, item => item.Id == "game-on-hdd");
         Assert.Contains("Jogo de teste", game.Title);
-        Assert.Contains(ssd ? "launcher" : "Instale um SSD", game.Recommendation);
-        Assert.Contains("backup", Assert.Single(findings, item => item.Id == "disk-health").Recommendation);
-        Assert.Contains("carregamentos", Assert.Single(findings, item => item.Id == "system-hdd").Detail);
+        if (ssd)
+            Assert.Contains("launcher", game.Recommendation);
+        else
+            LocalizedAssert.Contains("Instale um SSD", "Install an NVMe SSD", game.Recommendation);
+        LocalizedAssert.Contains("backup", "Back up", Assert.Single(findings, item => item.Id == "disk-health").Recommendation);
+        LocalizedAssert.Contains("carregamentos", "load times", Assert.Single(findings, item => item.Id == "system-hdd").Detail);
         Assert.Equal(ssd, findings.Any(item => item.Id == "pagefile-hdd"));
         Assert.Equal(ssd, findings.Any(item => item.Id == "trim-off"));
         AssertComplete(findings);
@@ -318,7 +329,7 @@ public sealed class QualityBoundaryTests
         var result = FrameAnalysis.Compute(frames);
         Assert.Equal(16, result.Frames);
         Assert.Equal(new StutterCounts(1, 1, 1, 13), result.StutterBreakdown);
-        Assert.Contains("Poucos quadros", Assert.Throws<InvalidDataException>(() => FrameAnalysis.Compute([1d, 3d])).Message);
+        LocalizedAssert.Contains("Poucos quadros capturados", "Too few frames were captured", Assert.Throws<InvalidDataException>(() => FrameAnalysis.Compute([1d, 3d])).Message);
         Assert.Throws<ArgumentOutOfRangeException>(() => FrameAnalysis.Compute(frames, double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => FrameAnalysis.Compute(frames, -1));
     }

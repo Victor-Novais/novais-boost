@@ -40,16 +40,16 @@ internal static class FirstRun
         var settings = app.Settings;
         if (settings.CommunityOrDefault.Prompted || redirected || CommunityClient.Configured(settings) is null)
             return;
-        AnsiConsole.MarkupLine("[bold #C084FC]Base anônima de resultados (opcional)[/]");
-        AnsiConsole.MarkupLine("Quando você usa \"Provar ajustes\", o resultado pode ser enviado de forma anônima. Em troca, cada ajuste mostra " +
-            "quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado " +
-            "relativo. [bold]Nunca[/]: nome, e-mail, número de série, IP, nome do PC ou lista de programas. Detalhes em docs/PRIVACIDADE.md.");
-        if (ConsoleUi.Confirm("Ver exatamente o que seria enviado deste PC?"))
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.21a47dde8d3ae108"));
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.79f7220c21d0bd82") +
+            global::NovaisBoost.Core.Strings.T("legacy.6bbb139982be93c9") +
+            global::NovaisBoost.Core.Strings.T("legacy.05ce0bd5f4b730b3"));
+        if (ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.37f95635a0d3d7b2")))
         {
             var sample = Community.Build(app.Pc, [new LocalEvidenceEntry("power-plan", "Energia", "Counter-Strike 2", Verdict.RealGain, 3.2, 4.1, 1.5, 6.8, DateTimeOffset.Now)], Program.Version);
-            AnsiConsole.Write(new Panel(Markup.Escape(Community.ToJson(sample))).Header("[bold] exemplo do envio [/]").Border(BoxBorder.Rounded));
+            AnsiConsole.Write(new Panel(Markup.Escape(Community.ToJson(sample))).Header(global::NovaisBoost.Core.Strings.T("legacy.073fcfc331b6ec7f")).Border(BoxBorder.Rounded));
         }
-        var enabled = ConsoleUi.Confirm("Participar da base anônima? (dá para mudar depois em Configurações)");
+        var enabled = ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.f5582aa9ce4331c8"));
         (settings with { Community = settings.CommunityOrDefault with { Enabled = enabled, Prompted = true } }).Save(app.DataDirectory);
         app.Log.Info($"Base anônima: {(enabled ? "ativada" : "recusada")} pelo usuário.");
     }
@@ -60,21 +60,21 @@ internal static class FirstRun
     {
         if (!app.Settings.UpdatesOrDefault.Check || redirected || app.Updater.Check(app.Log) is not { } manifest)
             return;
-        AnsiConsole.MarkupLine($"[bold #C084FC]Nova versão disponível: {Markup.Escape(manifest.Version)}[/] [grey](você usa {Program.Version})[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.05307d9badef00bf", ((object?)(Markup.Escape(manifest.Version)) ?? string.Empty), ((object?)(Program.Version) ?? string.Empty)));
         if (manifest.Notes is { Length: > 0 } notes)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(notes)}[/]");
-        if (!ConsoleUi.Confirm("Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar)"))
+        if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.cdc2ab4afe17e606")))
             return;
         try
         {
             app.Updater.Install(manifest, app.Log);
-            AnsiConsole.MarkupLine("[green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.2ff5e17c272cbd5f"));
         }
         catch (Exception error) when (error is InvalidDataException or InvalidOperationException or IOException or UnauthorizedAccessException
                                           or System.Net.Http.HttpRequestException or TaskCanceledException)
         {
             app.Log.Warning($"Atualização recusada: {error.Message}");
-            AnsiConsole.MarkupLine($"[yellow]Atualização não instalada: {Markup.Escape(error.Message)}[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c412fc0e6dc148a8", ((object?)(Markup.Escape(error.Message)) ?? string.Empty)));
         }
     }
 }
@@ -99,7 +99,7 @@ internal static class CommandLine
             return null;
         if (!command.Confirmed)
         {
-            AnsiConsole.MarkupLine("[yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e51043d80d65791e"));
             return 2;
         }
         if (command.Revert)
@@ -111,7 +111,7 @@ internal static class CommandLine
         }
         if (command.Level is not { } level)
         {
-            AnsiConsole.MarkupLine("[yellow]--aplicar precisa do nível: 1, 2 ou 3.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.deb2c5ad3091e666"));
             return 2;
         }
         var avoided = app.AvoidedTweaks;
@@ -130,7 +130,7 @@ internal static class CommandLine
         var failed = results.Where(result => result.Error is not null).ToArray();
         foreach (var failure in failed)
             AnsiConsole.MarkupLine($"[red]✗ {Markup.Escape(failure.Tweak.Id)}: {Markup.Escape(failure.Error!)}[/]");
-        AnsiConsole.MarkupLine($"[green]{results.Count - failed.Length} ajuste(s) aplicados[/], {failed.Length} falharam.");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c24907ec28bcbae3", ((object?)(results.Count - failed.Length) ?? string.Empty), ((object?)(failed.Length) ?? string.Empty)));
         return failed.Length == 0 ? 0 : 3;
     }
 }

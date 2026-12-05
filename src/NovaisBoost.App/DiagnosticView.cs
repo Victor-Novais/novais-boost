@@ -18,10 +18,10 @@ internal static class DiagnosticView
             return app.Pc;
         }, app.Log, Path.Combine(app.DataDirectory, "reports"), app.Settings.PcOrDefault);
         if (app.Profiles.Count > 0)
-            AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))} " +
-                "[grey](veja o menu [[3]])[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c5da09b6cfe02007", ((object?)(Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.894dbe8879bea90a"));
         if (!redirected &&
-            ConsoleUi.Confirm("Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes)"))
+            ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.345c89710ca91e0d")))
             CpuLoad(app.Log, measureCpu);
         return report;
     }
@@ -31,14 +31,14 @@ internal static class DiagnosticView
     {
         CpuLoadSample sample = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
-            .Start("Processador em carga total por 20 s...", _ => sample = measureCpu(TimeSpan.FromSeconds(20)));
+            .Start(global::NovaisBoost.Core.Strings.T("legacy.f79f0b1298c55f77"), _ => sample = measureCpu(TimeSpan.FromSeconds(20)));
         log.Info($"Teste de CPU sob carga: desempenho {sample.PerformancePercent:0}%, limite mínimo {sample.MinimumPerformanceLimitPercent:0}%.");
-        AnsiConsole.MarkupLine($"Desempenho médio: [bold]{sample.PerformancePercent:0}%[/] do clock base · " +
-            $"limite de desempenho mínimo: [bold]{sample.MinimumPerformanceLimitPercent:0}%[/] · " +
-            $"frequência: {sample.MaximumFrequencyPercent:0}% da máxima");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a714c7f66c02f306", ((object?)(sample.PerformancePercent) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.5da406102630ae66", ((object?)(sample.MinimumPerformanceLimitPercent) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.31181a41c623760b", ((object?)(sample.MaximumFrequencyPercent) ?? string.Empty)));
         var findings = CpuLoadRules.Evaluate(sample);
         if (findings.Count == 0)
-            AnsiConsole.MarkupLine("[green]O processador manteve o desempenho sob carga.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4d6f785726d3f631"));
         foreach (var finding in findings)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
@@ -63,7 +63,7 @@ internal static class DiagnosticView
         DrawProcesses(pc);
 
         if (pc.ProbeErrors.Count > 0)
-            AnsiConsole.MarkupLine($"[grey]Não foi possível ler: {Markup.Escape(string.Join("; ", pc.ProbeErrors))}[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.24a8279a735a086a", ((object?)(Markup.Escape(string.Join("; ", pc.ProbeErrors))) ?? string.Empty)));
         if (reportDirectory is not null)
             Save(pc, report, reportDirectory, log);
         return report;
@@ -112,7 +112,7 @@ internal static class DiagnosticView
 
         Row("Windows", $"{pc.Os.Caption} {pc.Os.DisplayVersion} · build {pc.Os.Build}");
         Row(Strings.T("formFactor.label"), HardwareCard.FormatFormFactor(pc.Os.FormFactor, pc.Os.FormFactorSource));
-        Row("CPU", pc.Cpu is { } cpu ? $"{cpu.Name} · {cpu.Cores} núcleos / {cpu.Threads} threads" : null);
+        Row("CPU", pc.Cpu is { } cpu ? global::NovaisBoost.Core.Strings.T("legacy.b6a8a58fa43723bb", ((object?)(cpu.Name) ?? string.Empty), ((object?)(cpu.Cores) ?? string.Empty), ((object?)(cpu.Threads) ?? string.Empty)) : null);
         if (pc.Cpu?.Classification is { } classification)
             Row(Strings.T("profile.cpu.family"), $"{classification.Family} · {classification.Source.Host}");
         foreach (var gpu in pc.Gpus)
@@ -124,7 +124,7 @@ internal static class DiagnosticView
                 gpu.VramBytes is { } vram ? Core.Diagnostics.Gb(vram) : null,
                 gpu.DriverVersion is { } version ? $"driver {version}" : null,
                 gpu.ResizableBar switch { true => "ReBAR ligado", false => "ReBAR desligado", _ => null },
-                gpu.IsDiscrete && gpu.Pcie is { } link ? $"PCIe Gen {link.CurrentGeneration} x{link.CurrentWidth} (máx. Gen {link.MaxGeneration} x{link.MaxWidth})" : null,
+                gpu.IsDiscrete && gpu.Pcie is { } link ? global::NovaisBoost.Core.Strings.T("legacy.c9d51332d05c4010", ((object?)(link.CurrentGeneration) ?? string.Empty), ((object?)(link.CurrentWidth) ?? string.Empty), ((object?)(link.MaxGeneration) ?? string.Empty), ((object?)(link.MaxWidth) ?? string.Empty)) : null,
                 gpu.Sensors is { } sensors ? $"{sensors.TemperatureC} °C" : null
             }.OfType<string>()));
         if (pc.Memory is { } memory)
@@ -132,7 +132,7 @@ internal static class DiagnosticView
             var modules = memory.Modules.GroupBy(module => (module.CapacityBytes, module.Kind, module.RatedMts, module.ConfiguredMts))
                 .Select(group => $"{group.Count()}× {Core.Diagnostics.Gb(group.Key.CapacityBytes)} {group.Key.Kind.ToString().ToUpperInvariant()} " +
                     $"{group.Key.ConfiguredMts} MT/s" + (group.Key.RatedMts > group.Key.ConfiguredMts ? $" (nominal {group.Key.RatedMts})" : ""));
-            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? $"{used:0}% em uso" : null,
+            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? global::NovaisBoost.Core.Strings.T("legacy.944c8788cbfeda4e", ((object?)(used) ?? string.Empty)) : null,
                 memory.Modules.Count > 0 ? string.Join(", ", modules) : null, memory.ModuleSource };
             Row("RAM", string.Join(" · ", parts.OfType<string>()));
         }
@@ -145,20 +145,20 @@ internal static class DiagnosticView
             {
                 $"{disk.Name} · {disk.Bus} {disk.Media} · {Core.Diagnostics.Gb(disk.SizeBytes)}",
                 health?.TemperatureC is { } temperature ? $"{temperature} °C" : null,
-                health?.Wear is { } wear ? $"{wear}% da vida útil usada" : null,
+                health?.Wear is { } wear ? global::NovaisBoost.Core.Strings.T("legacy.e51cc3df9fa5ce2e", ((object?)(wear) ?? string.Empty)) : null,
                 health?.PowerOnHours is { } hours ? $"{hours:N0} h ligado" : null
             }.OfType<string>()));
         }
         if (pc.Deep?.BypassIo is { } bypass)
             Row("BypassIO", bypass);
         foreach (var volume in pc.Volumes)
-            Row($"Unidade {volume.Letter}", $"{Core.Diagnostics.Gb(volume.FreeBytes)} livres de {Core.Diagnostics.Gb(volume.TotalBytes)} ({volume.FreePercent:0}%)");
+            Row($"Unidade {volume.Letter}", global::NovaisBoost.Core.Strings.T("legacy.1b9ac73a823b3de7", ((object?)(Core.Diagnostics.Gb(volume.FreeBytes)) ?? string.Empty), ((object?)(Core.Diagnostics.Gb(volume.TotalBytes)) ?? string.Empty), ((object?)(volume.FreePercent) ?? string.Empty)));
         foreach (var display in pc.Displays)
-            Row("Monitor", $"{display.Name} · {display.Width}x{display.Height} · {display.CurrentHz} Hz (máx. {display.MaxHz} Hz)" +
+            Row("Monitor", global::NovaisBoost.Core.Strings.T("legacy.72a8b2284b268b9a", ((object?)(display.Name) ?? string.Empty), ((object?)(display.Width) ?? string.Empty), ((object?)(display.Height) ?? string.Empty), ((object?)(display.CurrentHz) ?? string.Empty), ((object?)(display.MaxHz) ?? string.Empty)) +
                 display.Connection switch
                 {
                     DisplayConnection.Hdmi => " · HDMI", DisplayConnection.DisplayPort => " · DisplayPort", DisplayConnection.Dvi => " · DVI",
-                    DisplayConnection.Internal => " · tela interna", _ => ""
+                    DisplayConnection.Internal => global::NovaisBoost.Core.Strings.T("legacy.a530a5f9177f54d1"), _ => ""
                 });
         foreach (var network in pc.Networks.Where(network => network.Connected))
             Row("Rede", $"{network.Name} · {(network.Wired ? "cabo" : "Wi-Fi")} · {network.LinkBitsPerSecond / 1_000_000} Mbps");
@@ -183,7 +183,7 @@ internal static class DiagnosticView
                 Row(Strings.T("notebook.manufacturer.label"), mode.Recommendation);
         }
 
-        AnsiConsole.Write(new Panel(grid).Header("[bold] Hardware detectado [/]").Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
+        AnsiConsole.Write(new Panel(grid).Header(global::NovaisBoost.Core.Strings.T("legacy.5122cb3af8d81305")).Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
     }
 
     private static void DrawScore(DiagnosticReport report)
@@ -192,7 +192,7 @@ internal static class DiagnosticView
         const int width = 40;
         var filled = (int)Math.Round(report.Score / 100d * width);
         AnsiConsole.WriteLine();
-        AnsiConsole.MarkupLine($"  [bold]Nota de saúde:[/] [bold {color}]{report.Score}/100[/] [grey]({Markup.Escape(Accessibility.Mark(Accessibility.ScoreBand(report.Score)))})[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.967f367e5569eb0d", ((object?)(color) ?? string.Empty), ((object?)(report.Score) ?? string.Empty), ((object?)(Markup.Escape(Accessibility.Mark(Accessibility.ScoreBand(report.Score)))) ?? string.Empty)));
         AnsiConsole.MarkupLine($"  [{color}]{new string('█', filled)}[/][grey]{new string('░', width - filled)}[/]");
         if (report.Categories.Count > 0)
             AnsiConsole.MarkupLine("  [grey]Pontos perdidos: " + Markup.Escape(string.Join(" · ", report.Categories
@@ -218,18 +218,18 @@ internal static class DiagnosticView
     {
         if (report.Findings.Count == 0)
         {
-            AnsiConsole.MarkupLine("[green]Nenhum problema encontrado.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.5ec07239167f3a0c"));
             return;
         }
 
         var table = new Table().Border(TableBorder.Rounded).BorderColor(Color.Grey)
-            .AddColumn(new TableColumn("").NoWrap()).AddColumn("Problema").AddColumn("O que fazer");
+            .AddColumn(new TableColumn("").NoWrap()).AddColumn("Problema").AddColumn(global::NovaisBoost.Core.Strings.T("legacy.bc5740e1f80e60bd"));
         foreach (var finding in report.Findings)
         {
             var badge = finding.Severity switch
             {
-                Severity.Critical => "[bold red]CRÍTICO[/]",
-                Severity.Warning => "[bold yellow]ATENÇÃO[/]",
+                Severity.Critical => global::NovaisBoost.Core.Strings.T("legacy.ee23b2c4635c041f"),
+                Severity.Warning => global::NovaisBoost.Core.Strings.T("legacy.f72682018b4170b1"),
                 _ => "[bold blue]INFO[/]"
             };
             table.AddRow(new Markup(badge),
@@ -243,7 +243,7 @@ internal static class DiagnosticView
     {
         if (pc.TopProcesses.Count == 0)
             return;
-        var table = new Table().Border(TableBorder.Simple).Title("[bold]Maiores consumidores de RAM[/]")
+        var table = new Table().Border(TableBorder.Simple).Title(global::NovaisBoost.Core.Strings.T("legacy.320c4cb967b2e7db"))
             .AddColumn("Processo").AddColumn(new TableColumn("Instâncias").RightAligned()).AddColumn(new TableColumn("RAM").RightAligned());
         foreach (var process in pc.TopProcesses)
             table.AddRow(Markup.Escape(process.Name), process.Instances.ToString(CultureInfo.InvariantCulture), Core.Diagnostics.Gb(process.WorkingSetBytes));
@@ -263,7 +263,7 @@ internal static class DiagnosticView
             var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
             File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report, telemetry = Telemetry(pc) }, ReportStore.Json));
             log.Info($"Relatório de diagnóstico salvo em {path}.");
-            AnsiConsole.MarkupLine($"[grey]Relatório salvo em {Markup.Escape(path)}[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.df98cd238ba65515", ((object?)(Markup.Escape(path)) ?? string.Empty)));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

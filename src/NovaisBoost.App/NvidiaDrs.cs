@@ -97,7 +97,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
             if (profile is { } existing)
             {
                 if (ProfileName(session, existing).StartsWith(OwnProfilePrefix, StringComparison.Ordinal))
-                    Check(Function<DeleteProfileFn>(0x17093206)(session, existing), "apagar o perfil de");
+                    Check(Function<DeleteProfileFn>(0x17093206)(session, existing), global::NovaisBoost.Core.Strings.T("legacy.8756cee9b07c690b"));
                 else
                     DeleteSetting(session, existing, settingId);
             }
@@ -127,7 +127,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
                 if (ProfileName(session, profile).StartsWith(OwnProfilePrefix, StringComparison.Ordinal))
                     own.Add(profile);
             foreach (var profile in own)
-                Check(Function<DeleteProfileFn>(0x17093206)(session, profile), "apagar o perfil de");
+                Check(Function<DeleteProfileFn>(0x17093206)(session, profile), global::NovaisBoost.Core.Strings.T("legacy.8756cee9b07c690b"));
             return own.Count;
         });
     }
@@ -140,7 +140,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
             var result = Function<FindApplicationFn>(0xEEE566B2)(session, exe, out var profile, application);
             if (result == ExecutableNotFound)
                 return null;
-            Check(result, "procurar o perfil do jogo nas");
+            Check(result, global::NovaisBoost.Core.Strings.T("legacy.b986a4339d05bd0f"));
             return profile;
         }
         finally
@@ -170,9 +170,9 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         try
         {
             WriteString(info, 4, OwnProfilePrefix + exe);
-            Check(Function<CreateProfileFn>(0xCC176068)(session, info, out var profile), "criar o perfil nas");
+            Check(Function<CreateProfileFn>(0xCC176068)(session, info, out var profile), global::NovaisBoost.Core.Strings.T("legacy.9945c9afcddf0e9c"));
             WriteString(application, 8, exe);
-            Check(Function<CreateApplicationFn>(0x4347A9DE)(session, profile, application), "adicionar o jogo ao perfil nas");
+            Check(Function<CreateApplicationFn>(0x4347A9DE)(session, profile, application), global::NovaisBoost.Core.Strings.T("legacy.2f440945525e0105"));
             return profile;
         }
         finally
@@ -223,20 +223,20 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
     {
         var result = Function<DeleteSettingFn>(0xE4A26362)(session, profile, settingId);
         if (result != SettingNotFound)
-            Check(result, "restaurar o padrão de");
+            Check(result, global::NovaisBoost.Core.Strings.T("legacy.135001bf015cbe1f"));
     }
 
     private T WithBaseProfile<T>(bool save, Func<IntPtr, IntPtr, T> operation) => WithSession(save, session =>
     {
-        Check(Function<GetBaseProfileFn>(0xDA8466A0)(session, out var profile), "abrir o perfil global de");
+        Check(Function<GetBaseProfileFn>(0xDA8466A0)(session, out var profile), global::NovaisBoost.Core.Strings.T("legacy.8ce850580fbeebd9"));
         return operation(session, profile);
     });
 
     private T WithSession<T>(bool save, Func<IntPtr, T> operation)
     {
         if (!Available)
-            throw new InvalidOperationException("Driver NVIDIA (NVAPI) não encontrado.");
-        Check(Function<CreateSessionFn>(0x0694D52E)(out var session), "abrir a sessão de");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.88b805e08233bfa4"));
+        Check(Function<CreateSessionFn>(0x0694D52E)(out var session), global::NovaisBoost.Core.Strings.T("legacy.c6383b2da071df94"));
         try
         {
             Check(Function<SessionFn>(0x375DBD6B)(session), "carregar");
@@ -279,7 +279,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         {
             var pointer = QueryInterface(id);
             return pointer == IntPtr.Zero
-                ? throw new InvalidOperationException($"Função NVAPI 0x{id:X8} indisponível neste driver.")
+                ? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.3439641f91c5dd31", ((object?)(id) ?? string.Empty)))
                 : Marshal.GetDelegateForFunctionPointer<T>(pointer);
         }
     }
@@ -287,7 +287,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
     private static void Check(int result, string operation)
     {
         if (result != 0)
-            throw new InvalidOperationException($"Falha ao {operation} configurações do driver NVIDIA (NVAPI {result}).");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.3d640b6b138ba360", ((object?)(operation) ?? string.Empty), ((object?)(result) ?? string.Empty)));
     }
 }
 

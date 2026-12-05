@@ -157,7 +157,7 @@ internal sealed partial class WindowsHardwareProbe
 internal sealed class WindowsDirectXSettings(string? userSid = null) : IDirectXSettings
 {
     private RegistryKey Root() => userSid is null ? Registry.CurrentUser
-        : Registry.Users.OpenSubKey(userSid, writable: true) ?? throw new InvalidOperationException("O perfil do usuário não está carregado.");
+        : Registry.Users.OpenSubKey(userSid, writable: true) ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.f3f95df6645d3483"));
 
     public string? Read(string key)
     {

@@ -1,5 +1,119 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F42.1 · Evidência comunitária sem ganho atribuído ao PC local
+
+Ao fechar a localização de `Community.cs`, a descrição da evidência ainda apresentava a variação percentual agregada como se fosse o resultado do PC atual. A tela agora informa somente o número de amostras e declara que o resultado deste PC não foi medido. O teste verifica os textos em pt-BR e en-US e rejeita qualquer `%` nessa descrição, conforme o portão F47.5. A catraca então revelou um furo: era sensível a caixa e perdeu 72 mensagens adicionais em 27 arquivos. As mensagens visíveis também foram extraídas; nomes de artefato, opções CLI e identificadores de telemetria permanecem invariantes. A varredura agora ignora caixa, cobre termos comuns e exige baseline vazio. A auditoria trata corretamente o objeto JSON vazio como soma zero e A25 passa.
+
+As 14 telas embutidas usam um botão comum com nome de automação, foco de teclado e estado exibido como texto acompanhado de ✓; `AccessibilityTests` percorre todas elas. `ScreenCapture` chama as mesmas Views do terminal contra um console em memória, sem ler input. A CI en-US revelou que o `RunSettings` fixa a cultura do .NET, mas não o idioma próprio de `Strings`. Os dois assemblies de teste agora inicializam `Strings` em pt-BR, isolando os testes do idioma do runner; as novas asserções de localização aceitam ambos os idiomas. Após a correção, o build Release passou sem avisos, os 923 testes Core e 503 App passaram localmente e os seis jobs do PR ficaram verdes.
+
+## 05/12/2026 · F42.6 · Placeholders de formatação anuláveis
+
+O Stryker encontrou 128 mutantes sem cobertura em fallbacks `?? string.Empty` criados durante a localização. Esses fallbacks eram inalcançáveis para valores não nulos e redundantes para nulos, pois a formatação composta do .NET já renderiza argumento nulo como texto vazio. `Strings.T` agora declara `params object?[]`; removi os casts e coalescências redundantes do Core e adicionei teste para preservar o placeholder vazio. A pontuação hospedada ficou em 84,09% (mínimo 83%) e os mutantes sem cobertura caíram para 22. [Run de mutação](https://github.com/Victor-Novais/novais-boost/actions/runs/47541029398). O workflow gravou a evidência, mas o GitHub recusou `gh pr create` pelo token de Actions; a evidência foi atualizada nesta branch para entrar no PR da F42.
+
+## 05/12/2026 · F42.1/F42.2 · Lote de interface de Views
+
+As 112 expressões visíveis de `Views.cs` agora usam chaves estáveis em `data/i18n`. O lote trouxe 110 chaves, porque mensagens repetidas compartilham a mesma entrada. Os textos pt-BR foram traduzidos localmente com Argos Translate e inspecionados. A revisão editorial completa de inglês continua pendente em P-10. O relatório de revisão é gerado por `scripts/i18n-review.ps1`.
+
+No lote seguinte, as 131 expressões visíveis de `Diagnostics.cs` entraram em 131 chaves, sem enviar fontes para serviços externos. O baseline caiu para 534 ocorrências em 55 arquivos e o catálogo chegou a 907 chaves. A próxima fila continua pelo arquivo com mais textos restantes, `DeviceRules.cs`. O lote foi verificado pela paridade de placeholders e pela suíte completa. A revisão editorial por P-10 ainda está pendente.
+
+O lote de `DeviceRules.cs` extraiu 38 expressões em 38 chaves. O baseline ficou em 496 ocorrências em 54 arquivos; `docs/REVISAO_EN.md` lista 945 chaves. Próximo arquivo: `ConsoleUi.cs` (35 textos fixos).
+
+O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e prompts que preservam espaços finais. A build e a suíte completa passaram após corrigir o agrupamento dos argumentos de interpolação. O baseline está em 461 ocorrências em 53 arquivos e o catálogo tem 980 chaves. Próximo arquivo: `Maintenance.cs` (34 textos fixos).
+
+`Maintenance.cs` acrescentou 34 chaves, inclusive mensagens das tarefas agendadas, e o relatório de revisão agora lista 1.014 traduções. A validação completa passou com 922 testes Core e 502 App; baseline 427 em 52 arquivos. Próximo arquivo: `ProofView.cs` (27 textos fixos).
+
+`ProofView.cs` agora usa 27 chaves em pt-BR e en-US. Corrigi espaços de prompt e mensagens com markup que o tradutor local havia deformado. A compilação revelou parâmetros nullable na geração da prova; eles foram normalizados antes da chamada de exibição/abertura. Build Release sem avisos e 1.424 testes passaram. Baseline 400 em 51 arquivos; próximo arquivo `DeepProbe.cs` (23 textos fixos).
+
+`DeepProbe.cs` extraiu 23 expressões em 22 chaves. Corrigi nomes de APIs/registro que a tradução automática havia alterado e preservei os espaços de concatenação de todas as traduções legadas. A suíte completa passou; baseline 377 em 50 arquivos e 1.062 chaves. Próximo arquivo: `DiagnosticView.cs` (19 textos fixos).
+
+`DiagnosticView.cs` acrescentou 19 chaves. Corrigi a tradução do status de atenção, do score, dos prompts de carga e do markup. A compilação Release passou sem avisos; o baseline está em 358 ocorrências em 49 arquivos e o catálogo tem 1.081 chaves. Próximo: `DeviceTweaks.cs` (18 textos).
+
+`DeviceTweaks.cs` acrescentou 18 entradas e revelou o literal inglês `Do not use NLA` no catálogo pt-BR; corrigi a origem localizada para `Não use NLA`. Build e suíte completa passaram (922 Core + 502 App). Baseline 340 em 48 arquivos, 1.099 chaves. Próximo: `Program.cs` (17 textos).
+
+`Program.cs` extraiu 17 literais e preserva os delimitadores do CLI em inglês (`--apply`, `--game`, `--confirm`, `--vrr`). Build Release passou sem avisos; baseline 323 em 47 arquivos, catálogo com 1.116 chaves. Próximo: `SystemInterfaces.cs` (17 textos).
+
+`SystemInterfaces.cs` extraiu 17 textos de estados e políticas do sistema. Corrigi termos de paginação, valores padrão e a mensagem de Proteção do Sistema. `docs/REVISAO_EN.md` lista 1.133 chaves e o baseline está em 306 ocorrências em 46 arquivos. Próximo: `TweakEngine.cs` (17 textos).
+
+`TweakEngine.cs` acrescentou 16 chaves de erro e segurança de alterações. Após regerar o relatório P-10, todos os testes passaram (922 Core + 502 App). Baseline 289 em 45 arquivos, 1.149 chaves. Próximo: `GuardianService.cs` (16 textos).
+
+`GuardianService.cs` extraiu 15 mensagens e estados do Process Guardian em 15 chaves. Build Release passou com zero avisos; catálogo em 1.164 chaves. Baseline 273 em 44 arquivos. Próximo arquivo: `SettingsView.cs` (14 textos).
+
+`SettingsView.cs` acrescentou 14 chaves para atualização e consentimento da base anônima. Mantive os comandos CLI em português porque o parser aceita esses nomes. A suíte completa passou; baseline 259 em 43 arquivos, 1.178 chaves. Próximo: `DiagnosticsF36.cs` (14 textos).
+
+`DiagnosticsF36.cs` acrescentou 13 chaves para estados de hardware e inicialização. Ajustei DPC, E-cores/P-cores e linguagem de orçamento de VRAM. A suíte passou (922 Core + 502 App); baseline 245 em 42 arquivos e 1.191 chaves. Próximo: `Protection.cs` (13 textos).
+
+`Protection.cs` acrescentou 12 chaves sobre assinatura, rollback e remoção de dados. A build apontou nulabilidade na chamada de exclusão agendada; o caminho já declarado não nulo foi mantido explicitamente. A suíte passou; baseline 232 em 41 arquivos e 1.203 chaves. Próximo: `Performance.cs` (13 textos).
+
+`Performance.cs` extraiu 13 expressões para 12 chaves, porque uma mensagem é compartilhada com outro arquivo. Corrigi termos de DPC, interrupções e captura de quadros. `docs/REVISAO_EN.md` lista 1.215 chaves e a Parte 5 adicionou 549 ao catálogo. Baseline 219 em 40 arquivos. Próximo: `WindowsSettings.cs` (12 textos).
+
+`WindowsSettings.cs` adicionou 12 chaves para falhas de registro e controle de energia. Ajustei a terminologia de hive, chave, valor, serviço e plano ativo. A suíte completa passou; baseline 207 em 39 arquivos. O catálogo tem 1.227 chaves, com 561 novas na F42. Próximo: `Debloat.cs` (12 textos).
+
+`Debloat.cs` extraiu 12 mensagens de remoção e serviços. Corrigi Fast Startup, hibernação, a localização do menu Power e as instruções de reversão pela Store. Baseline 195 em 38 arquivos; 573 chaves novas na F42. Próximo: `MaintenanceV2.cs` (12 textos).
+
+`MaintenanceV2.cs` extraiu 12 mensagens de fonte, memória, armazenamento e drivers. Corrigi nomes de fabricantes, placeholders de potência/data e instruções de segurança da fonte. O build Release passou com `-warnaserror`, e a suíte completa aprovou 922 testes Core + 502 App. Baseline 183 em 37 arquivos; 585 chaves novas na F42 e 1.251 no catálogo. Próximo: `TweakDefinition.cs` (11 textos).
+
+`TweakDefinition.cs` extraiu 11 rótulos de estado usados pelo catálogo de ajustes. A suíte apontou que o relatório P-10 precisava ser regerado; após a atualização, os 922 testes Core + 502 App passaram. Baseline 172 em 36 arquivos; 596 chaves novas na F42 e 1.262 no catálogo. Próximo: `NvidiaDrs.cs` (10 textos).
+
+`NvidiaDrs.cs` extraiu dez expressões em nove chaves; preservei os fragmentos minúsculos usados para compor mensagens e o formato hexadecimal NVAPI. Build Release sem avisos e suíte completa com 922 Core + 502 App. Baseline 162 em 35 arquivos; 605 chaves novas na F42 e 1.271 no catálogo. Próximo: `HardwareProbe.cs` (9 textos).
+
+`HardwareProbe.cs` extraiu nove rótulos de diagnóstico. A suíte completa passou com 922 Core + 502 App e o build Release não gerou avisos. Baseline 153 em 34 arquivos; 614 chaves novas na F42 e 1.278 no catálogo. Próximo: `BenchmarkReport.cs` (9 textos).
+
+`BenchmarkReport.cs` moveu dez expressões (oito trechos de relatório HTML e dois rótulos) para o catálogo. O inglês altera o texto e `lang`, preservando CSS, tags e placeholders; no pt-BR, a estrutura e o conteúdo do relatório permanecem iguais. A primeira compilação mostrou que `StringBuilder.Append` não aceita o provedor ao receber uma string já formatada; removi o argumento `PtBr` nesses dois pontos. Build sem avisos e 922 Core + 502 App passaram. Baseline 143 em 33 arquivos; 624 chaves novas na F42 e 1.288 no catálogo. Próximo: `GameConfig.cs` (9 textos).
+
+`GameConfig.cs` extraiu nove expressões para oito chaves, incluindo mensagens de arquivo e seções ambíguas. O compilador exigiu a anotação não nula em `ResolvedPresetFile.Path` no construtor da ação; mantive a garantia declarada pelo record. Build Release sem avisos; suíte completa 922 Core + 502 App. Baseline 135 em 32 arquivos; F42 tem 630 chaves novas e 1.296 no catálogo. Próximo: `GpuProfiles.cs` (9 textos).
+
+`GpuProfiles.cs` extraiu oito mensagens de risco e parâmetros de perfil NVIDIA. Preservei espaços finais usados na concatenação e termos como G-Sync, Reflex e Max Frame Rate. Build Release com zero avisos e suíte 922 Core + 502 App. Baseline 126 em 31 arquivos; F42 tem 638 chaves novas e 1.304 no catálogo. Próximo: `RepairView.cs` (8 textos).
+
+`RepairView.cs` extraiu oito avisos de segurança e estado, mantendo a marcação Spectre e os espaços das mensagens concatenadas. Build Release sem avisos e suíte completa 922 Core + 502 App. Baseline 118 em 30 arquivos; F42 tem 646 chaves novas e 1.312 no catálogo. Próximo: `KnownSoftware.cs` (8 textos).
+
+`KnownSoftware.cs` extraiu oito orientações de diagnóstico de clock e temperatura, mantendo os formatos `{0:0}` e espaços finais. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 110 em 29 arquivos; 654 chaves novas na F42, 1.320 no catálogo. Próximo: `TweakCatalog.cs` (8 textos).
+
+`TweakCatalog.cs` extraiu oito mensagens de erro e integridade de schema, preservando IDs e valores dinâmicos. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 103 em 28 arquivos; 662 chaves novas na F42 e 1.328 no catálogo. Próximo: `DebloatSystems.cs` (7 textos).
+
+`DebloatSystems.cs` extraiu sete mensagens de reversão e disponibilidade da Store/winget. Mantive explícita a exigência do backup e a instrução para repetir a reversão. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 96 em 27 arquivos; 669 chaves novas na F42 e 1.335 no catálogo. Próximo: `Compatibility.cs` (7 textos).
+
+`Compatibility.cs` extraiu sete condições e avisos de perfil de hardware/anti-cheat. Os textos não recomendam desativar proteções e deixam claro quando o jogo pode rejeitar um ajuste. Build sem avisos e suíte 922 Core + 502 App. Baseline 88 em 26 arquivos; F42 tem 676 chaves novas e 1.342 no catálogo. Próximo: `Guardian.cs` (7 textos).
+
+`Guardian.cs` extraiu sete mensagens de prioridade e pressão de CPU/RAM/VRAM. Mantive os limites numéricos formatados e os motivos separados por processo. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 81 em 25 arquivos; 683 chaves novas na F42, 1.349 no catálogo. Próximo: `Network.cs` (7 textos).
+
+`Network.cs` extraiu sete alertas de bufferbloat, DNS e perda de pacotes. Preservei a formatação decimal e dei instruções concretas de conexão cabeada e contato com o provedor. Build sem avisos; 922 Core + 502 App passaram. Baseline 74 em 24 arquivos; 690 chaves novas e 1.356 no catálogo. Próximo: `Notebook.cs` (7 textos).
+
+`Notebook.cs` extraiu sete recomendações de MUX/iGPU e uso em tomada. O inglês deixa clara a incerteza do roteamento do painel e não promete ganho de FPS. Build sem avisos; suíte 922 Core + 502 App. Baseline 67 em 23 arquivos; 697 chaves novas e 1.363 no catálogo. Próximo: `Settings.cs` (6 textos).
+
+`Settings.cs` extraiu seis erros de configuração JSON e endpoints. Mantive os nomes exatos das propriedades e o protocolo HTTPS como restrição explícita. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 61 em 22 arquivos; 703 chaves novas e 1.369 no catálogo. Próximo: `MaintenanceService.cs` (5 textos).
+
+`MaintenanceService.cs` extraiu cinco estados de conta, executável, lixeira, driver e DNS. O rótulo da Store mantém o nome NOVAIS boost e não afirma atualização sem medição local. Build sem avisos; 922 Core + 502 App passaram. Baseline 56 em 21 arquivos; 707 chaves novas e 1.373 no catálogo. Próximo: `RepairSystems.cs` (5 textos).
+
+`RepairSystems.cs` extraiu cinco estados de restauração TCP e leitura de BCD. O idioma mantém os nomes técnicos Receive Side Scaling e Receive Window Auto-Tuning. Build Release sem avisos e suíte 922 Core + 502 App. Baseline 51 em 20 arquivos; 712 chaves novas e 1.378 no catálogo. Próximo: `Repairs.cs` (5 textos).
+
+`Repairs.cs` extraiu cinco avisos do reparo de serviços essenciais. Mantive o tipo de início padrão, a origem provável em ferramentas de debloat e a instrução de reiniciar quando aplicável. O compilador exigiu a anotação não nula do nome do serviço; o record já o declara obrigatório. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 46 em 19 arquivos; 717 chaves novas, 1.383 no catálogo. Próximo: `SnapshotManager.cs` (5 textos).
+
+`SnapshotManager.cs` extraiu cinco estados de backup e ponto de restauração, com a distinção entre backup inválido, bloqueio em uso e confirmação do Windows. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 41 em 18 arquivos; 722 chaves novas na F42, 1.388 no catálogo. Próximo: `DefenderExclusions.cs` (4 textos).
+
+`DefenderExclusions.cs` extraiu quatro avisos sobre exclusões do Defender, incluindo o risco de arquivos maliciosos não serem verificados e a proteção contínua no restante do PC. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 37 em 17 arquivos; 726 chaves novas, 1.392 no catálogo. Próximo: `Laboratory.cs` (4 textos).
+
+`Laboratory.cs` extraiu quatro estados do gate de evidências por classe. Ganho em uma única classe não promove ajustes, ruído os retira dos níveis automáticos e uma piora comprovada impede promoção. Build sem avisos; suíte 922 Core + 502 App. Baseline 33 em 16 arquivos; 730 chaves novas e 1.396 no catálogo. Próximo: `AppStorage.cs` (3 textos).
+
+`AppStorage.cs` extraiu três erros de diretório de dados: permissões amplas, redirecionamento/reparse point e ausência de `ProgramData`. O texto indica o requisito de Administradores e SYSTEM sem permitir contornar a verificação. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 30 em 15 arquivos; 733 chaves novas e 1.399 no catálogo. Próximo: `GameConfigFiles.cs` (3 textos).
+
+`GameConfigFiles.cs` extraiu três motivos que impedem a alteração do arquivo do jogo: somente leitura, ausência do arquivo e nenhuma gravação realizada. O en-US mantém o nome da propriedade do Windows e a mensagem não sugere contornar o bloqueio do processo. Build sem avisos; suíte 922 Core + 502 App. Baseline 27 em 14 arquivos; 736 chaves novas e 1.402 no catálogo. Próximo: `NetworkTools.cs` (3 textos).
+
+`NetworkTools.cs` extraiu três mensagens do ajuste de DNS: adaptador ausente, estado restaurável e seleção do servidor mais rápido no teste. O compilador exigiu explicitar o contrato não nulo do adaptador e dos dois endereços DNS na ação; a entrada continua tipada como `string`. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 24 em 13 arquivos; 739 chaves novas e 1.405 no catálogo. Próximo: `Distribution.cs` (3 textos).
+
+`Distribution.cs` extraiu três validações de atualização: host permitido, SHA256 e versão em `latest.json`. As fontes HTTP continuam rejeitadas. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 21 em 12 arquivos; 742 chaves novas na F42 e 1.408 no catálogo. Próximo: `KernelLatency.cs` (3 textos).
+
+`KernelLatency.cs` extraiu três avisos de DPC/ISR e recomendações de drivers e dispositivos USB. Mantive o formato numérico e a unidade µs. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 18 em 11 arquivos; 745 chaves novas e 1.411 no catálogo. Próximo: `Knowledge.cs` (3 textos).
+
+`Knowledge.cs` extraiu três erros de integridade de fontes/arquivos de conhecimento. O diagnóstico mantém o caminho, a linha e o campo em placeholders separados. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 15 em 10 arquivos; 748 chaves novas na F42, 1.414 no catálogo. Próximo: `Benchmark.cs` (2 textos).
+
+`Benchmark.cs` extraiu dois erros da captura PresentMon, incluindo a falta de dados e o prazo esgotado. O en-US mantém o nome da ferramenta e os placeholders do processo e do detalhe retornado. Build sem avisos; 922 Core + 502 App passaram. Baseline 13 em 9 arquivos; 750 chaves novas, 1.416 no catálogo. Próximo: `GuardianSystem.cs` (2 textos).
+
+`GuardianSystem.cs` extraiu as duas partes de uma orientação de exclusão bloqueada pelo Tamper Protection. A mensagem mantém a proteção ativa e encaminha o usuário para a configuração da Segurança do Windows; nenhum bypass é oferecido. Build sem avisos; 922 Core + 502 App passaram. Baseline 11 em 8 arquivos; 752 chaves novas e 1.418 no catálogo. Próximo: `WindowsTasksAndPower.cs` (2 textos).
+
+`WindowsTasksAndPower.cs` extraiu os dois erros de configuração de energia e remoção de plano ativo. A mensagem exige ativar outro plano antes da remoção. Build sem avisos; 922 Core + 502 App passaram. Baseline 9 em 7 arquivos; 754 chaves novas e 1.420 no catálogo. Próximo: `Wmi.cs` (2 textos).
+
+`Wmi.cs` extraiu dois estados da criação do ponto de restauração, mantendo o código hexadecimal e a recomendação de verificar a Proteção do Sistema quando o Windows não confirma um ponto utilizável. Build sem avisos; 922 Core + 502 App passaram. Baseline 7 em 6 arquivos; 756 chaves novas e 1.422 no catálogo. Próximo: `Community.cs` (2 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

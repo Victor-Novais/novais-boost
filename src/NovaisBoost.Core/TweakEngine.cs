@@ -36,7 +36,7 @@ public sealed class TweakEngine(
                 try
                 {
                     var changes = Apply(tweak, dryRun: false,
-                        reviewed.TryGetValue(tweak.Id, out var preview) ? preview : throw new InvalidOperationException("Ajuste não revisado."));
+                        reviewed.TryGetValue(tweak.Id, out var preview) ? preview : throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.e244797226222ae1")));
                     results.Add(new BatchResult(tweak, changes, null));
                 }
                 catch (Exception error) when (error is not (AggregateException or SystemProtectionDisabledException or OutOfMemoryException))
@@ -62,7 +62,7 @@ public sealed class TweakEngine(
             return blocked;
         if (tweak.Compat.IsUnrestricted)
             return null;
-        return compatibility is null ? "a verificação de hardware não está disponível" : compatibility(tweak.Compat);
+        return compatibility is null ? global::NovaisBoost.Core.Strings.T("legacy.b6b6a3e7d5b00334") : compatibility(tweak.Compat);
     }
     public IReadOnlyList<SettingChange> Detect(TweakDefinition tweak)
     {
@@ -83,9 +83,9 @@ public sealed class TweakEngine(
         using var lease = snapshots.Acquire();
         var active = snapshots.ReadActive();
         if (active?.State.Pending == true)
-            throw new InvalidOperationException("Há um ajuste incompleto. Use Reverter tudo antes de aplicar outro ajuste.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.c85cf55b67df3210"));
         if (CheckCompatibility(tweak) is { } reason)
-            throw new InvalidOperationException($"Ajuste incompatível com este PC: {reason}.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7a5b3a2ccb05ae6a", reason));
 
         var plan = Plan(tweak);
         var changes = Describe(plan);
@@ -125,7 +125,7 @@ public sealed class TweakEngine(
             }
             catch (Exception rollbackError)
             {
-                throw new AggregateException("Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo.",
+                throw new AggregateException(global::NovaisBoost.Core.Strings.T("legacy.8c81d0d75724307b"),
                     error, rollbackError);
             }
             throw;
@@ -176,8 +176,8 @@ public sealed class TweakEngine(
                 count++;
             if (count == 0)
                 throw new InvalidOperationException(ids.Count == 1
-                    ? "Reverta primeiro o ajuste mais recente ou escolha Reverter tudo."
-                    : "Outros ajustes foram aplicados depois deste grupo. Reverta-os primeiro ou escolha Reverter tudo.");
+                    ? global::NovaisBoost.Core.Strings.T("legacy.0fdb85f576cf86e3")
+                    : global::NovaisBoost.Core.Strings.T("legacy.1789f04e25a98d9a"));
         }
 
         var selected = tweaks[^count..];
@@ -230,7 +230,7 @@ public sealed class TweakEngine(
     private void EnsureNotInUse(IEnumerable<TweakAction> actions)
     {
         if (actions.OfType<ConfigFileAction>().FirstOrDefault(config => Require(configs).IsInUse(config)) is { } busy)
-            throw new InvalidOperationException($"Feche o jogo antes ({string.Join(", ", busy.LockedBy)} está aberto): ele regrava a configuração ao fechar.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.2e0908fa8ec7c293", string.Join(", ", busy.LockedBy)));
     }
 
     private static string Label(IReadOnlyCollection<string>? tweakIds) => tweakIds is null ? "tudo" : string.Join(", ", tweakIds);
@@ -273,9 +273,9 @@ public sealed class TweakEngine(
             TcpGlobalAction setting => new TcpState(setting.Expected),
             // Fail closed: never create a file or a key the game did not write itself.
             ConfigFileAction config when before is ConfigFileState { FileExists: false } =>
-                throw new InvalidDataException($"{WindowsPath.GetFileName(config.Path)} não existe. Abra o jogo uma vez e feche para ele criar o arquivo."),
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.ae9e0d8628b79fd9", WindowsPath.GetFileName(config.Path))),
             ConfigFileAction config when before is ConfigFileState { Value: null } =>
-                throw new InvalidDataException($"A chave {config.Key} não existe em {WindowsPath.GetFileName(config.Path)}; o formato do jogo pode ter mudado."),
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c1986c0cb197f84b", config.Key, WindowsPath.GetFileName(config.Path))),
             ConfigFileAction config => new ConfigFileState(true, config.Value),
             NvidiaProfileAction profile => new NvidiaProfileState(true, true, profile.Expected),
             AmdSettingAction feature => new AmdSettingState(feature.Enabled),
@@ -288,7 +288,7 @@ public sealed class TweakEngine(
             DirectXSettingAction setting => new DirectXSettingState(setting.Value),
             DeviceAction when before is DeviceState { Enabled: null } => before,
             DeviceAction device => new DeviceState(device.Enabled),
-            _ => throw new InvalidDataException("Operação de ajuste inválida.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.dd4ceb05a52e75b2"))
         };
         return new PlannedChange(action, before, expected);
     }).Where(change => !change.Current.Matches(change.Expected)).ToArray();
@@ -313,11 +313,11 @@ public sealed class TweakEngine(
         SystemFeatureAction feature => new SystemFeatureState(Require(features).IsEnabled(feature.Feature)),
         DirectXSettingAction setting => new DirectXSettingState(Require(directx).Read(setting.Key)),
         DeviceAction device => new DeviceState(Require(devices).IsEnabled(device.InstanceId)),
-        _ => throw new InvalidDataException("Tipo de ajuste desconhecido.")
+        _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.f533cb1df83307e7"))
     };
 
     private static T Require<T>(T? dependency) where T : class =>
-        dependency ?? throw new InvalidOperationException($"{typeof(T).Name} não foi configurado.");
+        dependency ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.503ffbd4c08fba1b", typeof(T).Name));
 
     private void Write(TweakAction action, SettingState state)
     {
@@ -382,7 +382,7 @@ public sealed class TweakEngine(
                 Require(devices).SetEnabled(device.InstanceId, deviceEnabled);
                 break;
             default:
-                throw new InvalidDataException("O estado do backup não corresponde à operação.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.baf4cdea8390c6dc"));
         }
     }
 
@@ -407,7 +407,7 @@ public sealed class TweakEngine(
             if (restoring && entry.Action is RegistryAction registry && !registry.MayRestore(current))
                 continue;
             if (!current.Matches(entry.Before))
-                throw new InvalidOperationException($"O Windows não confirmou o estado esperado em {entry.Action.Target}.");
+                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7dd358b822f2647a", entry.Action.Target));
         }
     }
 
@@ -417,7 +417,7 @@ public sealed class TweakEngine(
     private static void EnsureReviewed(SettingChange[] changes, IReadOnlyList<SettingChange>? reviewed)
     {
         if (reviewed is not null && !changes.SequenceEqual(reviewed))
-            throw new InvalidOperationException("O estado mudou após a simulação. Revise a nova simulação antes de confirmar.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.cbaa54f941238060"));
     }
 
     private sealed record PlannedChange(TweakAction Action, SettingState Current, SettingState Expected);

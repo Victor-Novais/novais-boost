@@ -35,7 +35,7 @@ public static class TweakCatalog
     {
         var repairs = Load(RepairPrefix);
         if (repairs.FirstOrDefault(repair => repair.Category != Repairs.Category || !repair.Id.StartsWith("repair-", StringComparison.Ordinal)) is { } wrong)
-            throw new InvalidDataException($"O reparo {wrong.Id} precisa da categoria \"{Repairs.Category}\" e de um id começando com \"repair-\".");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.407af154526e0203", wrong.Id, Repairs.Category));
         return repairs;
     }
 
@@ -46,7 +46,7 @@ public static class TweakCatalog
             .Order(StringComparer.Ordinal);
         var tweaks = names.Select(name => Parse(ReadResource(name), name[prefix.Length..])).ToArray();
         if (tweaks.Select(tweak => tweak.Id).Distinct(StringComparer.Ordinal).Count() != tweaks.Length)
-            throw new InvalidDataException("O catálogo contém identificadores de ajuste repetidos.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.3a8641cabe5e95f9"));
         return tweaks;
     }
 
@@ -63,13 +63,13 @@ public static class TweakCatalog
                     .Distinct().Take(5);
                 var fields = string.Join(", ", locations);
                 throw new InvalidDataException(fields.Length == 0
-                    ? "campos obrigatórios ausentes ou propriedades desconhecidas."
-                    : $"confira os campos {fields} de acordo com o schema.");
+                    ? global::NovaisBoost.Core.Strings.T("legacy.6f8a9b8eb9166e5d")
+                    : global::NovaisBoost.Core.Strings.T("legacy.10b90296e1754ee3", fields));
             }
 
             var tweak = document.RootElement.Deserialize<TweakDefinition>(JsonOptions)!;
             if (tweak.Actions.Select(action => action.Identity).Distinct(StringComparer.OrdinalIgnoreCase).Count() != tweak.Actions.Length)
-                throw new InvalidDataException("o mesmo alvo aparece mais de uma vez.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.5b4be28fecb2968c"));
             foreach (var action in tweak.Actions.OfType<RegistryAction>())
             {
                 action.Expected?.Validate();
@@ -80,18 +80,18 @@ public static class TweakCatalog
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException($"JSON inválido em {source} (linha {(error.LineNumber ?? 0) + 1}, campo {error.Path ?? "$"}).", error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.187d2af2d0946c6f", source, (error.LineNumber ?? 0) + 1, error.Path ?? "$"), error);
         }
         catch (InvalidDataException error)
         {
-            throw new InvalidDataException($"Ajuste inválido em {source}. {error.Message}", error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.083046e3d1a07ea1", source, error.Message), error);
         }
     }
 
     private static string ReadResource(string name)
     {
         using var stream = typeof(TweakCatalog).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidDataException($"Recurso de catálogo ausente: {name}.");
+            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.32cdce886b3567a1", name));
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

@@ -48,7 +48,7 @@ internal static class TaskSchedulerService
     internal static XDocument BuildXml(ScheduleDefinition schedule)
     {
         using var identity = WindowsIdentity.GetCurrent();
-        var sid = identity.User?.Value ?? throw new InvalidOperationException("Conta do Windows não identificada.");
+        var sid = identity.User?.Value ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.2f89b3106df54f49"));
         var start = new DateTime(2026, 1, 1).Add((schedule.Time ?? new TimeOnly(12, 0)).ToTimeSpan()).ToString("s", CultureInfo.InvariantCulture);
 
         XElement trigger = schedule.Trigger switch
@@ -95,7 +95,7 @@ internal static class Launcher
     /// <summary>How to start this program again (published exe, or "dotnet app.dll" in development).</summary>
     public static (string Command, string Arguments) Command(string arguments, bool hidden)
     {
-        var process = Environment.ProcessPath ?? throw new InvalidOperationException("Executável não encontrado.");
+        var process = Environment.ProcessPath ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.8438e28821ab2a5f"));
         var target = string.Equals(Path.GetFileNameWithoutExtension(process), "dotnet", StringComparison.OrdinalIgnoreCase)
             ? $"\"{process}\" \"{Path.Combine(AppContext.BaseDirectory, "NovaisBoost.App.dll")}\""
             : $"\"{process}\"";
@@ -182,7 +182,7 @@ internal static class Cleaner
 
     internal static CleanupResult CleanRecycleBin(IEnumerable<string> roots, string? sid, bool dryRun, IActionLog log, DateTime utcNow)
     {
-        var target = new CleanupTarget($"Lixeira (itens com mais de {CleanupTargets.RecycleBinDays} dias)", "$Recycle.Bin", CleanupTargets.RecycleBinDays);
+        var target = new CleanupTarget(global::NovaisBoost.Core.Strings.T("legacy.a382dbf9a26508e0", ((object?)(CleanupTargets.RecycleBinDays) ?? string.Empty)), "$Recycle.Bin", CleanupTargets.RecycleBinDays);
         int files = 0, skipped = 0;
         long bytes = 0;
         if (sid is null)
@@ -348,7 +348,7 @@ internal static class MaintenanceTasks
                     foreach (var warning in DriverCheck.Outdated(app.Pc, DateOnly.FromDateTime(DateTime.Now)))
                     {
                         log.Warning($"Driver antigo: {warning}");
-                        system.Notify("NOVAIS boost · Driver de vídeo antigo", warning, log);
+                        system.Notify(global::NovaisBoost.Core.Strings.T("legacy.fb4b35e27090fc3f"), warning, log);
                     }
                     break;
                 case "rede":
@@ -417,7 +417,7 @@ internal static class MaintenanceTasks
         var tweak = NetworkTools.DnsTweak(id, adapter.Name, resolver);
         app.Engine.Apply(tweak, dryRun: false);
         log.Warning($"Rede semanal: DNS trocado para {resolver.Name} ({best.MedianMs:0.0} ms). Reverter tudo volta ao DNS original.");
-        app.Maintenance.Notify("NOVAIS boost · DNS", $"Trocamos o DNS para {resolver.Name}, que ficou mais rápido no teste desta semana.", log);
+        app.Maintenance.Notify("NOVAIS boost · DNS", global::NovaisBoost.Core.Strings.T("legacy.ca4c92ce95d8c7b3", ((object?)(resolver.Name) ?? string.Empty)), log);
     }
 
     /// <summary>Re-applies active tweaks that drifted (usually reverted by a Windows feature update).</summary>

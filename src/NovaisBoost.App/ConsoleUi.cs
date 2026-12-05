@@ -75,7 +75,7 @@ internal sealed class ConsoleUi
         }
 
         AnsiConsole.Write(new Rule().RuleStyle("#A855F7"));
-        AnsiConsole.MarkupLine($"[grey]Mais FPS · Menos latência · Otimizador para Windows 11 · v{Program.Version}[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e30ebc615ed3431c", ((object?)(Program.Version) ?? string.Empty)));
         AnsiConsole.Write(new Rule().RuleStyle("#A855F7"));
         AnsiConsole.WriteLine();
     }
@@ -144,13 +144,13 @@ internal sealed class ConsoleUi
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(managed)}[/]");
         if (coverage.SafeOnly)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("hardware.safeOnly"))}[/]");
-        AnsiConsole.MarkupLine(Item(1, "Nível 1 · Seguro — para qualquer PC"));
+        AnsiConsole.MarkupLine(Item(1, global::NovaisBoost.Core.Strings.T("legacy.46651e45a5ba5da4")));
         if (!coverage.SafeOnly)
         {
-            AnsiConsole.MarkupLine(Item(2, "Nível 2 · Competitivo — inclui o nível 1"));
-            AnsiConsole.MarkupLine(Item(3, "Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2"));
+            AnsiConsole.MarkupLine(Item(2, global::NovaisBoost.Core.Strings.T("legacy.b5f6c4d35de1cecd")));
+            AnsiConsole.MarkupLine(Item(3, global::NovaisBoost.Core.Strings.T("legacy.da2629bdf8d78dc5")));
         }
-        AnsiConsole.MarkupLine(Item(4, "Ajustes individuais"));
+        AnsiConsole.MarkupLine(Item(4, global::NovaisBoost.Core.Strings.T("legacy.7fe38120e9ed32ec")));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
         switch (ReadChoice())
         {
@@ -161,9 +161,9 @@ internal sealed class ConsoleUi
                 ReviewAndApply(LevelTweaks(TweakLevel.Competitive));
                 break;
             case "3" when !coverage.SafeOnly:
-                AnsiConsole.MarkupLine("[bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória) " +
-                    "e desligam serviços úteis. Use só em PC dedicado a jogos.");
-                if (Confirm("Entendi os riscos. Continuar?"))
+                AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e6153d09d86270dc") +
+                    global::NovaisBoost.Core.Strings.T("legacy.6eece6f98e93df2d"));
+                if (Confirm(global::NovaisBoost.Core.Strings.T("legacy.55538dc76e5cf14e")))
                     ReviewAndApply(LevelTweaks(TweakLevel.Extreme));
                 break;
             case "4":
@@ -194,7 +194,7 @@ internal sealed class ConsoleUi
     private IReadOnlyList<TweakDefinition> LevelTweaks(TweakLevel level)
     {
         IReadOnlyList<TweakDefinition> all = [];
-        AnsiConsole.Status().Spinner(Spinner.Known.Dots).Start("Analisando hardware, dispositivos e jogos...", _ => all = _app.AllTweaks);
+        AnsiConsole.Status().Spinner(Spinner.Known.Dots).Start(global::NovaisBoost.Core.Strings.T("legacy.428031bc71597e02"), _ => all = _app.AllTweaks);
         // Per-machine tweaks for specific screens (DNS, startup apps) are offered there, not in the levels.
         // Experimental tweaks and tweaks that proved worse on this PC stay out of the levels.
         return TweakLevels.Select(all, _app.HardwareCoverage.Limit(level), _app.LocalEvidence, _app.CommunityEvidence);
@@ -207,7 +207,7 @@ internal sealed class ConsoleUi
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(reason)}[/]");
         var (pending, skipped, alreadyApplied) = Simulate(LevelTweaks(level));
         DrawSkipped(skipped);
-        AnsiConsole.MarkupLine($"[green]{alreadyApplied} ajuste(s) já aplicados.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.acb716416a6822d1", ((object?)(alreadyApplied) ?? string.Empty)));
         if (pending.Count > 0)
             DrawPending(pending, AntiCheatWarnings(pending), _app.LocalEvidence, _app.CommunityEvidence);
         foreach (var (tweak, changes) in pending)
@@ -231,10 +231,10 @@ internal sealed class ConsoleUi
         var (pending, skipped, alreadyApplied) = Simulate(candidates);
         DrawSkipped(skipped);
         if (alreadyApplied > 0)
-            AnsiConsole.MarkupLine($"[green]{alreadyApplied} ajuste(s) já estavam aplicados.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.86be355504e2e0ac", ((object?)(alreadyApplied) ?? string.Empty)));
         if (pending.Count == 0)
         {
-            AnsiConsole.MarkupLine("[green]Nada a fazer: tudo já está aplicado.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.538cb1e81bd9d9b1"));
             return [];
         }
 
@@ -243,16 +243,16 @@ internal sealed class ConsoleUi
         while (true)
         {
             DrawPending(pending, warnings, evidence, _app.CommunityEvidence);
-            AnsiConsole.MarkupLine($"{Item("A", "Aplicar todos")}   {Item("P", "Personalizar (tirar itens)")}   {Item("D", "Ver detalhes")}   {Item(0, "Voltar")}");
+            AnsiConsole.MarkupLine($"{Item("A", global::NovaisBoost.Core.Strings.T("legacy.d3bf00186e59bfd0"))}   {Item("P", "Personalizar (tirar itens)")}   {Item("D", "Ver detalhes")}   {Item(0, "Voltar")}");
             switch (ReadChoice()?.ToUpperInvariant())
             {
                 case "A":
-                    if (Confirm($"Aplicar {pending.Count} ajuste(s) com ponto de restauração e backup?"))
+                    if (Confirm(global::NovaisBoost.Core.Strings.T("legacy.879e0bd8f4464829", ((object?)(pending.Count) ?? string.Empty))))
                         return RunBatch(pending);
                     Log.Info("Aplicação em lote cancelada.");
                     return [];
                 case "P":
-                    AnsiConsole.Write("Números para NÃO aplicar (ex.: 2 5 9): ");
+                    AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.7955b898568f635f"));
                     var remove = (Console.ReadLine() ?? "").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
                         .Select(text => int.TryParse(text, out var number) ? number - 1 : -1)
                         .Where(index => index >= 0 && index < pending.Count).ToHashSet();
@@ -277,7 +277,7 @@ internal sealed class ConsoleUi
 
     private SimulationScan Simulate(IEnumerable<TweakDefinition> candidates) =>
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
-            .Start("Simulando os ajustes...", _ => CollectSimulation(candidates));
+            .Start(global::NovaisBoost.Core.Strings.T("legacy.29a8d9b67c670cef"), _ => CollectSimulation(candidates));
 
     internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
     {
@@ -292,7 +292,7 @@ internal sealed class ConsoleUi
         {
             if (avoided.Contains(tweak.Id))
             {
-                skipped.Add((tweak, "o perfil deste hardware desaconselha este ajuste"));
+                skipped.Add((tweak, global::NovaisBoost.Core.Strings.T("legacy.09aeeb32cc207e43")));
                 continue;
             }
             if (Engine.CheckCompatibility(tweak) is { } reason)
@@ -324,7 +324,7 @@ internal sealed class ConsoleUi
         AnsiConsole.Progress().Columns(new TaskDescriptionColumn(), new ProgressBarColumn().CompletedStyle(new Style(new Color(168, 85, 247))), new PercentageColumn())
             .Start(context =>
             {
-                var task = context.AddTask("Criando ponto de restauração...", maxValue: pending.Count);
+                var task = context.AddTask(global::NovaisBoost.Core.Strings.T("legacy.d1095de4e5e27af4"), maxValue: pending.Count);
                 var started = false;
                 results = Engine.ApplyBatch(pending.Select(item => item.Tweak).ToArray(), reviewed, tweak =>
                 {
@@ -339,23 +339,23 @@ internal sealed class ConsoleUi
 
         var ok = results.Where(result => result.Error is null).ToArray();
         var failed = results.Where(result => result.Error is not null).ToArray();
-        AnsiConsole.MarkupLine($"[bold green]{ok.Length} ajuste(s) aplicados[/]{(failed.Length > 0 ? $" · [bold red]{failed.Length} falharam (e foram desfeitos)[/]" : "")}");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.f8dc226e560bbb21", ((object?)(ok.Length) ?? string.Empty), ((object?)((failed.Length > 0 ? $" · [bold red]{failed.Length} falharam (e foram desfeitos)[/]" : "")) ?? string.Empty)));
         foreach (var failure in failed)
             AnsiConsole.MarkupLine($"  [red]✗[/] {Markup.Escape(failure.Tweak.DisplayName)}: [grey]{Markup.Escape(failure.Error!)}[/]");
         if (ok.Any(result => result.Tweak.RequiresReboot))
         {
-            AnsiConsole.MarkupLine("[yellow]Reinicie o PC para concluir os ajustes que precisam de reinício.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.60fc6bfa65f52fdb"));
             try
             {
                 BootProtection.Arm(_app, _app.Owner);
-                AnsiConsole.MarkupLine("[grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/]");
+                AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e64079a90de603de"));
             }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
             {
                 Log.Warning($"Não foi possível armar a proteção depois do reinício: {error.Message}");
             }
         }
-        AnsiConsole.MarkupLine("[grey]Para desfazer tudo: menu [[8]] Reverter / Backups.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.01f943c9db0d60eb"));
         _app.Refresh();
         return results;
     }
@@ -387,7 +387,7 @@ internal sealed class ConsoleUi
                 Markup.Escape(tweak.Category),
                 $"{Markup.Escape(tweak.DisplayName)}\n[grey]Risco: {Markup.Escape(tweak.DisplayRisk)}[/]" +
                     EvidenceNote(tweak, evidence, community) +
-                    (warnings.ContainsKey(tweak.Id) ? "\n[bold yellow]⚠ Aviso de anti-cheat abaixo[/]" : ""),
+                    (warnings.ContainsKey(tweak.Id) ? global::NovaisBoost.Core.Strings.T("legacy.c7e6e3b0288ba6f5") : ""),
                 changes.Count.ToString(CultureInfo.InvariantCulture),
                 tweak.RequiresReboot ? "[yellow]sim[/]" : "não");
         }
@@ -407,28 +407,28 @@ internal sealed class ConsoleUi
     {
         { Verdict: Verdict.RealGain } entry => $"\n[green]Medido neste PC: {entry.OnePercentLowChange:+0.0;-0.0}% no 1% low ({Markup.Escape(entry.Game)})[/]",
         { Verdict: Verdict.Worse } entry => $"\n[red]Piorou neste PC: {entry.OnePercentLowChange:+0.0;-0.0}% no 1% low ({Markup.Escape(entry.Game)})[/]",
-        not null when !tweak.IsProven => "\n[yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/]",
-        _ when !tweak.IsProven => "\n[yellow]Efeito não comprovado (experimental)[/]",
+        not null when !tweak.IsProven => global::NovaisBoost.Core.Strings.T("legacy.7664d6e986a39096"),
+        _ when !tweak.IsProven => global::NovaisBoost.Core.Strings.T("legacy.d842770674194fca"),
         _ => ""
     };
 
     private static void DrawSkipped(List<(TweakDefinition Tweak, string Reason)> skipped)
     {
         foreach (var (tweak, reason) in skipped)
-            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(tweak.DisplayName)} não se aplica: {Markup.Escape(reason)}[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c8680347e828e0ee", ((object?)(Markup.Escape(tweak.DisplayName)) ?? string.Empty), ((object?)(Markup.Escape(reason)) ?? string.Empty)));
     }
 
     private void ShowIndividual()
     {
         var tweaks = _app.AllTweaks.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture).ToArray();
         for (var index = 0; index < tweaks.Length; index++)
-            AnsiConsole.MarkupLine($"{Item(index + 1, tweaks[index].DisplayName)} [grey]({Markup.Escape(tweaks[index].Category)}, nível {(int)tweaks[index].Level + 1})[/]" +
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.87fce8a054b3bf92", ((object?)(Item(index + 1, tweaks[index].DisplayName)) ?? string.Empty), ((object?)(Markup.Escape(tweaks[index].Category)) ?? string.Empty), ((object?)((int)tweaks[index].Level + 1) ?? string.Empty)) +
                 (_app.LocalEvidence.Latest(tweaks[index].Id)?.Verdict == Verdict.RealGain ? " [green]medido neste PC[/]"
-                    : tweaks[index].IsProven ? "" : " [yellow]experimental · efeito não comprovado[/]"));
+                    : tweaks[index].IsProven ? "" : global::NovaisBoost.Core.Strings.T("legacy.62ba7182cfc33598")));
         if (tweaks.Any(tweak => !tweak.IsProven))
-            AnsiConsole.MarkupLine("[grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.eb042f9daeeffb31"));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
-        AnsiConsole.Write("Números dos ajustes (ex.: 1 4 7): ");
+        AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.be2130ca058b9890"));
         var chosen = (Console.ReadLine() ?? "").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
             .Select(text => int.TryParse(text, out var number) ? number - 1 : -1)
             .Where(index => index >= 0 && index < tweaks.Length).Distinct().Select(index => tweaks[index]).ToArray();
@@ -436,24 +436,24 @@ internal sealed class ConsoleUi
             ReviewAndApply(chosen);
     }
 
-    private void ShowBackups()
+    internal void ShowBackups()
     {
         var active = _app.Snapshots.GetActive();
         if (active is null)
         {
-            AnsiConsole.MarkupLine("[grey]Nenhum backup ativo para esta conta.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.44a77f420f9fe419"));
             AnsiConsole.MarkupLine($"{Item(2, "Desinstalar o NOVAIS boost")}   {Item(0, "Voltar")}");
             if (ReadChoice() == "2")
                 Uninstaller.Run(_app, Confirm);
             return;
         }
 
-        AnsiConsole.WriteLine($"Backup ativo: {active.Path}");
-        AnsiConsole.WriteLine($"Ajustes registrados: {string.Join(", ", active.TweakIds)} · Ponto de restauração: {active.RestorePointNumber}");
+        AnsiConsole.WriteLine(global::NovaisBoost.Core.Strings.T("legacy.2b35cdd926a43909", ((object?)(active.Path) ?? string.Empty)));
+        AnsiConsole.WriteLine(global::NovaisBoost.Core.Strings.T("legacy.7fd9d00d86518b84", ((object?)(string.Join(", ", active.TweakIds)) ?? string.Empty), ((object?)(active.RestorePointNumber) ?? string.Empty)));
         if (active.Pending)
-            AnsiConsole.MarkupLine("[yellow]Há uma operação pendente neste backup.[/]");
-        AnsiConsole.MarkupLine(Item(1, "Reverter tudo"));
-        AnsiConsole.MarkupLine(Item(2, "Desinstalar o NOVAIS boost (desfaz tudo e remove tarefas, perfis e plano de energia)"));
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.abba140a6db7f156"));
+        AnsiConsole.MarkupLine(Item(1, global::NovaisBoost.Core.Strings.T("legacy.0ef4a7556bd8c832")));
+        AnsiConsole.MarkupLine(Item(2, global::NovaisBoost.Core.Strings.T("legacy.43db6cba3088d679")));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
         var choice = ReadChoice();
         if (choice == "2")
@@ -466,14 +466,14 @@ internal sealed class ConsoleUi
 
         var changes = Engine.RevertAll();
         DrawPreview(changes);
-        if (!Confirm("Reverter tudo e encerrar o backup ativo?"))
+        if (!Confirm(global::NovaisBoost.Core.Strings.T("legacy.e74987c977dcb446")))
         {
             Log.Info("Reversão cancelada.");
             return;
         }
         Engine.RevertAll(dryRun: false, reviewedChanges: changes);
         _app.Refresh();
-        AnsiConsole.MarkupLine("[green]Reversão concluída. Reinicie o PC para desfazer os ajustes que dependem de reinício.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e2a362f753450a43"));
     }
 
     private void RunSafely(Action operation)
@@ -486,7 +486,7 @@ internal sealed class ConsoleUi
         {
             Log.Warning(error.Message);
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(error.Message)}[/]");
-            if (!Confirm("Abrir a Proteção do Sistema para ativá-la?"))
+            if (!Confirm(global::NovaisBoost.Core.Strings.T("legacy.9e839673faa145fb")))
                 return;
 
             try
@@ -514,9 +514,9 @@ internal sealed class ConsoleUi
 
     internal static void DrawPreview(IReadOnlyList<SettingChange> changes)
     {
-        AnsiConsole.MarkupLine("[bold #C084FC]Simulação[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.187ae0a5c2023bb5"));
         if (changes.Count == 0)
-            AnsiConsole.WriteLine("O estado já corresponde ao esperado.");
+            AnsiConsole.WriteLine(global::NovaisBoost.Core.Strings.T("legacy.a5e6e3af4d0b1c1d"));
         foreach (var change in changes)
             AnsiConsole.MarkupLine($"  {Markup.Escape(change.Target)}\n  [grey]{Markup.Escape(change.Current)}[/] → [#C084FC]{Markup.Escape(change.Expected)}[/]");
     }
@@ -527,7 +527,7 @@ internal sealed class ConsoleUi
 
     public static string? ReadChoice()
     {
-        AnsiConsole.Write("Opção: ");
+        AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.72d2709d683d6681"));
         return Console.ReadLine()?.Trim();
     }
 

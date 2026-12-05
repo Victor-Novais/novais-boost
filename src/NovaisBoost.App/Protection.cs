@@ -84,12 +84,12 @@ internal static class BootProtection
             {
                 if (app.Snapshots.GetActive() is not null)
                     app.Engine.RevertAll(dryRun: false);
-                app.BootSystem.Notify("NOVAIS boost · Proteção", "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.", app.Log);
+                app.BootSystem.Notify(global::NovaisBoost.Core.Strings.T("legacy.a75c4dcf1a1633ae"), global::NovaisBoost.Core.Strings.T("legacy.8d2f26841f972881"), app.Log);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 app.Log.Error($"Proteção: não foi possível concluir Reverter tudo no logon: {error.Message}. Use o menu [8].");
-                app.BootSystem.Notify("NOVAIS boost · Proteção", "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.", app.Log);
+                app.BootSystem.Notify(global::NovaisBoost.Core.Strings.T("legacy.a75c4dcf1a1633ae"), global::NovaisBoost.Core.Strings.T("legacy.7867727a032fd96e"), app.Log);
                 return 1;
             }
         }
@@ -295,23 +295,23 @@ internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null, 
 
     public void Install(UpdateManifest manifest, IActionLog log)
     {
-        var current = system.CurrentExecutable ?? throw new InvalidOperationException("Executável não encontrado.");
+        var current = system.CurrentExecutable ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.8438e28821ab2a5f"));
         if (!string.Equals(Path.GetExtension(current), ".exe", StringComparison.OrdinalIgnoreCase) ||
             Path.GetFileNameWithoutExtension(current).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("A atualização automática só funciona na versão publicada (NOVAIS boost.exe).");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.3c2def5fa1c317d7"));
         var folder = Path.GetDirectoryName(current)!;
         var download = Path.Combine(folder, "NOVAIS boost.novo.exe");
 
         var bytes = system.Download(manifest.Url);
         if (!Updates.HashMatches(bytes, manifest.Sha256))
-            throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.da5b4839b8bdb1f6"));
         _files.WriteAllBytes(download, bytes);
         try
         {
             if (!system.IsTrusted(download))
-                throw new InvalidDataException("A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.0ec1fef0c106a0ef"));
             if (system.Publisher(current) is not { } publisher || !string.Equals(publisher, system.Publisher(download), StringComparison.Ordinal))
-                throw new InvalidDataException("O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.b6e644bbdb169b2b"));
             var previous = Path.Combine(folder, PreviousName);
             _files.Delete(previous);
             _files.Move(current, previous);   // Windows lets a running exe be renamed.
@@ -490,7 +490,7 @@ internal static class Uninstaller
 {
     public static void Run(AppServices app, Func<string, bool> confirm)
     {
-        if (app.Snapshots.GetActive() is not null && confirm("Desfazer todos os ajustes antes (Reverter tudo)? Recomendado."))
+        if (app.Snapshots.GetActive() is not null && confirm(global::NovaisBoost.Core.Strings.T("legacy.5cb08942b6011228")))
             app.Engine.RevertAll(dryRun: false);
 
         var system = app.UninstallSystem;
@@ -521,11 +521,11 @@ internal static class Uninstaller
         BootGuard.Clear(app.DataDirectory);
         app.Log.Info("Desinstalação: tarefas, perfis próprios, plano de energia e registro de notificações removidos.");
 
-        if (confirm($"Apagar também os backups, relatórios e logs em {app.DataDirectory}? (sem eles, não dá para reverter depois)"))
+        if (confirm(global::NovaisBoost.Core.Strings.T("legacy.149f6125e8a63923", ((object?)(app.DataDirectory) ?? string.Empty))))
         {
-            AnsiConsole.MarkupLine("[grey]A pasta será apagada quando o programa fechar.[/]");
-            system.DeleteDataAfterExit(app.DataDirectory);
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.33752064e7c4504c"));
+            system.DeleteDataAfterExit(app.DataDirectory!);
         }
-        AnsiConsole.MarkupLine("[green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.18eed32fc77357d9"));
     }
 }

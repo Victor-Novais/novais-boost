@@ -75,13 +75,13 @@ public static partial class Updates
     {
         var manifest = JsonSerializer.Deserialize<UpdateManifest>(json, TweakCatalog.JsonOptions) ?? throw new InvalidDataException("latest.json vazio.");
         if (!System.Version.TryParse(manifest.Version, out _))
-            throw new InvalidDataException($"Versão inválida em latest.json: {manifest.Version}.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c6157cb3ce10e434", manifest.Version));
         if (!Sha256Pattern().IsMatch(manifest.Sha256))
-            throw new InvalidDataException("SHA256 inválido em latest.json.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.88e3c933324e12a9"));
         var trustedHost = manifestUrl is not null && Uri.TryCreate(manifestUrl, UriKind.Absolute, out var source) ? source.Host : "github.com";
         if (!Uri.TryCreate(manifest.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
             !(uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals(trustedHost, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException("A atualização só é aceita de https://github.com ou do endereço configurado em updates.manifestUrl.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.0da568a9aa10b04a"));
         return manifest;
     }
 

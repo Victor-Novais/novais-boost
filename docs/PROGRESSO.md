@@ -1,13 +1,12 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f41` · Plano e prompt mesclados em `c141cc3` (PR #18).
+Atualizado em 05/12/2026 · Branch `parte5-f42` · F41 mesclada em `3ee2866` (PR #20).
 
-**Retomada:** F41.1–F41.5 concluídas em código; próxima ação F41.6. Baseline de 05/12/2026: 1.361 testes
-(902 Core + 459 App), zero avisos, Core 92,29%, App 77,1%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`,
-2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
+**Retomada:** F42.6 concluída; fechar documentação e checks do PR #21, mesclar F42 e iniciar F43.1 a partir da `main` atualizada. F41 foi mesclada em `3ee2866` com o PR #20. A mutação da F42 mediu 84,09% no run 47541029398; o workflow gravou a evidência, mas o GitHub bloqueou a criação automática do PR. Baseline local antes da acessibilidade: 1.424 testes (922 Core + 502 App), Core 92,34%, App 80,20%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`, 2 `declared`), 68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`) e 778 textos fixos.
+Os catálogos pt-BR/en-US têm 1.499 chaves. A varredura sensível a caixa revelou 72 mensagens que o detector anterior não encontrava; elas também foram localizadas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — validar a criação do PR automático da F41.6 após autorizar a permissão do GitHub Actions.**
+**Após a mesclagem:** atualizar P5.2 e abrir `parte5-f43` a partir da `main` atualizada; começar F43.1. F42 fechou com 1.426 testes (923 Core + 503 App), build sem avisos, cobertura local 92,56% / 80,35%, mutação 84,09%, 136 métricas, 68 regras, 15 reparos e zero textos fixos.
 
 ### F41 — tarefas e baseline
 
@@ -41,8 +40,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 | Fase | Estado | Branch | PR / CI | Observação |
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
-| F41 | 🛠 em andamento | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20) | Build com 0 avisos. 921 Core + 502 App aprovados em pt-BR e en-US. BUG-26 a BUG-31 corrigidos. Falta concluir a abertura automática do PR de evidência. |
-| F42 | ⏳ pendente | — | — | — |
+| F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
+| F42 | 🛠 em andamento | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21) | F42.1–F42.5: baseline vazio em 57 arquivos, 1.499 chaves bilíngues e 14 telas acessíveis dentro da janela; A25 aprovado. F42.6: `Strings.T` aceita placeholders nulos sem wrappers redundantes; teste de formatação incluído. Build sem avisos; 923 Core + 503 App; cobertura local 92,56% / 80,35%; Stryker 84,09% ([run 47541029398](https://github.com/Victor-Novais/novais-boost/actions/runs/47541029398)). CI verde nos seis jobs ([run 47540655231](https://github.com/Victor-Novais/novais-boost/actions/runs/47540655231)). P-10 aguarda revisão humana do inglês; política do GitHub bloqueia PR automático de evidência. |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |
 | F45 | ⏳ pendente | — | — | — |

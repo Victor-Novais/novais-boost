@@ -13,7 +13,7 @@ internal sealed partial class WindowsHardwareProbe
 
     private MemoryInfo? ReadMemory()
     {
-        var usage = Try("Uso da RAM (GetPerformanceInfo)", NativeMemory.ReadUsage);
+        var usage = Try(global::NovaisBoost.Core.Strings.T("legacy.baeb4485ccd4b593"), NativeMemory.ReadUsage);
         var (modules, source) = ReadModules(ReadWmiMemory, ReadFirmwareMemory, log);
         if (modules.Count == 0 && usage is null)
             return null;

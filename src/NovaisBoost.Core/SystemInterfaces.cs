@@ -136,7 +136,7 @@ public interface IRestorePointProvider
 public sealed record RestorePoint(long SequenceNumber, bool Reused);
 
 public sealed class SystemProtectionDisabledException()
-    : InvalidOperationException("A Proteção do Sistema está desativada. Ative-a na unidade do Windows e tente novamente.");
+    : InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.836a54c4c5d0c08f"));
 
 public interface IActionLog
 {
@@ -184,19 +184,19 @@ public sealed record RegistryState(bool KeyExists, RegistryValue? Value, NativeR
 
     // "Key absent" and "value absent" read the same to the user, and a key created by an earlier
     // tweak in the same batch must not invalidate the reviewed preview of the next one.
-    internal override string Display => Value is not null ? $"{Value.Kind} {Value.Value.GetRawText()}" : "não definido";
+    internal override string Display => Value is not null ? $"{Value.Kind} {Value.Value.GetRawText()}" : global::NovaisBoost.Core.Strings.T("legacy.bfac082e10e7d336");
 }
 
 public sealed record ServiceState(ServiceStartup? Startup) : SettingState
 {
     internal override string Display => Startup switch
     {
-        null => "não instalado",
+        null => global::NovaisBoost.Core.Strings.T("legacy.592b04a21bea6c77"),
         ServiceStartup.Automatic => "automático",
-        ServiceStartup.AutomaticDelayed => "automático (atrasado)",
+        ServiceStartup.AutomaticDelayed => global::NovaisBoost.Core.Strings.T("legacy.86dfa96738056275"),
         ServiceStartup.Manual => "manual",
         ServiceStartup.Disabled => "desativado",
-        _ => throw new InvalidDataException("Tipo de inicialização inválido.")
+        _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.b7399f784154fc4e"))
     };
 }
 
@@ -207,7 +207,7 @@ public sealed record PowerState(Guid Scheme) : SettingState
 
 public sealed record TaskState(bool Exists, bool Enabled) : SettingState
 {
-    internal override string Display => !Exists ? "não existe" : Enabled ? "ativada" : "desativada";
+    internal override string Display => !Exists ? global::NovaisBoost.Core.Strings.T("legacy.448594465fd3d2d9") : Enabled ? "ativada" : "desativada";
 }
 
 /// <param name="Defined">False when the global profile uses the driver default (no explicit value).</param>
@@ -216,13 +216,13 @@ public sealed record NvidiaSettingState(bool Defined, uint Value) : SettingState
     internal override bool Matches(SettingState other) =>
         other is NvidiaSettingState nvidia && Defined == nvidia.Defined && (!Defined || Value == nvidia.Value);
 
-    internal override string Display => Defined ? $"0x{Value:X}" : "padrão do driver";
+    internal override string Display => Defined ? $"0x{Value:X}" : global::NovaisBoost.Core.Strings.T("legacy.249a65946b682587");
 }
 
 public sealed record DnsState(string[] Servers) : SettingState
 {
     internal override bool Matches(SettingState other) => other is DnsState dns && Servers.SequenceEqual(dns.Servers);
-    internal override string Display => Servers.Length == 0 ? "automático (DHCP)" : string.Join(", ", Servers);
+    internal override string Display => Servers.Length == 0 ? global::NovaisBoost.Core.Strings.T("legacy.c25be07e3b379897") : string.Join(", ", Servers);
 }
 
 /// <param name="Value">Null when the element is not set (Windows default).</param>
@@ -230,7 +230,7 @@ public sealed record BcdState(string? Value) : SettingState
 {
     internal override bool Matches(SettingState other) =>
         other is BcdState bcd && string.Equals(Value, bcd.Value, StringComparison.OrdinalIgnoreCase);
-    internal override string Display => Value ?? "padrão do Windows (não definido)";
+    internal override string Display => Value ?? global::NovaisBoost.Core.Strings.T("legacy.839641207dc18414");
 }
 
 /// <summary>One manual paging file (sizes in MB; 0 and 0 = size managed by the system on that drive).</summary>
@@ -245,8 +245,8 @@ public sealed record PagefileState(bool SystemManaged, PagefileSetting[] Files) 
             .SequenceEqual(pagefile.Files.OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase)));
 
     internal override string Display => SystemManaged ? "gerenciado pelo sistema"
-        : Files.Length == 0 ? "desligado (sem arquivo de paginação)"
-        : string.Join(", ", Files.Select(file => file.InitialMb == 0 && file.MaximumMb == 0 ? $"{file.Path} (tamanho do sistema)"
+        : Files.Length == 0 ? global::NovaisBoost.Core.Strings.T("legacy.b9ad14a294d4a3eb")
+        : string.Join(", ", Files.Select(file => file.InitialMb == 0 && file.MaximumMb == 0 ? global::NovaisBoost.Core.Strings.T("legacy.588beca14fc029cc", file.Path)
             : $"{file.Path} ({file.InitialMb}-{file.MaximumMb} MB)"));
 }
 
@@ -256,7 +256,7 @@ public sealed record ConfigFileState(bool FileExists, string? Value, string? Ori
 {
     internal override bool Matches(SettingState other) =>
         other is ConfigFileState config && FileExists == config.FileExists && string.Equals(Value, config.Value, StringComparison.Ordinal);
-    internal override string Display => !FileExists ? "arquivo não encontrado" : Value ?? "chave ausente";
+    internal override string Display => !FileExists ? global::NovaisBoost.Core.Strings.T("legacy.02b2f806816de881") : Value ?? "chave ausente";
 }
 
 /// <param name="AppKnown">Some profile lists the executable (predefined by NVIDIA or created before).</param>
@@ -265,7 +265,7 @@ public sealed record NvidiaProfileState(bool AppKnown, bool Defined, uint Value)
 {
     internal override bool Matches(SettingState other) =>
         other is NvidiaProfileState state && AppKnown == state.AppKnown && Defined == state.Defined && (!Defined || Value == state.Value);
-    internal override string Display => !AppKnown ? "sem perfil no driver" : Defined ? $"0x{Value:X}" : "padrão do perfil";
+    internal override string Display => !AppKnown ? global::NovaisBoost.Core.Strings.T("legacy.990acb93a906a31e") : Defined ? $"0x{Value:X}" : global::NovaisBoost.Core.Strings.T("legacy.5d7e1aa7969bcba5");
 }
 
 public sealed record AmdSettingState(bool Enabled) : SettingState
@@ -275,7 +275,7 @@ public sealed record AmdSettingState(bool Enabled) : SettingState
 
 public sealed record DefenderExclusionState(bool Excluded) : SettingState
 {
-    internal override string Display => Excluded ? "excluída da verificação" : "verificada normalmente";
+    internal override string Display => Excluded ? global::NovaisBoost.Core.Strings.T("legacy.834be6709e6a5910") : "verificada normalmente";
 }
 
 public sealed record AppxPackageState(bool Installed) : SettingState
@@ -291,13 +291,13 @@ public sealed record SystemFeatureState(bool? Enabled) : SettingState
 
 public sealed record DirectXSettingState(string? Value) : SettingState
 {
-    internal override string Display => Value ?? "padrão do Windows";
+    internal override string Display => Value ?? global::NovaisBoost.Core.Strings.T("legacy.10cdf8c45fd88909");
 }
 
 /// <param name="Enabled">Null when the device is not present.</param>
 public sealed record DeviceState(bool? Enabled) : SettingState
 {
-    internal override string Display => Enabled switch { true => "ativado", false => "desativado", null => "não encontrado" };
+    internal override string Display => Enabled switch { true => "ativado", false => "desativado", null => global::NovaisBoost.Core.Strings.T("legacy.c50bfe51757c9632") };
 }
 
 public sealed record TcpState(string Value) : SettingState
@@ -311,5 +311,5 @@ public sealed record PowerPlanState(bool Exists, PowerSettingValue[]? Settings) 
     internal override bool Matches(SettingState other) =>
         other is PowerPlanState plan && Exists == plan.Exists && (!Exists || (Settings ?? []).SequenceEqual(plan.Settings ?? []));
 
-    internal override string Display => !Exists ? "ausente" : $"presente ({Settings?.Length ?? 0} configurações)";
+    internal override string Display => !Exists ? "ausente" : global::NovaisBoost.Core.Strings.T("legacy.5f0f17778d63f173", Settings?.Length ?? 0);
 }

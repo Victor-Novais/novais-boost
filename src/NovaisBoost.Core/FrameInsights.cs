@@ -68,7 +68,7 @@ public static class FrameInsightAnalysis
     {
         var valid = frames.Where(frame => frame.FrameTimeMs > 0 && double.IsFinite(frame.FrameTimeMs)).ToArray();
         if (valid.Length < 10)
-            throw new InvalidDataException("Poucos quadros capturados. O jogo estava aberto e em foco?");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.00243086c0efe43b"));
         var times = valid.Select(frame => frame.FrameTimeMs).ToArray();
         var sorted = times.Order().ToArray();
         var mean = times.Average();

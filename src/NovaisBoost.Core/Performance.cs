@@ -90,7 +90,7 @@ public static class FrameAnalysis
             throw new ArgumentOutOfRangeException(nameof(stutterMinimumMs));
         var validFrames = frames.Where(frame => frame.FrameTimeMs > 0 && double.IsFinite(frame.FrameTimeMs)).ToArray();
         if (validFrames.Length < 10)
-            throw new InvalidDataException("Poucos quadros capturados. O jogo estava aberto e em foco?");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.00243086c0efe43b"));
 
         var valid = validFrames.Select(frame => frame.FrameTimeMs).ToArray();
         var sorted = valid.Order().ToArray();
@@ -142,11 +142,11 @@ public static class FrameAnalysis
     public static IReadOnlyList<FrameSample> ReadPresentMonFrames(TextReader reader)
     {
         var header = reader.ReadLine()?.Split(',').Select(name => name.Trim()).ToArray()
-            ?? throw new InvalidDataException("CSV do PresentMon vazio.");
+            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.cc350089fb1a658a"));
         int Find(string[] names) => Array.FindIndex(header, name => names.Contains(name, StringComparer.Ordinal));
         var frameColumn = Find(FrameTimeColumns);
         if (frameColumn < 0)
-            throw new InvalidDataException("O CSV do PresentMon não tem a coluna de tempo de quadro.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.927c0568814452b6"));
         var (cpu, gpu, pcLatency, click) = (Find(CpuBusyColumns), Find(GpuBusyColumns), Find(PcLatencyColumns), Find(ClickToPhotonColumns));
         var (cpuWait, gpuLatency, gpuTime, gpuWait) = (Find(CpuWaitColumns), Find(GpuLatencyColumns), Find(GpuTimeColumns), Find(GpuWaitColumns));
         var (video, animation, allInput) = (Find(VideoBusyColumns), Find(AnimationErrorColumns), Find(AllInputColumns));
@@ -273,7 +273,7 @@ public static class BenchmarkSession
     {
         foreach (var (side, rounds) in new[] { ("antes", before), ("depois", after) })
             if (rounds.Count is < MinRounds or > MaxRounds)
-                throw new ArgumentException($"O lado \"{side}\" precisa de {MinRounds} a {MaxRounds} rodadas (tem {rounds.Count}).");
+                throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.f8144e19377ace82", side, MinRounds, MaxRounds, rounds.Count));
 
         var random = seed is { } value ? new Random(value) : new Random();
         var metrics = Enum.GetValues<BenchmarkMetric>()
@@ -293,7 +293,7 @@ public static class BenchmarkSession
     public static MetricComparison Compare(BenchmarkMetric metric, IReadOnlyList<double> before, IReadOnlyList<double> after, Random random)
     {
         if (before.Count == 0 || after.Count == 0)
-            throw new ArgumentException("Cada lado precisa de pelo menos uma rodada.");
+            throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.36ab525b802a57b7"));
         var (beforeSummary, afterSummary) = (Summarize(before), Summarize(after));
         var change = FrameAnalysis.ChangePercent(beforeSummary.Mean, afterSummary.Mean);
 
@@ -318,7 +318,7 @@ public static class BenchmarkSession
 
     public static string Name(BenchmarkMetric metric) => metric switch
     {
-        BenchmarkMetric.AverageFps => "FPS médio",
+        BenchmarkMetric.AverageFps => global::NovaisBoost.Core.Strings.T("legacy.79ad83ecbae94192"),
         BenchmarkMetric.OnePercentLowFps => Strings.T("benchmark.low1Average"),
         BenchmarkMetric.PointOnePercentLowFps => Strings.T("benchmark.low01Average"),
         BenchmarkMetric.OnePercentLowPercentileFps => Strings.T("benchmark.low1Percentile"),
@@ -330,7 +330,7 @@ public static class BenchmarkSession
     {
         Verdict.RealGain => "Ganho real",
         Verdict.Worse => "Piorou",
-        _ => "Dentro do ruído"
+        _ => global::NovaisBoost.Core.Strings.T("legacy.57d3491904cdab89")
     };
 
     public static double Read(FrameStats stats, BenchmarkMetric metric) => ReadOptional(stats, metric) ??
@@ -381,13 +381,13 @@ public static class LatencyRules
         var findings = new List<Finding>();
         if (sample.DpcPeakPercent >= 5 || sample.DpcPercent >= 2)
             findings.Add(new Finding("dpc-high", sample.DpcPeakPercent >= 10 ? Severity.Critical : Severity.Warning,
-                $"Carga de DPC alta (% da CPU): média {sample.DpcPercent:0.0}% (pico {sample.DpcPeakPercent:0.0}%)",
-                "Algum driver está segurando a CPU em chamadas adiadas. Isso causa travadas curtas e input lag.",
-                "Atualize drivers de rede, áudio, chipset e GPU. Desconecte dispositivos USB um a um para achar o culpado."));
+                global::NovaisBoost.Core.Strings.T("legacy.3fa1e595cd22adf2", sample.DpcPercent, sample.DpcPeakPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.b3576e9e0024d79a"),
+                global::NovaisBoost.Core.Strings.T("legacy.89d84934b87ca681")));
         if (sample.InterruptPeakPercent >= 5 || sample.InterruptPercent >= 2)
             findings.Add(new Finding("isr-high", Severity.Warning,
-                $"Carga de interrupções (ISR) alta (% da CPU): média {sample.InterruptPercent:0.0}% (pico {sample.InterruptPeakPercent:0.0}%)",
-                "Dispositivos estão gerando interrupções demais.", "Ative o modo MSI (nível Competitivo) e atualize os drivers."));
+                global::NovaisBoost.Core.Strings.T("legacy.3dfba10ff65e7e11", sample.InterruptPercent, sample.InterruptPeakPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.3c5179d6681bb3df"), global::NovaisBoost.Core.Strings.T("legacy.584dfa0e55ab809c")));
         return findings;
     }
 }

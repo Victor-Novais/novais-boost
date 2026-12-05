@@ -62,9 +62,9 @@ internal sealed class WindowsAppxPackages(IActionLog log, IStorePackageSystem sy
 
     public void Remove(string name)
     {
-        var package = Find(name) ?? throw new InvalidOperationException($"O app {name} não está instalado.");
+        var package = Find(name) ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.c695d6a75e7cb913", ((object?)(name) ?? string.Empty)));
         if (package.IsSystemComponent())
-            throw new InvalidOperationException($"{name} é um componente do Windows e não pode ser removido.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.b9f36c09b36c86de", ((object?)(name) ?? string.Empty)));
         var (error, text) = system.Remove(package.FullName);
         if (error is not null)
             throw new InvalidOperationException($"O Windows recusou remover {name}: {text} (0x{error.HResult:X8}).");
@@ -77,7 +77,7 @@ internal sealed class WindowsAppxPackages(IActionLog log, IStorePackageSystem sy
         var winget = system.WingetPath();
         if (winget is null)
             throw new InvalidOperationException(
-                $"O winget (Instalador de Aplicativo) não foi encontrado para reinstalar {name}. Instale-o pela Microsoft Store e use Reverter tudo de novo; o backup continua guardado.");
+                global::NovaisBoost.Core.Strings.T("legacy.fe8d8d2b815b8186", ((object?)(name) ?? string.Empty)));
         try
         {
             system.RunWinget(winget, "install", "--id", storeId, "--source", "msstore", "--exact",
@@ -86,11 +86,11 @@ internal sealed class WindowsAppxPackages(IActionLog log, IStorePackageSystem sy
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or TimeoutException)
         {
             throw new InvalidOperationException(
-                $"Não foi possível reinstalar {name} pela Microsoft Store ({error.Message}). Confira a internet e use Reverter tudo de novo; o backup continua guardado.", error);
+                global::NovaisBoost.Core.Strings.T("legacy.11dc2472827d5eb5", ((object?)(name) ?? string.Empty), ((object?)(error.Message) ?? string.Empty)), error);
         }
         _installed = null;
         if (Find(name) is null)
-            throw new InvalidOperationException($"A Microsoft Store não confirmou a reinstalação de {name}. Use Reverter tudo de novo; o backup continua guardado.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.c86511dd71940744", ((object?)(name) ?? string.Empty)));
         log.Info($"App da Store reinstalado: {name} ({storeId}).");
     }
 
@@ -153,12 +153,12 @@ internal sealed class WindowsSystemFeatures(ISystemFeatureCommands system) : ISy
                 }
                 catch (System.ComponentModel.Win32Exception error)
                 {
-                    throw new InvalidOperationException("Não foi possível mudar a compressão de memória. Ela exige o serviço SysMain ligado " +
-                        "(reverta o ajuste \"sysmain-off\" se ele estiver aplicado).", error);
+                    throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.1706a8b467683dd9") +
+                        global::NovaisBoost.Core.Strings.T("legacy.a12deff270a8490e"), error);
                 }
                 break;
             default:
-                throw new InvalidDataException($"Recurso desconhecido: {feature}.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.96d0f77d12b303cc", ((object?)(feature) ?? string.Empty)));
         }
     }
 

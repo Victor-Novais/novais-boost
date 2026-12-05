@@ -53,7 +53,7 @@ internal sealed class WindowsRestorePoints(IWindowsRestorePointSystem system) : 
         if (code == ServiceDisabled || code == 0x80070422)
             throw new SystemProtectionDisabledException();
         if (code != 0)
-            throw new InvalidOperationException($"Falha ao solicitar o ponto de restauração (código 0x{code:X8}).");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.98b65eda8b100053", ((object?)(code) ?? string.Empty)));
 
         var after = system.ReadPoints().OrderByDescending(point => point.Created).ToArray();
         var created = Array.Find(after, point => point.Description == RestorePointDescription &&
@@ -67,7 +67,7 @@ internal sealed class WindowsRestorePoints(IWindowsRestorePointSystem system) : 
             return new RestorePoint(recent.SequenceNumber, true);
         if (after.Length == 0)
             throw new SystemProtectionDisabledException();
-        throw new InvalidOperationException("O Windows não confirmou um ponto de restauração utilizável. Verifique a Proteção do Sistema.");
+        throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.38efcd46a7caa862"));
     }
 }
 

@@ -16,14 +16,16 @@ public sealed class GuiScreensTests : IDisposable
     public void EveryTerminalMenuEntryHasAScreenInTheWindow()
     {
         var covered = GuiScreens.All.Select(screen => screen.MenuKey).ToHashSet(StringComparer.Ordinal);
+        Assert.True(GuiScreens.All.Count >= 13);
         Assert.All(ConsoleUi.MenuKeys, key => Assert.Contains(key, covered));
+        Assert.All(GuiScreens.All, screen => Assert.Equal(GuiAccess.Embedded, screen.Access));
         Assert.Equal(GuiScreens.All.Count, GuiScreens.All.Select(screen => screen.Id).Distinct(StringComparer.Ordinal).Count());
         foreach (var language in Strings.Languages)
             Assert.All(GuiScreens.All, screen => Assert.NotEqual(screen.MenuKey, Strings.In(language, screen.MenuKey)));
     }
 
     [Fact]
-    public void EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff()
+    public void EveryScreenRendersInsideTheWindowWithoutReadingUserInput()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([MenuFixture.Tweak("first", "A [Primeiro]")], configure: runtime => runtime with
@@ -34,11 +36,7 @@ public sealed class GuiScreensTests : IDisposable
         foreach (var screen in GuiScreens.All)
         {
             var text = ScreenCapture.Screen(screen.Id, app);
-            if (screen.Access == GuiAccess.Terminal)
-            {
-                Assert.Null(text);
-                continue;
-            }
+            Assert.Equal(GuiAccess.Embedded, screen.Access);
             Assert.False(string.IsNullOrWhiteSpace(text), screen.Id);
             Assert.DoesNotContain('\u001b', text);
         }

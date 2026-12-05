@@ -354,6 +354,18 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
       ser recusados, `WhatIf` não pode gravar e propriedades não relacionadas precisam ser preservadas.
 - [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
 - [ ] Rode `scripts/perf-budget.ps1` com os executáveis `win-x64` da fase e da `main` de partida. Confirme os limites de doctor, p95 do diagnóstico e crescimento do pacote.
+
+### Portão C da F42.1/F42.2/F42.5/F42.6
+
+- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.499 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
+- [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina sem avisos; Core e App passam na CI em Windows 2022 e 2025, e o Core passa em Linux.
+- [ ] `scripts/audit.ps1` marca A25 aprovado e A21 com mutação ≥ 83%; a evidência inclui o ID do run do Stryker.
+- [ ] A revisão editorial humana do inglês (P-10) é registrada em `docs/REVISAO_EN.md` antes da distribuição.
+
+### Portão C da F42.3/F42.4
+
+- [ ] Abra cada tela de menu na janela. Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações devem mostrar os dados sem abrir o terminal.
+- [ ] Navegue por teclado entre todas as telas e confirme nome de automação e textos de estado com palavra e glifo.
 - [ ] Se o GitHub recusar `createPullRequest` ao token do workflow, confira a opção **Allow GitHub Actions to create and approve pull requests** em **Settings → Actions → General → Workflow permissions**. A medição e o branch de evidência podem ter sido publicados antes da recusa. [Permissões de workflow](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
 - [ ] Rode `--monitor --segundos 2 --csv monitor.csv` e confira `GP-14` quando o adaptador oferecer o orçamento DXGI. Rode `--diagnostico --json` e confira `SY-22` com fonte no cache local ou nos marcadores de reinício.
 

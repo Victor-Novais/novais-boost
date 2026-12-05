@@ -83,17 +83,17 @@ public static class CpuLoadRules
         var findings = new List<Finding>();
         if (sample.MinimumPerformanceLimitPercent < LimitThreshold)
             findings.Add(new Finding("cpu-throttling", Severity.Warning,
-                $"Processador limitado sob carga: limite de desempenho em {sample.MinimumPerformanceLimitPercent:0}%",
-                $"Durante {sample.Seconds:0} s de carga total o firmware reduziu o desempenho (temperatura, limite de energia ou de corrente). " +
-                $"Desempenho médio: {sample.PerformancePercent:0}% do clock base.",
-                "Verifique a temperatura (cooler, pasta térmica, curva das ventoinhas) e os limites de energia na BIOS. " +
-                "Em notebook, use o modo de desempenho do fabricante e jogue na tomada.",
+                global::NovaisBoost.Core.Strings.T("legacy.289afe82a0571a85", sample.MinimumPerformanceLimitPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.f7dd06f4b36b0042", sample.Seconds) +
+                global::NovaisBoost.Core.Strings.T("legacy.4c2cd44c268ee88a", sample.PerformancePercent),
+                global::NovaisBoost.Core.Strings.T("legacy.99c28ad853e0fc32") +
+                global::NovaisBoost.Core.Strings.T("legacy.e5005506118eb5eb"),
                 "Processor Information: % Performance Limit, % Processor Performance"));
         else if (sample.PerformancePercent < 100)
             findings.Add(new Finding("cpu-below-base", Severity.Warning,
-                $"Processador abaixo do clock base sob carga ({sample.PerformancePercent:0}%)",
-                "Mesmo sem limite do firmware, a CPU não chegou ao clock base com todos os núcleos em uso.",
-                "Use o plano de energia NOVAIS boost ou Alto desempenho e confira se o estado mínimo/máximo do processador não está reduzido.",
+                global::NovaisBoost.Core.Strings.T("legacy.1551648570b22d71", sample.PerformancePercent),
+                global::NovaisBoost.Core.Strings.T("legacy.1a7c95ece3f085e7"),
+                global::NovaisBoost.Core.Strings.T("legacy.5cc92b80dc11ecf2"),
                 "Processor Information: % Processor Performance"));
         return findings;
     }

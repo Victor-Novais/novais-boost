@@ -32,6 +32,7 @@ public sealed class AuditScriptTests
             for (var number = 1; number <= 26; number++)
                 Assert.Contains($"### A{number:00} ·", report, StringComparison.Ordinal);
             Assert.Contains("## O que mais destrava", report, StringComparison.Ordinal);
+            Assert.Contains("**✓ ok** · Zero textos fixos visíveis (teste)", report, StringComparison.Ordinal);
             Assert.DoesNotContain("verificação desconhecida", report, StringComparison.Ordinal);
             Assert.DoesNotContain("✗ falta** · Cada regra com teste", report, StringComparison.Ordinal);
         }

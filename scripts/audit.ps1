@@ -168,6 +168,7 @@ try {
             "hardcoded" {
                 $baseline = Get-Content -LiteralPath (Join-Path $root "tests/NovaisBoost.Tests/hardcoded-text-baseline.json") -Raw | ConvertFrom-Json
                 $sum = ($baseline.PSObject.Properties | Measure-Object -Property Value -Sum).Sum
+                if ($null -eq $sum) { $sum = 0 }
                 return Result $(if ($sum -eq 0) { "ok" } else { "failed" }) "$sum literais em português ainda no código (teste de catraca)"
             }
             default { return Result "failed" "verificação desconhecida: $($criterion.check)" }

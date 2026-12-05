@@ -61,7 +61,7 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
         {
             // Creates every missing key in the path (policy keys usually do not exist yet).
             using var key = root.Create(action.Path)
-                ?? throw new InvalidOperationException($"Não foi possível criar a chave {action.Path}.");
+                ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.22bcab30323f2d8c", ((object?)(action.Path) ?? string.Empty)));
             if (state.Value is null)
                 key.DeleteValue(action.ValueName);
             else if (state.Native is { } native)
@@ -137,7 +137,7 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
             return new NativeRegistryValue(type, length == data.Length ? data : data[..length]);
         }
 
-        throw new InvalidOperationException("O valor de registro mudou durante a leitura.");
+        throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.80907a21eeea5289"));
     }
 
     private static RegistryValue DescribeValue(NativeRegistryValue native, RegistryAction action) => native.Type switch
@@ -149,7 +149,7 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
         4 when native.Data.Length == 4 => RegistryValue.From(RegistryValueType.Dword, BinaryPrimitives.ReadInt32LittleEndian(native.Data)),
         7 => RegistryValue.From(RegistryValueType.MultiString, RegistryText(native.Data).Split('\0', StringSplitOptions.RemoveEmptyEntries)),
         11 when native.Data.Length == 8 => RegistryValue.From(RegistryValueType.Qword, BinaryPrimitives.ReadInt64LittleEndian(native.Data)),
-        _ => throw new InvalidDataException($"Tipo de registro sem suporte para backup em {action.Path} [{action.ValueName}].")
+        _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4e93bf320348ba84", ((object?)(action.Path) ?? string.Empty), ((object?)(action.ValueName) ?? string.Empty)))
     };
 
     private static string RegistryText(byte[] data) => Encoding.Unicode.GetString(data).TrimEnd('\0');
@@ -160,7 +160,7 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
     private static void CheckRegistryResult(int result)
     {
         if (result != 0)
-            throw new Win32Exception(result, $"Erro do Windows ao acessar o Registro (código {result}).");
+            throw new Win32Exception(result, global::NovaisBoost.Core.Strings.T("legacy.93891a504372d7c2", ((object?)(result) ?? string.Empty)));
     }
 
     [DllImport("advapi32.dll", EntryPoint = "RegQueryValueExW", ExactSpelling = true, CharSet = CharSet.Unicode)]
@@ -181,14 +181,14 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
         {
             using var users = RegistryKey.OpenBaseKey(RegistryHive.Users, RegistryView.Registry64);
             var key = users.OpenSubKey(userSid, writable: true)
-                ?? throw new InvalidOperationException("O perfil do usuário não está carregado; a reversão termina no próximo logon.");
+                ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.9a67d66a7048e6c8"));
             return new InteropKey(key);
         }
         return new InteropKey(RegistryKey.OpenBaseKey(hive switch
         {
             RegistryHiveName.CurrentUser => RegistryHive.CurrentUser,
             RegistryHiveName.LocalMachine => RegistryHive.LocalMachine,
-            _ => throw new InvalidDataException("Hive de registro desconhecido.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.0f67f54f587bac94"))
         }, RegistryView.Registry64));
     }
 
@@ -218,7 +218,7 @@ internal sealed class WindowsRegistry(string? userSid = null, Func<RegistryHiveN
         RegistryValueType.MultiString => (value.Value.EnumerateArray().Select(text => text.GetString()!).ToArray(), RegistryValueKind.MultiString),
         RegistryValueType.Binary => (value.Value.EnumerateArray().Select(number => number.GetByte()).ToArray(), RegistryValueKind.Binary),
         RegistryValueType.None => (value.Value.EnumerateArray().Select(number => number.GetByte()).ToArray(), RegistryValueKind.None),
-        _ => throw new InvalidDataException("Tipo de valor de registro desconhecido.")
+        _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.83b9df9c9143a706"))
     };
 }
 
@@ -245,7 +245,7 @@ internal sealed class WindowsServiceController(IServiceStartupSystem system) : I
     public ServiceStartup? GetStartup(string name)
     {
         if (!Regex.IsMatch(name, @"\A[a-zA-Z0-9_.-]+\z"))
-            throw new InvalidDataException("Nome de serviço inválido.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.ed27336a67730d98"));
 
         var rows = system.ReadStartup(name);
         if (rows.Length == 0)
@@ -256,7 +256,7 @@ internal sealed class WindowsServiceController(IServiceStartupSystem system) : I
             ("Auto", false) => ServiceStartup.Automatic,
             ("Manual", _) => ServiceStartup.Manual,
             ("Disabled", _) => ServiceStartup.Disabled,
-            _ => throw new InvalidOperationException($"Tipo de inicialização indisponível para o serviço {name}.")
+            _ => throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.620ecad8bb028c2a", ((object?)(name) ?? string.Empty)))
         };
     }
 
@@ -268,7 +268,7 @@ internal sealed class WindowsServiceController(IServiceStartupSystem system) : I
             ServiceStartup.AutomaticDelayed => "delayed-auto",
             ServiceStartup.Manual => "demand",
             ServiceStartup.Disabled => "disabled",
-            _ => throw new InvalidDataException("Tipo de inicialização desconhecido.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.9050797d5d056864"))
         };
         system.SetStartup(name, mode);
     }
@@ -281,7 +281,7 @@ internal sealed class WindowsPowerConfig : IPowerConfig
         var output = WindowsCommand.Run("powercfg.exe", "/getactivescheme");
         var match = Regex.Match(output, @"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b");
         return Guid.TryParseExact(match.Value, "D", out var scheme) ? scheme
-            : throw new InvalidOperationException("O Windows não informou o identificador do plano de energia ativo.");
+            : throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.64049d579f8d0652"));
     }
 
     public void SetActiveScheme(Guid scheme) => WindowsCommand.Run("powercfg.exe", "/setactive", scheme.ToString("D"));
@@ -300,19 +300,19 @@ internal static class WindowsCommand
         foreach (var argument in arguments)
             info.ArgumentList.Add(argument);
 
-        using var process = Process.Start(info) ?? throw new InvalidOperationException($"Falha ao iniciar {executable}.");
+        using var process = Process.Start(info) ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.3fc99f5ac0dffab6", ((object?)(executable) ?? string.Empty)));
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeout))
         {
             if (!process.HasExited)
                 process.Kill();
-            throw new TimeoutException($"Tempo esgotado ao executar {executable}.");
+            throw new TimeoutException(global::NovaisBoost.Core.Strings.T("legacy.a8dd00022ec8497f", ((object?)(executable) ?? string.Empty)));
         }
 
         Task.WhenAll(output, error).GetAwaiter().GetResult();
         if (process.ExitCode != 0)
-            throw new Win32Exception(process.ExitCode, $"{executable} retornou o código {process.ExitCode}.");
+            throw new Win32Exception(process.ExitCode, global::NovaisBoost.Core.Strings.T("legacy.65159e6a0e456cd0", ((object?)(executable) ?? string.Empty), ((object?)(process.ExitCode) ?? string.Empty)));
         return output.Result;
     }
 }

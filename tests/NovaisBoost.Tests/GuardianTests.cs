@@ -203,7 +203,7 @@ public sealed class GuardianTests
         Assert.Empty(GuardianRules.Alerts(70, 60));
         Assert.Empty(GuardianRules.Alerts(null, null));
         Assert.Equal(2, GuardianRules.Alerts(93, 97).Count);
-        Assert.Contains("Memória de vídeo", Assert.Single(GuardianRules.Alerts(50, 96)));
+        LocalizedAssert.Contains("Memória de vídeo", "Video memory", Assert.Single(GuardianRules.Alerts(50, 96)));
     }
 
     [Fact]

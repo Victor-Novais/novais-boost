@@ -45,7 +45,7 @@ public sealed class SnapshotManager(
         }
         catch (IOException error)
         {
-            throw new IOException("Não foi possível bloquear o backup para escrita. Verifique se outra instância está alterando o sistema.", error);
+            throw new IOException(global::NovaisBoost.Core.Strings.T("legacy.0a4b14051d82d9ac"), error);
         }
     }
 
@@ -66,12 +66,12 @@ public sealed class SnapshotManager(
             if (state is null || state.Version != Version || state.Owner != owner ||
                 state.RestorePointNumber <= 0 || state.Tweaks is not { Length: > 0 } ||
                 state.Tweaks.Any(tweak => string.IsNullOrWhiteSpace(tweak.Id) || tweak.Settings is not { Length: > 0 }))
-                throw new InvalidDataException($"Backup inválido em {path}.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4510638d23a2ef02", path));
 
             if (state.Closed)
                 continue;
             if (active is not null)
-                throw new InvalidDataException("Há mais de um backup ativo para esta conta.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c05e54ae1a5083ea"));
             active = new SnapshotFile(path, state);
         }
         return active;
@@ -81,9 +81,9 @@ public sealed class SnapshotManager(
     {
         var point = restorePoints.Ensure();
         if (point.SequenceNumber <= 0)
-            throw new InvalidOperationException("O Windows não confirmou um ponto de restauração.");
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.b46ec8d599ad59a0"));
         log.Info(point.Reused ? $"Ponto de restauração existente verificado: {point.SequenceNumber}."
-            : $"Ponto de restauração criado: {point.SequenceNumber}.");
+            : global::NovaisBoost.Core.Strings.T("legacy.50df131569796797", point.SequenceNumber));
         return point;
     }
 

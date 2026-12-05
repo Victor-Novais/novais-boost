@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.IO;
 using NovaisBoost.Core;
 using Spectre.Console;
 
@@ -21,7 +22,9 @@ internal static partial class ScreenCapture
             });
             console.Profile.Width = width;
             var previous = AnsiConsole.Console;
+            var previousInput = Console.In;
             AnsiConsole.Console = console;
+            Console.SetIn(new StringReader(string.Empty));
             try
             {
                 draw();
@@ -29,6 +32,7 @@ internal static partial class ScreenCapture
             finally
             {
                 AnsiConsole.Console = previous;
+                Console.SetIn(previousInput);
             }
             // Some CI hosts make Spectre emit styling anyway; the window shows plain text, so drop any escape sequence.
             return Strip(writer.ToString()).TrimEnd();
@@ -41,7 +45,14 @@ internal static partial class ScreenCapture
         "diagnostic" => Render(() => DiagnosticViewText(app)),
         "universal" => Render(() => new ConsoleUi(app).Preview(TweakLevel.Competitive)),
         "hardware" => Render(() => HardwareCard.Draw(app.HardwareSummary())),
+        "games" => Render(() => new Views(app, new ConsoleUi(app)).Games()),
+        "guardian" => Render(() => new Views(app, new ConsoleUi(app)).Guardian()),
+        "schedules" => Render(() => new Views(app, new ConsoleUi(app)).Schedules()),
+        "benchmark" => Render(() => new Views(app, new ConsoleUi(app)).Benchmark()),
+        "backups" => Render(() => new ConsoleUi(app).ShowBackups()),
+        "network" => Render(() => new Views(app, new ConsoleUi(app)).Network()),
         "repair" => Render(() => RepairView.Draw(RepairView.Scan(app))),
+        "settings" => Render(() => new SettingsView(app).Run()),
         "metrics" => Render(() => MetricsView.Draw(Core.Telemetry.MetricCatalog.LoadEmbedded())),
         "input" => Render(() => InputReportView.Draw(InputReportView.Build(app))),
         "explain" => Render(() => ExplainView.Run(null, false, app)),

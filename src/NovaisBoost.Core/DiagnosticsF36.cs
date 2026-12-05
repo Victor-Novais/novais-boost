@@ -15,42 +15,42 @@ public static class F36Diagnostics
         foreach (var device in pc.Deep?.Storage?.Devices ?? [])
             if (device.Pcie is { } link && link.CurrentWidth > 0 && link.MaxWidth > link.CurrentWidth ||
                 device.Pcie is { } generation && generation.CurrentGeneration > 0 && generation.MaxGeneration > generation.CurrentGeneration)
-                Add(findings, "nvme-link-reduced", "nvme", $"{device.Name}: x{device.Pcie!.CurrentWidth}/Gen {device.Pcie.CurrentGeneration} de x{device.Pcie.MaxWidth}/Gen {device.Pcie.MaxGeneration}",
+                Add(findings, "nvme-link-reduced", "nvme", global::NovaisBoost.Core.Strings.T("legacy.bd2313aa601dc250", device.Name, device.Pcie!.CurrentWidth, device.Pcie.CurrentGeneration, device.Pcie.MaxWidth, device.Pcie.MaxGeneration),
                     "CfgMgr32 DEVPKEY_PciDevice_CurrentLinkSpeed/Width");
         if (pc.Deep?.Storage?.Devices is { Count: > 0 } storage && storage.All(device => string.IsNullOrWhiteSpace(device.Driver)))
-            Add(findings, "storage-driver-missing", "storage-driver", "Nenhum driver do controlador de armazenamento foi identificado.", "driverquery /fo csv");
+            Add(findings, "storage-driver-missing", "storage-driver", global::NovaisBoost.Core.Strings.T("legacy.1cb9b6291c80f732"), "driverquery /fo csv");
 
         var ranks = latest.GetValueOrDefault("RM-14") is { } rankSample
             ? samples.Where(sample => sample.MetricId == "RM-14" && sample.Timestamp == rankSample.Timestamp).Select(sample => sample.Value).OfType<double>().Distinct().Count()
             : 0;
         if (ranks > 1)
-            Add(findings, "ram-rank-mixed", "ram-rank", "Os módulos informam ranks diferentes.", "SMBIOS tipo 17 Attributes");
+            Add(findings, "ram-rank-mixed", "ram-rank", global::NovaisBoost.Core.Strings.T("legacy.b4f358538bff2f3f"), "SMBIOS tipo 17 Attributes");
         if (AtLeast("RM-17", 100_000))
             Add(findings, "page-faults-high", "page-faults", $"Page faults: {Value("RM-17"):0}/s.", "PDH Memory\\Page Faults/sec");
         if (AtLeast("RM-18", 10))
             Add(findings, "hard-faults-high", "hard-faults", $"Hard faults: {Value("RM-18"):0}/s.", "PDH Memory\\Pages Input/sec");
         if (!findings.Any(finding => finding.Id == "gpu-power-limit") && AtLeast("GP-12", 1) && AtLeast("GP-01", 80) && !AtLeast("GP-05", 85))
-            Add(findings, "gpu-power-headroom", "gpu-power", "A GPU está limitada por potência sem estar quente.", "NVML clocks event reasons + utilization + temperature");
+            Add(findings, "gpu-power-headroom", "gpu-power", global::NovaisBoost.Core.Strings.T("legacy.6e3f8177bb62a39b"), "NVML clocks event reasons + utilization + temperature");
         if (AtLeast("CP-05", 90) && Value("CP-04") is < 60)
-            Add(findings, "e-core-bound", "e-core", "Os E-cores estão muito ocupados enquanto os P-cores estão relativamente livres.", "PDH Processor Information + CPU Sets");
+            Add(findings, "e-core-bound", "e-core", global::NovaisBoost.Core.Strings.T("legacy.1b45a7b47ac7a5e0"), "PDH Processor Information + CPU Sets");
         if (AtLeast("CP-14", 80) && AtLeast("LT-10", 5))
-            Add(findings, "cstate-latency", "cstate", "C-states profundos coincidem com latência DPC elevada.", "PDH C-state residency + ETW DPC");
+            Add(findings, "cstate-latency", "cstate", global::NovaisBoost.Core.Strings.T("legacy.298dbc74ad33ec62"), "PDH C-state residency + ETW DPC");
         if (AtLeast("SY-23", 1))
-            Add(findings, "device-errors", "device", $"{Value("SY-23"):0} dispositivo(s) com erro no Gerenciador de Dispositivos.", "Win32_PnPEntity.ConfigManagerErrorCode");
+            Add(findings, "device-errors", "device", global::NovaisBoost.Core.Strings.T("legacy.ed75bc90c49aa0b4", Value("SY-23")), "Win32_PnPEntity.ConfigManagerErrorCode");
         if (Value("SY-04") is > 60_000)
-            Add(findings, "boot-slow", "boot", $"Inicialização em {Value("SY-04") / 1000:0}s.", "Diagnostics-Performance Event ID 100");
+            Add(findings, "boot-slow", "boot", global::NovaisBoost.Core.Strings.T("legacy.fe1310c556ab02d9", Value("SY-04") / 1000), "Diagnostics-Performance Event ID 100");
         if (Value("SY-21") is 0)
-            Add(findings, "firewall-off", "firewall", "Nenhum perfil do Firewall do Windows está habilitado.", "MSFT_NetFirewallProfile.Enabled");
+            Add(findings, "firewall-off", "firewall", global::NovaisBoost.Core.Strings.T("legacy.1804f76f1701aefd"), "MSFT_NetFirewallProfile.Enabled");
         if (Value("SY-22") is 1 && pc.Deep?.System?.UpdatesPending is true)
-            Add(findings, "updates-pending", "updates", "Há atualizações do Windows pendentes.", "Microsoft.Update.Session search");
+            Add(findings, "updates-pending", "updates", global::NovaisBoost.Core.Strings.T("legacy.1b8905046a285cc2"), "Microsoft.Update.Session search");
         if (Value("SY-22") is 1 && pc.Deep?.System?.RestartPending is true)
-            Add(findings, "restart-pending", "restart", "O Windows aguarda reinicialização para concluir uma alteração.", "Windows Update/Component Based Servicing registry markers");
+            Add(findings, "restart-pending", "restart", global::NovaisBoost.Core.Strings.T("legacy.e1ee03b1529e10ec"), "Windows Update/Component Based Servicing registry markers");
         var vram = samples.Where(sample => sample.MetricId is "GP-13" or "GP-14" && sample.Value is not null)
             .GroupBy(sample => sample.Dimension, StringComparer.OrdinalIgnoreCase);
         if (vram.Any(group => group.Any(sample => sample.MetricId == "GP-13" && group.FirstOrDefault(item => item.MetricId == "GP-14")?.Value is { } budget && sample.Value > budget)))
-            Add(findings, "vram-over-budget", "vram", "O uso da VRAM ultrapassou o orçamento informado pelo DXGI.", "NVML/DXGI QueryVideoMemoryInfo");
+            Add(findings, "vram-over-budget", "vram", global::NovaisBoost.Core.Strings.T("legacy.503d095d7c78d3bd"), "NVML/DXGI QueryVideoMemoryInfo");
         if (AtLeast("DK-08", 2))
-            Add(findings, "disk-queue-high", "disk-queue", $"Fila do disco: {Value("DK-08"):0.##} requisições.", "PDH PhysicalDisk\\Current Disk Queue Length");
+            Add(findings, "disk-queue-high", "disk-queue", global::NovaisBoost.Core.Strings.T("legacy.6e5a78b2f66b41f5", Value("DK-08")), "PDH PhysicalDisk\\Current Disk Queue Length");
     }
 
     private static void Add(List<Finding> findings, string id, string key, string detail, string source) =>

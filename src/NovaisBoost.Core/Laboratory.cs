@@ -17,17 +17,17 @@ public static class LabEvidence
     {
         var relevant = observations.Where(observation => observation.Group == group).ToArray();
         if (relevant.Length == 0)
-            return new(group, hardwareClass, "pending", "Nenhuma rodada de laboratório foi registrada.", relevant);
+            return new(group, hardwareClass, "pending", global::NovaisBoost.Core.Strings.T("legacy.ab7d1a84514b4ab3"), relevant);
 
         var classes = relevant.Where(observation => observation.Verdict == Verdict.RealGain)
             .Select(observation => observation.HardwareClass).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         if (relevant.Any(observation => observation.Verdict == Verdict.Worse))
-            return new(group, hardwareClass, "blocked", "Há pelo menos uma classe com piora comprovada; não promover.", relevant);
+            return new(group, hardwareClass, "blocked", global::NovaisBoost.Core.Strings.T("legacy.751f5abb68a991a1"), relevant);
         if (classes >= 2)
-            return new(group, hardwareClass, "measured", $"Ganho real em {classes} classes sem piora comprovada.", relevant);
+            return new(group, hardwareClass, "measured", global::NovaisBoost.Core.Strings.T("legacy.fbfe8178cdf4cb1c", classes), relevant);
         if (relevant.All(observation => observation.Verdict == Verdict.WithinNoise))
-            return new(group, hardwareClass, "custom", "Dentro do ruído em todas as classes; retirar dos níveis automáticos.", relevant);
-        return new(group, hardwareClass, "pending", $"Ganho real em {classes} classe(s); são necessárias pelo menos 2.", relevant);
+            return new(group, hardwareClass, "custom", global::NovaisBoost.Core.Strings.T("legacy.eaa154eac32c620b"), relevant);
+        return new(group, hardwareClass, "pending", global::NovaisBoost.Core.Strings.T("legacy.33ae31fdb76f0ab0", classes), relevant);
     }
 
     public static IReadOnlyList<LabPromotionDecision> DecideAll(IEnumerable<LabObservation> observations) => observations

@@ -120,7 +120,7 @@ public sealed class DeepDiagnosticsTests
     {
         var finding = Assert.Single(Findings(Pc(deep => deep with { Events = deep.Events! with { DisplayResets = 1, NvidiaDriverErrors = 2 } })));
         Assert.Equal(("gpu-tdr", Severity.Warning), (finding.Id, finding.Severity));
-        Assert.Contains("3 vez", finding.Title);
+        LocalizedAssert.Contains("3 vez", "3 times", finding.Title);
     }
 
     // ------------------------------------------------------------------ 13.6 microcode

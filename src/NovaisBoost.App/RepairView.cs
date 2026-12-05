@@ -52,12 +52,12 @@ internal static class RepairView
 
     public static void Run(AppServices app, ConsoleUi ui)
     {
-        AnsiConsole.MarkupLine("Procura alterações que \"pacotes de FPS\" e outros otimizadores deixam no Windows e que pioram o PC: " +
-            "relógio de plataforma forçado, paginação desligada, serviços essenciais desativados, Defender e Windows Update " +
-            "desligados por política, mitigações da CPU desligadas, valores de latência inválidos e pilha TCP alterada.");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a90453e3db599031") +
+            global::NovaisBoost.Core.Strings.T("legacy.0fc3b65de6af5190") +
+            global::NovaisBoost.Core.Strings.T("legacy.bbe825ee2a4d979c"));
         var scan = Spin(() => Scan(app));
         Draw(scan);
-        if (scan.Found.Count > 0 && ConsoleUi.Confirm("Revisar e restaurar o padrão do Windows nesses itens?"))
+        if (scan.Found.Count > 0 && ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.2873f8daaccb2ded")))
             ui.ReviewAndApply(scan.Found.Select(item => item.Repair));
     }
 
@@ -65,10 +65,10 @@ internal static class RepairView
     public static void Draw(RepairScan scan)
     {
         if (scan.Found.Count == 0)
-            AnsiConsole.MarkupLine("[green]Nenhuma alteração suspeita encontrada.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.9fa0070c0a6e2a05"));
         else
         {
-            AnsiConsole.MarkupLine($"[bold yellow]Encontramos {scan.Found.Count} alteração(ões) de outros otimizadores ou pacotes de FPS:[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.3405f058de9d1006", ((object?)(scan.Found.Count) ?? string.Empty)));
             foreach (var (repair, changes) in scan.Found)
             {
                 AnsiConsole.MarkupLine($"  [bold]• {Markup.Escape(repair.DisplayName)}[/] [grey]({changes.Count} valor(es))[/]");
@@ -78,14 +78,14 @@ internal static class RepairView
             }
         }
         foreach (var (repair, reason) in scan.Unreadable)
-            AnsiConsole.MarkupLine($"[grey]– {Markup.Escape(repair.DisplayName)}: não verificado ({Markup.Escape(reason)})[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.84aae5073d0c9f31", ((object?)(Markup.Escape(repair.DisplayName)) ?? string.Empty), ((object?)(Markup.Escape(reason)) ?? string.Empty)));
     }
 
     private static T Spin<T>(Func<T> work)
     {
         T result = default!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
-            .Start("Procurando alterações de outros otimizadores...", _ => result = work());
+            .Start(global::NovaisBoost.Core.Strings.T("legacy.78c4bb285a73b42e"), _ => result = work());
         return result;
     }
 }

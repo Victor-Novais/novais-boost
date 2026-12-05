@@ -74,7 +74,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
             if (!Exists(plan.Id))
                 return;
             if (system.Active() == plan.Id)
-                throw new InvalidOperationException($"O plano {plan.Name} está ativo; ative outro plano antes de removê-lo.");
+                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.93601de69f0bfac7", ((object?)(plan.Name) ?? string.Empty)));
             system.Run("/delete", id);
             return;
         }
@@ -90,7 +90,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
                 // Some editions hide the Ultimate Performance template; High Performance is always present.
                 system.Run("/duplicatescheme", HighPerformance.ToString("D"), id);
             }
-            system.Run("/changename", id, plan.Name, "Criado pelo NOVAIS boost. Removido ao reverter.");
+            system.Run("/changename", id, plan.Name, global::NovaisBoost.Core.Strings.T("legacy.11ea44b7ef2952ef"));
         }
 
         foreach (var setting in state.Settings ?? [])
@@ -117,7 +117,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
     private static void Check(uint result, string operation)
     {
         if (result != 0)
-            throw new Win32Exception((int)result, $"Falha ao {operation} configuração de energia (código {result}).");
+            throw new Win32Exception((int)result, global::NovaisBoost.Core.Strings.T("legacy.84b54101f2b014ab", ((object?)(operation) ?? string.Empty), ((object?)(result) ?? string.Empty)));
     }
 }
 

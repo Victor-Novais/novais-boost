@@ -37,9 +37,9 @@ public static partial class Debloat
     /// <summary>One tweak per app, so each can be chosen in the individual list. Null for a protected package.</summary>
     public static TweakDefinition? AppxTweak(AppxBloatEntry entry) => NeverRemove.Contains(entry.Name) ? null : new(
         $"appx-{Slug(entry.Name)}", $"Remover {entry.Label}",
-        $"{entry.Description} Remove o app só da sua conta. Para voltar, Reverter reinstala pela Microsoft Store.",
+        global::NovaisBoost.Core.Strings.T("legacy.97b9f8847d833c85", entry.Description),
         Category, TweakLevel.Competitive, TweakEvidence.Documented,
-        "Baixo. O app some do menu Iniciar; a reinstalação no Reverter precisa de internet e da Microsoft Store.", false, None,
+        global::NovaisBoost.Core.Strings.T("legacy.cdc2378b576bfa87"), false, None,
         [new AppxPackageAction(entry.Name, entry.StoreId)]);
 
     /// <summary>
@@ -52,11 +52,11 @@ public static partial class Debloat
             .Where(group => group.Services.Length > 0).ToArray();
         if (present.Length == 0)
             return null;
-        return new("oem-services-manual", "Serviços de fabricantes sob demanda",
-            $"Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {string.Join(", ", present.Select(group => group.Vendor))}. " +
+        return new("oem-services-manual", global::NovaisBoost.Core.Strings.T("legacy.0183a42f202e621c"),
+            global::NovaisBoost.Core.Strings.T("legacy.bbfc813e94f5934b", string.Join(", ", present.Select(group => group.Vendor))) +
             string.Join(" ", present.Select(group => group.Warning)),
             Category, TweakLevel.Competitive, TweakEvidence.Experimental,
-            "Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups.", true, None,
+            global::NovaisBoost.Core.Strings.T("legacy.fb0a9904e7405725"), true, None,
             present.SelectMany(group => group.Services).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Select(name => (TweakAction)new ServiceAction(name, ServiceStartup.Manual, [ServiceStartup.Manual, ServiceStartup.Disabled])).ToArray());
     }
@@ -79,21 +79,21 @@ public static partial class Debloat
                 RegistryValue.From(RegistryValueType.Dword, 1), [RegistryValue.From(RegistryValueType.Dword, 0)]));
         if (actions.Count == 0)
             return null;
-        return new("startup-onedrive-teams", "OneDrive e Teams fora da inicialização",
-            "OneDrive e Teams deixam de abrir junto com o Windows (igual ao Gerenciador de Tarefas). Eles continuam instalados e " +
-            "sincronizam normalmente quando você os abre.",
+        return new("startup-onedrive-teams", global::NovaisBoost.Core.Strings.T("legacy.c8775524890cb765"),
+            global::NovaisBoost.Core.Strings.T("legacy.6cb35bdcbe995dee") +
+            global::NovaisBoost.Core.Strings.T("legacy.76d9a65caf79f7a7"),
             Category, TweakLevel.Safe, TweakEvidence.Documented,
-            "Nenhum. Abra o OneDrive pelo menu Iniciar quando quiser sincronizar.", false, None, actions.ToArray());
+            global::NovaisBoost.Core.Strings.T("legacy.68808b2776d8d802"), false, None, actions.ToArray());
     }
 
     /// <summary>
     /// 18.7: hibernation off frees a file the size of a good part of the RAM. Custom list only (no FPS effect), never on laptops.
     /// </summary>
-    public static TweakDefinition HibernationTweak(long? hiberfilBytes) => new("hibernation-off", "Desligar a hibernação",
-        "Apaga o arquivo hiberfil.sys" + (hiberfilBytes is > 0 ? $" e libera {hiberfilBytes.Value / 1_073_741_824d:0.#} GB no disco do Windows" : "") +
-        ". A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço.",
+    public static TweakDefinition HibernationTweak(long? hiberfilBytes) => new("hibernation-off", global::NovaisBoost.Core.Strings.T("legacy.9add364d132bb7e2"),
+        global::NovaisBoost.Core.Strings.T("legacy.5ca4b8d7fbb6e0ce") + (hiberfilBytes is > 0 ? global::NovaisBoost.Core.Strings.T("legacy.e15157ca0f271b11", hiberfilBytes.Value / 1_073_741_824d) : "") +
+        global::NovaisBoost.Core.Strings.T("legacy.e7e55274dd309541"),
         "Armazenamento", TweakLevel.Extreme, TweakEvidence.Experimental,
-        "Baixo em desktop. Hibernar deixa de aparecer no menu Ligar/Desligar.", false, new TweakCompatibility(["desktop"], []),
+        global::NovaisBoost.Core.Strings.T("legacy.dcbc6d5d34f68cc9"), false, new TweakCompatibility(["desktop"], []),
         [new SystemFeatureAction(SystemFeature.Hibernation, false)]);
 
     private static string Path(string command) => command.Trim().Trim('"');

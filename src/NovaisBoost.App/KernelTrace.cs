@@ -19,7 +19,7 @@ internal sealed class EtwKernelTrace(IActionLog log) : IKernelTrace
     public void Record(TimeSpan duration, Action<KernelEvent> sink, CancellationToken cancel = default)
     {
         if (TraceEventSession.IsElevated() != true)
-            throw new UnauthorizedAccessException("A medição por driver precisa de administrador.");
+            throw new UnauthorizedAccessException(global::NovaisBoost.Core.Strings.T("legacy.b625813172c36889"));
 
         using var session = new TraceEventSession(SessionName) { StopOnDispose = true };
         session.EnableKernelProvider(KernelTraceEventParser.Keywords.DeferedProcedureCalls |

@@ -93,38 +93,38 @@ public static class Diagnostics
         {
             var top = string.Join(", ", pc.TopProcesses.Take(3).Select(process => $"{process.Name} ({Gb(process.WorkingSetBytes)})"));
             findings.Add(new Finding("memory-pressure", used >= 90 ? Severity.Critical : Severity.Warning,
-                $"RAM quase cheia: {used:0}% em uso",
-                top.Length > 0 ? $"Maiores consumidores: {top}." : "Pouca memória livre para jogos.",
-                "Feche os programas listados ou use o Process Guardian para identificar consumo inútil."));
+                global::NovaisBoost.Core.Strings.T("legacy.113d6cf01c570f0b", used),
+                top.Length > 0 ? $"Maiores consumidores: {top}." : global::NovaisBoost.Core.Strings.T("legacy.57790f5280592be7"),
+                global::NovaisBoost.Core.Strings.T("legacy.400e709b20065a73")));
         }
 
         var vm = pc.TopProcesses.Where(process => process.Name.StartsWith("vmmem", StringComparison.OrdinalIgnoreCase))
             .MaxBy(process => process.WorkingSetBytes);
         if (vm is { WorkingSetBytes: >= 4 * 1_073_741_824L })
             findings.Add(new Finding("wsl-vm", Severity.Warning,
-                $"Máquina virtual do WSL/Docker segurando {Gb(vm.WorkingSetBytes)} de RAM",
-                "O Docker Desktop e o WSL reservam memória e não devolvem ao Windows enquanto estão abertos.",
-                @"Feche o Docker Desktop antes de jogar (ou rode ""wsl --shutdown"") e limite o WSL em %UserProfile%\.wslconfig com [wsl2] memory=8GB."));
+                global::NovaisBoost.Core.Strings.T("legacy.a4c7066c6e627edb", Gb(vm.WorkingSetBytes)),
+                global::NovaisBoost.Core.Strings.T("legacy.c99909df6216d84a"),
+                global::NovaisBoost.Core.Strings.T("legacy.d9431cf499fc1ff5")));
 
         if (memory.NonPagedPoolBytes > 2 * 1_073_741_824L)
             findings.Add(new Finding("nonpaged-pool", Severity.Info,
-                $"Memória do kernel alta: {Gb(memory.NonPagedPoolBytes)} no pool não paginado",
-                "É memória usada por drivers. Valores altos podem indicar vazamento de driver (rede, RGB, antivírus, captura).",
-                "Atualize drivers de rede e chipset. Se esse valor crescer a cada dia, há um driver vazando memória."));
+                global::NovaisBoost.Core.Strings.T("legacy.072f69c48c259f0f", Gb(memory.NonPagedPoolBytes)),
+                global::NovaisBoost.Core.Strings.T("legacy.d3106bc8273d884d"),
+                global::NovaisBoost.Core.Strings.T("legacy.7748114baa90ad93")));
 
         if (memory.Modules.Count == 1)
-            findings.Add(new Finding("single-channel", Severity.Warning, "RAM em canal único (1 pente)",
-                "Com um único pente a memória trabalha em single channel, o que derruba o FPS em jogos competitivos.",
-                "Use 2 pentes iguais nos slots indicados pelo manual da placa-mãe (geralmente A2 e B2)."));
+            findings.Add(new Finding("single-channel", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.12a3d88c43398173"),
+                global::NovaisBoost.Core.Strings.T("legacy.3d9adeff67205c49"),
+                global::NovaisBoost.Core.Strings.T("legacy.20f79ccfbd71ca48")));
         else if (memory.Modules.Count >= 2)
         {
             var patterns = DataCatalog.MemorySlots();
             var channels = memory.Modules.Select(module => KnownSoftware.ChannelOf(module, pc.Board?.Manufacturer, patterns)).ToArray();
             if (channels.All(channel => channel is not null) && channels.Distinct().Count() == 1)
                 findings.Add(new Finding("ram-same-channel", Severity.Warning,
-                    $"Pentes de RAM no mesmo canal ({channels[0]}): {string.Join(", ", memory.Modules.Select(module => module.Slot))}",
-                    "Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes.",
-                    "Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2).",
+                    global::NovaisBoost.Core.Strings.T("legacy.cb887490304cfe54", channels[0], string.Join(", ", memory.Modules.Select(module => module.Slot))),
+                    global::NovaisBoost.Core.Strings.T("legacy.e6dadedcbdae4806"),
+                    global::NovaisBoost.Core.Strings.T("legacy.7e3adf3c69bf530d"),
                     $"{memory.ModuleSource ?? "Win32_PhysicalMemory"} + data/memory-slots.json"));
         }
 
@@ -132,9 +132,9 @@ public static class Diagnostics
         if (slow is not null)
         {
             findings.Add(new Finding("xmp-expo", Severity.Critical,
-                $"RAM abaixo da velocidade nominal: {slow.ConfiguredMts} de {slow.RatedMts} MT/s",
-                "O perfil XMP/EXPO está desligado ou não aplicado.",
-                "Ative XMP (Intel) ou EXPO (AMD) na BIOS.", memory.ModuleSource));
+                global::NovaisBoost.Core.Strings.T("legacy.cad2157525e5e6a2", slow.ConfiguredMts, slow.RatedMts),
+                global::NovaisBoost.Core.Strings.T("legacy.ab04dd51a5973d01"),
+                global::NovaisBoost.Core.Strings.T("legacy.2790fc207b839299"), memory.ModuleSource));
             return;
         }
 
@@ -143,9 +143,9 @@ public static class Diagnostics
             module.Kind == MemoryKind.Ddr4 && module.ConfiguredMts is > 0 and <= 2666);
         if (baseline is not null)
             findings.Add(new Finding("xmp-expo-likely", Severity.Warning,
-                $"RAM {Kind(baseline.Kind)} na velocidade padrão: {baseline.ConfiguredMts} MT/s",
-                "Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais.",
-                $"Confira a velocidade do seu kit{(baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")} e ative XMP/EXPO na BIOS.", memory.ModuleSource));
+                global::NovaisBoost.Core.Strings.T("legacy.edc6b863715b3958", Kind(baseline.Kind), baseline.ConfiguredMts),
+                global::NovaisBoost.Core.Strings.T("legacy.c32a5c043f6ffee0"),
+                global::NovaisBoost.Core.Strings.T("legacy.b77f79fc22e7179a", (baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")), memory.ModuleSource));
     }
 
     private static void Storage(HardwareSnapshot pc, List<Finding> findings)
@@ -155,52 +155,52 @@ public static class Diagnostics
             var free = volume.FreePercent;
             if (volume.IsSystem && free < 15)
                 findings.Add(new Finding("system-disk-space", free < 10 ? Severity.Critical : Severity.Warning,
-                    $"Disco do sistema ({volume.Letter}) com {free:0}% livre",
-                    $"{Gb(volume.FreeBytes)} livres de {Gb(volume.TotalBytes)}. Pouco espaço deixa o SSD e o Windows mais lentos.",
-                    "Libere espaço até ter pelo menos 15% livre (a limpeza agendada da F6 ajuda a manter)."));
+                    global::NovaisBoost.Core.Strings.T("legacy.c9c1eee66e54ac90", volume.Letter, free),
+                    global::NovaisBoost.Core.Strings.T("legacy.932435a0ca9a49c8", Gb(volume.FreeBytes), Gb(volume.TotalBytes)),
+                    global::NovaisBoost.Core.Strings.T("legacy.d059ffb36c4945ba")));
             else if (!volume.IsSystem && free < 10)
-                findings.Add(new Finding($"disk-space-{volume.Letter.TrimEnd(':').ToLowerInvariant()}", Severity.Info,
-                    $"Disco {volume.Letter} com {free:0}% livre", $"{Gb(volume.FreeBytes)} livres de {Gb(volume.TotalBytes)}.",
-                    "Libere espaço se houver jogos instalados nesse disco."));
+                findings.Add(new Finding($"disk-space-{volume.Letter?.TrimEnd(':').ToLowerInvariant() ?? string.Empty}", Severity.Info,
+                    global::NovaisBoost.Core.Strings.T("legacy.d62671bffb710e79", volume.Letter, free), global::NovaisBoost.Core.Strings.T("legacy.ab0398ff37f424a1", Gb(volume.FreeBytes), Gb(volume.TotalBytes)),
+                    global::NovaisBoost.Core.Strings.T("legacy.6fa952c1923b1ed3")));
         }
 
         foreach (var disk in pc.Disks.Where(disk => disk.Health is DiskHealth.Warning or DiskHealth.Unhealthy))
-            findings.Add(new Finding("disk-health", Severity.Critical, $"Disco com problema de saúde: {disk.Name}",
-                "O Windows reporta falhas neste disco.", "Faça backup dos seus arquivos agora e planeje a troca do disco."));
+            findings.Add(new Finding("disk-health", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.9b6e4f7e361cd372", disk.Name),
+                "O Windows reporta falhas neste disco.", global::NovaisBoost.Core.Strings.T("legacy.410c36f901ee93ba")));
 
         if (pc.Disks.Any(disk => disk.IsSystem && disk.Media == DiskMedia.Hdd))
-            findings.Add(new Finding("system-hdd", Severity.Critical, "Windows instalado em HD mecânico",
-                "HD mecânico causa travadas e carregamentos lentos.", "Migre o Windows e os jogos para um SSD NVMe."));
+            findings.Add(new Finding("system-hdd", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.8a599a55fd92e281"),
+                global::NovaisBoost.Core.Strings.T("legacy.a70809d06c5e28b5"), global::NovaisBoost.Core.Strings.T("legacy.913eff9ffa917448")));
 
         if (pc.Deep is not { } deep)
             return;
         var hasSsd = pc.Disks.Any(disk => disk.Media == DiskMedia.Ssd);
         var onHdd = (deep.Games ?? []).Where(game => game.Media == DiskMedia.Hdd).Select(game => game.Name).Distinct().ToArray();
         if (onHdd.Length > 0)
-            findings.Add(new Finding("game-on-hdd", Severity.Warning, $"Jogo instalado em HD mecânico: {string.Join(", ", onHdd)}",
-                "No HD os mapas e texturas carregam devagar e o jogo trava ao entrar em áreas novas (stutter de streaming).",
-                hasSsd ? "Mova o jogo para o SSD pelo próprio launcher (Steam: Propriedades > Arquivos instalados > Mover)."
-                    : "Instale um SSD NVMe e mova os jogos competitivos para ele.",
-                "Pasta do jogo (GameLibrary) → MSFT_Partition → MSFT_PhysicalDisk.MediaType"));
+            findings.Add(new Finding("game-on-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.f8dc95196c35f0d1", string.Join(", ", onHdd)),
+                global::NovaisBoost.Core.Strings.T("legacy.62683af82288a200"),
+                hasSsd ? global::NovaisBoost.Core.Strings.T("legacy.565c0632a1afbd7e")
+                    : global::NovaisBoost.Core.Strings.T("legacy.a66014dde6946b70"),
+                global::NovaisBoost.Core.Strings.T("legacy.67f3c7554a4d1a1d")));
 
         if (deep.TrimEnabled == false && hasSsd)
-            findings.Add(new Finding("trim-off", Severity.Critical, "TRIM desligado com SSD instalado",
-                "Sem TRIM o SSD perde velocidade de escrita com o tempo e se desgasta mais.",
-                "Rode como administrador: fsutil behavior set DisableDeleteNotify 0",
+            findings.Add(new Finding("trim-off", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.18c5f98858a8341d"),
+                global::NovaisBoost.Core.Strings.T("legacy.43aa61543fea76f7"),
+                global::NovaisBoost.Core.Strings.T("legacy.ad917a7d2d6a4352"),
                 "fsutil behavior query DisableDeleteNotify"));
 
         if (deep.Pagefile is { } pagefile)
         {
             if (!pagefile.Automatic && pagefile.Files.Count == 0)
-                findings.Add(new Finding("pagefile-off", Severity.Critical, "Arquivo de paginação desligado",
-                    "Sem paginação, jogos e programas fecham sozinhos quando a RAM enche, mesmo com memória sobrando para o Windows.",
-                    "Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: \"Gerenciar automaticamente\".",
+                findings.Add(new Finding("pagefile-off", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.5ded3a7b9463f7c6"),
+                    global::NovaisBoost.Core.Strings.T("legacy.37a752381ee5d02c"),
+                    global::NovaisBoost.Core.Strings.T("legacy.259db485cf3d0eb1"),
                     "Win32_ComputerSystem.AutomaticManagedPagefile, Win32_PageFileUsage"));
             var hddFiles = pagefile.Files.Where(file => VolumeOf(pc, file.Path)?.Media == DiskMedia.Hdd).ToArray();
             if (hddFiles.Length > 0 && hasSsd)
-                findings.Add(new Finding("pagefile-hdd", Severity.Warning, $"Arquivo de paginação em HD mecânico ({hddFiles[0].Path})",
-                    "Quando a RAM enche, o Windows usa o disco da paginação. No HD isso trava o jogo.",
-                    "Deixe a paginação gerenciada pelo sistema no SSD do Windows.",
+                findings.Add(new Finding("pagefile-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.601a44f18c80d8d3", hddFiles[0].Path),
+                    global::NovaisBoost.Core.Strings.T("legacy.56185270f1e2da7b"),
+                    global::NovaisBoost.Core.Strings.T("legacy.2bee406479aec915"),
                     "Win32_PageFileUsage + MSFT_PhysicalDisk.MediaType"));
         }
     }
@@ -213,145 +213,145 @@ public static class Diagnostics
         var discrete = pc.Gpus.Where(gpu => gpu.IsDiscrete).ToArray();
         if (discrete.Length > 0 && pc.Gpus.Any(gpu => gpu.IsIntegrated))
             findings.Add(new Finding("hybrid-gpu", Severity.Info,
-                $"GPU integrada ativa junto com a {discrete[0].Name}",
-                "Jogos, OBS e o navegador podem acabar rodando na GPU integrada.",
-                "Ao otimizar, vamos fixar jogos e OBS na GPU dedicada. Se não usa a integrada, desative-a na BIOS."));
+                global::NovaisBoost.Core.Strings.T("legacy.240e91ea30342208", discrete[0].Name),
+                global::NovaisBoost.Core.Strings.T("legacy.77f75478fdb814f4"),
+                global::NovaisBoost.Core.Strings.T("legacy.69432914d83fffcb")));
         if (pc.Deep?.Notebook?.Graphics is { IsHybrid: true } graphics && graphics.InternalDisplay == InternalDisplayPath.Integrated)
-            findings.Add(new Finding("mux-integrated", Severity.Warning, "Tela interna ligada à GPU integrada",
+            findings.Add(new Finding("mux-integrated", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.57c84ceb7291e869"),
                 NotebookRules.GraphicsAdvice(graphics),
-                "Use um monitor externo ligado à GPU dedicada ou o modo MUX/Only dGPU do utilitário oficial do notebook, se existir.", graphics.Source));
+                global::NovaisBoost.Core.Strings.T("legacy.88c427235e3f8c39"), graphics.Source));
 
         foreach (var gpu in discrete)
         {
             if (gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > 180)
                 findings.Add(new Finding("gpu-driver-age", Severity.Warning,
-                    $"Driver de vídeo antigo ({date.ToString("dd/MM/yyyy", PtBr)})",
-                    $"{gpu.Name} com driver {gpu.DriverVersion ?? "?"}. Drivers novos trazem ganhos e correções para jogos recentes.",
-                    "Atualize o driver da GPU (de preferência com instalação limpa)."));
+                    global::NovaisBoost.Core.Strings.T("legacy.e984b869e31d690b", date.ToString("dd/MM/yyyy", PtBr)),
+                    global::NovaisBoost.Core.Strings.T("legacy.eea5f8b346bff707", gpu.Name, gpu.DriverVersion ?? "?"),
+                    global::NovaisBoost.Core.Strings.T("legacy.f6c08a902ec7af01")));
             if (gpu.ResizableBar == false)
                 findings.Add(new Finding("resizable-bar", Severity.Warning, "Resizable BAR desligado",
-                    $"{gpu.Name} sem Resizable BAR/SAM ativo.", "Ative Above 4G Decoding e Resizable BAR na BIOS (CSM desligado)."));
+                    global::NovaisBoost.Core.Strings.T("legacy.2512dab55d18ff0f", gpu.Name), global::NovaisBoost.Core.Strings.T("legacy.79f906d69aa845f7")));
         }
 
         foreach (var gpu in discrete)
         {
             if (gpu.IsDiscrete && gpu.Pcie is { } link && link.CurrentWidth > 0 && link.CurrentWidth < link.MaxWidth)
                 findings.Add(new Finding("gpu-pcie-width", pc.Os.IsLaptop ? Severity.Info : Severity.Critical,
-                    $"Placa de vídeo em PCIe x{link.CurrentWidth} (suporta x{link.MaxWidth})",
+                    global::NovaisBoost.Core.Strings.T("legacy.5f3b6a7627ce8c4c", link.CurrentWidth, link.MaxWidth),
                     pc.Os.IsLaptop
-                        ? $"{gpu.Name}: em notebook, menos linhas costuma ser o projeto do fabricante."
-                        : $"{gpu.Name} está usando menos linhas PCIe do que suporta. Causas comuns: slot errado, riser, sujeira no contato ou M.2 dividindo as linhas.",
-                    pc.Os.IsLaptop ? "Nada a fazer se o modelo do notebook é assim de fábrica."
-                        : "Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele.",
+                        ? global::NovaisBoost.Core.Strings.T("legacy.11c5cb7b3d6b820c", gpu.Name)
+                        : global::NovaisBoost.Core.Strings.T("legacy.2062e8000815504b", gpu.Name),
+                    pc.Os.IsLaptop ? global::NovaisBoost.Core.Strings.T("legacy.8d1eb15b0631527d")
+                        : global::NovaisBoost.Core.Strings.T("legacy.811795a92c2ed49a"),
                     "Win32_PnPEntity DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth"));
             else if (gpu.IsDiscrete && gpu.Pcie is { } speed && speed.CurrentGeneration > 0 && speed.CurrentGeneration < speed.MaxGeneration)
                 findings.Add(new Finding("gpu-pcie-gen", Severity.Info,
-                    $"PCIe da placa de vídeo em Gen {speed.CurrentGeneration} agora (suporta Gen {speed.MaxGeneration})",
-                    "Parada, a GPU reduz a geração do PCIe para economizar energia; isso é normal. Só importa se continuar baixa durante o jogo.",
-                    "Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima.",
+                    global::NovaisBoost.Core.Strings.T("legacy.9f292335b63c8582", speed.CurrentGeneration, speed.MaxGeneration),
+                    global::NovaisBoost.Core.Strings.T("legacy.dc48991d3361cac9"),
+                    global::NovaisBoost.Core.Strings.T("legacy.e9e8bcd008fb0717"),
                     "Win32_PnPEntity DEVPKEY_PciDevice_CurrentLinkSpeed/MaxLinkSpeed"));
 
             if (gpu.Sensors is { } sensors)
             {
                 if (sensors.ThermalLimited || sensors.TemperatureC >= 90)
-                    findings.Add(new Finding("gpu-thermal", Severity.Warning, $"Placa de vídeo limitada por temperatura ({sensors.TemperatureC} °C)",
-                        $"{gpu.Name} está reduzindo o clock para não esquentar mais.",
-                        "Limpe a poeira, melhore a ventilação do gabinete e confira a curva das ventoinhas da GPU.",
+                    findings.Add(new Finding("gpu-thermal", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.d9fc019bcdf3e1f9", sensors.TemperatureC),
+                        global::NovaisBoost.Core.Strings.T("legacy.f5aa437bd928f4ad", gpu.Name),
+                        global::NovaisBoost.Core.Strings.T("legacy.11fb3e2a78245b53"),
                         "NVML: nvmlDeviceGetTemperature, nvmlDeviceGetCurrentClocksEventReasons"));
                 else if (sensors.PowerLimited && sensors.UtilizationPercent >= 80)
-                    findings.Add(new Finding("gpu-power-limit", Severity.Info, "Placa de vídeo no limite de energia sob carga",
-                        $"{gpu.Name} a {sensors.UtilizationPercent}% de uso está no limite de energia. É comum em GPUs modernas, mas fontes fracas ou cabos adaptados pioram.",
-                        "Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem \"Y\").",
+                    findings.Add(new Finding("gpu-power-limit", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e4e45106240b455d"),
+                        global::NovaisBoost.Core.Strings.T("legacy.1ab5bcb96aac1c90", gpu.Name, sensors.UtilizationPercent),
+                        global::NovaisBoost.Core.Strings.T("legacy.a98d06630817866a"),
                         "NVML: nvmlDeviceGetUtilizationRates, nvmlDeviceGetCurrentClocksEventReasons"));
             }
         }
 
         if (discrete.Any(Compatibility.SupportsHags) && pc.Flags.HardwareGpuScheduling == false)
-            findings.Add(new Finding("hags", Severity.Info, "Agendamento de GPU acelerado por hardware desligado",
-                "O HAGS é necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU.",
-                "Será ligado na otimização universal para GPUs compatíveis."));
+            findings.Add(new Finding("hags", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e5387fca6a5325cb"),
+                global::NovaisBoost.Core.Strings.T("legacy.899f0bcc312c3473"),
+                global::NovaisBoost.Core.Strings.T("legacy.e6275cdc39ac9c93")));
     }
 
     private static void Displays(HardwareSnapshot pc, List<Finding> findings)
     {
         foreach (var display in pc.Displays.Where(display => display.CurrentHz > 1 && display.MaxHz >= display.CurrentHz + 10))
             findings.Add(new Finding("refresh-rate", Severity.Critical,
-                $"Monitor a {display.CurrentHz} Hz, mas suporta {display.MaxHz} Hz",
-                $"{display.Name} ({display.Width}x{display.Height}) está rodando abaixo da capacidade.",
-                $"Configurações > Sistema > Tela > Avançado: escolha {display.MaxHz} Hz. Use cabo DisplayPort ou HDMI 2.1."));
+                global::NovaisBoost.Core.Strings.T("legacy.507c39a9c76a8ed8", display.CurrentHz, display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("legacy.881fd126ba44cd36", display.Name, display.Width, display.Height),
+                global::NovaisBoost.Core.Strings.T("legacy.9656a7cc39488222", display.MaxHz)));
 
         foreach (var display in pc.Displays.Where(display => display.Connection == DisplayConnection.Hdmi && display.MaxHz is > 1 and <= 120))
-            findings.Add(new Finding("display-hdmi", Severity.Warning, $"Monitor por HDMI limitado a {display.MaxHz} Hz",
-                $"{display.Name} ({display.Width}x{display.Height}) só oferece até {display.MaxHz} Hz por este cabo/porta. Muitos monitores gamer " +
-                "só chegam a 144 Hz ou mais por DisplayPort ou HDMI 2.1.",
-                "Se o monitor suporta mais Hz, use um cabo DisplayPort (ou HDMI 2.1 certificado) e escolha a taxa máxima nas Configurações de tela.",
+            findings.Add(new Finding("display-hdmi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.46c569f0bee960f9", display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("legacy.df0bcc09f62ff742", display.Name, display.Width, display.Height, display.MaxHz) +
+                global::NovaisBoost.Core.Strings.T("legacy.7141768ea074361e"),
+                global::NovaisBoost.Core.Strings.T("legacy.4ca145799f842703"),
                 "QueryDisplayConfig (outputTechnology), EnumDisplaySettings"));
 
         if (pc.Deep?.WindowedVrr == false)
-            findings.Add(new Finding("vrr-off", Severity.Info, "Taxa de atualização variável do Windows desligada",
-                "A opção \"Taxa de atualização variável\" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos.",
-                "Configurações > Sistema > Tela > Gráficos > Alterar configurações padrão: ligue \"Taxa de atualização variável\".",
+            findings.Add(new Finding("vrr-off", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.fdd1c2fad46402fe"),
+                global::NovaisBoost.Core.Strings.T("legacy.02558433f085d1d4"),
+                global::NovaisBoost.Core.Strings.T("legacy.c05ec9c3b7d6cf36"),
                 @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences [DirectXUserGlobalSettings]"));
     }
 
     private static void Power(HardwareSnapshot pc, List<Finding> findings)
     {
         if (pc.Os.IsLaptop && pc.Os.OnBattery)
-            findings.Add(new Finding("on-battery", Severity.Warning, "Notebook na bateria",
-                "Na bateria o processador e a GPU são limitados.", "Jogue com o carregador conectado."));
+            findings.Add(new Finding("on-battery", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.45039ca1d52e2009"),
+                global::NovaisBoost.Core.Strings.T("legacy.da0cc560991ceb13"), global::NovaisBoost.Core.Strings.T("legacy.7518c9d2d4faed9b")));
 
         if (pc.Deep?.Notebook?.Battery is { WearPercent: >= 30 } battery)
-            findings.Add(new Finding("battery-wear", Severity.Warning, $"Bateria com {battery.WearPercent:0}% de desgaste",
-                $"A capacidade cheia é {battery.FullChargeCapacityMwh} mWh contra {battery.DesignCapacityMwh} mWh de projeto.",
-                "Faça backup e procure a assistência/fabricante se a autonomia ou o inchaço da bateria estiverem anormais.", "Win32_Battery"));
+            findings.Add(new Finding("battery-wear", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.92ee96134918fe4f", battery.WearPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.8309345f5ad62461", battery.FullChargeCapacityMwh, battery.DesignCapacityMwh),
+                global::NovaisBoost.Core.Strings.T("legacy.f7e250c8485afd45"), "Win32_Battery"));
         if (pc.Deep?.Notebook?.Thermal is { TemperatureC: >= 85 } thermal)
-            findings.Add(new Finding("thermal-throttling", Severity.Warning, $"Zona térmica do notebook em {thermal.TemperatureC:0} °C",
-                "Uma leitura térmica alta em repouso ou durante a coleta pode reduzir o clock sob carga.",
-                "Use uma base ventilada, limpe as saídas e confira o modo térmico oficial do fabricante; confirme com um teste sob carga.", thermal.Source));
+            findings.Add(new Finding("thermal-throttling", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.8e5d05e99f0216b0", thermal.TemperatureC),
+                global::NovaisBoost.Core.Strings.T("legacy.5088dbdc0a8e58ce"),
+                global::NovaisBoost.Core.Strings.T("legacy.50c3921aa87d342d"), thermal.Source));
 
         if (pc.PowerPlan is not { } plan)
             return;
         if (plan.Id == PowerPlanInfo.PowerSaver)
-            findings.Add(new Finding("power-plan", Severity.Critical, "Plano de energia em Economia",
-                "O processador fica limitado para economizar energia.", "Será trocado pelo plano NOVAIS boost na otimização."));
+            findings.Add(new Finding("power-plan", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.e21a66bbca02f6c2"),
+                global::NovaisBoost.Core.Strings.T("legacy.615ac7227dd70f2f"), global::NovaisBoost.Core.Strings.T("legacy.0d956d794f2af5fa")));
         else if (plan.Id == PowerPlanInfo.Balanced)
-            findings.Add(new Finding("power-plan", Severity.Info, $"Plano de energia: {plan.Name}",
-                "O plano equilibrado estaciona núcleos e reduz o clock em cargas leves.", "Será ajustado na otimização universal."));
+            findings.Add(new Finding("power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.69a6a24d233957ea", plan.Name),
+                global::NovaisBoost.Core.Strings.T("legacy.adebc01a633c2191"), global::NovaisBoost.Core.Strings.T("legacy.46d1ec79ae6a5efa")));
         else if (!plan.IsWindowsDefault)
-            findings.Add(new Finding("custom-power-plan", Severity.Info, $"Plano de energia personalizado: {plan.Name}",
-                "Criado manualmente ou por outro otimizador. Ajustes de outros otimizadores podem conflitar entre si.",
-                "Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar."));
+            findings.Add(new Finding("custom-power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.1935f2b2b811d650", plan.Name),
+                global::NovaisBoost.Core.Strings.T("legacy.6942f8dcfb9e6e55"),
+                global::NovaisBoost.Core.Strings.T("legacy.bc70c386960a32fa")));
     }
 
     private static void Windows(HardwareSnapshot pc, DateOnly today, List<Finding> findings)
     {
         if (pc.Flags.GameMode == false)
-            findings.Add(new Finding("game-mode", Severity.Warning, "Modo de Jogo desligado",
-                "O Modo de Jogo dá prioridade ao jogo e segura o Windows Update durante a partida.", "Será ligado na otimização universal."));
+            findings.Add(new Finding("game-mode", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.bb17a61da1bab2b2"),
+                global::NovaisBoost.Core.Strings.T("legacy.4c0f94855a40ecce"), global::NovaisBoost.Core.Strings.T("legacy.c3e5ad2ed0dbe517")));
         if (pc.Flags.FastStartup == true)
-            findings.Add(new Finding("fast-startup", Severity.Info, "Inicialização rápida ligada",
-                "O Windows não reinicia de verdade ao desligar, o que acumula problemas de driver.", "Será desligada na otimização universal."));
+            findings.Add(new Finding("fast-startup", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.1e0e6be9e194d5e4"),
+                global::NovaisBoost.Core.Strings.T("legacy.c7464c989d4c2a80"), global::NovaisBoost.Core.Strings.T("legacy.2e28b18411a8e628")));
         if (pc.Flags.MemoryIntegrity == true)
-            findings.Add(new Finding("memory-integrity", Severity.Info, "Integridade de memória (VBS/HVCI) ligada",
-                "Protege o sistema, mas custa alguns % de FPS.", "Só é desligada no nível Extremo, com aviso de segurança."));
+            findings.Add(new Finding("memory-integrity", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.9867c6940a06f392"),
+                global::NovaisBoost.Core.Strings.T("legacy.548d62a1c0c7a85f"), global::NovaisBoost.Core.Strings.T("legacy.7670b97204b5ab0c")));
         if (pc.Os.Uptime > TimeSpan.FromDays(7))
-            findings.Add(new Finding("uptime", Severity.Info, $"PC ligado há {pc.Os.Uptime.Days} dias sem reiniciar",
-                "Reiniciar limpa memória presa e aplica atualizações pendentes.", "Reinicie o PC pelo menos uma vez por semana."));
+            findings.Add(new Finding("uptime", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e96dc67866b4e24d", pc.Os.Uptime.Days),
+                global::NovaisBoost.Core.Strings.T("legacy.6ef303720d4cf740"), global::NovaisBoost.Core.Strings.T("legacy.2ad4e38ec360e93b")));
         if (pc.Board?.BiosDate is { } bios && today.DayNumber - bios.DayNumber > 730)
-            findings.Add(new Finding("bios-age", Severity.Info, $"BIOS de {bios.ToString("MM/yyyy", PtBr)}",
-                $"{pc.Board.Manufacturer} {pc.Board.Product}, versão {pc.Board.BiosVersion}. BIOS novas melhoram estabilidade de RAM e CPU.",
-                "Verifique no site da fabricante se há uma versão mais nova."));
+            findings.Add(new Finding("bios-age", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.c6e64cd4c09286bd", bios.ToString("MM/yyyy", PtBr)),
+                global::NovaisBoost.Core.Strings.T("legacy.7baa03968937c47a", pc.Board.Manufacturer, pc.Board.Product, pc.Board.BiosVersion),
+                global::NovaisBoost.Core.Strings.T("legacy.41abfed1fa7ed995")));
     }
 
     private static void Network(HardwareSnapshot pc, List<Finding> findings)
     {
         var connected = pc.Networks.Where(network => network.Connected).ToArray();
         if (connected.Length > 0 && connected.All(network => !network.Wired))
-            findings.Add(new Finding("wifi", Severity.Warning, "Conectado só por Wi-Fi",
-                "Wi-Fi tem mais ping, jitter e perda de pacote que cabo.", "Para jogar competitivo, use cabo de rede."));
+            findings.Add(new Finding("wifi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.2ed70bff2e7e209f"),
+                global::NovaisBoost.Core.Strings.T("legacy.4cb1ec7fff27da94"), global::NovaisBoost.Core.Strings.T("legacy.903a6105f2ce2f1c")));
         foreach (var wired in connected.Where(network => network.Wired && network.LinkBitsPerSecond is > 0 and < 1_000_000_000))
             findings.Add(new Finding("link-speed", Severity.Info, $"Rede cabeada a {wired.LinkBitsPerSecond / 1_000_000} Mbps",
-                $"{wired.Name} não negociou 1 Gbps.", "Troque o cabo (Cat5e ou melhor) ou a porta do roteador."));
+                global::NovaisBoost.Core.Strings.T("legacy.301a4b0e6d41f1ea", wired.Name), global::NovaisBoost.Core.Strings.T("legacy.ef4219eb6b7af68c")));
     }
 
     private static void Stability(HardwareSnapshot pc, List<Finding> findings)
@@ -361,30 +361,30 @@ public static class Diagnostics
 
         if (deep.Events is { } events)
         {
-            const string source = "Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\\Minidump";
+            var source = global::NovaisBoost.Core.Strings.T("legacy.236aae8deedcc256");
             if (events.WheaFatal > 0)
-                findings.Add(new Finding("whea-fatal", Severity.Critical, $"Erro fatal de hardware (WHEA) nos últimos {events.Days} dias: {events.WheaFatal}",
-                    "O processador, a memória ou o PCIe reportaram um erro que travou o PC. Overclock, undervolt ou XMP/EXPO instáveis são as causas mais comuns.",
-                    "Volte a BIOS para os padrões (ou desligue o overclock/undervolt), atualize a BIOS e teste a RAM (MemTest86) e a CPU.", source));
+                findings.Add(new Finding("whea-fatal", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.05f930d79e03e990", events.Days, events.WheaFatal),
+                    global::NovaisBoost.Core.Strings.T("legacy.f9ed449b0eb3e76c"),
+                    global::NovaisBoost.Core.Strings.T("legacy.abd5c43eb4f0ae67"), source));
             else if (events.WheaCorrected > 0)
-                findings.Add(new Finding("whea-corrected", Severity.Warning, $"Erros de hardware corrigidos (WHEA) nos últimos {events.Days} dias: {events.WheaCorrected}",
+                findings.Add(new Finding("whea-corrected", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.a0770903a74477de", events.Days, events.WheaCorrected),
                     "O hardware se recuperou sozinho, mas erros corrigidos frequentes avisam instabilidade (RAM, CPU, PCIe ou riser).",
-                    "Se aparecerem junto com travadas, teste sem overclock/XMP e com a BIOS atualizada.", source));
+                    global::NovaisBoost.Core.Strings.T("legacy.6a363767f1ef3bb8"), source));
 
             var blueScreens = Math.Max(events.BugChecks, events.Minidumps ?? 0);
             var incidents = Math.Max(events.UnexpectedShutdowns, blueScreens);
             if (incidents > 0)
                 findings.Add(new Finding("crashes", incidents > 2 ? Severity.Critical : Severity.Warning,
-                    $"{incidents} desligamento(s) inesperado(s) ou tela(s) azul(is) nos últimos {events.Days} dias",
-                    $"Telas azuis: {blueScreens}. Desligamentos sem aviso (Kernel-Power 41): {events.UnexpectedShutdowns}. " +
-                    "Causas comuns: overclock instável, driver com defeito, temperatura ou fonte.",
-                    "Desfaça overclocks, atualize drivers de vídeo e chipset e a BIOS. Desligamentos sem tela azul podem ser a fonte ou a temperatura.", source));
+                    global::NovaisBoost.Core.Strings.T("legacy.c810fc2498b9c3ab", incidents, events.Days),
+                    global::NovaisBoost.Core.Strings.T("legacy.9746baf5a9d07cab", blueScreens, events.UnexpectedShutdowns) +
+                    global::NovaisBoost.Core.Strings.T("legacy.05d2d34e44558bb5"),
+                    global::NovaisBoost.Core.Strings.T("legacy.933adcc1bc0a5d12"), source));
 
             var resets = events.DisplayResets + events.NvidiaDriverErrors;
             if (resets > 0)
-                findings.Add(new Finding("gpu-tdr", Severity.Warning, $"O driver de vídeo parou de responder {resets} vez(es) nos últimos {events.Days} dias",
-                    "O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando.",
-                    "Faça uma instalação limpa do driver de vídeo, desfaça overclock da GPU e confira a temperatura e os cabos de energia da placa.", source));
+                findings.Add(new Finding("gpu-tdr", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.ede8899abdcc7e25", resets, events.Days),
+                    global::NovaisBoost.Core.Strings.T("legacy.35eb87b694e9d8b6"),
+                    global::NovaisBoost.Core.Strings.T("legacy.ef437054c6b94f45"), source));
         }
 
         if (deep.MicrocodeRevision is { } revision && pc.Cpu is { } cpu && cpu.Manufacturer.Contains("Intel", StringComparison.OrdinalIgnoreCase))
@@ -395,9 +395,9 @@ public static class Diagnostics
                     continue;
                 var outdated = revision < requirement.MinimumRevision;
                 findings.Add(new Finding(outdated ? "microcode-outdated" : "microcode-update", outdated ? Severity.Critical : Severity.Warning,
-                    $"Microcódigo da CPU desatualizado: 0x{revision:X} ({(outdated ? "mínimo" : "recomendado")} 0x{(outdated ? requirement.MinimumRevision : requirement.RecommendedRevision):X})",
+                    global::NovaisBoost.Core.Strings.T("legacy.5154241116cc7441", revision, (outdated ? "mínimo" : "recomendado"), (outdated ? requirement.MinimumRevision : requirement.RecommendedRevision)),
                     $"{requirement.Name}. {requirement.Detail}",
-                    $"Atualize a BIOS da placa-mãe para uma versão com o microcódigo {requirement.Recommended} ou mais novo e use as \"Intel Default Settings\".",
+                    global::NovaisBoost.Core.Strings.T("legacy.4bfd0edc19998e57", requirement.Recommended),
                     @"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0 [Update Revision] + data/microcode.json"));
             }
         }
@@ -412,9 +412,9 @@ public static class Diagnostics
             return;
         if (deep.Overlays is { Count: >= 2 } overlays)
             findings.Add(new Finding("overlays", Severity.Info, $"{overlays.Count} overlays abertos ao mesmo tempo",
-                $"{string.Join(", ", overlays)}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos.",
-                "Deixe só o overlay que você usa (ex.: o do Discord ou o da NVIDIA) e desligue os outros nas configurações de cada programa.",
-                "Processos em execução"));
+                global::NovaisBoost.Core.Strings.T("legacy.fa9531ff61677736", string.Join(", ", overlays)),
+                global::NovaisBoost.Core.Strings.T("legacy.b1c4abe33b879a26"),
+                global::NovaisBoost.Core.Strings.T("legacy.de43c0f0472f8dac")));
         if (deep.OptimizerTraces is { Count: > 0 } traces)
         {
             var mitigationDisabled = traces.Any(IsCpuMitigationsRepair);
@@ -430,9 +430,9 @@ public static class Diagnostics
             });
         }
         else if (deep.Optimizers is { Count: > 0 } optimizers)
-            findings.Add(new Finding("other-optimizers", Severity.Info, $"Outro otimizador instalado: {string.Join(", ", optimizers)}",
-                "Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC.",
-                "Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado.",
+            findings.Add(new Finding("other-optimizers", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.53c5a29edb6d575b", string.Join(", ", optimizers)),
+                global::NovaisBoost.Core.Strings.T("legacy.d44f036060770f45"),
+                global::NovaisBoost.Core.Strings.T("legacy.b70df43208bb917d"),
                 "Programas instalados (Uninstall) e processos + data/optimizers.json"));
     }
 

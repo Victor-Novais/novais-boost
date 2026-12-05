@@ -25,7 +25,7 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
 
     public PriorityLevel GamePriority { get; } = gamePriority is PriorityLevel.AboveNormal or PriorityLevel.High
         ? gamePriority
-        : throw new ArgumentOutOfRangeException(nameof(gamePriority), "A prioridade do jogo deve ser AboveNormal ou High.");
+        : throw new ArgumentOutOfRangeException(nameof(gamePriority), global::NovaisBoost.Core.Strings.T("legacy.2fa261d907c47804"));
 
     private readonly HashSet<string> _games = Names(gameExecutables);
     private readonly HashSet<string> _protected = Names(protectedGameExecutables ?? []);
@@ -49,7 +49,7 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
             if (IsGame(process.Name))
             {
                 if (MayTouchGame(process.Name) && process.Priority < GamePriority)
-                    changes.Add(new(process.Id, process.Name, process.Priority, GamePriority, "jogo em execução"));
+                    changes.Add(new(process.Id, process.Name, process.Priority, GamePriority, global::NovaisBoost.Core.Strings.T("legacy.240e8af869925742")));
                 continue;
             }
             if (!MayTouchBackground(process.Name))
@@ -59,7 +59,7 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
             if (entry?.Category == ProcessCategory.Streaming)
             {
                 if (process.Priority < PriorityLevel.AboveNormal)
-                    changes.Add(new(process.Id, process.Name, process.Priority, PriorityLevel.AboveNormal, "transmissão durante o jogo"));
+                    changes.Add(new(process.Id, process.Name, process.Priority, PriorityLevel.AboveNormal, global::NovaisBoost.Core.Strings.T("legacy.cff2a4d620e395b4")));
                 continue;
             }
             if (entry?.Category is ProcessCategory.Communication or ProcessCategory.Overlay && !_lower.Contains(process.Name))
@@ -110,9 +110,9 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
     private bool MayTouchBackground(string name) => !catalog.IsProtected(name) && !_ignore.Contains(name);
 
     private string? BackgroundReason(ProcessSample process, ProcessEntry? entry) =>
-        _lower.Contains(process.Name) ? "na lista do usuário para baixar durante o jogo"
-        : entry?.LowerDuringGame == true ? $"{entry.Label} em segundo plano"
-        : process.CpuPercent >= HogCpuPercent ? $"usando {process.CpuPercent:0}% da CPU durante o jogo"
+        _lower.Contains(process.Name) ? global::NovaisBoost.Core.Strings.T("legacy.d3098f3ac59a5a8f")
+        : entry?.LowerDuringGame == true ? global::NovaisBoost.Core.Strings.T("legacy.b342f60f6d5a1501", entry.Label)
+        : process.CpuPercent >= HogCpuPercent ? global::NovaisBoost.Core.Strings.T("legacy.9cbfdffe0e4a0457", process.CpuPercent)
         : null;
 
     private static HashSet<string> Names(IEnumerable<string> names) =>
@@ -241,9 +241,9 @@ public static class GuardianRules
     {
         var alerts = new List<string>();
         if (ramUsedPercent >= RamAlertPercent)
-            alerts.Add($"RAM em {ramUsedPercent:0}%: feche programas abertos atrás do jogo para evitar travadas.");
+            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.c38aab0a59eb4544", ramUsedPercent));
         if (vramUsedPercent >= VramAlertPercent)
-            alerts.Add($"Memória de vídeo em {vramUsedPercent:0}%: baixe a qualidade de texturas para evitar travadas.");
+            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.83beca51a7c58285", vramUsedPercent));
         return alerts;
     }
 }

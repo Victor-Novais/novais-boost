@@ -24,6 +24,9 @@ O log do instalador fica em `artifacts\install.log`. O download de um release as
 No Windows 10, a GUI mantém diagnóstico e simulação disponíveis, mostra o motivo de compatibilidade e desabilita os
 botões Aplicar e Reverter. Alterações pelo produto exigem Windows 11 enquanto a decisão P-08 estiver pendente.
 
+A GUI mostra dentro da janela as telas de jogos, Guardian, cronogramas, benchmark, backups, rede e configurações. Ações
+interativas continuam exigindo os mesmos passos de confirmação apresentados no terminal.
+
 O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura DXGI. [Métricas e fontes](docs/METRICAS.md)
 
 ## Como usar

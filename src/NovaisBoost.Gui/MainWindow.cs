@@ -64,7 +64,7 @@ internal sealed class MainWindow : Window
 
         var screens = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
         foreach (var screen in GuiScreens.All.Where(screen => screen.Id is not ("diagnostic" or "universal")))
-            screens.Children.Add(Step(T(screen.MenuKey), () => ShowScreenAsync(screen)));
+            screens.Children.Add(ScreenStep(screen));
 
         var layout = new DockPanel();
         var header = Header();
@@ -95,8 +95,14 @@ internal sealed class MainWindow : Window
 
     private Button Step(string text, Func<Task> action)
     {
-        var button = new Button { Content = text, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(14, 8), BorderBrush = Purple, Focusable = true };
-        AutomationProperties.SetName(button, text); // F39.4: screen readers announce the step, Tab/Enter/Space operate it
+        return Wire(AccessibleButtonFactory.Create(text), action);
+    }
+
+    private Button ScreenStep(GuiScreen screen) => Wire(
+        AccessibleButtonFactory.Create(T(screen.MenuKey), T("gui.screen.available")), () => ShowScreenAsync(screen));
+
+    private Button Wire(Button button, Func<Task> action)
+    {
         button.Click += async (_, _) =>
         {
             button.IsEnabled = false;

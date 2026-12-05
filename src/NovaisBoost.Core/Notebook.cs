@@ -64,17 +64,17 @@ public static class NotebookRules
         if (pc.Os.FormFactor == FormFactor.Laptop && !pc.Os.OnBattery)
             return null;
         return pc.Os.FormFactor == FormFactor.Laptop
-            ? "requer o notebook na tomada; não reduzimos a autonomia nem elevamos o calor na bateria"
-            : "requer confirmação de que o computador está na tomada";
+            ? global::NovaisBoost.Core.Strings.T("legacy.c2871567c4076300")
+            : global::NovaisBoost.Core.Strings.T("legacy.64237221d033ae9e");
     }
 
     public static string GraphicsAdvice(HybridGraphicsInfo graphics) => graphics.InternalDisplay switch
     {
         InternalDisplayPath.Integrated when graphics.IsHybrid =>
-            "A tela interna está ligada à iGPU; o jogo na dGPU passa por cópia de quadros e pode perder FPS. Use um monitor externo ou o modo MUX/Only dGPU do fabricante, se disponível.",
-        InternalDisplayPath.Discrete => "A tela interna está ligada diretamente à GPU dedicada.",
-        InternalDisplayPath.Hybrid => "O notebook alterna a ligação do painel interno; valide o modo do fabricante antes de comparar FPS.",
-        _ when graphics.IsHybrid => "Há iGPU e GPU dedicada; a ligação do painel interno não pôde ser confirmada.",
-        _ => "Não há evidência suficiente para recomendar uma troca de modo gráfico."
+            global::NovaisBoost.Core.Strings.T("legacy.d09aa17bc7aec88c"),
+        InternalDisplayPath.Discrete => global::NovaisBoost.Core.Strings.T("legacy.21b2152952928302"),
+        InternalDisplayPath.Hybrid => global::NovaisBoost.Core.Strings.T("legacy.a3fdf4dc863ed3dd"),
+        _ when graphics.IsHybrid => global::NovaisBoost.Core.Strings.T("legacy.d8e6810b51a3a43a"),
+        _ => global::NovaisBoost.Core.Strings.T("legacy.7d088c31f87ba57d")
     };
 }

@@ -924,8 +924,8 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F41 | Dívida e correções | 🛠 em andamento | BUG-22 a BUG-31 tratados. Build com 0 avisos e 921 Core + 502 App aprovados em pt-BR e en-US. O Stryker publicou 84,28% no branch de evidência. A política do GitHub bloqueou a criação do PR automático da F41.6. |
-| F42 | Textos 100% e GUI com paridade total | ⏳ pendente | Extração progressiva dos textos fixos, teste com baseline zero e 13 telas dentro da janela. |
+| F41 | Dívida e correções | ✅C (evidência pendente) | Código em `3ee2866` com 0 avisos e CI verde. BUG-22 a BUG-31 tratados; Stryker 84,28%. O PR automático da evidência ainda depende da permissão de Actions no repositório. |
+| F42 | Textos 100% e GUI com paridade total | 🛠 em andamento | Branch `parte5-f42` a partir de `3ee2866`. F42.1–F42.5 zeraram o baseline em 57 arquivos, mantêm 1.499 chaves pt-BR/en-US e cobrem 14 telas acessíveis. F42.6 aceita argumentos anuláveis e remove invólucros de formatação redundantes. Build sem avisos; 923 Core + 503 App; cobertura 92,56% / 80,35%; Stryker 84,09%; CI verde. A25 passou; P-10 aguarda revisão humana do inglês. |
 | F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
 | F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |
 | F45 | CPU X3D e híbrida, rede, áudio e energia | ⏳ pendente | CP-21/22, NW-11/12, AU-01 e EN-01. |
