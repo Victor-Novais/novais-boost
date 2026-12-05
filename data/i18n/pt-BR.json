@@ -1176,5 +1176,18 @@
   "legacy.cdc2ab4afe17e606": "Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar)",
   "legacy.deb2c5ad3091e666": "[yellow]--aplicar precisa do nível: 1, 2 ou 3.[/]",
   "legacy.e51043d80d65791e": "[yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/]",
-  "legacy.f5582aa9ce4331c8": "Participar da base anônima? (dá para mudar depois em Configurações)"
+  "legacy.f5582aa9ce4331c8": "Participar da base anônima? (dá para mudar depois em Configurações)",
+  "legacy.1804f76f1701aefd": "Nenhum perfil do Firewall do Windows está habilitado.",
+  "legacy.1b45a7b47ac7a5e0": "Os E-cores estão muito ocupados enquanto os P-cores estão relativamente livres.",
+  "legacy.1b8905046a285cc2": "Há atualizações do Windows pendentes.",
+  "legacy.1cb9b6291c80f732": "Nenhum driver do controlador de armazenamento foi identificado.",
+  "legacy.298dbc74ad33ec62": "C-states profundos coincidem com latência DPC elevada.",
+  "legacy.503d095d7c78d3bd": "O uso da VRAM ultrapassou o orçamento informado pelo DXGI.",
+  "legacy.6e3f8177bb62a39b": "A GPU está limitada por potência sem estar quente.",
+  "legacy.6e5a78b2f66b41f5": "Fila do disco: {0:0.##} requisições.",
+  "legacy.b4f358538bff2f3f": "Os módulos informam ranks diferentes.",
+  "legacy.bd2313aa601dc250": "{0}: x{1}/Gen {2} de x{3}/Gen {4}",
+  "legacy.e1ee03b1529e10ec": "O Windows aguarda reinicialização para concluir uma alteração.",
+  "legacy.ed75bc90c49aa0b4": "{0:0} dispositivo(s) com erro no Gerenciador de Dispositivos.",
+  "legacy.fe1310c556ab02d9": "Inicialização em {0:0}s."
 }

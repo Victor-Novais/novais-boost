@@ -23,7 +23,6 @@
   "src/NovaisBoost.Core/Compatibility.cs": 7,
   "src/NovaisBoost.Core/Debloat.cs": 12,
   "src/NovaisBoost.Core/DefenderExclusions.cs": 4,
-  "src/NovaisBoost.Core/DiagnosticsF36.cs": 14,
   "src/NovaisBoost.Core/Distribution.cs": 3,
   "src/NovaisBoost.Core/FrameInsights.cs": 1,
   "src/NovaisBoost.Core/GameConfig.cs": 9,

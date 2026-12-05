@@ -424,15 +424,19 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1461f201f197faa0` | [green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/] | [green]Previous version restored. Open NOVAIS boost again.[/] |
 | `legacy.14d48c522a951d09` | Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar? | When prompted, move the mouse in quick circles for 5 seconds. Start? |
 | `legacy.1789f04e25a98d9a` | Outros ajustes foram aplicados depois deste grupo. Reverta-os primeiro ou escolha Reverter tudo. | Other settings were applied after this group. Revert them first or choose Revert All. |
+| `legacy.1804f76f1701aefd` | Nenhum perfil do Firewall do Windows está habilitado. | No Windows Firewall profile is enabled. |
 | `legacy.182923546df36791` | Relatórios de erro (arquivo) | Error reports (file) |
 | `legacy.187ae0a5c2023bb5` | [bold #C084FC]Simulação[/] | [bold #C084FC]Simulation[/] |
 | `legacy.18c5f98858a8341d` | TRIM desligado com SSD instalado | TRIM off with SSD installed |
 | `legacy.1935f2b2b811d650` | Plano de energia personalizado: {0} | Custom energy plan: {0} |
 | `legacy.19580313a5afb5d0` | Polling medido: [bold]{0:0} Hz[/] (configuração provável: {1} Hz) ·  | Polling measured: [bold]{0:0} Hz[/] (probable configuration: {1} Hz) ·  |
 | `legacy.1ab5bcb96aac1c90` | {0} a {1}% de uso está no limite de energia. É comum em GPUs modernas, mas fontes fracas ou cabos adaptados pioram. | {0} at {1}% usage is power-limited. This is common on modern GPUs, but an undersized power supply or adapter cables can make it worse. |
+| `legacy.1b45a7b47ac7a5e0` | Os E-cores estão muito ocupados enquanto os P-cores estão relativamente livres. | E-cores are heavily loaded while P-cores are relatively idle. |
+| `legacy.1b8905046a285cc2` | Há atualizações do Windows pendentes. | There are pending Windows updates. |
 | `legacy.1b9ac73a823b3de7` | {0} livres de {1} ({2:0}%) | {0} free {1} ({2:0}%) |
 | `legacy.1bc1a64de4e89f48` | Achar o DNS mais rápido | Find the fastest DNS |
 | `legacy.1c4dbd4e1f8a225f` | Confirmação de reinício saudável | Healthy reboot confirmation |
+| `legacy.1cb9b6291c80f732` | Nenhum driver do controlador de armazenamento foi identificado. | No storage controller driver was identified. |
 | `legacy.1d3c705b92163bfb` | Com poucos buffers, rajadas de pacotes podem ser descartadas. | With too few buffers, bursts of network packets can be dropped. |
 | `legacy.1d3fd9adaed31d59` | Sem o cache, gravações pequenas ficam bem mais lentas. | Without the cache, small write operations are much slower. |
 | `legacy.1e0e6be9e194d5e4` | Inicialização rápida ligada | Fast startup is enabled |
@@ -452,6 +456,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.259db485cf3d0eb1` | Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: "Gerenciar automaticamente". | Settings > System > About > Advanced Settings > Performance > Virtual Memory: "Auto-Manage". |
 | `legacy.2675563ea1a785ad` | {0} [grey]({1} ajuste(s))[/] | {0} [grey]({1} adjustment(s))[/] |
 | `legacy.288ede0988fad61c` | [grey]Acima de 1.000 Hz a medição por mensagens do Windows pode ficar abaixo do real; compare com o software do mouse.[/] | [grey]Above 1,000 Hz, Windows message-based measurements may read lower than the actual rate. Compare with the mouse software.[/] |
+| `legacy.298dbc74ad33ec62` | C-states profundos coincidem com latência DPC elevada. | Deep C-states coincide with high DPC latency. |
 | `legacy.29a8d9b67c670cef` | Simulando os ajustes... | Simulating the adjustments... |
 | `legacy.2a74b5ff8bf5ed95` | [yellow]Não foi possível abrir o relatório: {0}[/] | [yellow] Could not open report: {0}[/] |
 | `legacy.2acd89547c598489` | [grey]Dica: com `guardian.obsCpuSets: true` em settings.json, o Guardian põe o OBS nos E-cores / no CCD sem V-Cache  | [grey]Tip: with `guardian.obsCpuSets: true` in settings.json, the Guardian puts the OBS in the E-cores / in the CCD without V-Cache  |
@@ -520,6 +525,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
 | `legacy.4e3745f4e51531d1` | Rodadas por lado ({0} a {1}, padrão {2}):  | Rounds per side ({0} to {1}, default {2}):  |
 | `legacy.4e43202a17175887` | Jogo fechado. Prioridades, modo eficiência, núcleos e plano de energia restaurados. | Game closed. Priorities, efficiency mode, CPU core assignments, and the power plan were restored. |
+| `legacy.503d095d7c78d3bd` | O uso da VRAM ultrapassou o orçamento informado pelo DXGI. | VRAM usage exceeded the budget reported by DXGI. |
 | `legacy.503ffbd4c08fba1b` | {0} não foi configurado. | {0} was not configured. |
 | `legacy.507122efa158f10a` | Medindo a latência até os servidores... | Measuring latency to servers... |
 | `legacy.5088dbdc0a8e58ce` | Uma leitura térmica alta em repouso ou durante a coleta pode reduzir o clock sob carga. | High thermal reading at rest or during collection can reduce the clock under load. |
@@ -592,6 +598,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6c72a8658158a070` | Proteção depois do reinício | Protection after restart |
 | `legacy.6d5cf23f2b37e4bc` | Saúde dos discos (SMART) | Drive health (SMART) |
 | `legacy.6dc63910568261d8` | Desliga Energy Efficient Ethernet, Green Ethernet e economias de energia da placa de rede, que adicionam atraso ao acordar o link. | Disables Energy Efficient Ethernet, Green Ethernet, and network adapter power-saving features that can delay link wake-up. |
+| `legacy.6e3f8177bb62a39b` | A GPU está limitada por potência sem estar quente. | The GPU is power-limited without being thermally constrained. |
+| `legacy.6e5a78b2f66b41f5` | Fila do disco: {0:0.##} requisições. | Disk queue: {0:0.##} requests. |
 | `legacy.6eece6f98e93df2d` | e desligam serviços úteis. Use só em PC dedicado a jogos. | and disable useful services. Use only on a PC dedicated to gaming. |
 | `legacy.6ef303720d4cf740` | Reiniciar limpa memória presa e aplica atualizações pendentes. | Restarting clears stuck memory and applies pending updates. |
 | `legacy.6f1cd798bc704ea9` | Começar a captura agora? | Start the capture now? |
@@ -726,6 +734,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b2c021cd08e08593` | [grey]Nenhum perfil específico para este hardware. A otimização universal já cobre este PC.[/] | [grey]No specific profile for this hardware. Universal optimization already covers this PC.[/] |
 | `legacy.b31c7bd3b83334ba` | Cache de shader DirectX | DirectX Shader Cache |
 | `legacy.b442fe926e3f5c00` | GPU ocupada {0:0}% do quadro | Busy GPU {0:0}% of frame |
+| `legacy.b4f358538bff2f3f` | Os módulos informam ranks diferentes. | The modules report different ranks. |
 | `legacy.b514078913c21844` |  Vários dispositivos presos no mesmo núcleo disputam esse núcleo. |  Multiple devices assigned to the same core compete for CPU time on that core. |
 | `legacy.b5f6c4d35de1cecd` | Nível 2 · Competitivo — inclui o nível 1 | Level 2 · Competitive — includes level 1 |
 | `legacy.b6a8a58fa43723bb` | {0} · {1} núcleos / {2} threads | {0} · {1} cores / {2} threads |
@@ -745,6 +754,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
 | `legacy.bc5740e1f80e60bd` | O que fazer | What to do |
 | `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |
+| `legacy.bd2313aa601dc250` | {0}: x{1}/Gen {2} de x{3}/Gen {4} | {0}: x{1}/Gen {2} of x{3}/Gen {4} |
 | `legacy.bd662364b7c72151` | Placa de rede sem moderação de interrupções | Network adapter with interrupt moderation disabled |
 | `legacy.be2130ca058b9890` | Números dos ajustes (ex.: 1 4 7):  | Adjustment numbers (e.g. 1 4 7):  |
 | `legacy.bfac082e10e7d336` | não definido | not set |
@@ -835,6 +845,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e0d29a26342dfa5e` | Os primeiros {0:0} s são descartados. | The first {0:0} s are discarded. |
 | `legacy.e10f7082d1d836e9` | Cache do Chrome | Chrome Cache |
 | `legacy.e1641e0242cb78f1` | [bold]Streaming com {0}:[/] {1} | [bold]Streaming with {0}:[/] {1} |
+| `legacy.e1ee03b1529e10ec` | O Windows aguarda reinicialização para concluir uma alteração. | Windows is waiting to restart to complete a change. |
 | `legacy.e21a66bbca02f6c2` | Plano de energia em Economia | Power plan is set to Power saver |
 | `legacy.e244797226222ae1` | Ajuste não revisado. | Setting has not been reviewed. |
 | `legacy.e2a362f753450a43` | [green]Reversão concluída. Reinicie o PC para desfazer os ajustes que dependem de reinício.[/] | [green]Reversal complete. Restart your PC to undo settings that require a restart.[/] |
@@ -860,6 +871,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e9e8bcd008fb0717` | Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima. | If the link speed stays low while the game is running, check in the BIOS that the slot is set to Auto or the highest supported generation. |
 | `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
 | `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
+| `legacy.ed75bc90c49aa0b4` | {0:0} dispositivo(s) com erro no Gerenciador de Dispositivos. | {0:0} device(s) with error in Device Manager. |
 | `legacy.edc6b863715b3958` | RAM {0} na velocidade padrão: {1} MT/s | {0} RAM at standard speed: {1} MT/s |
 | `legacy.ede8899abdcc7e25` | O driver de vídeo parou de responder {0} vez(es) nos últimos {1} dias | Video driver stopped responding {0} times in the last {1} days |
 | `legacy.ee23b2c4635c041f` | [bold red]CRÍTICO[/] | [bold red]CRITICAL[/] |
@@ -899,6 +911,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.fd85d371db9edd1d` | Acima do normal | Above normal |
 | `legacy.fdd1c2fad46402fe` | Taxa de atualização variável do Windows desligada | Windows variable refresh rate is disabled |
 | `legacy.fddcf986af5be61d` | Medindo a carga de DPC/ISR por 20 segundos (deixe o PC parado)... | Measuring the load of DPC/ISR for 20 seconds (leave PC stopped)... |
+| `legacy.fe1310c556ab02d9` | Inicialização em {0:0}s. | Boot time: {0:0}s. |
 | `legacy.fe39b94724bcc314` | --jogo <id> [[--confirmar]] [[--vrr]] | --game <id> [[--confirm]] [[--vrr]] |
 | `legacy.fede15636137bfc3` | [grey]Gargalo no jogo: {0}.[/] | [grey]In-game bottleneck: {0}.[/] |
 | `maintenance.shaderCleaned` | Driver de vídeo mudou: cache de shader antigo removido (os jogos recompilam na primeira partida). | The video driver changed: the old shader cache was removed (games rebuild it on the first match). |

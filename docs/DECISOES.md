@@ -30,6 +30,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `SettingsView.cs` acrescentou 14 chaves para atualização e consentimento da base anônima. Mantive os comandos CLI em português porque o parser aceita esses nomes. A suíte completa passou; baseline 259 em 43 arquivos, 1.178 chaves. Próximo: `DiagnosticsF36.cs` (14 textos).
 
+`DiagnosticsF36.cs` acrescentou 13 chaves para estados de hardware e inicialização. Ajustei DPC, E-cores/P-cores e linguagem de orçamento de VRAM. A suíte passou (922 Core + 502 App); baseline 245 em 42 arquivos e 1.191 chaves. Próximo: `Protection.cs` (13 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

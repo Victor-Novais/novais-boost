@@ -1176,5 +1176,18 @@
   "legacy.cdc2ab4afe17e606": "Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.)",
   "legacy.deb2c5ad3091e666": "[yellow]--aplicar requires a level: 1, 2, or 3.[/]",
   "legacy.e51043d80d65791e": "[yellow]Use --confirmar to apply changes without prompts, or --simular to preview them.[/]",
-  "legacy.f5582aa9ce4331c8": "Join the anonymous results database? (You can change this later in Settings.)"
+  "legacy.f5582aa9ce4331c8": "Join the anonymous results database? (You can change this later in Settings.)",
+  "legacy.1804f76f1701aefd": "No Windows Firewall profile is enabled.",
+  "legacy.1b45a7b47ac7a5e0": "E-cores are heavily loaded while P-cores are relatively idle.",
+  "legacy.1b8905046a285cc2": "There are pending Windows updates.",
+  "legacy.1cb9b6291c80f732": "No storage controller driver was identified.",
+  "legacy.298dbc74ad33ec62": "Deep C-states coincide with high DPC latency.",
+  "legacy.503d095d7c78d3bd": "VRAM usage exceeded the budget reported by DXGI.",
+  "legacy.6e3f8177bb62a39b": "The GPU is power-limited without being thermally constrained.",
+  "legacy.6e5a78b2f66b41f5": "Disk queue: {0:0.##} requests.",
+  "legacy.b4f358538bff2f3f": "The modules report different ranks.",
+  "legacy.bd2313aa601dc250": "{0}: x{1}/Gen {2} of x{3}/Gen {4}",
+  "legacy.e1ee03b1529e10ec": "Windows is waiting to restart to complete a change.",
+  "legacy.ed75bc90c49aa0b4": "{0:0} device(s) with error in Device Manager.",
+  "legacy.fe1310c556ab02d9": "Boot time: {0:0}s."
 }
