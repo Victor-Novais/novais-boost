@@ -8,6 +8,28 @@ namespace NovaisBoost.App.Tests;
 [Collection("Console")]
 public sealed class ProgramFlowTests
 {
+    [Fact]
+    public void AdminMenuShowsTheHardwareSummaryAndExitsWithoutMakingChanges()
+    {
+        using var fixture = new MenuFixture();
+        new AppSettings(TermsAccepted: Terms.Version, Updates: new UpdateSettings(Check: false), GuidedSetupDone: true).Save(fixture.Directory);
+        fixture.Hardware = fixture.Hardware with
+        {
+            Memory = new MemoryInfo(16L << 30, 8L << 30, []),
+            Cpu = new CpuInfo("Fixture CPU [literal]", "fixture", 4, 8, 3200),
+            Gpus = [new GpuInfo("Fixture GPU", null, null, null, null)]
+        };
+        var host = new Host(fixture.Create([])) { Admin = true };
+        var output = InvokeWithInput(host, "0\n", []);
+        Assert.Equal(0, output.Code);
+        Assert.Contains(Strings.T("hardwareCard.title"), output.Screen);
+        Assert.Contains("Fixture CPU [literal]", output.Screen);
+        Assert.Contains("Fixture GPU", output.Screen);
+        Assert.Contains("16 GiB", output.Screen);
+        Assert.Empty(fixture.Events);
+        Assert.Null(host.App.Snapshots.GetActive());
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -391,7 +413,9 @@ public sealed class ProgramFlowTests
         Assert.Equal(1, Invoke(host, "--tarefa").Code);
     }
 
-    private static (int Code, string Json, string Screen) Invoke(Host host, params string[] args)
+    private static (int Code, string Json, string Screen) Invoke(Host host, params string[] args) => InvokeWithInput(host, "", args);
+
+    private static (int Code, string Json, string Screen) InvokeWithInput(Host host, string input, string[] args)
     {
         var oldOut = Console.Out;
         var oldEncoding = Console.OutputEncoding;
@@ -401,7 +425,7 @@ public sealed class ProgramFlowTests
         try
         {
             var code = -1;
-            var screen = ConsoleReviewTests.Draw(_ => code = Program.Run(args, host, Strings.Language), host.App, "");
+            var screen = ConsoleReviewTests.Draw(_ => code = Program.Run(args, host, Strings.Language), host.App, input);
             return (code, output.ToString(), screen);
         }
         finally

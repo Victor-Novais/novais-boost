@@ -150,6 +150,49 @@ public sealed class RepairAndFileAdapterTests
         finally { directory.Delete(recursive: true); }
     }
 
+    [Theory]
+    [InlineData(false, 100, "O processador manteve")]
+    [InlineData(false, 80, "Processador limitado sob carga")]
+    [InlineData(true, 80, "")]
+    public void NotebookDiagnosticsDisplaysReadingsAndConfirmsCpuLoadBeforeCollecting(bool redirected, int limit, string explanation)
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Os = fixture.Hardware.Os with { FormFactor = FormFactor.Laptop, FormFactorOverrideIgnored = true },
+            Cpu = new CpuInfo("AMD Ryzen 7 7840HS", "AuthenticAMD", 8, 16, 3800),
+            Displays = [new DisplayInfo("Painel interno", 1920, 1200, 120, 120, DisplayConnection.Internal),
+                new DisplayInfo("Tela externa", 1920, 1080, 60, 60, DisplayConnection.DisplayPort)],
+            Deep = new DeepInfo(Notebook: new NotebookDiagnostics(PowerSource.Battery,
+                new BatteryHealth(1, 78, 92, 50_000, 45_000, 140, 10),
+                new HybridGraphicsInfo(true, true, InternalDisplayPath.Integrated, "fixture MUX"),
+                ManufacturerMode: new ManufacturerModeAdvice("Fixture", "model", "fixture mode", "fixture manual")))
+        };
+        var app = fixture.Create([]);
+        var durations = new List<TimeSpan>();
+        var output = ConsoleReviewTests.Draw(_ => DiagnosticView.Run(app, redirected, duration =>
+        {
+            durations.Add(duration);
+            return new CpuLoadSample(20, 100, limit, 98);
+        }), app, "S\n", width: 190);
+
+        Assert.Contains("78%", output);
+        Assert.Contains("~92 min", output);
+        Assert.Contains("fixture MUX", output);
+        Assert.Contains("fixture mode", output);
+        Assert.Contains("DisplayPort", output);
+        Assert.Contains(Strings.T("formFactor.overrideIgnored"), output);
+        if (redirected)
+            Assert.Empty(durations);
+        else
+        {
+            Assert.Equal(TimeSpan.FromSeconds(20), Assert.Single(durations));
+            Assert.Contains(explanation, output);
+        }
+        Assert.Single(Directory.EnumerateFiles(Path.Combine(fixture.Directory, "reports"), "diagnostico-*.json"));
+        Assert.Empty(fixture.Events);
+    }
+
     [Fact]
     public void DiagnosticHtmlExportUsesTheRequestedTimestampAndOnlyWritesInsideItsDirectory()
     {
