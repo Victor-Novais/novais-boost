@@ -5,10 +5,17 @@ on:
     - cron: '27 6 * * 1'
   workflow_dispatch:
 
+concurrency:
+  group: mutation-evidence
+  cancel-in-progress: false
+
 jobs:
   mutation:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -21,6 +28,8 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
       - name: Instalar Stryker.NET
         run: dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "${{ runner.temp }}/stryker"
+      - name: Testar atualização da evidência
+        run: pwsh -NoProfile -File scripts/tests/mutation-evidence.tests.ps1
       - name: Medir a mutação do Core crítico
         working-directory: tests/NovaisBoost.Tests
         shell: bash
@@ -33,6 +42,46 @@ jobs:
           if score=$(grep -oE 'The final mutation score is [0-9.]+ %' mutation.log | tail -1); then
             echo "::notice::$score"
             echo "**$score**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Abrir ou atualizar PR da evidência
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch='automation/mutation-evidence'
+          mutation_log="$RUNNER_TEMP/mutation-evidence.log"
+          evidence_updater="$RUNNER_TEMP/update-mutation-evidence.ps1"
+          cp tests/NovaisBoost.Tests/mutation.log "$mutation_log"
+          cp scripts/update-mutation-evidence.ps1 "$evidence_updater"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main:refs/remotes/origin/main
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "$branch:refs/remotes/origin/$branch"
+            git checkout -B "$branch" "refs/remotes/origin/$branch"
+          else
+            git checkout -B "$branch" refs/remotes/origin/main
+          fi
+          pwsh -NoProfile -File "$evidence_updater" -LogPath "$mutation_log" \
+            -EvidencePath "$PWD/docs/audit-evidence.json" -RunId "$GITHUB_RUN_ID"
+          git add docs/audit-evidence.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: update weekly mutation evidence'
+            git push origin "$branch"
+          fi
+          if git diff --quiet refs/remotes/origin/main...HEAD; then
+            echo 'Mutation evidence is already current on main.'
+            exit 0
+          fi
+          open_pr=$(gh pr list --state open --head "$branch" --json number --jq 'length')
+          if [ "$open_pr" -eq 0 ]; then
+            cat > "$RUNNER_TEMP/mutation-evidence-pr.md" <<EOF
+          Atualiza a evidência de mutação do Core medida pelo workflow semanal.
+
+          Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          O Stryker passou pelo limite configurado de 83%; o diff contém apenas docs/audit-evidence.json.
+          EOF
+            gh pr create --base main --head "$branch" --title 'chore: update weekly mutation evidence' --body-file "$RUNNER_TEMP/mutation-evidence-pr.md"
           fi
       - name: Relatórios de mutação
         if: always()

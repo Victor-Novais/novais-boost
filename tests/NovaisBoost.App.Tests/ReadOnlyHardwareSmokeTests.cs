@@ -1,4 +1,5 @@
 using NovaisBoost.App;
+using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
 using System.ComponentModel;
 using Spectre.Console;
@@ -9,6 +10,41 @@ namespace NovaisBoost.App.Tests;
 [Collection("Console")]
 public sealed class ReadOnlyHardwareSmokeTests
 {
+    [WindowsFact]
+    public void VramBudgetReadersReleaseWindowsAdaptersAndAllowTheProviderToBeAbsent()
+    {
+        var source = new DxgiSource();
+        try
+        {
+            var available = source.Start();
+            var readings = source.Sample(DateTimeOffset.UnixEpoch).ToArray();
+            Assert.Equal(available, readings.Length > 0);
+            Assert.All(readings, reading =>
+            {
+                Assert.Equal("GP-14", reading.MetricId);
+                Assert.Contains("DXGI", reading.Source, StringComparison.Ordinal);
+                if (reading.Value is { } budget)
+                    Assert.True(budget >= 0 && double.IsFinite(budget));
+            });
+        }
+        finally
+        {
+            source.Stop();
+        }
+        Assert.Empty(source.Sample(DateTimeOffset.UnixEpoch));
+    }
+
+    [WindowsFact]
+    public void UnsignedFilesAreRejectedByBothUpdateVerificationChecks()
+    {
+        using var fixture = new MenuFixture();
+        var candidate = Path.Combine(fixture.Directory, "unsigned.exe");
+        File.WriteAllText(candidate, "Fixture with no certificate or executable code");
+
+        Assert.Null(WindowsUpdateSystem.Instance.Publisher(candidate));
+        Assert.False(WindowsUpdateSystem.Instance.IsTrusted(candidate));
+    }
+
     [WindowsFact]
     public void NativeCpuTopologyAndProcessReadersTolerateMissingHardware()
     {
@@ -42,7 +78,8 @@ public sealed class ReadOnlyHardwareSmokeTests
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(new NullLog(), FormFactorPreference.Auto), app, "");
+        var card = HardwareCard.Read(new NullLog(), FormFactorPreference.Auto);
+        var output = ConsoleReviewTests.Draw(_ => HardwareCard.Draw(card), app, "");
         Assert.Contains("Windows", output);
         var command = Path.Combine(Environment.SystemDirectory, "cmd.exe");
         Assert.Contains("f33-output-fixture", WindowsCommand.Run(command, "/d", "/c", "echo f33-output-fixture"));

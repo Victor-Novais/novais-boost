@@ -1,12 +1,14 @@
 {
   "id": "unused-services",
   "name": "Desligar serviços sem uso",
-  "description": "Desativa Fax, Mapas offline, Modo de demonstração de loja e Registro remoto. Serviços que não existem neste PC são ignorados.",
+  "description": "f41.unusedServicesDescription",
   "category": "Serviços",
   "level": "competitive",
-  "evidence": "documented",
-  "risk": "Baixo. Fax e mapas offline deixam de funcionar.",
+  "evidence": "experimental",
+  "individualOnly": true,
+  "risk": "f41.unusedServicesRisk",
   "requiresReboot": true,
+  "source": "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
   "compat": {
     "hardware": [],
     "antiCheat": [],
@@ -26,11 +28,6 @@
     {
       "type": "service",
       "name": "RetailDemo",
-      "expected": "disabled"
-    },
-    {
-      "type": "service",
-      "name": "RemoteRegistry",
       "expected": "disabled"
     }
   ]

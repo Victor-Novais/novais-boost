@@ -34,68 +34,77 @@ internal sealed class GameThreadSource(IThreadCpuReader? reader = null) : ITelem
     public void Stop() => _reader.Stop();
 }
 
-internal sealed class ForegroundThreadCpuReader : IThreadCpuReader
+internal sealed record ProcessThreadTimes(int Id, string Name, DateTime StartedAt, IReadOnlyDictionary<int, TimeSpan> Threads);
+
+internal sealed class ForegroundThreadCpuReader(Func<int?, ProcessThreadTimes?>? read = null, TimeProvider? clock = null) : IThreadCpuReader
 {
-    private readonly Dictionary<int, TimeSpan> _previous = [];
-    private int _processId;
-    private string _processName = "foreground";
-    private Stopwatch? _clock;
-    private TimeSpan _lastWall;
+    private readonly Func<int?, ProcessThreadTimes?> _read = read ?? ReadWindows;
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+    private ProcessThreadTimes? _previous;
+    private long _lastWall;
 
     public bool Start()
     {
-        if (!OperatingSystem.IsWindows())
-            return false;
-        var window = GetForegroundWindow();
-        if (window == 0 || GetWindowThreadProcessId(window, out var processId) == 0 || processId == 0)
-            return false;
-        try
-        {
-            using var process = Process.GetProcessById((int)processId);
-            _processId = (int)processId;
-            _processName = process.ProcessName;
-            _previous.Clear();
-            foreach (ProcessThread thread in process.Threads)
-                _previous[thread.Id] = thread.TotalProcessorTime;
-            _clock = Stopwatch.StartNew();
-            _lastWall = TimeSpan.Zero;
-            return true;
-        }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        {
-            return false;
-        }
+        _previous = _read(null);
+        _lastWall = _clock.GetTimestamp();
+        return _previous is not null;
     }
 
     public IReadOnlyList<ThreadCpuReading> Read()
     {
-        if (_clock is null)
+        if (_previous is not { } previous)
             return [];
-        try
+
+        var now = _clock.GetTimestamp();
+        var elapsed = _clock.GetElapsedTime(_lastWall, now);
+        if (elapsed <= TimeSpan.Zero)
+            return [];
+
+        var process = _read(previous.Id);
+        if (process is null)
+            return [];
+        if (process.Id != previous.Id || process.StartedAt != previous.StartedAt)
         {
-            using var process = Process.GetProcessById(_processId);
-            var wall = _clock.Elapsed;
-            var elapsed = wall - _lastWall;
-            _lastWall = wall;
-            if (elapsed <= TimeSpan.Zero)
-                return [];
-            var readings = new List<ThreadCpuReading>();
-            foreach (ProcessThread thread in process.Threads)
-            {
-                var cpu = thread.TotalProcessorTime;
-                if (_previous.TryGetValue(thread.Id, out var previous))
-                    readings.Add(new(_processName, thread.Id, 100d * (cpu - previous).TotalMilliseconds / elapsed.TotalMilliseconds));
-                _previous[thread.Id] = cpu;
-            }
-            return readings;
-        }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        {
+            Stop();
             return [];
         }
+
+        var readings = new List<ThreadCpuReading>();
+        foreach (var (id, cpu) in process.Threads)
+            if (previous.Threads.TryGetValue(id, out var lastCpu) && cpu >= lastCpu)
+                readings.Add(new(process.Name, id, 100d * (cpu - lastCpu).TotalMilliseconds / elapsed.TotalMilliseconds));
+        _previous = process;
+        _lastWall = now;
+        return readings;
     }
 
-    public void Stop() => _clock = null;
+    public void Stop() => _previous = null;
+
+    private static ProcessThreadTimes? ReadWindows(int? id)
+    {
+        if (!OperatingSystem.IsWindows())
+            return null;
+        if (id is null)
+        {
+            var window = GetForegroundWindow();
+            if (window == 0 || GetWindowThreadProcessId(window, out var processId) == 0 || processId == 0)
+                return null;
+            id = (int)processId;
+        }
+        try
+        {
+            using var process = Process.GetProcessById(id.Value);
+            var threads = new Dictionary<int, TimeSpan>();
+            foreach (ProcessThread thread in process.Threads)
+                using (thread)
+                    threads.Add(thread.Id, thread.TotalProcessorTime);
+            return new ProcessThreadTimes(process.Id, process.ProcessName, process.StartTime, threads);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            return null;
+        }
+    }
 
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

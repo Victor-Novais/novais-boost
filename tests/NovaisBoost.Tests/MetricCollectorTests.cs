@@ -96,7 +96,7 @@ public sealed class MetricCollectorTests
     {
         var pc = DiagnosticsTests.HealthyPc() with { CapturedAt = At, Flags = new SystemFlags(null, null, null, null) };
         var samples = ExistingMetrics.Hardware(pc, "X64").ToArray();
-        Assert.All(samples.Where(sample => sample.MetricId is "SY-14" or "SY-15" or "SY-17" or "SY-19" or "SY-20" or "DK-15"),
+        Assert.All(samples.Where(sample => sample.MetricId is "SY-14" or "SY-15" or "SY-17" or "SY-19" or "SY-20" or "SY-22" or "DK-15"),
             sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
         var lost = new PingStats(10, 0, 0, 0, 0, 0);
         var ping = ExistingMetrics.Ping(lost, "1.1.1.1", At).ToArray();
@@ -105,6 +105,24 @@ public sealed class MetricCollectorTests
         Assert.Null(ExistingMetrics.Bufferbloat(lost, lost, At).Value);
         Assert.Null(ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, double.NaN), At).Value);
         Assert.Null(ExistingMetrics.Dns([new DnsResult("Atual", "192.168.0.1", double.PositiveInfinity, 3)], At).Single().Value);
+    }
+
+    [Theory]
+    [InlineData(null, false, null)]
+    [InlineData(null, true, 1)]
+    [InlineData(false, false, 0)]
+    [InlineData(true, null, 1)]
+    public void UpdateStatusKeepsUnknownStateButPreservesKnownPendingChanges(bool? updates, bool? reboot, int? expected)
+    {
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            Deep = new DeepInfo(System: new SystemDiagnostics(UpdatesPending: updates, RestartPending: reboot))
+        };
+        var sample = ExistingMetrics.Hardware(pc, "X64").Single(reading => reading.MetricId == "SY-22");
+
+        Assert.Equal((double?)expected, sample.Value);
+        Assert.Equal(expected.HasValue ? MetricQuality.Measured : MetricQuality.Unavailable, sample.Quality);
+        Assert.Contains("local cache", sample.Source, StringComparison.Ordinal);
     }
 
     [Fact]

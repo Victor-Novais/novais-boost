@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- BUG-31 restaura a execução da medição F38 e confere os totais de CPUs e GPUs usando os catálogos testados.
+- BUG-30 mantém a leitura de atualizações do diagnóstico no cache local. Um estado que o Windows não retornou fica indisponível na telemetria.
+- BUG-28: corrigida a consulta DXGI de orçamento de VRAM que podia fechar o monitor. BUG-29: a ponte HWiNFO rejeita registros incompletos antes de ler os valores.
+- F41.6 / A21: `mutation.yml` atualiza `docs/audit-evidence.json` no branch de evidência após alcançar 83%. O PR semanal depende da permissão de criação de PRs do GitHub Actions. O script tem `-WhatIf` e testa a nota, o mínimo, log ausente e preservação dos outros campos. Os limites da CI subiram para 90% no Core, 75% na App e 83% na mutação.
+- F41.5 / A22: confrontados com fonte oficial os 16 ajustes antes sem fonte; 11 receberam URL, cinco sem confirmação do valor ficaram experimentais e individuais. O catálogo não desativa mais `RemoteRegistry`, Modo de Jogo usa apenas `AutoGameModeEnabled`, e os serviços Xbox desativados podem voltar a `Manual`.
+- F41.4 / BUG-25: Stryker também mede `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; testes de borda elevam a mutação do Core para 84,28%, e o workflow falha abaixo de 83%.
+- F41.3 / BUG-24: `Program.Run` recebe o idioma da execução, limita a mudança ao escopo do comando e restaura o idioma do chamador; os testes podem forçar `pt-BR` ou `en-US` sem ler o locale do Windows.
+- F41.2 / BUG-23: os quatro fluxos App passaram a injetar leitores USB/registro, estado de reinício e operações de arquivo simulados; a CI executa esses testes também no Linux.
+- F41.1 / BUG-22: a GUI agora usa a política de `WindowsSupport` compartilhada com o terminal; Windows 10 e builds antigas ficam somente para leitura, com Aplicar e Reverter desabilitados e o motivo visível.
 - F40: `scripts/audit.ps1` mede avisos, testes, cobertura, métricas, regras e fontes e gera `docs/AUDITORIA.md` com a nota das 26 áreas, a evidência de cada critério e o P-xx que falta (nota média 6,2 → 7,8; 2 áreas em 9,5).
 - F40: testes de fuzzing dos parsers (Wi-Fi, manifesto, configurações, evidência, CSV do PresentMon) e testes das três regras do diagnóstico que não tinham teste.
 

@@ -18,6 +18,43 @@ public sealed class DeviceCompatibilityTests
     }
 
     [Fact]
+    public void QosBuilderHandlesNoGamesAndCreatesOnePolicyPerExecutable()
+    {
+        Assert.Null(DeviceTweaks.BuildQos([]));
+
+        var games = DataCatalog.Games().ToDictionary(game => game.Id);
+        var tweaks = DeviceTweaks.BuildQos([
+            new InstalledGame(games["cs2"], @"C:\\Games\\cs2.exe"),
+            new InstalledGame(games["cs2"], @"C:\\Other\\CS2.EXE"),
+            new InstalledGame(games["apex"], @"C:\\Games\\r5apex.exe")]);
+
+        Assert.Equal("games-qos", tweaks!.Id);
+        var actions = tweaks.Actions.Cast<RegistryAction>().ToArray();
+        Assert.Equal(23, actions.Length);
+        Assert.Contains(actions, action => action.Path.EndsWith("NOVAIS boost cs2", StringComparison.Ordinal));
+        Assert.Contains(actions, action => action.Path.EndsWith("NOVAIS boost r5apex", StringComparison.Ordinal));
+        Assert.All(actions, action => Assert.Equal(RegistryOperation.Set, action.Operation));
+    }
+
+    [Fact]
+    public void DisplayAudioBuilderIncludesOnlyNamedDevicesWithAnIdentifier()
+    {
+        var tweaks = DeviceTweaks.BuildDisplayAudio([
+            ("PCI\\GPU0", "NVIDIA High Definition Audio"),
+            ("PCI\\GPU1", "AMD High Definition Audio"),
+            ("PCI\\GPU2", "Intel(R) Display Audio"),
+            ("USB\\HDMI", "HDMI audio"),
+            ((string?)null, "DisplayPort Audio"),
+            ("USB\\ANALOG", "USB analog audio")]);
+
+        Assert.Equal(4, tweaks.Count);
+        Assert.Equal(["display-audio-off-1", "display-audio-off-2", "display-audio-off-3", "display-audio-off-4"],
+            tweaks.Select(tweak => tweak.Id));
+        Assert.All(tweaks, tweak => Assert.Equal(TweakEvidence.Experimental, tweak.Evidence));
+        Assert.All(tweaks, tweak => Assert.IsType<DeviceAction>(Assert.Single(tweak.Actions)));
+    }
+
+    [Fact]
     public void LaptopNeverGetsBatteryHostileTweaks()
     {
         var desktop = new HardwareSnapshot(DateTimeOffset.UnixEpoch, new OsInfo("Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, false, false),

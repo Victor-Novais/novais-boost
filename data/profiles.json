@@ -218,9 +218,7 @@
       "Cabo de força 12VHPWR/12V-2x6 bem encaixado"
     ],
     "tweaks": [
-      "hags-on",
-      "nvidia-power-max",
-      "nvidia-texture-performance"
+      "hags-on"
     ],
     "avoid": []
   },
@@ -245,9 +243,7 @@
       "Resizable BAR ligado (RTX 30)"
     ],
     "tweaks": [
-      "hags-on",
-      "nvidia-power-max",
-      "nvidia-texture-performance"
+      "hags-on"
     ],
     "avoid": []
   },
@@ -265,10 +261,7 @@
       }
     ],
     "bios": [],
-    "tweaks": [
-      "nvidia-power-max",
-      "nvidia-texture-performance"
-    ],
+    "tweaks": [],
     "avoid": []
   },
   {

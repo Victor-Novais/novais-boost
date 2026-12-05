@@ -1,5 +1,54 @@
 # Decisões de engenharia
 
+## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
+
+O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
+
+## 05/12/2026 · BUG-30 · Prazo da leitura de atualizações
+
+Um dos cinco diagnósticos locais levou 31,98 s. A consulta síncrona de atualizações podia acessar o servidor e ficar sem limite de espera no diagnóstico. A consulta agora lê o cache local, desabilita a atualização automática do agente para essa busca e limita a espera do diagnóstico a 2 s. As chamadas que chegam enquanto a busca ainda roda compartilham a mesma operação. `SY-22` preserva o estado desconhecido. [Opções do agente de atualização](https://learn.microsoft.com/en-us/windows/win32/wua_sdk/iupdatesearcher-properties) · [Busca síncrona](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/nf-wuapi-iupdatesearcher-search).
+
+## 05/12/2026 · BUG-28 · Interfaces COM da DXGI
+
+A leitura de `GP-14` encerrava o processo na chamada a `QueryVideoMemoryInfo` neste PC. A implementação agora usa os IIDs e a ordem dos métodos herdados do Windows SDK nas declarações `ComImport`. O teste de leitura valida o orçamento quando o adaptador oferece o contador e a liberação dos objetos COM. [Declarações do Windows SDK](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/shared/dxgi1_4.h) · [QueryVideoMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).
+
+## 05/12/2026 · F41.6 / testes · Serializar testes que alteram o idioma global
+
+As suítes compartilham `Strings.Language` dentro de cada processo. Com xUnit em paralelo, um teste que muda o idioma pode alterar a saída observada por outra classe. No Core, as classes que leem ou alteram esse estado usam a coleção `Language-sensitive` com `DisableParallelization`; no App, entram na coleção `Console`, que já tem a mesma restrição. Os testes continuam ativos e rodam serialmente, evitando resultados dependentes da ordem.
+
+## 05/12/2026 · F41.6 / A21 · Evidência semanal de mutação
+
+O workflow `mutation.yml` publica uma pontuação somente após o Stryker passar pelo limiar de 83%, preserva os demais campos de `docs/audit-evidence.json` e usa o `GITHUB_TOKEN` restrito a `contents: write` e `pull-requests: write` para abrir ou atualizar `automation/mutation-evidence`. Não há segredo pessoal, alteração no PC nem escrita direta na `main`. O atualizador tem `-WhatIf` e testes para score válido, mínimo, log sem score, preservação de dados e caminho sem gravação. A CI e o audit também passam a exigir App ≥ 75%: a medição local foi 77,06% com os 466 testes ativos.
+
+A execução manual mediu 84,28% e gravou a evidência em `automation/mutation-evidence`. O GitHub recusou `createPullRequest` porque a política de criação de PRs por Actions está desabilitada no repositório. A validação da criação automática aguarda autorização para essa configuração. [Execução do Stryker](https://github.com/Victor-Novais/novais-boost/actions/runs/47508965219) · [Configuração do GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
+
+## 05/12/2026 · F41.5 / A22 · Fontes dos 16 ajustes
+
+Os 16 ajustes sem fonte foram confrontados com documentação primária. As opções e valores que têm apoio oficial receberam `source`; ajustes sem confirmação suficiente saíram dos níveis via `individualOnly` e ficaram `experimental`. O gate A22 agora exige fonte HTTPS em cada ajuste que um nível realmente seleciona; itens experimentais individuais podem continuar sem fonte, mas não são promovidos por evidência coletiva.
+
+| Ajuste | Decisão e evidência oficial |
+|---|---|
+| `amd-competitive` | Mantido como `documented`; o [índice oficial ADLX 3D](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/) e as páginas de [Chill](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3dchill/setenabled/), [Boost](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3dboost/setenabled/), [Enhanced Sync](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3denhancedsync/setenabled/) e [Anti-Lag](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3dantilag/setenabled/) documentam os controles. Isso não afirma ganho medido. |
+| `fast-startup-off` | Mantido no nível. O [ADMX WinInit CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wininit) mapeia a política de Inicialização Rápida ao valor `HiberbootEnabled`; a página de [Fast Startup](https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/fast-startup-causes-system-hibernation-shutdown-fail) explica a sessão de kernel hibernada. A descrição agora informa que o boot pode demorar mais. |
+| `game-mode` | Mantido no nível e limitado ao `AutoGameModeEnabled`, que a [referência oficial de configurações do Windows 11](https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11) identifica como o toggle de Modo de Jogo. Removido `AllowAutoGameMode`, que não aparece nessa referência. |
+| `memory-compression-off` | A documentação do cmdlet [Disable-MMAgent](https://learn.microsoft.com/en-us/powershell/module/mmagent/disable-mmagent?view=windowsserver2025-ps) confirma que existe controle para compressão. Continua `experimental` e `individualOnly`: não há evidência de ganho geral. |
+| `mpo-off` | `OverlayTestMode=5` não tem documentação primária encontrada; permanece `experimental` e `individualOnly`. |
+| `nvidia-power-max` | A [ajuda oficial do Painel NVIDIA](https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3D/Manage_3D_Settings_%28reference%29.htm) descreve a opção visual de energia, mas não mapeia o `settingId` NVAPI usado pelo catálogo. Sem comprovação do valor numérico, sai dos níveis e fica `experimental`/`individualOnly`. |
+| `nvidia-texture-performance` | A mesma [referência NVIDIA](https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3D/Manage_3D_Settings_%28reference%29.htm) descreve qualidade/desempenho do filtro, mas não confirma o `settingId` e o número gravados. Sai dos níveis e fica `experimental`/`individualOnly`. |
+| `power-throttling-off` | Mantido no nível. O [ADMX Power CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power) documenta `PowerThrottlingTurnOff` e o valor `PowerThrottlingOff=1`. |
+| `priority-separation` | `Win32PrioritySeparation=0x26` não tem fonte primária para esse número; permanece `experimental` e `individualOnly`. |
+| `search-indexing-off` | A documentação de [Windows Search](https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/windows-search-performance-issues) recomenda WSearch em execução e Automatic (Delayed Start). O ajuste contradiz essa configuração padrão, então virou `experimental` e `individualOnly`; a descrição explicita a perda de pesquisa indexada. |
+| `sysmain-off` | A [orientação oficial sobre serviços](https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services) diz que SysMain mantém/melhora o desempenho e não orienta desativá-lo. Continua `experimental` e `individualOnly`. |
+| `telemetry-services` | A [orientação Microsoft sobre serviços](https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server) dá contexto de DiagTrack/dmwappushservice e avisa sobre dependências; a [documentação de Intune](https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-management/cannot-sync-windows-10-devices) confirma que desativar dmwappushservice impede sincronização MDM. Saiu dos níveis, ficou `experimental`/`individualOnly` e o risco foi corrigido. |
+| `telemetry-tasks` | Não foi encontrada documentação oficial que valide desativar em conjunto os seis caminhos de tarefas do catálogo. Continua `experimental` e `individualOnly`. |
+| `unused-services` | A orientação oficial de [Windows IoT services](https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services) permite desativar alguns desses serviços nessa edição, mas não generaliza a recomendação para o Windows de consumidor. Ficou `experimental`/`individualOnly`; `RemoteRegistry` foi removido porque a Microsoft diz que não é recomendado desativá-lo. |
+| `visual-transparency` | Mantido no nível; a [referência oficial de configurações comuns do Windows](https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common) identifica `EnableTransparency` como o toggle dos efeitos de transparência. |
+| `xbox-services-manual` | Mantido no nível com [SystemServices CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-systemservices) como fonte. O ajuste só aceita `Manual` como estado já satisfeito; serviço `Disabled` agora é restaurado para inicialização sob demanda. |
+
+## 05/12/2026 · F41.4 / BUG-25 · Escopo e limite da mutação
+
+O relatório semanal anterior não mutava `Distribution`, `Community`, `GuidedSetup`, `Explain` nem `DiagnosticHtml`, embora a F41.4 exija testes dessas áreas. O filtro do Stryker agora inclui esses cinco arquivos Core, mantém os alvos críticos anteriores e falha abaixo de 83%; nenhum código ou teste é excluído da pontuação por causa desta correção. Os testes acrescentados cobrem payload sem hardware, limites da evidência coletiva, termos, compatibilidade explicada, relatórios HTML e ramos de segurança da distribuição.
+
 ## 04/12/2026 · F30.16 · Oito reparos novos (15 no total)
 
 Cada reparo só age em valor fora do padrão e tem fonte oficial: bcdedit /set (testsigning, nointegritychecks, disableelamdrivers, numproc, maxproc, onecpu, truncatememory, removememory, nx), as políticas do SmartScreen, do Firewall e da Segurança do Windows conferidas nos ADMX instalados, o EnableLUA do UAC e as tarefas ScheduledDefrag e do Defender. A política de firewall cobre só os perfis de domínio e padrão porque o ADMX do Windows não traz o perfil público. `BcdAction` ganhou `accept` para deixar como está um valor válido (por exemplo `nx OptOut` ou `testsigning No`). Todos os textos usam chaves de idioma. O PC de empresa não é alvo: a F29 já o deixa somente leitura.

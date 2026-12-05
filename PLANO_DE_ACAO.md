@@ -924,7 +924,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F41 | Dívida e correções | ⏳ pendente | BUG-22 a BUG-25, fontes oficiais para 16 ajustes e automação da evidência de auditoria. |
+| F41 | Dívida e correções | 🛠 em andamento | BUG-22 a BUG-31 tratados. Build com 0 avisos e 921 Core + 502 App aprovados em pt-BR e en-US. O Stryker publicou 84,28% no branch de evidência. A política do GitHub bloqueou a criação do PR automático da F41.6. |
 | F42 | Textos 100% e GUI com paridade total | ⏳ pendente | Extração progressiva dos textos fixos, teste com baseline zero e 13 telas dentro da janela. |
 | F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
 | F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |

@@ -27,10 +27,25 @@ internal static class Program
         _ => mode == ReadOnlyMode.Doctor
     };
 
-    internal static int Run(string[] args, IProgramHost host)
+    internal static int Run(string[] args, IProgramHost host) => Run(args, host, LanguageSetting(host.DefaultDirectory));
+
+    internal static int Run(string[] args, IProgramHost host, string? languageSetting)
+    {
+        var previousLanguage = Strings.Language;
+        Strings.Use(languageSetting);
+        try
+        {
+            return RunConfigured(args, host);
+        }
+        finally
+        {
+            Strings.Use(previousLanguage);
+        }
+    }
+
+    private static int RunConfigured(string[] args, IProgramHost host)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        Strings.Use(LanguageSetting(host.DefaultDirectory));
         bool Has(string flag) => args.Contains(flag, StringComparer.OrdinalIgnoreCase);
         var readOnly = ReadOnlyCommand.Parse(args);
         var optimization = readOnly.Mode is ReadOnlyMode.Optimize or ReadOnlyMode.Game;
@@ -221,7 +236,7 @@ internal static class Program
                 return 0;
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
-            HardwareCard.Draw(log, app.Settings.PcOrDefault.FormFactor);
+            HardwareCard.Draw(app.HardwareSummary());
             var ui = new ConsoleUi(app);
             GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));
             ui.Run();

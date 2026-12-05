@@ -136,8 +136,15 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     {
         if (!File.Exists(Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe")))
             return null;
-        var match = Bar1Total().Match(WindowsCommand.Run("nvidia-smi.exe", "-q", "-d", "MEMORY"));
-        return match.Success ? new StrongBox<bool>(long.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) > 256) : null;
+        return ParseNvidiaBar1(WindowsCommand.Run("nvidia-smi.exe", "-q", "-d", "MEMORY")) is { } enabled
+            ? new StrongBox<bool>(enabled) : null;
+    }
+
+    internal static bool? ParseNvidiaBar1(string output)
+    {
+        var match = Bar1Total().Match(output);
+        return match.Success && long.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var size)
+            ? size > 256 : null;
     }
 
     private static BoardInfo ReadBoard()

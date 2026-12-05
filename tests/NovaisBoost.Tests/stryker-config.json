@@ -7,10 +7,15 @@
       "**/SnapshotManager.cs",
       "**/Performance.cs",
       "**/Diagnostics.cs",
-      "**/GameConfig.cs"
+      "**/GameConfig.cs",
+      "**/Distribution.cs",
+      "**/Community.cs",
+      "**/GuidedSetup.cs",
+      "**/Explain.cs",
+      "**/DiagnosticHtml.cs"
     ],
     "thresholds": {
-      "break": 75
+      "break": 83
     }
   }
 }

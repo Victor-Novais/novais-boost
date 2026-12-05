@@ -1,10 +1,11 @@
 {
   "id": "telemetry-tasks",
   "name": "Desligar tarefas agendadas de telemetria",
-  "description": "Desativa tarefas que coletam dados de uso em segundo plano (podem gerar picos de disco e CPU durante o jogo). Tarefas que não existem nesta versão do Windows são ignoradas.",
+  "description": "f41.telemetryTasksDescription",
   "category": "Privacidade",
   "level": "safe",
-  "evidence": "documented",
+  "evidence": "experimental",
+  "individualOnly": true,
   "risk": "Baixo.",
   "requiresReboot": false,
   "compat": {

@@ -69,8 +69,8 @@
       operação pendente e o fechamento do backup. Os testes com fakes cobrem os 18 tipos de ação.
 - [ ] Valide o PresentMon do build de desenvolvimento com o cache presente e ausente, e execute uma captura em VM com
       acesso a GPU ou em bancada separada. Confira os dois tipos de low FPS e as classes de travadas na tela, JSON e HTML.
-- [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 70%,
-      mutação ≥ 75% e CI em menos de 15 min.
+- [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 75%,
+      mutação ≥ 83% (incluindo `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`) e CI em menos de 15 min.
 
 ### Portão V da F34
 
@@ -126,6 +126,8 @@
       e guarde `artifacts\vm-matrix\<build>-<edição>-<arquitetura>.json`. Todas as células precisam terminar com "OK" (P-01).
 - [ ] No Windows 10 22H2: o aviso de fim de suporte aparece nos modos de leitura, `--json` não traz o aviso e `--aplicar 1 --confirmar`
       termina com código 1 sem criar ponto de restauração.
+- [ ] No Windows 10 22H2, abra a GUI: o motivo de compatibilidade permanece visível e Aplicar/Reverter ficam desabilitados;
+      Diagnóstico e Recomendado continuam disponíveis.
 - [ ] Em `--simular --json` no Windows 11 23H2 (22631), `recall-off` aparece indisponível por build mínima 26100.
 - [ ] Numa VM ingressada em domínio de teste ou inscrita num MDM de teste: o menu mostra o aviso de PC gerenciado e nenhum nível aplica.
 - [ ] Com um antivírus de terceiros instalado na VM, `--diagnostico --json` traz `third-party-antivirus` com o nome do produto.
@@ -321,7 +323,39 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 ### Portão V da etapa Q
 
 - [ ] Na VM (P-01), rode `& '.\NOVAIS boost.exe' --simular --extremo --json` em pt-BR e en-US. Confira `pending[].evidence` e abra Ajustes individuais para verificar o aviso de evidência dos experimentais.
-- [ ] Confira as anotações de cobertura da App na CI para Windows 2022 e Windows 2025. Cada execução precisa de pelo menos 72%.
+- [ ] Confira as anotações de cobertura da App na CI para Windows 2022 e Windows 2025. Cada execução precisa de pelo menos 75%.
+
+### Portão C da F41.2
+
+- [ ] No job `core-linux`, os quatro fluxos portáveis do App (`ProofWaitsForRebootBeforeCapturingAfter`,
+      `InputCommandIsReadOnlyAndReturnsJsonWithFindings`, `EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff` e
+      `UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace`) passam com fakes de reinício, USB, registro e troca de arquivo.
+
+### Portão C da F41.3
+
+- [ ] Rode as suítes Core e App com `pt-BR` e `en-US` forçados. As mensagens do comando devem usar o idioma injetado;
+      `Strings.Language` deve voltar ao valor do chamador depois de `Program.Run`.
+
+### Portão C da F41.4
+
+- [ ] Rode o workflow `mutation.yml` no branch da fase. O Stryker deve medir os cinco módulos citados pela tarefa, passar
+      com pelo menos 83% e publicar os relatórios; os testes de limite e dados ausentes devem permanecer ativos.
+
+### Portão C da F41.5
+
+- [ ] Rode `pwsh .\scripts\audit.ps1 -Quick` e confirme que A22 exige fonte oficial em todo ajuste selecionável por
+      nível. Cada item experimental sem fonte deve ter `individualOnly: true` e ficar fora dos níveis.
+- [ ] Confira que `game-mode` só grava `AutoGameModeEnabled`, `unused-services` não desativa `RemoteRegistry` e os
+      serviços Xbox desativados são elegíveis para voltar a `Manual`.
+
+### Portão C da F41.6
+
+- [ ] Rode `pwsh -NoProfile -File scripts/tests/mutation-evidence.tests.ps1`; score abaixo de 83% e log sem score devem
+      ser recusados, `WhatIf` não pode gravar e propriedades não relacionadas precisam ser preservadas.
+- [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
+- [ ] Rode `scripts/perf-budget.ps1` com os executáveis `win-x64` da fase e da `main` de partida. Confirme os limites de doctor, p95 do diagnóstico e crescimento do pacote.
+- [ ] Se o GitHub recusar `createPullRequest` ao token do workflow, confira a opção **Allow GitHub Actions to create and approve pull requests** em **Settings → Actions → General → Workflow permissions**. A medição e o branch de evidência podem ter sido publicados antes da recusa. [Permissões de workflow](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
+- [ ] Rode `--monitor --segundos 2 --csv monitor.csv` e confira `GP-14` quando o adaptador oferecer o orçamento DXGI. Rode `--diagnostico --json` e confira `SY-22` com fonte no cache local ou nos marcadores de reinício.
 
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 

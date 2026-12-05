@@ -77,8 +77,13 @@ public static class ExistingMetrics
         yield return Number("SY-18", timestamp, Flag(system?.HypervisorPresent), "Win32_ComputerSystem.HypervisorPresent");
         yield return Number("SY-21", timestamp, system?.FirewallProfiles is { } total && system.FirewallEnabledProfiles is { } firewallEnabled
             ? firewallEnabled : null, "MSFT_NetFirewallProfile.Enabled", "enabled profiles");
-        yield return Number("SY-22", timestamp, Flag(system?.UpdatesPending is true || system?.RestartPending is true),
-            "Windows Update pending markers + reboot-required registry keys");
+        var pending = (system?.UpdatesPending, system?.RestartPending) switch
+        {
+            (true, _) or (_, true) => true,
+            (false, false) => false,
+            _ => (bool?)null
+        };
+        yield return Number("SY-22", timestamp, Flag(pending), "Windows Update local cache + reboot-required registry keys");
         yield return Number("SY-23", timestamp, system?.DevicesWithErrors, "Win32_PnPEntity.ConfigManagerErrorCode");
 
         yield return Text("SY-01", timestamp, pc.Os.DisplayVersion is { Length: > 0 } version ? $"{version} ({pc.Os.Build})" : pc.Os.Build,

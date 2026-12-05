@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class GuidedSetupTests
 {
     [Fact]

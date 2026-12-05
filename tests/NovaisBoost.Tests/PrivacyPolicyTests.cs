@@ -7,7 +7,8 @@ public sealed partial class TweakEngineTests
     public static TheoryData<string> DedicatedPrivacyPolicies()
     {
         var data = new TheoryData<string>();
-        foreach (var tweak in TweakCatalog.LoadEmbedded().Where(tweak => tweak.IndividualOnly))
+        var privacyIds = DataCatalog.Privacy().Select(mapping => mapping.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var tweak in TweakCatalog.LoadEmbedded().Where(tweak => tweak.IndividualOnly && privacyIds.Contains(tweak.Id)))
             data.Add(tweak.Id);
         return data;
     }

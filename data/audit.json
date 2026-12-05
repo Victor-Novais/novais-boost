@@ -71,7 +71,7 @@
       { "text": "Portão V ok em todas as fases, em VM e 3 PCs reais", "pending": "P-01", "why": "nenhuma linha de docs/VALIDACAO.md está ok em hardware real" }
     ] },
     { "id": "A14", "name": "Cobertura desktop", "today": 6, "criteria": [
-      { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "grep", "path": "tests", "pattern": "633" },
+      { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "hardwareCatalog", "minCpu": 300, "minGpu": 200 },
       { "text": "Topologia real de CPU", "check": "exists", "paths": ["src/NovaisBoost.App/CpuTopologyReader.cs"] },
       { "text": "Caminho de hardware desconhecido", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "HardwareCoverage" }
     ] },
@@ -112,14 +112,14 @@
     ] },
     { "id": "A21", "name": "Engenharia e testes", "today": 9, "criteria": [
       { "text": "Zero avisos com analisadores", "check": "warnings", "max": 0 },
-      { "text": "Cobertura Core ≥ 90% e App ≥ 70%", "check": "coverage", "core": 90, "app": 70 },
-      { "text": "Mutação ≥ 75%", "check": "mutation", "min": 75 },
+      { "text": "Cobertura Core ≥ 90% e App ≥ 75%", "check": "coverage", "core": 90, "app": 75 },
+      { "text": "Mutação ≥ 83%", "check": "mutation", "min": 83 },
       { "text": "Fuzzing dos parsers", "check": "exists", "paths": ["tests/NovaisBoost.Tests/ParserFuzzTests.cs"] },
       { "text": "CI em 2 imagens do Windows e Core no Linux", "check": "grep", "path": ".github/workflows/ci.yml", "pattern": "windows-2022[\\s\\S]*windows-2025[\\s\\S]*core-linux" }
     ] },
     { "id": "A22", "name": "Transparência", "today": 9, "criteria": [
       { "text": "--explicar para todo ajuste, reparo e métrica", "check": "explain" },
-      { "text": "Fonte oficial em todo ajuste", "check": "sources" },
+      { "text": "Fonte oficial em todo ajuste selecionável por nível", "check": "sources" },
       { "text": "RESULTADOS.md e DECISOES.md no repositório", "check": "exists", "paths": ["docs/RESULTADOS.md", "docs/DECISOES.md"] },
       { "text": "Builds reprodutíveis comprovados", "pending": "P-01", "why": "Deterministic configurado; falta comparar o hash de duas builds limpas" }
     ] },

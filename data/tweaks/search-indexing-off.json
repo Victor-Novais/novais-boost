@@ -1,12 +1,14 @@
 {
   "id": "search-indexing-off",
   "name": "Desligar a indexação de pesquisa",
-  "description": "Desativa o serviço de indexação (WSearch), que lê o disco em segundo plano.",
+  "description": "f41.searchIndexDescription",
   "category": "Serviços",
   "level": "extreme",
-  "evidence": "documented",
+  "evidence": "experimental",
+  "individualOnly": true,
   "risk": "Médio. A busca do Iniciar e do Explorer fica mais lenta.",
   "requiresReboot": true,
+  "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/windows-search-performance-issues",
   "compat": {
     "hardware": [],
     "antiCheat": [],

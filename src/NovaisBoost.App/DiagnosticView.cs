@@ -7,7 +7,10 @@ namespace NovaisBoost.App;
 
 internal static class DiagnosticView
 {
-    public static DiagnosticReport Run(AppServices app)
+    public static DiagnosticReport Run(AppServices app) => Run(app, Console.IsInputRedirected,
+        duration => CpuLoadTest.Run(duration));
+
+    internal static DiagnosticReport Run(AppServices app, bool redirected, Func<TimeSpan, CpuLoadSample> measureCpu)
     {
         var report = Run(() =>
         {
@@ -17,18 +20,18 @@ internal static class DiagnosticView
         if (app.Profiles.Count > 0)
             AnsiConsole.MarkupLine($"[#C084FC]Perfis de hardware detectados:[/] {Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))} " +
                 "[grey](veja o menu [[3]])[/]");
-        if (!Console.IsInputRedirected &&
+        if (!redirected &&
             ConsoleUi.Confirm("Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes)"))
-            CpuLoad(app.Log);
+            CpuLoad(app.Log, measureCpu);
         return report;
     }
 
     /// <summary>Optional 13.8 check: does the CPU hold its clocks with every core busy?</summary>
-    private static void CpuLoad(IActionLog log)
+    private static void CpuLoad(IActionLog log, Func<TimeSpan, CpuLoadSample> measureCpu)
     {
         CpuLoadSample sample = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
-            .Start("Processador em carga total por 20 s...", _ => sample = CpuLoadTest.Run(TimeSpan.FromSeconds(20)));
+            .Start("Processador em carga total por 20 s...", _ => sample = measureCpu(TimeSpan.FromSeconds(20)));
         log.Info($"Teste de CPU sob carga: desempenho {sample.PerformancePercent:0}%, limite mínimo {sample.MinimumPerformanceLimitPercent:0}%.");
         AnsiConsole.MarkupLine($"Desempenho médio: [bold]{sample.PerformancePercent:0}%[/] do clock base · " +
             $"limite de desempenho mínimo: [bold]{sample.MinimumPerformanceLimitPercent:0}%[/] · " +

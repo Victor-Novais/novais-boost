@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `a5559c8`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `51295e1`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,15 +10,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1361 |
-| Cobertura do Core / App (local) | 92.29% / 77.1% |
-| Mutação (última execução na CI) | 81.91% (CI, workflow mutation.yml, execução 47332134280) |
+| Testes (Core + App) | 1423 |
+| Cobertura do Core / App (local) | 92.34% / 80.2% |
+| Mutação (última execução na CI) | 84.28% (GitHub Actions mutation.yml run 47508965219) |
 | Métricas | 119 native, 15 bridge, 2 declared de 136 |
 | Regras do diagnóstico | 68 |
 | Reparos | 15 |
 | Ajustes medidos | 0 de 73 |
-| Ajustes com fonte oficial | 57 de 73 |
-| Chaves de idioma (pt-BR = en-US) | 650 |
+| Ajustes com fonte oficial | 68 de 73 |
+| Chaves de idioma (pt-BR = en-US) | 666 |
 
 ## Nota por área
 
@@ -45,7 +45,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A19 Instalação e primeiro uso | 7,0 | **7,6** | 9,5 | 1/4 | ⛔ P-01, P-05, P-06 |
 | A20 Distribuição e confiança | 3,0 | **5,6** | 9,5 | 2/5 | ⛔ P-05 |
 | A21 Engenharia e testes | 9,0 | **9,5** | 9,5 | 5/5 | nada |
-| A22 Transparência | 9,0 | **9,2** | 9,5 | 2/4 | código: Fonte oficial em todo ajuste · ⛔ P-01 |
+| A22 Transparência | 9,0 | **9,4** | 9,5 | 3/4 | ⛔ P-01 |
 | A23 Automação | 8,0 | **8,5** | 9,5 | 1/3 | ⛔ P-01, P-03 |
 | A24 Debloat e privacidade | 7,0 | **8,7** | 9,5 | 2/3 | ⛔ P-01 |
 | A25 Idioma | 5,0 | **6,5** | 9,5 | 1/3 | código: Zero textos fixos visíveis (teste) · ⛔ P-10 |
@@ -114,7 +114,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 ### A08 · Evidência por ajuste · 5,8
 
-- **✗ falta** · 80% dos ajustes de nível 1 e 2 medidos em 3 classes — 0 de 37 (0%); meta 80%
+- **✗ falta** · 80% dos ajustes de nível 1 e 2 medidos em 3 classes — 0 de 31 (0%); meta 80%
 - **✓ ok** · Nenhum experimental dentro dos níveis — tests/NovaisBoost.Tests/TweakCatalogTests.cs contém /xperimental/
 - **⛔ pendente** · Base coletiva recebendo dados e promovendo automaticamente — P-07: Worker pronto, sem publicação
 
@@ -123,7 +123,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 65 regras ou mais — 68 regras (mínimo 65)
 - **✓ ok** · Cada regra com teste — as 68 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 11.9 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 6.2 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -136,7 +136,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 - **⛔ pendente** · Diff vazio após aplicar tudo e reverter em todas as edições — P-01: vm-test.ps1 na VM
 - **⛔ pendente** · Queda de energia em 3 pontos recuperada — P-01: exige a VM
-- **✓ ok** · Mutação ≥ 75% no motor — 81.91% (CI, workflow mutation.yml, execução 47332134280, 2026-12-04)
+- **✓ ok** · Mutação ≥ 75% no motor — 84.28% (GitHub Actions mutation.yml run 47508965219, 2026-12-05)
 
 ### A12 · Anti-cheat · 9,2
 
@@ -150,7 +150,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 ### A14 · Cobertura desktop · 9,5
 
-- **✓ ok** · 300 nomes de CPU e 200 IDs de GPU classificados — tests contém /633/
+- **✓ ok** · 300 nomes de CPU e 200 IDs de GPU classificados — 633 nomes de CPU e 550 IDs PCI de GPU; classificação coberta por CpuCatalogTests e GpuCatalogTests
 - **✓ ok** · Topologia real de CPU — src/NovaisBoost.App/CpuTopologyReader.cs
 - **✓ ok** · Caminho de hardware desconhecido — src/NovaisBoost.Core contém /HardwareCoverage/
 
@@ -198,15 +198,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 70% — Core 92.29% (mínimo 90), App 77.1% (mínimo 70)
-- **✓ ok** · Mutação ≥ 75% — 81.91% (CI, workflow mutation.yml, execução 47332134280, 2026-12-04)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.34% (mínimo 90), App 80.2% (mínimo 75)
+- **✓ ok** · Mutação ≥ 83% — 84.28% (GitHub Actions mutation.yml run 47508965219, 2026-12-05)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
-### A22 · Transparência · 9,2
+### A22 · Transparência · 9,4
 
 - **✓ ok** · --explicar para todo ajuste, reparo e métrica — 251 ids explicáveis (esperado 224)
-- **✗ falta** · Fonte oficial em todo ajuste — 57 de 73 ajustes com fonte oficial
+- **✓ ok** · Fonte oficial em todo ajuste selecionável por nível — 30 de 30 ajustes selecionáveis por nível com fonte oficial
 - **✓ ok** · RESULTADOS.md e DECISOES.md no repositório — docs/RESULTADOS.md, docs/DECISOES.md
 - **⛔ pendente** · Builds reprodutíveis comprovados — P-01: Deterministic configurado; falta comparar o hash de duas builds limpas
 

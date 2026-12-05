@@ -21,6 +21,11 @@ Mais FPS, menos input lag e frametime estável. Cada ajuste é simulado antes, t
 
 O log do instalador fica em `artifacts\install.log`. O download de um release assinado está previsto na F31.
 
+No Windows 10, a GUI mantém diagnóstico e simulação disponíveis, mostra o motivo de compatibilidade e desabilita os
+botões Aplicar e Reverter. Alterações pelo produto exigem Windows 11 enquanto a decisão P-08 estiver pendente.
+
+O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura DXGI. [Métricas e fontes](docs/METRICAS.md)
+
 ## Como usar
 
 Duas portas de entrada, com o mesmo motor, backup e reversão:
@@ -410,6 +415,9 @@ pwsh .\scripts\fetch-tools.ps1             # guarda o PresentMon em cache para o
 pwsh .\scripts\build.ps1 -Version 1.0.0      # gera artifacts\publish\NOVAIS boost.exe
 ```
 
+Cada execução do terminal lê o idioma de `settings.json` durante o comando e restaura o idioma do processo ao terminar;
+os testes podem injetar `pt-BR` ou `en-US` sem depender do idioma do Windows.
+
 Estrutura:
 
 ```
@@ -423,9 +431,9 @@ data/gpus.json         famílias de GPU por fabricante e dispositivo PCI
 data/anticheat.json    requisitos de segurança por jogo e edição, com fonte e data de conferência
 data/games.json        jogos e dicas
 tests/NovaisBoost.Tests      testes xUnit do Core (sem tocar no Windows real)
-tests/NovaisBoost.App.Tests  testes de fumaça das telas e das tarefas (os que usam APIs do Windows só rodam na CI Windows)
-.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core também no Ubuntu, cobertura Core 90% e App 70%
-.github/workflows/mutation.yml  mutação semanal ou manual do Core crítico, com mínimo de 75%
+tests/NovaisBoost.App.Tests  testes de telas e fluxos; quatro fluxos portáveis também rodam no job Linux, os que usam APIs nativas do Windows ficam na CI Windows
+.github/workflows/ci.yml     build e testes em Windows 2022/2025, Core e quatro fluxos App também no Ubuntu; cobertura Core 90% e App 75%
+.github/workflows/mutation.yml  mutação semanal do Core crítico; atualiza audit-evidence.json em um PR e exige 83%
 scripts/vm-test.ps1          só em VM: aplica o nível 3, reverte e compara o registro antes × depois
 scripts/changelog.ps1        gera o CHANGELOG.md da versão a partir dos commits
 ```
@@ -438,11 +446,11 @@ Todo ajuste declara o campo obrigatório `evidence`, que diz como sabemos que el
 | Valor | Quando usar | Onde aparece |
 |---|---|---|
 | `measured` | Ganho provado em benchmark (antes × depois). No PC do usuário, um "Ganho real" em Provar ajustes também conta | Níveis e ajustes individuais |
-| `documented` | A Microsoft ou o fabricante documenta a opção e o efeito (política, opção das Configurações, painel do driver, palavra-chave NDIS) | Níveis e ajustes individuais |
-| `experimental` | Nenhum dos dois, ou na dúvida | Só em "Ajustes individuais", com o aviso "Efeito não comprovado" |
+| `documented` | A Microsoft ou o fabricante documenta a opção e o efeito (política, opção das Configurações, painel do driver, palavra-chave NDIS); ajustes selecionáveis por nível têm URL oficial em `source` | Níveis e ajustes individuais |
+| `experimental` | Sem comprovação oficial ou de benchmark; na dúvida fica em `individualOnly` | Só em "Ajustes individuais", com o aviso "Efeito não comprovado" |
 
 O teste `LevelsOnlyContainProvenTweaks` falha se um nível (ou um perfil de hardware) incluir um ajuste `experimental`.
-Ajustes gerados no código (`DeviceTweaks.cs`, `StartupApps`, DNS) também informam a evidência.
+O audit exige uma URL oficial em todo ajuste selecionável por nível; a exceção é um valor individual marcado como `experimental` e `individualOnly`. Ajustes gerados no código (`DeviceTweaks.cs`, `StartupApps`, DNS) também informam a evidência.
 
 `compat.hardware` bloqueia o ajuste quando o PC não atende ao requisito. `compat.antiCheat` (`Vanguard`, `FACEIT`,
 `Easy Anti-Cheat`, `BattlEye`, `Ricochet`, `VAC`) não bloqueia: mostra um aviso na revisão quando um jogo com esse

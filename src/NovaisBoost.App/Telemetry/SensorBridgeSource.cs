@@ -74,7 +74,8 @@ internal sealed class SensorBridgeSource(ISensorBridge? hwinfo = null, ISensorBr
 internal sealed class HwinfoBridge : ISensorBridge
 {
     private const string MappingName = "Global\\HWiNFO_SENS_SM2";
-    public string Name => "HWiNFO Shared Memory";
+    private const string BridgeName = "HWiNFO Shared Memory";
+    public string Name => BridgeName;
     public bool IsAvailable
     {
         get
@@ -101,43 +102,51 @@ internal sealed class HwinfoBridge : ISensorBridge
                 return [];
             var buffer = new byte[checked((int)stream.Length)];
             stream.ReadExactly(buffer);
-            var signature = BinaryPrimitives.ReadUInt32LittleEndian(buffer);
-            if (signature != 0x53695748)
-                return [];
-            var version = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4));
-            var poll = BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(12));
-            if (DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeSeconds(poll) > TimeSpan.FromSeconds(8))
-                return [];
-            var sensorOffset = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(20));
-            var sensorStride = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(24));
-            var sensors = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(28));
-            var readingOffset = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(32));
-            var readingStride = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(36));
-            var readings = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(40));
-            if (sensorStride < 264 || readingStride < 316 || !Bounds(buffer, sensorOffset, sensorStride, sensors) ||
-                !Bounds(buffer, readingOffset, readingStride, readings))
-                return [];
-            var groups = Enumerable.Range(0, checked((int)sensors)).ToDictionary(index => index,
-                index => Text(buffer, checked((int)(sensorOffset + index * sensorStride + (version >= 2 ? 0x108u : 0x88u))), 128));
-            var result = new List<SensorBridgeReading>();
-            for (uint index = 0; index < readings; index++)
-            {
-                var offset = checked((int)(readingOffset + index * readingStride));
-                var type = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset));
-                var group = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset + 4));
-                var labelOffset = version >= 2 ? 0x13C : 0x8C;
-                var unitOffset = version >= 2 ? 0x1BC : 0x10C;
-                var value = BitConverter.Int64BitsToDouble(BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(offset + 0x11C)));
-                if (type == 0 || !double.IsFinite(value) || !groups.TryGetValue((int)group, out var groupName))
-                    continue;
-                result.Add(new(groupName, Text(buffer, offset + labelOffset, 128), Text(buffer, offset + unitOffset, 16), value, Name));
-            }
-            return result;
+            return ParseSnapshot(buffer, DateTimeOffset.UtcNow);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             return [];
         }
+    }
+
+    internal static IReadOnlyList<SensorBridgeReading> ParseSnapshot(byte[] buffer, DateTimeOffset now)
+    {
+        if (buffer.Length < 44)
+            return [];
+        var signature = BinaryPrimitives.ReadUInt32LittleEndian(buffer);
+        if (signature != 0x53695748)
+            return [];
+        var version = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4));
+        var poll = BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(12));
+        if (poll < now.AddSeconds(-8).ToUnixTimeSeconds() || poll > now.ToUnixTimeSeconds())
+            return [];
+        var sensorOffset = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(20));
+        var sensorStride = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(24));
+        var sensors = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(28));
+        var readingOffset = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(32));
+        var readingStride = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(36));
+        var readings = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(40));
+        var sensorNameOffset = version >= 2 ? 0x108u : 0x88u;
+        var labelOffset = version >= 2 ? 0x13C : 0x8C;
+        var unitOffset = version >= 2 ? 0x1BC : 0x10C;
+        if (sensorStride < sensorNameOffset + 128 || readingStride < Math.Max(316, unitOffset + 16) || !Bounds(buffer, sensorOffset, sensorStride, sensors) ||
+            !Bounds(buffer, readingOffset, readingStride, readings))
+            return [];
+        var groups = Enumerable.Range(0, checked((int)sensors)).ToDictionary(index => index,
+            index => Text(buffer, checked((int)(sensorOffset + index * sensorStride + sensorNameOffset)), 128));
+        var result = new List<SensorBridgeReading>();
+        for (uint index = 0; index < readings; index++)
+        {
+            var offset = checked((int)(readingOffset + index * readingStride));
+            var type = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset));
+            var group = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset + 4));
+            var value = BitConverter.Int64BitsToDouble(BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(offset + 0x11C)));
+            if (type == 0 || !double.IsFinite(value) || !groups.TryGetValue((int)group, out var groupName))
+                continue;
+            result.Add(new(groupName, Text(buffer, offset + labelOffset, 128), Text(buffer, offset + unitOffset, 16), value, BridgeName));
+        }
+        return result;
     }
 
     private static bool Bounds(byte[] buffer, uint offset, uint stride, uint count) =>

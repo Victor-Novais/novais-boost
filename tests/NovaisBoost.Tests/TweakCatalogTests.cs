@@ -23,14 +23,14 @@ public sealed class TweakCatalogTests
     public void EmbeddedCatalogLoadsBothUniversalLevels()
     {
         var tweaks = TweakCatalog.LoadEmbedded().Where(tweak => !tweak.IndividualOnly).ToArray();
-        Assert.Equal(41, tweaks.Length);
-        Assert.Equal(22, tweaks.Count(tweak => tweak.Level == TweakLevel.Safe));
-        Assert.Equal(13, tweaks.Count(tweak => tweak.Level == TweakLevel.Competitive));
-        Assert.Equal(6, tweaks.Count(tweak => tweak.Level == TweakLevel.Extreme));
-        Assert.All(tweaks.Where(tweak => tweak.Actions.Any(action => action is NvidiaSettingAction)),
+        Assert.Equal(31, tweaks.Length);
+        Assert.Equal(21, tweaks.Count(tweak => tweak.Level == TweakLevel.Safe));
+        Assert.Equal(8, tweaks.Count(tweak => tweak.Level == TweakLevel.Competitive));
+        Assert.Equal(2, tweaks.Count(tweak => tweak.Level == TweakLevel.Extreme));
+        Assert.All(TweakCatalog.LoadEmbedded().Where(tweak => tweak.Actions.Any(action => action is NvidiaSettingAction)),
             tweak => Assert.Contains("gpu-nvidia", tweak.Compat.Hardware));
         Assert.Contains(tweaks, tweak => tweak.Actions.OfType<PowerPlanAction>().Any());
-        Assert.Contains(tweaks, tweak => tweak.Actions.OfType<ScheduledTaskAction>().Any());
+        Assert.Contains(TweakCatalog.LoadEmbedded(), tweak => tweak.Actions.OfType<ScheduledTaskAction>().Any());
     }
 
     [Fact]
@@ -50,8 +50,13 @@ public sealed class TweakCatalogTests
         }
 
         // Experimental tweaks exist, but only in the individual (custom) list.
-        Assert.Equal(["memory-compression-off", "mmcss-games-task", "mpo-off", "priority-separation", "sysmain-off", "timer-resolution", "windows-suggestions"], experimental);
+        Assert.Equal(["memory-compression-off", "mmcss-games-task", "mpo-off", "nvidia-power-max", "nvidia-texture-performance", "priority-separation", "search-indexing-off", "sysmain-off", "telemetry-services", "telemetry-tasks", "timer-resolution", "unused-services", "windows-suggestions"], experimental);
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Extreme), tweak => experimental.Contains(tweak.Id));
+        Assert.All(tweaks.Where(tweak => tweak.Source is null), tweak =>
+        {
+            Assert.Equal(TweakEvidence.Experimental, tweak.Evidence);
+            Assert.True(tweak.IndividualOnly, tweak.Id);
+        });
 
         // Hardware profiles recommend tweaks through the same review; they must not push unproven ones either.
         var byId = tweaks.ToDictionary(tweak => tweak.Id);
@@ -63,7 +68,31 @@ public sealed class TweakCatalogTests
     {
         var tweaks = TweakCatalog.LoadEmbedded();
         Assert.Equal(TweakEvidence.Experimental, tweaks.Single(tweak => tweak.Id == "priority-separation").Evidence);
+        Assert.True(tweaks.Single(tweak => tweak.Id == "priority-separation").IndividualOnly);
         Assert.DoesNotContain(TweakLevels.Select(tweaks, TweakLevel.Competitive), tweak => tweak.Id == "priority-separation");
+    }
+
+    [Fact]
+    public void GameModeUsesOnlyTheOfficiallyDocumentedRegistryValue()
+    {
+        var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "game-mode");
+        var action = Assert.IsType<RegistryAction>(Assert.Single(tweak.Actions));
+        Assert.Equal("AutoGameModeEnabled", action.ValueName);
+        Assert.Equal("https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11", tweak.Source!.ToString());
+    }
+
+    [Fact]
+    public void UnusedServicesDoesNotDisableRemoteRegistry()
+    {
+        var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "unused-services");
+        Assert.DoesNotContain(tweak.Actions.OfType<ServiceAction>(), action => action.Name == "RemoteRegistry");
+    }
+
+    [Fact]
+    public void XboxServicesTweakPreservesOnDemandStartupInsteadOfAcceptingDisabled()
+    {
+        var tweak = TweakCatalog.LoadEmbedded().Single(item => item.Id == "xbox-services-manual");
+        Assert.All(tweak.Actions.OfType<ServiceAction>(), action => Assert.Equal([ServiceStartup.Manual], action.Accept));
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class ExplainTests
 {
     private static readonly IReadOnlyList<TweakDefinition> Tweaks = TweakCatalog.LoadEmbedded();
@@ -64,6 +65,7 @@ public sealed class ExplainTests
         Assert.Null(native.Source);
         Assert.Equal(Strings.T("explain.reversal.metric"), native.Reversal);
         Assert.Contains("ms", native.Description);
+        Assert.Equal(Strings.T("metrics.area.frames"), native.Category);
 
         var declared = Find("CP-19")!;
         Assert.Equal("declared", declared.Evidence);
@@ -78,7 +80,43 @@ public sealed class ExplainTests
         Assert.Equal("measured", explanation.Evidence);
         Assert.Contains("cs2", explanation.LocalResult);
         Assert.Contains("RealGain", explanation.LocalResult);
+        Assert.EndsWith($"({entry.MeasuredAt.ToString("d", System.Globalization.CultureInfo.GetCultureInfo(Strings.Language))})", explanation.LocalResult);
         Assert.Null(Find("hags-on", LocalEvidence.Empty)!.LocalResult);
+    }
+
+    [Theory]
+    [InlineData(Strings.Portuguese, "Windows 10 / Windows 11 (build 26100 ou mais nova) · Pro, Education · só desktop, unknown-hardware-token · pode conflitar com Vanguard, EAC")]
+    [InlineData(Strings.English, "Windows 10 / Windows 11 (build 26100 or newer) · Pro, Education · desktop only, unknown-hardware-token · may conflict with Vanguard, EAC")]
+    public void CompatibilityExplainsOperatingSystemBuildEditionHardwareAndAntiCheat(string language, string expected)
+    {
+        var originalLanguage = Strings.Language;
+        try
+        {
+            Strings.Use(language);
+            var tweak = new TweakDefinition("compat-test", "test.name", "test.description", "System", TweakLevel.Safe,
+                TweakEvidence.Documented, "test.risk", false,
+                new TweakCompatibility(["desktop", "unknown-hardware-token"], ["Vanguard", "EAC"],
+                    new OsCompatibility(["win10", "win11"], 26100, ["Pro", "Education"])), []);
+
+            var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
+
+            Assert.Equal(expected, explanation.Compatibility);
+        }
+        finally
+        {
+            Strings.Use(originalLanguage);
+        }
+    }
+
+    [Fact]
+    public void UnrestrictedCompatibilityExplainsItsSupportedScope()
+    {
+        var tweak = new TweakDefinition("unrestricted-test", "test.name", "test.description", "System", TweakLevel.Safe,
+            TweakEvidence.Documented, "test.risk", false, new TweakCompatibility([], []), []);
+
+        var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
+
+        Assert.Equal(Strings.T("explain.anyPc"), explanation.Compatibility);
     }
 
     [Fact]
@@ -92,10 +130,20 @@ public sealed class ExplainTests
     }
 
     [Fact]
-    public void EverySourceIsAnHttpsPageAndOnlyAKnownShortListStillLacksOne()
+    public void EverySelectableTweakHasAnOfficialSourceAndUnverifiedTweaksStayIndividual()
     {
         Assert.All(Tweaks.Where(tweak => tweak.Source is not null), tweak => Assert.Equal("https", tweak.Source!.Scheme));
-        // Ratchet: tweaks without a verified official page. Add a source instead of raising this number.
-        Assert.True(Tweaks.Count(tweak => tweak.Source is null) <= 18, string.Join(", ", Tweaks.Where(tweak => tweak.Source is null).Select(tweak => tweak.Id)));
+        var selectable = TweakLevels.Select(Tweaks, TweakLevel.Extreme);
+        Assert.All(selectable, tweak => Assert.NotNull(tweak.Source));
+
+        var withoutOfficialSource = Tweaks.Where(tweak => tweak.Source is null).ToArray();
+        Assert.Equal(["mpo-off", "nvidia-power-max", "nvidia-texture-performance", "priority-separation", "telemetry-tasks"],
+            withoutOfficialSource.Select(tweak => tweak.Id));
+        Assert.All(withoutOfficialSource, tweak =>
+        {
+            Assert.Equal(TweakEvidence.Experimental, tweak.Evidence);
+            Assert.True(tweak.IndividualOnly, tweak.Id);
+            Assert.DoesNotContain(selectable, selected => selected.Id == tweak.Id);
+        });
     }
 }

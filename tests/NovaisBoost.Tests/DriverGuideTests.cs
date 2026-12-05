@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class DriverGuideTests
 {
     private static readonly OsInfo Desktop = new("Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, FormFactor.Desktop, false);

@@ -18,23 +18,28 @@ internal sealed class DxgiSource : ITelemetrySource
     {
         if (!OperatingSystem.IsWindows())
             return false;
+        if (_adapters.Count > 0)
+            return true;
         try
         {
             var factoryId = FactoryId;
             var result = CreateDXGIFactory1(ref factoryId, out IDXGIFactory1 factory);
             if (result < 0)
                 return false;
-            for (uint index = 0; factory.EnumAdapters1(index, out IDXGIAdapter1 adapter) >= 0; index++)
+            try
             {
-                if (adapter is not IDXGIAdapter3 adapter3)
+                for (uint index = 0; factory.EnumAdapters1(index, out IDXGIAdapter1 adapter) >= 0; index++)
                 {
-                    Marshal.ReleaseComObject(adapter);
-                    continue;
+                    if (adapter.GetDesc1(out var description) >= 0 && adapter is IDXGIAdapter3 adapter3)
+                        _adapters.Add((adapter3, description.Description.TrimEnd('\0')));
+                    else
+                        Marshal.ReleaseComObject(adapter);
                 }
-                adapter3.GetDesc1(out var description);
-                _adapters.Add((adapter3, description.Description.TrimEnd('\0')));
             }
-            Marshal.ReleaseComObject(factory);
+            finally
+            {
+                Marshal.ReleaseComObject(factory);
+            }
             return _adapters.Count > 0;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -64,7 +69,7 @@ internal sealed class DxgiSource : ITelemetrySource
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int CreateDXGIFactory1(ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IDXGIFactory1 factory);
 
-    [ComImport, Guid("7b7166ec-21c7-44ae-b21a-c9ae321ae369"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport, Guid("770aae78-f26f-4dba-a829-253c83d1b387"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IDXGIFactory1
     {
         [PreserveSig] int SetPrivateData(ref Guid name, uint dataSize, nint data);
@@ -81,38 +86,34 @@ internal sealed class DxgiSource : ITelemetrySource
     }
 
     [ComImport, Guid("29038f61-3839-4626-91fd-086879011a05"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IDXGIAdapter1 : IDXGIAdapter
+    private interface IDXGIAdapter1
     {
+        [PreserveSig] int SetPrivateData(ref Guid name, uint dataSize, nint data);
+        [PreserveSig] int SetPrivateDataInterface(ref Guid name, nint unknown);
+        [PreserveSig] int GetPrivateData(ref Guid name, ref uint dataSize, nint data);
+        [PreserveSig] int GetParent(ref Guid riid, out nint parent);
+        [PreserveSig] int EnumOutputs(uint index, out nint output);
+        [PreserveSig] int GetDesc(nint description);
+        [PreserveSig] int CheckInterfaceSupport(ref Guid interfaceName, out long userModeVersion);
         [PreserveSig] int GetDesc1(out AdapterDescription1 description);
     }
 
-    [ComImport, Guid("2411e7e1-12ac-4ccf-bd14-9798e8534dc0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IDXGIAdapter3 : IDXGIAdapter2
+    [ComImport, Guid("645967a4-1392-4310-a798-8053ce3e93fd"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IDXGIAdapter3
     {
-        [PreserveSig] int QueryVideoMemoryInfo(uint nodeIndex, uint segmentGroup, out VideoMemoryInfo info);
-        [PreserveSig] int SetVideoMemoryReservation(uint nodeIndex, uint segmentGroup, ulong reservation);
-        [PreserveSig] int RegisterVideoMemoryBudgetChangeNotificationEvent(uint nodeIndex, nint eventHandle, out uint cookie);
-        [PreserveSig] int UnregisterVideoMemoryBudgetChangeNotification(uint cookie);
-    }
-
-    private interface IDXGIAdapter : IDXGIObject
-    {
-        [PreserveSig] int EnumOutputs(uint index, out nint output);
-        [PreserveSig] int GetDesc(out AdapterDescription description);
-        [PreserveSig] int CheckInterfaceSupport(ref Guid interfaceName, out long userModeVersion);
-    }
-
-    private interface IDXGIAdapter2 : IDXGIAdapter1
-    {
-        [PreserveSig] int GetDesc2(out AdapterDescription2 description);
-    }
-
-    private interface IDXGIObject
-    {
+        // ComImport requires the inherited native slots to appear in declaration order.
         [PreserveSig] int SetPrivateData(ref Guid name, uint dataSize, nint data);
-        [PreserveSig] int SetPrivateDataInterface(ref Guid name, [MarshalAs(UnmanagedType.Interface)] object unknown);
+        [PreserveSig] int SetPrivateDataInterface(ref Guid name, nint unknown);
         [PreserveSig] int GetPrivateData(ref Guid name, ref uint dataSize, nint data);
         [PreserveSig] int GetParent(ref Guid riid, out nint parent);
+        [PreserveSig] int EnumOutputs(uint index, out nint output);
+        [PreserveSig] int GetDesc(nint description);
+        [PreserveSig] int CheckInterfaceSupport(ref Guid interfaceName, out long userModeVersion);
+        [PreserveSig] int GetDesc1(nint description);
+        [PreserveSig] int GetDesc2(nint description);
+        [PreserveSig] int RegisterHardwareContentProtectionTeardownStatusEvent(nint signal, out uint cookie);
+        [PreserveSig] void UnregisterHardwareContentProtectionTeardownStatus(uint cookie);
+        [PreserveSig] int QueryVideoMemoryInfo(uint nodeIndex, uint segmentGroup, out VideoMemoryInfo info);
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -122,13 +123,9 @@ internal sealed class DxgiSource : ITelemetrySource
         public uint VendorId, DeviceId, SubsystemId, Revision;
         public nint DedicatedVideoMemory, DedicatedSystemMemory, SharedSystemMemory;
         public Luid AdapterLuid;
-        public uint Flags, GraphicsPreemptionGranularity, ComputePreemptionGranularity;
+        public uint Flags;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AdapterDescription { public AdapterDescription1 Value; }
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AdapterDescription2 { public AdapterDescription1 Value; }
     [StructLayout(LayoutKind.Sequential)]
     private struct Luid { public uint Low; public int High; }
     [StructLayout(LayoutKind.Sequential)]

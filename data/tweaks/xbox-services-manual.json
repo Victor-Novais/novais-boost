@@ -1,12 +1,13 @@
 {
   "id": "xbox-services-manual",
   "name": "Serviços Xbox sob demanda",
-  "description": "Coloca os serviços Xbox (login, jogos salvos, rede e controles) em Manual: eles só iniciam quando um jogo ou o app Xbox precisam. É o padrão do Windows; corrige PCs em que algum programa os deixou em Automático. A Xbox Game Bar não é removida.",
+  "description": "f41.xboxServicesDescription",
   "category": "Debloat",
   "level": "extreme",
   "evidence": "documented",
   "risk": "Baixo. Jogos do Game Pass e controles Xbox continuam funcionando, só iniciam o serviço quando precisam.",
   "requiresReboot": false,
+  "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-systemservices",
   "compat": {
     "hardware": [
       "not-dual-ccd-x3d"
@@ -19,37 +20,25 @@
       "type": "service",
       "name": "XblAuthManager",
       "expected": "manual",
-      "accept": [
-        "manual",
-        "disabled"
-      ]
+      "accept": ["manual"]
     },
     {
       "type": "service",
       "name": "XblGameSave",
       "expected": "manual",
-      "accept": [
-        "manual",
-        "disabled"
-      ]
+      "accept": ["manual"]
     },
     {
       "type": "service",
       "name": "XboxNetApiSvc",
       "expected": "manual",
-      "accept": [
-        "manual",
-        "disabled"
-      ]
+      "accept": ["manual"]
     },
     {
       "type": "service",
       "name": "XboxGipSvc",
       "expected": "manual",
-      "accept": [
-        "manual",
-        "disabled"
-      ]
+      "accept": ["manual"]
     }
   ]
 }

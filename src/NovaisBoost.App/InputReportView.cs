@@ -30,7 +30,7 @@ internal sealed class WindowsInputSettings : IInputSettings
 internal static class InputReportView
 {
     internal static InputReport Build(AppServices app, IUsbTopology? topology = null, IInputSettings? settings = null) =>
-        new(UsbPollingProbe.Read(topology), app.Pc.Deep?.Usb ?? [], (settings ?? WindowsInputSettings.Instance).ReadMouse());
+        new(UsbPollingProbe.Read(topology ?? app.UsbTopology), app.Pc.Deep?.Usb ?? [], (settings ?? app.InputSettings).ReadMouse());
 
     internal static object Json(InputReport report) => new { report.Polling, report.Usb, report.Acceleration, findings = InputAnalysis.Evaluate(report) };
 

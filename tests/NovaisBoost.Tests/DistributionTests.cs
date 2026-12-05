@@ -2,6 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class DistributionTests
 {
     private static readonly DateTimeOffset Armed = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
@@ -37,6 +38,26 @@ public sealed class DistributionTests
         }
     }
 
+    [Fact]
+    public void BootGuardReturnsNullForCorruptStateAndReplacesAnExistingState()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "NovaisBoost.Tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            BootGuard.Save(directory, new BootGuardState("S-1-5-21-1", Armed, 1));
+            BootGuard.Save(directory, new BootGuardState("S-1-5-21-1", Armed, 2));
+            Assert.Equal(2, BootGuard.Load(directory)!.Attempts);
+
+            File.WriteAllText(Path.Combine(directory, BootGuard.FileName), "{");
+            Assert.Null(BootGuard.Load(directory));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+    }
+
     private const string Hash = "B2A706BC6AD475749E3B7E3409263AA1E6906D45BDCF993F6DBC0F660188F1AF";
 
     [Fact]
@@ -51,6 +72,22 @@ public sealed class DistributionTests
     }
 
     [Fact]
+    public void InvalidUpdateManifestsExplainTheRejectedField()
+    {
+        var empty = Assert.Throws<InvalidDataException>(() => Updates.Parse("null"));
+        Assert.Equal("latest.json vazio.", empty.Message);
+
+        var invalidVersion = Assert.Throws<InvalidDataException>(() => Updates.Parse($$"""{ "version": "um", "url": "https://github.com/x.exe", "sha256": "{{Hash}}" }"""));
+        Assert.Contains("Versão inválida", invalidVersion.Message);
+
+        var invalidHash = Assert.Throws<InvalidDataException>(() => Updates.Parse("""{ "version": "1.0.0", "url": "https://github.com/x.exe", "sha256": "abc" }"""));
+        Assert.Contains("SHA256 inválido", invalidHash.Message);
+
+        var untrustedUrl = Assert.Throws<InvalidDataException>(() => Updates.Parse($$"""{ "version": "1.0.0", "url": "https://evil.example/x.exe", "sha256": "{{Hash}}" }"""));
+        Assert.Contains("https://github.com", untrustedUrl.Message);
+    }
+
+    [Fact]
     public void ManifestAddressIsConfigurableHttpsOnlyAndItsHostIsTrustedForTheDownload()
     {
         Assert.Equal(Updates.ManifestUrl, Updates.ResolveManifestUrl(new UpdateSettings()));
@@ -61,6 +98,8 @@ public sealed class DistributionTests
         Assert.Throws<InvalidDataException>(() => Updates.Parse(json));
         Assert.Equal("1.3.0", Updates.Parse(json, "https://dl.example.org/latest.json").Version);
         Assert.Throws<InvalidDataException>(() => Updates.Parse(json, "https://other.example.org/latest.json"));
+        var githubRelease = $$"""{ "version": "1.3.0", "url": "https://github.com/Victor-Novais/novais-boost/releases/download/v1.3.0/NOVAIS.boost.exe", "sha256": "{{Hash}}" }""";
+        Assert.Equal("1.3.0", Updates.Parse(githubRelease, "https://dl.example.org/latest.json").Version);
         Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{ "updates": { "manifestUrl": "http://dl.example.org/latest.json" } }"""));
         Assert.Equal("https://dl.example.org/latest.json", AppSettings.Parse("""{ "updates": { "manifestUrl": "https://dl.example.org/latest.json" } }""").UpdatesOrDefault.ManifestUrl);
     }
@@ -99,8 +138,26 @@ public sealed class DistributionTests
         Assert.DoesNotContain("192.168", json);
         Assert.DoesNotContain(@"C:\\Users", json);
         Assert.DoesNotContain(":line", json);
+        Assert.Contains("<caminho>", report.Message);
+        Assert.Contains("<e-mail>", report.Message);
+        Assert.Contains("<ip>", report.Message);
+        Assert.NotEmpty(report.Stack);
+        Assert.All(report.Stack, line => Assert.Equal(line.Trim(), line));
+        Assert.DoesNotContain("Stryker was here!", json);
         Assert.Equal("System.IO.IOException", report.Type);
         Assert.Equal("1.3.0", report.Version);
+    }
+
+    [Fact]
+    public void ErrorReportsHandleMissingStackAndSanitizationLengthBoundaries()
+    {
+        var report = ErrorReports.Create(new IOException("x"), "1.3.0", "26200", Armed);
+        Assert.Empty(report.Stack);
+
+        Assert.Equal(500, ErrorReports.Sanitize(new string('x', 500)).Length);
+        Assert.Equal(500, ErrorReports.Sanitize(new string('x', 501)).Length);
+        Assert.Equal("<nome>", ErrorReports.Sanitize("abc", userName: "abc"));
+        Assert.Equal("short", ErrorReports.Sanitize("short", userName: "sh"));
     }
 
     [Fact]
@@ -115,6 +172,14 @@ public sealed class DistributionTests
     }
 
     [Fact]
+    public void TermsTextContainsAllSixLocalizedEntries()
+    {
+        Assert.Equal(6, Terms.Text.Count);
+        Assert.All(Terms.Text, text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.DoesNotContain(Terms.Text, text => text.StartsWith("terms.", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ChangelogFromCommitSubjects()
     {
         var text = Changelog.Build("1.3.0", new DateOnly(2026, 11, 27), ["F18 debloat completo", "", "Merge branch x", "F23 manutenção v2"]);
@@ -122,6 +187,7 @@ public sealed class DistributionTests
     }
 }
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class StringsTests
 {
     [Fact]

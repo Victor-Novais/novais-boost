@@ -21,9 +21,12 @@ internal sealed class MainWindow : Window
     private static readonly IBrush Night = new SolidColorBrush(Color.Parse("#0F0A1A"));
 
     private readonly bool _isAdmin;
+    private readonly int _windowsBuild;
+    private readonly GuiActionAvailability _actions;
     private readonly AppServices _app;
     private readonly StackPanel _content = new() { Spacing = 8, Margin = new Thickness(24, 8, 24, 24) };
     private readonly TextBlock _status = new() { Foreground = Grey, Margin = new Thickness(24, 0, 24, 12), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _supportNotice = new() { Foreground = Brushes.Gold, Margin = new Thickness(24, 0, 24, 8), TextWrapping = TextWrapping.Wrap };
     private readonly List<(CheckBox Box, TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> _recommended = [];
     private DiagnosticReport? _report;
 
@@ -37,6 +40,10 @@ internal sealed class MainWindow : Window
 
         using var identity = WindowsIdentity.GetCurrent();
         _isAdmin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        _windowsBuild = Environment.OSVersion.Version.Build;
+        _actions = GuiActionPolicy.ForWindowsBuild(_windowsBuild);
+        _supportNotice.Text = _actions.RestrictionReason ?? "";
+        _supportNotice.IsVisible = _actions.RestrictionReason is not null;
         var owner = identity.User?.Value ?? throw new InvalidOperationException(identity.Name);
         var directory = _isAdmin ? AppStorage.Open() : Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
         IActionLog log = _isAdmin ? new DailyLog(directory) : new NullLog();
@@ -47,9 +54,13 @@ internal sealed class MainWindow : Window
         steps.Children.Add(Step(T("gui.diagnose"), DiagnoseAsync));
         steps.Children.Add(Step(T("gui.recommended"), RecommendAsync));
         steps.Children.Add(Step(T("gui.review"), () => { Review(); return Task.CompletedTask; }));
-        steps.Children.Add(Step(T("gui.apply"), ApplyAsync));
+        var apply = Step(T("gui.apply"), ApplyAsync);
+        apply.IsEnabled = _actions.CanApply;
+        steps.Children.Add(apply);
         steps.Children.Add(Step(T("gui.prove"), () => { Prove(); return Task.CompletedTask; }));
-        steps.Children.Add(Step(T("gui.revertAll"), RevertAllAsync));
+        var revert = Step(T("gui.revertAll"), RevertAllAsync);
+        revert.IsEnabled = _actions.CanRevert;
+        steps.Children.Add(revert);
 
         var screens = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
         foreach (var screen in GuiScreens.All.Where(screen => screen.Id is not ("diagnostic" or "universal")))
@@ -60,10 +71,12 @@ internal sealed class MainWindow : Window
         DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(steps, Dock.Top);
         DockPanel.SetDock(screens, Dock.Top);
+        DockPanel.SetDock(_supportNotice, Dock.Top);
         DockPanel.SetDock(_status, Dock.Bottom);
         layout.Children.Add(header);
         layout.Children.Add(steps);
         layout.Children.Add(screens);
+        layout.Children.Add(_supportNotice);
         layout.Children.Add(_status);
         layout.Children.Add(new ScrollViewer { Content = _content });
         Content = layout;
@@ -193,6 +206,11 @@ internal sealed class MainWindow : Window
 
     private async Task ApplyAsync()
     {
+        if (!_actions.CanApply)
+        {
+            _status.Text = _actions.RestrictionReason ?? T("cli.windowsRequired");
+            return;
+        }
         var selected = _recommended.Where(item => item.Box.IsChecked == true).ToArray();
         if (selected.Length == 0)
         {
@@ -235,6 +253,11 @@ internal sealed class MainWindow : Window
 
     private async Task RevertAllAsync()
     {
+        if (!_actions.CanRevert)
+        {
+            _status.Text = _actions.RestrictionReason ?? T("cli.windowsRequired");
+            return;
+        }
         if (!_isAdmin)
         {
             if (await Ask(T("gui.needsAdmin")))

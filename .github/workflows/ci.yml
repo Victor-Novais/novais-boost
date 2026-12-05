@@ -26,9 +26,9 @@ jobs:
         run: dotnet build NovaisBoost.slnx -c Release -warnaserror
       - name: Testes Core e cobertura mínima de 90%
         run: dotnet test tests/NovaisBoost.Tests -c Release --no-build --logger "trx;LogFileName=results.trx" -p:CollectCoverage=true "-p:Include=[NovaisBoost.Core]*" -p:CoverletOutput=TestResults/ -p:CoverletOutputFormat=cobertura -p:Threshold=90 -p:ThresholdType=line
-      - name: Testes App e cobertura mínima de 72%
+      - name: Testes App e cobertura mínima de 75%
         if: success() || failure()
-        run: dotnet test tests/NovaisBoost.App.Tests -c Release --no-build --logger "trx;LogFileName=results.trx" -p:CollectCoverage=true "-p:Include=[NovaisBoost.App]*" -p:CoverletOutput=TestResults/ -p:CoverletOutputFormat=cobertura -p:Threshold=72 -p:ThresholdType=line
+        run: dotnet test tests/NovaisBoost.App.Tests -c Release --no-build --logger "trx;LogFileName=results.trx" -p:CollectCoverage=true "-p:Include=[NovaisBoost.App]*" -p:CoverletOutput=TestResults/ -p:CoverletOutputFormat=cobertura -p:Threshold=75 -p:ThresholdType=line
       - name: Mostrar falhas e cobertura da matriz
         if: always()
         shell: pwsh
@@ -60,12 +60,19 @@ jobs:
         if: always()
         shell: pwsh
         run: ./scripts/ci-test-summary.ps1 -Directories 'tests/NovaisBoost.Tests/TestResults'
+      - name: Testes App portáveis (BUG-23)
+        run: >-
+          dotnet test tests/NovaisBoost.App.Tests -c Release
+          --filter "FullyQualifiedName~ProofWaitsForRebootBeforeCapturingAfter|FullyQualifiedName~InputCommandIsReadOnlyAndReturnsJsonWithFindings|FullyQualifiedName~EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff|FullyQualifiedName~UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace"
+          --logger "trx;LogFileName=app-portable.trx"
       - name: Resultados Core no Linux
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-ubuntu
-          path: tests/NovaisBoost.Tests/TestResults/*
+          path: |
+            tests/NovaisBoost.Tests/TestResults/*
+            tests/NovaisBoost.App.Tests/TestResults/*
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 5

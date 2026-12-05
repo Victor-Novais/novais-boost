@@ -105,19 +105,29 @@ public sealed class RepairAndFileAdapterTests
         {
             var pc = new HardwareSnapshot(DateTimeOffset.UnixEpoch,
                 new OsInfo("Windows de teste", "26200", "25H2", TimeSpan.FromHours(2), FormFactor.Desktop, false),
-                new CpuInfo("CPU de teste", "Test", 8, 16, 4000),
-                [new GpuInfo("NVIDIA GeForce RTX 4070", null, null, null, null, new PcieLink(8, 16, 3, 4)),
+                new CpuInfo("AMD Ryzen 7 7800X3D", "AuthenticAMD", 8, 16, 4200),
+                [new GpuInfo("NVIDIA GeForce RTX 4070", "555.55", new DateOnly(2026, 1, 2), 12L << 30, true,
+                        new PcieLink(8, 16, 3, 4), new GpuSensors(65, 90, 0, 6L << 30)),
                     new GpuInfo("AMD Radeon(TM) Graphics", null, null, null, null, new PcieLink(1, 8, 1, 3))],
                 new MemoryInfo(32L << 30, 10L << 30, [new MemoryModule("A2", 32L << 30, 6000, 4800, MemoryKind.Ddr5, null, null)]),
-                new BoardInfo("Fabricante de teste", "Placa de teste", "BIOS de teste", null),
+                new BoardInfo("Fabricante de teste", "Placa de teste", "BIOS de teste", new DateOnly(2024, 2, 3)),
                 [new DiskInfo("Disco de teste", DiskMedia.Ssd, "NVMe", DiskHealth.Healthy, 100L << 30, true)],
                 [new VolumeInfo("C:", 100L << 30, 50L << 30, true)],
-                [new DisplayInfo("Monitor de teste", 1920, 1080, 60, 144, DisplayConnection.Hdmi)],
-                [new NetworkInfo("Rede de teste", true, true, 1_000_000_000)],
+                [new DisplayInfo("Monitor HDMI", 1920, 1080, 60, 144, DisplayConnection.Hdmi),
+                    new DisplayInfo("Monitor DP", 2560, 1440, 144, 165, DisplayConnection.DisplayPort),
+                    new DisplayInfo("Monitor DVI", 1920, 1080, 60, 60, DisplayConnection.Dvi),
+                    new DisplayInfo("Tela interna", 2560, 1600, 120, 165, DisplayConnection.Internal)],
+                [new NetworkInfo("Ethernet de teste", true, true, 1_000_000_000),
+                    new NetworkInfo("Wi-Fi de teste", false, true, 600_000_000), new NetworkInfo("Desconectada", true, false, 0)],
                 new PowerPlanInfo(PowerPlanInfo.HighPerformance, "Alto desempenho"),
                 new SystemFlags(true, true, false, false),
                 [new ProcessUsage("processo-de-teste", 1, 1L << 30)],
-                ["fonte de teste"], new DeepInfo(BypassIo: "BypassIO de teste"));
+                ["fonte de teste"], new DeepInfo(BypassIo: "BypassIO de teste",
+                    Reliability: [new DiskReliability("Disco de teste", 42, 60, 12, 0, 1234, true)],
+                    Notebook: new NotebookDiagnostics(PowerSource.Battery,
+                        new BatteryHealth(1, 67, 123, 50_000, 40_000, 101, 20),
+                        new HybridGraphicsInfo(true, true, InternalDisplayPath.Integrated, "fixture-MUX"),
+                        ManufacturerMode: new ManufacturerModeAdvice("OEM", "Modelo", "Modo desempenho recomendado", "fixture"))));
             var log = new NullLog();
             var first = Render(() => DiagnosticView.Run(() => pc, log, directory.FullName));
             Assert.Contains("Hardware detectado", first);
@@ -126,6 +136,9 @@ public sealed class RepairAndFileAdapterTests
             Assert.Contains("processo-de-teste", first);
             Assert.Contains("fonte de teste", first);
             Assert.Contains("HDMI", first);
+            Assert.Contains("Wi-Fi de teste", first);
+            Assert.Contains("desgaste 20%", first);
+            Assert.Contains("Modo desempenho recomendado", first);
 
             var next = pc with { CapturedAt = pc.CapturedAt.AddHours(1), Displays = [] };
             var second = Render(() => DiagnosticView.Run(() => next, log, directory.FullName));
@@ -133,6 +146,70 @@ public sealed class RepairAndFileAdapterTests
             Assert.Contains(Strings.T("history.removed", "").Trim(), second, StringComparison.Ordinal);
             Assert.Equal(2, File.ReadAllLines(Path.Combine(directory.FullName, "history.jsonl")).Length);
             Assert.NotEmpty(directory.GetFiles("diagnostico-*.json"));
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData(false, 100, "O processador manteve")]
+    [InlineData(false, 80, "Processador limitado sob carga")]
+    [InlineData(true, 80, "")]
+    public void NotebookDiagnosticsDisplaysReadingsAndConfirmsCpuLoadBeforeCollecting(bool redirected, int limit, string explanation)
+    {
+        using var fixture = new MenuFixture();
+        fixture.Hardware = fixture.Hardware with
+        {
+            Os = fixture.Hardware.Os with { FormFactor = FormFactor.Laptop, FormFactorOverrideIgnored = true },
+            Cpu = new CpuInfo("AMD Ryzen 7 7840HS", "AuthenticAMD", 8, 16, 3800),
+            Displays = [new DisplayInfo("Painel interno", 1920, 1200, 120, 120, DisplayConnection.Internal),
+                new DisplayInfo("Tela externa", 1920, 1080, 60, 60, DisplayConnection.DisplayPort)],
+            Deep = new DeepInfo(Notebook: new NotebookDiagnostics(PowerSource.Battery,
+                new BatteryHealth(1, 78, 92, 50_000, 45_000, 140, 10),
+                new HybridGraphicsInfo(true, true, InternalDisplayPath.Integrated, "fixture MUX"),
+                ManufacturerMode: new ManufacturerModeAdvice("Fixture", "model", "fixture mode", "fixture manual")))
+        };
+        var app = fixture.Create([]);
+        var durations = new List<TimeSpan>();
+        var output = ConsoleReviewTests.Draw(_ => DiagnosticView.Run(app, redirected, duration =>
+        {
+            durations.Add(duration);
+            return new CpuLoadSample(20, 100, limit, 98);
+        }), app, "S\n", width: 190);
+
+        Assert.Contains("78%", output);
+        Assert.Contains("~92 min", output);
+        Assert.Contains("fixture MUX", output);
+        Assert.Contains("fixture mode", output);
+        Assert.Contains("DisplayPort", output);
+        Assert.Contains(Strings.T("formFactor.overrideIgnored"), output);
+        if (redirected)
+            Assert.Empty(durations);
+        else
+        {
+            Assert.Equal(TimeSpan.FromSeconds(20), Assert.Single(durations));
+            Assert.Contains(explanation, output);
+        }
+        Assert.Single(Directory.EnumerateFiles(Path.Combine(fixture.Directory, "reports"), "diagnostico-*.json"));
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void DiagnosticHtmlExportUsesTheRequestedTimestampAndOnlyWritesInsideItsDirectory()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var pc = new HardwareSnapshot(DateTimeOffset.UnixEpoch,
+                new OsInfo("Windows de teste", "26200", "25H2", TimeSpan.Zero, FormFactor.Desktop, false),
+                null, [], null, null, [], [], [], [], null, new SystemFlags(null, null, null, null), [], []);
+            var report = DiagnosticView.Evaluate(pc, new NullLog());
+
+            var saved = DiagnosticView.SaveHtml(report, pc, directory.FullName,
+                new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero));
+
+            Assert.Equal(Path.Combine(directory.FullName, "diagnostico-20261205-120000.html"), saved);
+            Assert.Contains("Windows de teste 25H2 (build 26200)", File.ReadAllText(saved));
+            Assert.Equal([saved], directory.GetFiles().Select(file => file.FullName));
         }
         finally { directory.Delete(recursive: true); }
     }

@@ -1,4 +1,6 @@
 {
+  "hardwareCard.title": "Este PC",
+  "hardwareCard.unavailable": "Indisponível",
   "privacy.setting.description": "Define a política documentada para o recurso indicado. Feche e reabra o aplicativo afetado para conferir o resultado.",
   "privacy.setting.risk": "O recurso fica restrito enquanto a política estiver aplicada. Restaure o backup para voltar à preferência anterior.",
   "privacy-clipboard-history.name": "Bloquear histórico da área de transferência",
@@ -648,5 +650,19 @@
   "managed.readOnly": "PC gerenciado por uma organização ({0}). As políticas da empresa podem desfazer ou brigar com os ajustes, então o NOVAIS boost fica somente leitura: diagnóstico, métricas e simulação funcionam, nada é aplicado. Fale com o administrador de TI.",
   "antivirus.title": "Antivírus de terceiros: {0}",
   "antivirus.detail": "Alguns antivírus bloqueiam alterações no registro e nos serviços ou acusam falso positivo em otimizadores. Um ajuste bloqueado aparece como falha e não muda nada.",
-  "antivirus.advice": "Se um ajuste falhar, confira o histórico do antivírus. Nunca desligue o antivírus: se confiar no NOVAIS boost, adicione uma exceção só para a pasta do programa."
+  "antivirus.advice": "Se um ajuste falhar, confira o histórico do antivírus. Nunca desligue o antivírus: se confiar no NOVAIS boost, adicione uma exceção só para a pasta do programa.",
+  "f41.fastStartupDescription": "Desativa a Inicialização Rápida para que o desligamento não hiberne a sessão do kernel. A inicialização seguinte pode demorar mais.",
+  "f41.gameModeDescription": "Ativa o Modo de Jogo do Windows para a conta atual.",
+  "f41.searchIndexDescription": "Desativa o índice do Windows Search. A Microsoft recomenda manter o serviço WSearch em execução e com inicialização automática atrasada; use apenas se aceitar perder resultados indexados.",
+  "f41.xboxServicesDescription": "Coloca os serviços Xbox de login, jogos salvos, rede e controles em Manual, o padrão documentado para inicialização sob demanda. A Xbox Game Bar não é removida.",
+  "f41.memoryCompressionDescription": "Experimento individual: desativa a compressão de memória. A Microsoft documenta o controle, mas o efeito de desempenho não foi comprovado. Exige SysMain ligado para aplicar.",
+  "f41.mpoDescription": "Experimento individual para investigar piscadas ou travadas em janelas de vídeo: usa um valor de registro sem documentação oficial. Não há ganho de desempenho comprovado e a chave pode não ter efeito em versões recentes do Windows 11.",
+  "f41.nvidiaPowerDescription": "Experimento individual. A documentação NVIDIA descreve a opção do Painel, mas não confirma o ID numérico gravado pelo NOVAIS boost. O efeito e qualquer ganho não foram comprovados.",
+  "f41.nvidiaTextureDescription": "Experimento individual. A documentação NVIDIA descreve os modos de filtragem, mas não confirma o ID numérico gravado pelo NOVAIS boost. Pode mudar a imagem; ganho não comprovado.",
+  "f41.prioritySeparationDescription": "Experimento individual: o valor Win32PrioritySeparation 0x26 não foi confirmado em documentação oficial. O efeito e qualquer ganho de desempenho são desconhecidos.",
+  "f41.sysmainDescription": "Desativa o SysMain. A documentação da Microsoft diz que o serviço mantém e melhora o desempenho, sem recomendar desativá-lo; o impacto neste PC não foi medido.",
+  "f41.telemetryTasksDescription": "Experimento individual: desativa seis tarefas agendadas associadas a compatibilidade, diagnóstico e telemetria. Não há ganho de desempenho comprovado; essas tarefas podem ajudar no diagnóstico e na preparação de atualizações.",
+  "f41.unusedServicesDescription": "Experimento individual baseado em orientação específica de Windows IoT; não há recomendação equivalente confirmada para Windows de consumidor. Desativa Fax, Mapas offline e Modo de demonstração de loja.",
+  "f41.unusedServicesRisk": "Médio. Fax, gerenciamento de mapas offline e atividade de demonstração de loja deixam de funcionar.",
+  "f41.telemetryServicesRisk": "Médio. DiagTrack deixa de executar diagnósticos que dependem dele; dmwappushservice é necessário para sincronização MDM/Intune em PCs gerenciados."
 }

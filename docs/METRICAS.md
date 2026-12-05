@@ -10,6 +10,20 @@ O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um e
 A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
+A cobertura de mutação é uma medida separada da telemetria do PC. O workflow semanal `mutation.yml` mede o Core crítico e
+inclui `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; o portão exige pelo menos 83%, atualiza
+`docs/audit-evidence.json` e abre ou atualiza um PR automático.
+
+O catálogo de ajustes também separa fonte e recomendação: níveis só selecionam ajustes `documented`/`measured` com URL
+oficial, enquanto valores não confirmados permanecem experimentais, individuais e sujeitos à reversão testada.
+
+A compatibilidade do sistema operacional não é uma métrica de desempenho: a GUI e o terminal usam `WindowsSupport.Level`
+para manter o Windows 10 em modo de leitura enquanto P-08 estiver pendente. A GUI desabilita Aplicar e Reverter e mantém
+o motivo visível.
+
+Os rótulos das métricas seguem o idioma da configuração durante cada chamada à CLI; `Program.Run` restaura o idioma do
+processo ao retornar. Os IDs, estados, valores e fontes do catálogo não dependem do idioma.
+
 Os rótulos de limite PPT e junção de memória são classificados como CP-12 e GP-07. Testes com leituras simuladas
 verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a segunda ponte está disponível.
 
@@ -24,6 +38,13 @@ verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a se
 | `quick-bench` | DK-05 | No teste rápido |
 | `startup` | SY-08 | Na tela de inicialização |
 | `pdh` | CP-01, CP-15, CP-16, RM-17 | No `--monitor` e no teste de latência |
+| `dxgi` | GP-14 | No `--monitor`, por adaptador compatível |
+
+`GP-14` lê `Budget`, em bytes, em `IDXGIAdapter3::QueryVideoMemoryInfo` com o segmento de memória local. É o orçamento
+que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).
+
+`SY-22` combina o cache local do Windows Update e os marcadores de reinício. A leitura vale `1` se uma das fontes indicar pendência,
+`0` quando ambas confirmarem ausência e `Unavailable` quando faltar uma resposta para concluir. [Consulta local do Windows Update](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/nf-wuapi-iupdatesearcher-put_online).
 
 `FR-11` (travadas por minuto) é `60 × travadas ÷ duração analisada em segundos`. `NW-04` (bufferbloat) é
 `max(0, ping médio sob download − ping médio parado)`. `SY-20` lista os produtos do Windows Security Center

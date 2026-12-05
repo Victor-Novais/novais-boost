@@ -244,13 +244,39 @@ internal interface IUpdateSystem
     bool IsTrusted(string file);
 }
 
+internal interface IUpdateFileSystem
+{
+    bool Exists(string path);
+    void WriteAllBytes(string path, byte[] bytes);
+    void Delete(string path);
+    void Move(string source, string destination, bool overwrite = false);
+}
+
+internal sealed class UpdateFileSystem : IUpdateFileSystem
+{
+    public static readonly UpdateFileSystem Instance = new();
+    private UpdateFileSystem() { }
+
+    public bool Exists(string path) => File.Exists(path);
+    public void WriteAllBytes(string path, byte[] bytes) => File.WriteAllBytes(path, bytes);
+    public void Delete(string path) => File.Delete(path);
+    public void Move(string source, string destination, bool overwrite = false)
+    {
+        if (overwrite)
+            File.Move(source, destination, overwrite: true);
+        else
+            File.Move(source, destination);
+    }
+}
+
 /// <summary>
 /// 20.3: checks releases/latest.json, downloads the new exe, checks SHA256 and Authenticode (same publisher as the running exe)
 /// and swaps it in place. The previous exe is kept as "NOVAIS boost.anterior.exe" for --voltar-versao.
 /// </summary>
-internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
+internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null, IUpdateFileSystem? fileSystem = null)
 {
     private const string PreviousName = "NOVAIS boost.anterior.exe";
+    private readonly IUpdateFileSystem _files = fileSystem ?? UpdateFileSystem.Instance;
 
     public UpdateManifest? Check(IActionLog log)
     {
@@ -279,7 +305,7 @@ internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
         var bytes = system.Download(manifest.Url);
         if (!Updates.HashMatches(bytes, manifest.Sha256))
             throw new InvalidDataException("O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado.");
-        File.WriteAllBytes(download, bytes);
+        _files.WriteAllBytes(download, bytes);
         try
         {
             if (!system.IsTrusted(download))
@@ -287,15 +313,15 @@ internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
             if (system.Publisher(current) is not { } publisher || !string.Equals(publisher, system.Publisher(download), StringComparison.Ordinal))
                 throw new InvalidDataException("O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.");
             var previous = Path.Combine(folder, PreviousName);
-            File.Delete(previous);
-            File.Move(current, previous);   // Windows lets a running exe be renamed.
+            _files.Delete(previous);
+            _files.Move(current, previous);   // Windows lets a running exe be renamed.
             try
             {
-                File.Move(download, current);
+                _files.Move(download, current);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                File.Move(previous, current, overwrite: true);   // never leave the user without a working exe
+                _files.Move(previous, current, overwrite: true);   // never leave the user without a working exe
                 log.Warning($"Atualização cancelada: não foi possível colocar a nova versão ({error.Message}). A versão atual foi mantida.");
                 throw;
             }
@@ -303,7 +329,7 @@ internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
         }
         finally
         {
-            File.Delete(download);
+            _files.Delete(download);
         }
     }
 
@@ -312,12 +338,12 @@ internal sealed class Updater(IUpdateSystem system, string? manifestUrl = null)
     {
         var current = system.CurrentExecutable!;
         var previous = Path.Combine(Path.GetDirectoryName(current)!, PreviousName);
-        if (!File.Exists(previous))
+        if (!_files.Exists(previous))
             return false;
         var swap = current + ".troca";
-        File.Move(current, swap);
-        File.Move(previous, current);
-        File.Move(swap, previous);
+        _files.Move(current, swap);
+        _files.Move(previous, current);
+        _files.Move(swap, previous);
         log.Info("Versão anterior restaurada (--voltar-versao).");
         return true;
     }
