@@ -1386,5 +1386,9 @@
   "legacy.4510638d23a2ef02": "Invalid backup at {0}.",
   "legacy.50df131569796797": "Restore point created: {0}.",
   "legacy.b46ec8d599ad59a0": "Windows did not confirm a restore point.",
-  "legacy.c05e54ae1a5083ea": "More than one active backup exists for this account."
+  "legacy.c05e54ae1a5083ea": "More than one active backup exists for this account.",
+  "legacy.1cf61598d1425b4e": "Medium risk. A malicious file in these folders would not be scanned when opened. Use only with games from official stores.",
+  "legacy.9269fa86ef25ced1": "updating the game. Defender remains enabled for everything else on the PC.",
+  "legacy.97a840f864fd54e4": "Defender exclusions for game folders",
+  "legacy.a8dc1dc035a035ef": "Microsoft Defender stops scanning these locations in real time: {0}. Reduces stutters when loading maps and "
 }

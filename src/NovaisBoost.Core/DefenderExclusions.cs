@@ -16,11 +16,11 @@ public static class DefenderExclusions
             .Where(folder => WindowsPath.GetRoot(folder) is { } root && !string.Equals(root, folder, StringComparison.OrdinalIgnoreCase))
             .Where(folder => !forbidden.Contains(folder))
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
-        return folders.Length == 0 ? null : new TweakDefinition("defender-game-folders", "Exclusões do Defender para as pastas dos jogos",
-            $"O Microsoft Defender deixa de verificar em tempo real: {string.Join(", ", folders)}. Reduz travadas ao carregar mapas e " +
-            "atualizar o jogo. O Defender continua ligado para todo o resto do PC.",
+        return folders.Length == 0 ? null : new TweakDefinition("defender-game-folders", global::NovaisBoost.Core.Strings.T("legacy.97a840f864fd54e4"),
+            global::NovaisBoost.Core.Strings.T("legacy.a8dc1dc035a035ef", ((object?)(string.Join(", ", folders)) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.9269fa86ef25ced1"),
             "Segurança", TweakLevel.Competitive, TweakEvidence.Documented,
-            "Médio. Um arquivo malicioso colocado nessas pastas não seria verificado ao abrir. Só use com jogos de lojas oficiais.", false,
+            global::NovaisBoost.Core.Strings.T("legacy.1cf61598d1425b4e"), false,
             new TweakCompatibility([], []), folders.Select(folder => (TweakAction)new DefenderExclusionAction(folder)).ToArray());
     }
 

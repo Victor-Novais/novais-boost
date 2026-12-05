@@ -459,6 +459,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1bc1a64de4e89f48` | Achar o DNS mais rápido | Find the fastest DNS |
 | `legacy.1c4dbd4e1f8a225f` | Confirmação de reinício saudável | Healthy reboot confirmation |
 | `legacy.1cb9b6291c80f732` | Nenhum driver do controlador de armazenamento foi identificado. | No storage controller driver was identified. |
+| `legacy.1cf61598d1425b4e` | Médio. Um arquivo malicioso colocado nessas pastas não seria verificado ao abrir. Só use com jogos de lojas oficiais. | Medium risk. A malicious file in these folders would not be scanned when opened. Use only with games from official stores. |
 | `legacy.1d3c705b92163bfb` | Com poucos buffers, rajadas de pacotes podem ser descartadas. | With too few buffers, bursts of network packets can be dropped. |
 | `legacy.1d3fd9adaed31d59` | Sem o cache, gravações pequenas ficam bem mais lentas. | Without the cache, small write operations are much slower. |
 | `legacy.1e0e6be9e194d5e4` | Inicialização rápida ligada | Fast startup is enabled |
@@ -781,6 +782,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.91597a98c46c756f` | [yellow]Não foi possível medir o upload: {0}[/] | [yellow] Unable to measure upload: {0}[/] |
 | `legacy.9205adfddd609318` | Grava as chamadas de DPC/ISR de todos os drivers por 20 segundos (somente leitura).  | Saves DPC/ISR calls from all drivers for 20 seconds (read only).  |
 | `legacy.9251153db888091f` | Sem medição (Provar ajustes) mostrando ganho, o padrão do Windows costuma ser melhor. Use o Microsoft Interrupt Affinity Tool para voltar. | Unless benchmark results show an improvement, the Windows default is usually the better choice. Use Microsoft's Interrupt Affinity Tool to restore it. |
+| `legacy.9269fa86ef25ced1` | atualizar o jogo. O Defender continua ligado para todo o resto do PC. | updating the game. Defender remains enabled for everything else on the PC. |
 | `legacy.927c0568814452b6` | O CSV do PresentMon não tem a coluna de tempo de quadro. | The PresentMon CSV does not include a frame-time column. |
 | `legacy.92ee96134918fe4f` | Bateria com {0:0}% de desgaste | Battery with {0:0}% wear |
 | `legacy.92f4f3ec7ed26969` | Sensores da GPU | GPU sensors |
@@ -797,6 +799,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.967f367e5569eb0d` |   [bold]Nota de saúde:[/] [bold {0}]{1}/100[/] [grey]({2})[/] |   [bold]Health score:[/] [bold {0}]{1}/100[/] [grey]({2})[/] |
 | `legacy.96a1225c9b32c6df` | Logs da Epic Games | Epic Games Logs |
 | `legacy.970f457410a03354` | [grey]{0}: chaves conferidas em fontes públicas ({1}), ainda não testadas numa instalação.[/] | [grey]{0}: keys checked in public sources ({1}), not yet tested in an installation. [/] |
+| `legacy.97a840f864fd54e4` | Exclusões do Defender para as pastas dos jogos | Defender exclusions for game folders |
 | `legacy.97b9f8847d833c85` | {0} Remove o app só da sua conta. Para voltar, Reverter reinstala pela Microsoft Store. | {0} Removes the app from your account only. To restore it, Revert reinstalls it from Microsoft Store. |
 | `legacy.97fdb36363ed0370` | NVML (nvml.dll do driver NVIDIA) | NVML (nvml.dll NVIDIA driver) |
 | `legacy.98356cf081f1b4df` | Medir o upload da internet para sugerir o bitrate da transmissão (~10 s, envia 25 MB de dados aleatórios)? | Measure the upload of the internet to suggest the transmission bitrate (~10 s, send 25 MB of random data)? |
@@ -841,6 +844,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a714c7f66c02f306` | Desempenho médio: [bold]{0:0}%[/] do clock base ·  | Average performance: [bold]{0:0}%[/] base clock ·  |
 | `legacy.a75c4dcf1a1633ae` | NOVAIS boost · Proteção | NOVAIS boost · Protection |
 | `legacy.a823d4a157e25128` | Cache de shader AMD | Shader Cache AMD |
+| `legacy.a8dc1dc035a035ef` | O Microsoft Defender deixa de verificar em tempo real: {0}. Reduz travadas ao carregar mapas e  | Microsoft Defender stops scanning these locations in real time: {0}. Reduces stutters when loading maps and  |
 | `legacy.a90453e3db599031` | Procura alterações que "pacotes de FPS" e outros otimizadores deixam no Windows e que pioram o PC:  | Looks for changes that "FPS packs" and other optimizers leave in Windows and that can harm the PC:  |
 | `legacy.a949419f9fb68e77` | Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo. | A power supply at its limit can cause shutdowns under load (Kernel-Power 41 without a blue screen) and stutters during power spikes. |
 | `legacy.a9626793920c7ec2` | Inicialização (BCD): {0} | Startup (BCD): {0} |

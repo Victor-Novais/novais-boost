@@ -1386,5 +1386,9 @@
   "legacy.4510638d23a2ef02": "Backup inválido em {0}.",
   "legacy.50df131569796797": "Ponto de restauração criado: {0}.",
   "legacy.b46ec8d599ad59a0": "O Windows não confirmou um ponto de restauração.",
-  "legacy.c05e54ae1a5083ea": "Há mais de um backup ativo para esta conta."
+  "legacy.c05e54ae1a5083ea": "Há mais de um backup ativo para esta conta.",
+  "legacy.1cf61598d1425b4e": "Médio. Um arquivo malicioso colocado nessas pastas não seria verificado ao abrir. Só use com jogos de lojas oficiais.",
+  "legacy.9269fa86ef25ced1": "atualizar o jogo. O Defender continua ligado para todo o resto do PC.",
+  "legacy.97a840f864fd54e4": "Exclusões do Defender para as pastas dos jogos",
+  "legacy.a8dc1dc035a035ef": "O Microsoft Defender deixa de verificar em tempo real: {0}. Reduz travadas ao carregar mapas e "
 }
