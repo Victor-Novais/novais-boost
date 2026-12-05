@@ -71,7 +71,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 150 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 150 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 151 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 151 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -428,6 +428,18 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `input.sharedTitle` | Mouse ou teclado no mesmo controlador USB que {0} | Mouse or keyboard on the same USB controller as {0} |
 | `input.speed` | Velocidade | Speed |
 | `input.title` | Entrada: teclado e mouse | Input: keyboard and mouse |
+| `kernel.gamePlacementAdvice` | Repita a captura na mesma cena do jogo e confira o comportamento do Windows antes de considerar qualquer ajuste manual de afinidade. | Repeat the capture in the same game scene and review Windows behavior before considering any manual affinity change. |
+| `kernel.gamePlacementClassPcore` | núcleos P | P-cores |
+| `kernel.gamePlacementClassVcache` | CCD com maior cache L3 | CCD with the largest L3 cache |
+| `kernel.gamePlacementDetail` | {0:0.0}% de {1:N0} entradas de contexto foram observadas fora do conjunto preferencial nesta captura. Isso descreve a amostra, não comprova perda de desempenho. | {0:0.0}% of {1:N0} context-switch entries were observed outside the preferred set in this capture. This describes the sample and does not prove a performance loss. |
+| `kernel.gamePlacementECoreTitle` | Thread de {0} observada em núcleo E | A {0} thread was observed on an E-core |
+| `kernel.gamePlacementGame` | Jogo | Game |
+| `kernel.gamePlacementNoGames` | Nenhum evento de jogo conhecido apareceu nesta captura. | No known game process event appeared during this capture. |
+| `kernel.gamePlacementObserved` | Distribuição observada na captura ({0}); a proporção conta trocas de contexto, não tempo de CPU. | Distribution observed during capture ({0}); the ratio counts context switches, not CPU time. |
+| `kernel.gamePlacementOutside` | Fora do conjunto preferencial | Outside preferred set |
+| `kernel.gamePlacementSwitches` | Trocas observadas | Observed switches |
+| `kernel.gamePlacementUnavailable` | Distribuição de threads de jogos indisponível: não foi possível confirmar o modelo, a topologia ou eventos de jogos conhecidos. | Game thread placement is unavailable: the CPU model, topology, or known game events could not be confirmed. |
+| `kernel.gamePlacementVcacheTitle` | Thread de {0} observada fora do CCD com maior cache L3 | A {0} thread was observed outside the CCD with the largest L3 cache |
 | `kernel.scheduling` | Agendamento: uma thread pronta espera {0:0} µs (mediana) e {1:0} µs (p99) para rodar · {2:N0} trocas de núcleo por segundo. | Scheduling: a ready thread waits {0:0} µs (median) and {1:0} µs (p99) to run · {2:N0} core changes per second. |
 | `kernel.usb` | Controlador USB ({0}): DPC/ISR mais longa de {1:0} µs. | USB controller ({0}): longest DPC/ISR of {1:0} µs. |
 | `lab.badRounds` | Use --rodadas com um número de 3 a 5. | Use --rodadas with a number from 3 to 5. |

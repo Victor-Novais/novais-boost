@@ -24,7 +24,8 @@ internal sealed class EtwKernelTrace(IActionLog log) : IKernelTrace
         using var session = new TraceEventSession(SessionName) { StopOnDispose = true };
         session.EnableKernelProvider(KernelTraceEventParser.Keywords.DeferedProcedureCalls |
             KernelTraceEventParser.Keywords.Interrupt | KernelTraceEventParser.Keywords.ImageLoad |
-            KernelTraceEventParser.Keywords.ContextSwitch | KernelTraceEventParser.Keywords.Dispatcher);
+            KernelTraceEventParser.Keywords.ContextSwitch | KernelTraceEventParser.Keywords.Dispatcher |
+            KernelTraceEventParser.Keywords.Process | KernelTraceEventParser.Keywords.Thread);
         log.Info($"Gravação de DPC/ISR (ETW) iniciada por {duration.TotalSeconds:0} s.");
 
         var kernel = session.Source.Kernel;
@@ -42,7 +43,8 @@ internal sealed class EtwKernelTrace(IActionLog log) : IKernelTrace
         kernel.DispatcherReadyThread += data => sink(new KernelEvent(KernelEventKind.ReadyThread, 0, ThreadId: data.AwakenedThreadID,
             Processor: data.ProcessorNumber, TimestampMicroseconds: data.TimeStampRelativeMSec * 1000));
         kernel.ThreadCSwitch += data => sink(new KernelEvent(KernelEventKind.ContextSwitch, 0, ThreadId: data.NewThreadID,
-            Processor: data.ProcessorNumber, TimestampMicroseconds: data.TimeStampRelativeMSec * 1000));
+            Processor: data.ProcessorNumber, TimestampMicroseconds: data.TimeStampRelativeMSec * 1000,
+            ProcessId: data.NewProcessID, ProcessName: data.NewProcessName, OldThreadId: data.OldThreadID));
 
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         stop.CancelAfter(duration);

@@ -139,7 +139,7 @@
       { "text": "Manual em português e em inglês", "check": "exists", "paths": ["docs/MANUAL.md", "docs/MANUAL.en.md"] }
     ] },
     { "id": "A26", "name": "Amplitude de métricas", "today": 5.2, "criteria": [
-      { "text": "150 de 150 métricas com estado", "check": "metrics", "total": 150 },
+      { "text": "151 de 151 métricas com estado", "check": "metrics", "total": 151 },
       { "text": "Pelo menos 116 native neste PC", "check": "metrics", "minNative": 116 },
       { "text": "Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real", "pending": "P-03", "why": "testadas só com fakes" },
       { "text": "--monitor e exportação", "check": "grep", "path": "src/NovaisBoost.App/MonitorView.cs", "pattern": "csv" }

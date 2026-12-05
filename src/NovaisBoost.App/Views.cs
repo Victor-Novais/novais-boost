@@ -581,7 +581,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.95d044ae4cf01b74")))
             return;
         var duration = TimeSpan.FromSeconds(20);
-        var report = Spin(global::NovaisBoost.Core.Strings.T("legacy.5377829e0af4751d"), () => app.ViewTools.KernelLatency(duration, app.Log));
+        var report = Spin(global::NovaisBoost.Core.Strings.T("legacy.5377829e0af4751d"), () => app.ViewTools.KernelLatency(
+            duration, app.Log, app.Pc.Cpu?.Classification, app.CpuTopology, DataCatalog.Games()));
         RecordAll(ExistingMetrics.DriverLatency(report, DateTimeOffset.UtcNow));
         DrawKernelLatency(report);
     }
@@ -606,6 +607,27 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (report.Scheduling is { } scheduling)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.scheduling", scheduling.ReadyToRunP50Microseconds,
                 scheduling.ReadyToRunP99Microseconds, scheduling.MigrationsPerSecond))}[/]");
+        if (report.GamePlacement is { } placement)
+        {
+            var placementLabel = placement.PlacementClass == "x3d-vcache"
+                ? Strings.T("kernel.gamePlacementClassVcache") : Strings.T("kernel.gamePlacementClassPcore");
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.gamePlacementObserved", placementLabel))}[/]");
+            if (placement.Games.Count > 0)
+            {
+                var gameTable = new Table().Border(TableBorder.Rounded)
+                    .AddColumn(Strings.T("kernel.gamePlacementGame"))
+                    .AddColumn(new TableColumn(Strings.T("kernel.gamePlacementSwitches")).RightAligned())
+                    .AddColumn(new TableColumn(Strings.T("kernel.gamePlacementOutside")).RightAligned());
+                foreach (var game in placement.Games)
+                    gameTable.AddRow(Markup.Escape(game.Game), game.ContextSwitches.ToString("N0", CultureInfo.CurrentCulture),
+                        game.OutsidePreferredPercent.ToString("0.0", CultureInfo.CurrentCulture) + "%");
+                AnsiConsole.Write(gameTable);
+            }
+            else
+                AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.gamePlacementNoGames"))}[/]");
+        }
+        else
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.gamePlacementUnavailable"))}[/]");
         if (report.UsbController is { } usb)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.usb", usb.Module, usb.MaxMicroseconds))}[/]");
         if (report.Findings.Count == 0)

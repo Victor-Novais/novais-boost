@@ -71,7 +71,7 @@ public static class Diagnostics
         "hybrid-gpu" or "mux-integrated" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
         "ram-rank-mixed" or "page-faults-high" or "hard-faults-high" => FindingCategory.Memory,
         "nvme-link-reduced" or "storage-driver-missing" or "disk-queue-high" => FindingCategory.Storage,
-        "e-core-bound" or "cstate-latency" => FindingCategory.Power,
+        "e-core-bound" or "cstate-latency" or "game-placement-vcache" or "game-placement-e-core" => FindingCategory.Power,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
         "refresh-rate" or "display-hdmi" or "vrr-off" or "composed-flip" or "mpo-frame-stutter" => FindingCategory.Display,
         "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,

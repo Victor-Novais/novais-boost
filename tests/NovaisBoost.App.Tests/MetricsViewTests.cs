@@ -21,10 +21,10 @@ public sealed class MetricsViewTests : IDisposable
         using var json = CommandLineTests.Serialize(MetricsView.Report(catalog));
         var root = json.RootElement;
         var coverage = root.GetProperty("coverage");
-        Assert.Equal(150, coverage.GetProperty("total").GetInt32());
+        Assert.Equal(151, coverage.GetProperty("total").GetInt32());
         Assert.Equal(catalog.Coverage.Native, coverage.GetProperty("native").GetInt32());
         Assert.Equal(MetricsView.Percent(catalog.Coverage), coverage.GetProperty("percent").GetDouble());
-        Assert.Equal(150, root.GetProperty("metrics").GetArrayLength());
+        Assert.Equal(151, root.GetProperty("metrics").GetArrayLength());
         Assert.Equal(9, root.GetProperty("areas").GetArrayLength());
         var metrics = root.GetProperty("metrics").EnumerateArray().ToArray();
         var fps = metrics.Single(metric => metric.GetProperty("id").GetString() == "FR-01");

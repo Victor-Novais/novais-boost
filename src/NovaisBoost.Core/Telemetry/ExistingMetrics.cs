@@ -224,6 +224,15 @@ public static class ExistingMetrics
         yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP50Microseconds, "Windows ETW ReadyThread to CSwitch", "p50");
         yield return Number("CP-18", timestamp, scheduling?.ReadyToRunMeanMicroseconds, "Windows ETW ReadyThread to CSwitch");
         yield return Number("CP-17", timestamp, scheduling?.MigrationsPerSecond, "Windows ETW CSwitch (processor change)");
+        var placement = report.GamePlacement;
+        if (placement?.Games.Count > 0)
+            foreach (var game in placement.Games)
+                yield return Number("CP-21", timestamp, game.ContextSwitches > 0 ? game.OutsidePreferredPercent : null,
+                    "Windows ETW CSwitch + CPU Sets + processor topology; outside preferred set is a switch-count ratio",
+                    game.Game);
+        else
+            yield return Number("CP-21", timestamp, null,
+                "Windows ETW CSwitch + CPU Sets + processor topology; unavailable without classified topology and known game events");
     }
 
     public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)

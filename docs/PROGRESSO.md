@@ -15,7 +15,7 @@ CI da F44: PR #23 mesclado em `4b3c504`. Todos os checks passaram; o Stryker hos
 
 Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; diagnóstico p95 7,10 s / limite 15 s; pacote 45,14 MiB / limite 49,17 MiB. Smoke F28 passou: níveis e classificação consistentes; 131/150 métricas native. Monitor e Guardian ficam sem medida neste modo; P-01 cobre a sessão e memória do Guardian.
 
-**Próxima ação — F45.1:** mapear afinidade/topologia das threads de jogo via captura ETW de CSwitch, com fontes Microsoft verificadas, parser de fixture e classificação segura para CCD X3D e núcleos E.
+**Próxima ação — F45.2:** calcular saturação de thread por amostras de CPU por processo/thread e sinalizar limite de uma thread somente acima de 90%.
 
 ### F41 — tarefas e baseline
 
@@ -53,7 +53,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
 | F44 | ✅C | `parte5-f44` | [PR #23](https://github.com/Victor-Novais/novais-boost/pull/23), merge `4b3c504` | F44.1–F44.5 implementadas; catálogo 150 métricas, 71 regras, 16 reparos; 956 Core + 522 App nos dois idiomas, Release sem avisos, cobertura 92,69%/78,90%. Stryker local e CI 83,72% (1.654 mutantes). ⛔ P-01: budgets Guardian/menu; P-03: validar fontes e associações em bancada. Nenhum tweak real foi executado. |
-| F45 | 🛠 em andamento | `parte5-f45` | — | Baseline `4b3c504`: 956 Core + 522 App, cobertura 92,69%/78,90%, mutação 83,72%, 150 métricas, 71 regras, 16 reparos, 74 ajustes e 1.586 chaves iguais. ⛔ P-03: validar topologia, Wi-Fi, áudio e FPS/W em bancada; P-09: validar jogos autorizados. |
+| F45 | 🛠 em andamento | `parte5-f45` | — | F45.1 CP-21 implementada e testada; catálogo 151 métricas (132 native). Baseline `4b3c504`: 956 Core + 522 App, cobertura 92,69%/78,90%, mutação 83,72%. ⛔ P-03: validar topologia, Wi-Fi, áudio e FPS/W em bancada; P-09: validar jogos autorizados. |
 | F46 | ⏳ pendente | — | — | — |
 | F47 | ⏳ pendente | — | — | — |
 | F48 | ⏳ pendente | — | — | — |
@@ -85,7 +85,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | Baseline | ✅ | `main` `4b3c504`: 0 avisos; 956 Core + 522 App em pt-BR/en-US; cobertura 92,69%/78,90%; Stryker 83,72%; 150 métricas, 71 regras, 16 reparos, 74 ajustes, 1.586 chaves. |
-| F45.1 | 🛠 | CP-21: capturar/reproduzir eventos de CSwitch, identificar a classe do núcleo e relacioná-la à topologia CCD; fixture AMD X3D de dois CCDs e Intel híbrido. Verificar ETW/CPU Sets nas fontes Microsoft antes de habilitar classificação. |
+| F45.1 | ✅ | CP-21: eventos CSwitch levam PID/nome da thread que entrou; distribuição sobre CPU Sets/topologia só é calculada para modelo X3D de CCD assimétrico ou CPU híbrida reconhecidos. Fixture AMD 2-CCD (90% no maior L3) e Intel (E/P) passa; alerta exige ≥100 trocas e >5% fora. 151 métricas, 132 native; build 0 avisos, Core 962/962, App 522/522. ⛔ P-03/P-09: confirmar a associação em hardware/jogos reais. |
 | F45.2 | ⏳ | CP-22: medir saturação por thread e classificar gargalo da thread principal somente acima de 90%, sem prometer ganho de FPS. |
 | F45.3 | ⏳ | NW-11/NW-12: NAT/UPnP em leitura e varreduras WLAN durante a partida; manter STUN opt-in e sem alterar roteador. |
 | F45.4 | ⏳ | AU-01: período/formato dos endpoints WASAPI, comparando saída e microfone com fakes. |
