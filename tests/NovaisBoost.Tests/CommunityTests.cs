@@ -92,7 +92,24 @@ public sealed class CommunityTests
         Assert.False(Community.IsProvenWorse(new("x", 29, -3, -5, -1)));
         Assert.False(Community.IsProvenWorse(new("x", 30, -3, -5, 0)));
         Assert.True(Community.IsProvenWorse(new("x", 30, -3, -5, -0.01)));
-        Assert.Equal("Testado em 214 PCs parecidos com o seu: +3,1% no 1% low (IC 95%: +1,8 a +4,4)", Community.Describe(new("x", 214, 3.1, 1.8, 4.4)));
+        var originalLanguage = Strings.Language;
+        try
+        {
+            var evidence = new CommunityEvidence("x", 214, 3.1, 1.8, 4.4);
+            Strings.Use(Strings.Portuguese);
+            var portuguese = Community.Describe(evidence);
+            Assert.Equal("Evidência da comunidade em 214 PCs com hardware semelhante. O resultado deste PC ainda não foi medido.", portuguese);
+            Assert.DoesNotContain('%', portuguese);
+
+            Strings.Use(Strings.English);
+            var english = Community.Describe(evidence);
+            Assert.Equal("Community evidence from 214 PCs with similar hardware. Results on this PC have not been measured.", english);
+            Assert.DoesNotContain('%', english);
+        }
+        finally
+        {
+            Strings.Use(originalLanguage);
+        }
     }
 
     [Fact]

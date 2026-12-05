@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F42.1 · Evidência comunitária sem ganho atribuído ao PC local
+
+Ao fechar a localização de `Community.cs`, a descrição da evidência ainda apresentava a variação percentual agregada como se fosse o resultado do PC atual. A tela agora informa somente o número de amostras e declara que o resultado deste PC não foi medido. O teste verifica os textos em pt-BR e en-US e rejeita qualquer `%` nessa descrição, conforme o portão F47.5. Build Release sem avisos e 922 testes Core + 502 App passaram. Restam 5 literais no baseline; próxima fila: `DeviceProbe.cs`.
+
 ## 05/12/2026 · F42.1/F42.2 · Lote de interface de Views
 
 As 112 expressões visíveis de `Views.cs` agora usam chaves estáveis em `data/i18n`. O lote trouxe 110 chaves, porque mensagens repetidas compartilham a mesma entrada. Os textos pt-BR foram traduzidos localmente com Argos Translate e inspecionados. A revisão editorial completa de inglês continua pendente em P-10. O relatório de revisão é gerado por `scripts/i18n-review.ps1`.

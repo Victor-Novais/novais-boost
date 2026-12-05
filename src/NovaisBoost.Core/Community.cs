@@ -28,7 +28,7 @@ public static partial class Community
 
     public static CommunityResult Build(HardwareSnapshot pc, IReadOnlyList<LocalEvidenceEntry> entries, string appVersion)
     {
-        var first = entries.Count > 0 ? entries[0] : throw new ArgumentException("Sem resultado para enviar.", nameof(entries));
+        var first = entries.Count > 0 ? entries[0] : throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.4d492f74ccf59235"), nameof(entries));
         var gpu = pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (pc.Gpus.Count > 0 ? pc.Gpus[0] : null);
         var modules = pc.Memory?.Modules ?? [];
         return new CommunityResult(Model(pc.Cpu?.Name), Model(gpu?.Name),
@@ -63,14 +63,9 @@ public static partial class Community
 
     public static bool IsProvenWorse(CommunityEvidence evidence) => evidence.Samples >= MinSamples && evidence.CiHighPercent < 0;
 
-    /// <summary>"Testado em 214 PCs parecidos com o seu: +3,1% no 1% low (IC 95%: +1,8 a +4,4)".</summary>
-    public static string Describe(CommunityEvidence evidence)
-    {
-        var culture = CultureInfo.GetCultureInfo("pt-BR");
-        string Signed(double value) => value.ToString("+0.0;-0.0;0,0", culture);
-        return $"Testado em {evidence.Samples} PCs parecidos com o seu: {Signed(evidence.OnePercentLowChange)}% no 1% low " +
-            $"(IC 95%: {Signed(evidence.CiLowPercent)} a {Signed(evidence.CiHighPercent)})";
-    }
+    /// <summary>Community sample count only; this is not a result measured on this PC.</summary>
+    public static string Describe(CommunityEvidence evidence) =>
+        Strings.T("community.evidenceSummary", evidence.Samples);
 
     [GeneratedRegex(@"\((R|TM|tm|r)\)|®|™|\bCPU\b|\bProcessor\b|\bwith Radeon Graphics\b", RegexOptions.IgnoreCase)]
     private static partial Regex Trademarks();

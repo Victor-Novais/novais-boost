@@ -74,6 +74,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
 | `cli.windowsRequired` | O NOVAIS boost requer Windows 11. No Windows 10 22H2 funcionam só os modos de leitura (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar e --analisar-csv). | NOVAIS boost requires Windows 11. On Windows 10 22H2 only the read-only modes run (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar and --analisar-csv). |
+| `community.evidenceSummary` | Evidência da comunidade em {0} PCs com hardware semelhante. O resultado deste PC ainda não foi medido. | Community evidence from {0} PCs with similar hardware. Results on this PC have not been measured. |
 | `compatibility.cacheTopologyAsymmetric` | Os CCDs têm caches L3 de tamanhos diferentes. Mantenha o plano Equilibrado para o Windows direcionar o jogo ao CCD adequado. | The CCDs have different L3 cache sizes. Keep the Balanced plan so Windows can schedule the game on the appropriate CCD. |
 | `compatibility.cacheTopologyUnknown` | A topologia L3 desta CPU não pôde ser confirmada. Para manter a distribuição do Windows, este ajuste fica bloqueado. | This CPU's L3 topology could not be confirmed. This tweak is blocked so Windows can keep scheduling work safely. |
 | `compatibility.gpuHags` | requer uma GPU com suporte confirmado a HAGS | requires a GPU with confirmed HAGS support |
@@ -586,6 +587,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.4ca145799f842703` | Se o monitor suporta mais Hz, use um cabo DisplayPort (ou HDMI 2.1 certificado) e escolha a taxa máxima nas Configurações de tela. | If your monitor supports a higher refresh rate, use DisplayPort (or a certified HDMI 2.1 cable) and select the maximum rate in Display settings. |
 | `legacy.4cb1ec7fff27da94` | Wi-Fi tem mais ping, jitter e perda de pacote que cabo. | Wi-Fi usually has higher ping, more jitter, and more packet loss than a wired connection. |
 | `legacy.4ce6472a25a08a30` | App da Store {0} | Store app {0} |
+| `legacy.4d492f74ccf59235` | Sem resultado para enviar. | No result to submit. |
 | `legacy.4db305f5d1b76b16` | [yellow]máquina virtual[/] | [yellow]virtual machine[/] |
 | `legacy.4e27284506567129` | NVIDIA: {0} em desempenho máximo | NVIDIA: {0} maximum performance |
 | `legacy.4e3745f4e51531d1` | Rodadas por lado ({0} a {1}, padrão {2}):  | Rounds per side ({0} to {1}, default {2}):  |

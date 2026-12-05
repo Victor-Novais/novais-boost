@@ -1420,5 +1420,7 @@
   "legacy.84b54101f2b014ab": "Falha ao {0} configuração de energia (código {1}).",
   "legacy.93601de69f0bfac7": "O plano {0} está ativo; ative outro plano antes de removê-lo.",
   "legacy.38efcd46a7caa862": "O Windows não confirmou um ponto de restauração utilizável. Verifique a Proteção do Sistema.",
-  "legacy.98b65eda8b100053": "Falha ao solicitar o ponto de restauração (código 0x{0:X8})."
+  "legacy.98b65eda8b100053": "Falha ao solicitar o ponto de restauração (código 0x{0:X8}).",
+  "community.evidenceSummary": "Evidência da comunidade em {0} PCs com hardware semelhante. O resultado deste PC ainda não foi medido.",
+  "legacy.4d492f74ccf59235": "Sem resultado para enviar."
 }

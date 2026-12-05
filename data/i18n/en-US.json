@@ -1420,5 +1420,7 @@
   "legacy.84b54101f2b014ab": "Failed to {0} power setting (code {1}).",
   "legacy.93601de69f0bfac7": "Plan {0} is active; activate another plan before removing it.",
   "legacy.38efcd46a7caa862": "Windows did not confirm a usable restore point. Check System Protection.",
-  "legacy.98b65eda8b100053": "Failed to request a restore point (code 0x{0:X8})."
+  "legacy.98b65eda8b100053": "Failed to request a restore point (code 0x{0:X8}).",
+  "community.evidenceSummary": "Community evidence from {0} PCs with similar hardware. Results on this PC have not been measured.",
+  "legacy.4d492f74ccf59235": "No result to submit."
 }
