@@ -31,14 +31,14 @@ internal static class DiagnosticView
     {
         CpuLoadSample sample = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
-            .Start("Processador em carga total por 20 s...", _ => sample = measureCpu(TimeSpan.FromSeconds(20)));
+            .Start(global::NovaisBoost.Core.Strings.T("legacy.f79f0b1298c55f77"), _ => sample = measureCpu(TimeSpan.FromSeconds(20)));
         log.Info($"Teste de CPU sob carga: desempenho {sample.PerformancePercent:0}%, limite mínimo {sample.MinimumPerformanceLimitPercent:0}%.");
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a714c7f66c02f306", ((object?)(sample.PerformancePercent) ?? string.Empty)) +
             global::NovaisBoost.Core.Strings.T("legacy.5da406102630ae66", ((object?)(sample.MinimumPerformanceLimitPercent) ?? string.Empty)) +
             global::NovaisBoost.Core.Strings.T("legacy.31181a41c623760b", ((object?)(sample.MaximumFrequencyPercent) ?? string.Empty)));
         var findings = CpuLoadRules.Evaluate(sample);
         if (findings.Count == 0)
-            AnsiConsole.MarkupLine("[green]O processador manteve o desempenho sob carga.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4d6f785726d3f631"));
         foreach (var finding in findings)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/] — {Markup.Escape(finding.Recommendation)}");
     }
@@ -132,7 +132,7 @@ internal static class DiagnosticView
             var modules = memory.Modules.GroupBy(module => (module.CapacityBytes, module.Kind, module.RatedMts, module.ConfiguredMts))
                 .Select(group => $"{group.Count()}× {Core.Diagnostics.Gb(group.Key.CapacityBytes)} {group.Key.Kind.ToString().ToUpperInvariant()} " +
                     $"{group.Key.ConfiguredMts} MT/s" + (group.Key.RatedMts > group.Key.ConfiguredMts ? $" (nominal {group.Key.RatedMts})" : ""));
-            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? $"{used:0}% em uso" : null,
+            var parts = new[] { Core.Diagnostics.Gb(memory.TotalBytes), memory.UsedPercent is { } used ? global::NovaisBoost.Core.Strings.T("legacy.944c8788cbfeda4e", ((object?)(used) ?? string.Empty)) : null,
                 memory.Modules.Count > 0 ? string.Join(", ", modules) : null, memory.ModuleSource };
             Row("RAM", string.Join(" · ", parts.OfType<string>()));
         }
@@ -183,7 +183,7 @@ internal static class DiagnosticView
                 Row(Strings.T("notebook.manufacturer.label"), mode.Recommendation);
         }
 
-        AnsiConsole.Write(new Panel(grid).Header("[bold] Hardware detectado [/]").Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
+        AnsiConsole.Write(new Panel(grid).Header(global::NovaisBoost.Core.Strings.T("legacy.5122cb3af8d81305")).Border(BoxBorder.Rounded).BorderColor(new Color(124, 58, 237)));
     }
 
     private static void DrawScore(DiagnosticReport report)
@@ -218,7 +218,7 @@ internal static class DiagnosticView
     {
         if (report.Findings.Count == 0)
         {
-            AnsiConsole.MarkupLine("[green]Nenhum problema encontrado.[/]");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.5ec07239167f3a0c"));
             return;
         }
 

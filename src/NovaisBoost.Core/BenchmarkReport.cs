@@ -75,7 +75,7 @@ public static class BenchmarkReport
 
         if (Chart(input.TimelineBefore, input.TimelineAfter) is { } chart)
             html.Append(global::NovaisBoost.Core.Strings.T("legacy.641ad0356758f4b2") +
-                "<span class=\"legend\"><span style=\"background:#a39cb8\"></span>antes<span style=\"background:#a855f7\"></span>depois</span></div>\n")
+                global::NovaisBoost.Core.Strings.T("legacy.defc3099e25c2c22"))
                 .Append(chart).Append("</section>\n");
 
         AppendInsights(html, input.InsightsBefore, input.InsightsAfter);

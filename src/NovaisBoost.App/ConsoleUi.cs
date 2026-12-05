@@ -150,7 +150,7 @@ internal sealed class ConsoleUi
             AnsiConsole.MarkupLine(Item(2, global::NovaisBoost.Core.Strings.T("legacy.b5f6c4d35de1cecd")));
             AnsiConsole.MarkupLine(Item(3, global::NovaisBoost.Core.Strings.T("legacy.da2629bdf8d78dc5")));
         }
-        AnsiConsole.MarkupLine(Item(4, "Ajustes individuais"));
+        AnsiConsole.MarkupLine(Item(4, global::NovaisBoost.Core.Strings.T("legacy.7fe38120e9ed32ec")));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
         switch (ReadChoice())
         {
@@ -163,7 +163,7 @@ internal sealed class ConsoleUi
             case "3" when !coverage.SafeOnly:
                 AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e6153d09d86270dc") +
                     global::NovaisBoost.Core.Strings.T("legacy.6eece6f98e93df2d"));
-                if (Confirm("Entendi os riscos. Continuar?"))
+                if (Confirm(global::NovaisBoost.Core.Strings.T("legacy.55538dc76e5cf14e")))
                     ReviewAndApply(LevelTweaks(TweakLevel.Extreme));
                 break;
             case "4":
@@ -243,7 +243,7 @@ internal sealed class ConsoleUi
         while (true)
         {
             DrawPending(pending, warnings, evidence, _app.CommunityEvidence);
-            AnsiConsole.MarkupLine($"{Item("A", "Aplicar todos")}   {Item("P", "Personalizar (tirar itens)")}   {Item("D", "Ver detalhes")}   {Item(0, "Voltar")}");
+            AnsiConsole.MarkupLine($"{Item("A", global::NovaisBoost.Core.Strings.T("legacy.d3bf00186e59bfd0"))}   {Item("P", "Personalizar (tirar itens)")}   {Item("D", "Ver detalhes")}   {Item(0, "Voltar")}");
             switch (ReadChoice()?.ToUpperInvariant())
             {
                 case "A":
@@ -355,7 +355,7 @@ internal sealed class ConsoleUi
                 Log.Warning($"Não foi possível armar a proteção depois do reinício: {error.Message}");
             }
         }
-        AnsiConsole.MarkupLine("[grey]Para desfazer tudo: menu [[8]] Reverter / Backups.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.01f943c9db0d60eb"));
         _app.Refresh();
         return results;
     }
@@ -448,11 +448,11 @@ internal sealed class ConsoleUi
             return;
         }
 
-        AnsiConsole.WriteLine($"Backup ativo: {active.Path}");
+        AnsiConsole.WriteLine(global::NovaisBoost.Core.Strings.T("legacy.2b35cdd926a43909", ((object?)(active.Path) ?? string.Empty)));
         AnsiConsole.WriteLine(global::NovaisBoost.Core.Strings.T("legacy.7fd9d00d86518b84", ((object?)(string.Join(", ", active.TweakIds)) ?? string.Empty), ((object?)(active.RestorePointNumber) ?? string.Empty)));
         if (active.Pending)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.abba140a6db7f156"));
-        AnsiConsole.MarkupLine(Item(1, "Reverter tudo"));
+        AnsiConsole.MarkupLine(Item(1, global::NovaisBoost.Core.Strings.T("legacy.0ef4a7556bd8c832")));
         AnsiConsole.MarkupLine(Item(2, global::NovaisBoost.Core.Strings.T("legacy.43db6cba3088d679")));
         AnsiConsole.MarkupLine(Item(0, "Voltar"));
         var choice = ReadChoice();
@@ -466,7 +466,7 @@ internal sealed class ConsoleUi
 
         var changes = Engine.RevertAll();
         DrawPreview(changes);
-        if (!Confirm("Reverter tudo e encerrar o backup ativo?"))
+        if (!Confirm(global::NovaisBoost.Core.Strings.T("legacy.e74987c977dcb446")))
         {
             Log.Info("Reversão cancelada.");
             return;

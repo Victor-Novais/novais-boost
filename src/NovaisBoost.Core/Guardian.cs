@@ -111,7 +111,7 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
 
     private string? BackgroundReason(ProcessSample process, ProcessEntry? entry) =>
         _lower.Contains(process.Name) ? global::NovaisBoost.Core.Strings.T("legacy.d3098f3ac59a5a8f")
-        : entry?.LowerDuringGame == true ? $"{entry.Label} em segundo plano"
+        : entry?.LowerDuringGame == true ? global::NovaisBoost.Core.Strings.T("legacy.b342f60f6d5a1501", ((object?)(entry.Label) ?? string.Empty))
         : process.CpuPercent >= HogCpuPercent ? global::NovaisBoost.Core.Strings.T("legacy.9cbfdffe0e4a0457", ((object?)(process.CpuPercent) ?? string.Empty))
         : null;
 

@@ -38,7 +38,7 @@ internal sealed partial class WindowsHardwareProbe
         new("VRR", @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences [DirectXUserGlobalSettings]"),
         new("Jogos", global::NovaisBoost.Core.Strings.T("legacy.d9e4f8cecd663698")),
         new("Overlays e otimizadores", global::NovaisBoost.Core.Strings.T("legacy.e0bb052096276fdc")),
-        new(global::NovaisBoost.Core.Strings.T("legacy.ce7111554fa4fd36"), @"MSFT_StorageReliabilityCounter (temperatura, desgaste, erros), IOCTL_DISK_GET_CACHE_INFORMATION"),
+        new(global::NovaisBoost.Core.Strings.T("legacy.ce7111554fa4fd36"), global::NovaisBoost.Core.Strings.T("legacy.2945bd8d9b3e5f3d")),
         new(global::NovaisBoost.Core.Strings.T("legacy.dd5fd4fd889cb7a9"), global::NovaisBoost.Core.Strings.T("legacy.df06fe5a30a85daa")),
         new(global::NovaisBoost.Core.Strings.T("legacy.ce9ba19380d89b4e"), @"HKLM\SYSTEM\CurrentControlSet\Enum\...\Interrupt Management\Affinity Policy"),
         new("Controladores USB", global::NovaisBoost.Core.Strings.T("legacy.abae902cc1294669")),

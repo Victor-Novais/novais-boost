@@ -199,8 +199,8 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
             int? cap = null;
             if (hz is > 0 && preset.Files.Any(file => file.Settings.Any(setting => setting.Value == GamePresets.FrameCapToken)))
             {
-                vrr ??= ConsoleUi.Confirm($"Seu monitor ({hz} Hz) usa G-Sync ou FreeSync ligado?");
-                cap = FrameCap.For(hz.Value, vrr.Value, preset.Reflex);
+                vrr ??= ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.8021c623ef3ec6c4", ((object?)(hz) ?? string.Empty)));
+                cap = FrameCap.For(hz.GetValueOrDefault(), vrr.Value, preset.Reflex);
                 AnsiConsole.MarkupLine(cap is { } value
                     ? global::NovaisBoost.Core.Strings.T("legacy.e43ae9f808fbd2c2", ((object?)(Markup.Escape(preset.Name)) ?? string.Empty), ((object?)(value) ?? string.Empty), ((object?)((preset.Reflex ? " + Reflex" : "")) ?? string.Empty), ((object?)(hz) ?? string.Empty))
                     : global::NovaisBoost.Core.Strings.T("legacy.940513b4d4bab828", ((object?)(Markup.Escape(preset.Name)) ?? string.Empty)));
@@ -262,7 +262,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         GpuVendor.Nvidia when System.Text.RegularExpressions.Regex.IsMatch(gpu.Name, @"RTX\s?(40|50)") =>
             global::NovaisBoost.Core.Strings.T("legacy.2c90802be8ab8633"),
         GpuVendor.Nvidia => global::NovaisBoost.Core.Strings.T("legacy.49f354cce023d4ec"),
-        GpuVendor.Amd => "AMF AV1/HEVC nas RX 7000/9000; AMF H.264 nas mais antigas.",
+        GpuVendor.Amd => global::NovaisBoost.Core.Strings.T("legacy.713c15aaafae7930"),
         GpuVendor.Intel => "QuickSync AV1 (Arc) ou H.264.",
         _ => global::NovaisBoost.Core.Strings.T("legacy.f1c5c4b783a0f2d4")
     };
@@ -408,14 +408,14 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 registered[schedule.Id] ? "[green]ativa[/]" : "[grey]desligada[/]");
         }
         AnsiConsole.Write(table);
-        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4766c86e4a993a0e", ((object?)(ConsoleUi.Item("A", "Ativar todas")) ?? string.Empty), ((object?)(ConsoleUi.Item("R", "Remover todas")) ?? string.Empty), ((object?)(ConsoleUi.Item("L", "Limpar agora")) ?? string.Empty), ((object?)(ConsoleUi.Item(0, "Voltar")) ?? string.Empty)));
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4766c86e4a993a0e", ((object?)(ConsoleUi.Item("A", global::NovaisBoost.Core.Strings.T("legacy.276d66d1fcda45a2"))) ?? string.Empty), ((object?)(ConsoleUi.Item("R", global::NovaisBoost.Core.Strings.T("legacy.aee08de8e9d670c8"))) ?? string.Empty), ((object?)(ConsoleUi.Item("L", global::NovaisBoost.Core.Strings.T("legacy.abaf9cc8f99b932d"))) ?? string.Empty), ((object?)(ConsoleUi.Item(0, "Voltar")) ?? string.Empty)));
         var choice = ConsoleUi.ReadChoice()?.ToUpperInvariant();
         switch (choice)
         {
             case "A":
                 foreach (var schedule in Core.Schedules.All.Where(schedule => !registered[schedule.Id]))
                     app.BootSystem.Register(schedule);
-                AnsiConsole.MarkupLine("[green]Todas as tarefas foram ativadas.[/]");
+                AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.784585f77a54c979"));
                 break;
             case "R":
                 foreach (var schedule in Core.Schedules.All.Where(schedule => registered[schedule.Id]))
@@ -459,7 +459,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (total == 0 || !ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.02a59bf476f85195", ((object?)(Core.Diagnostics.Gb(total)) ?? string.Empty))))
             return;
         var done = Spin("Limpando...", () => app.ViewTools.Clean(targets, dryRun: false, app.Log));
-        AnsiConsole.MarkupLine($"[green]{Core.Diagnostics.Gb(done.Sum(result => result.Bytes))} liberados.[/] [grey]{done.Sum(result => result.Skipped)} arquivo(s) em uso foram mantidos.[/]");
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.622602273242289c", ((object?)(Core.Diagnostics.Gb(done.Sum(result => result.Bytes))) ?? string.Empty), ((object?)(done.Sum(result => result.Skipped)) ?? string.Empty)));
     }
 
     // ------------------------------------------------------------------ [7] Benchmark
@@ -469,7 +469,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         AnsiConsole.MarkupLine(ConsoleUi.Item(2, global::NovaisBoost.Core.Strings.T("legacy.022c667a66e3799e")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(3, global::NovaisBoost.Core.Strings.T("legacy.c902f21c4b8c13a1")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(4, global::NovaisBoost.Core.Strings.T("legacy.884fb19f905ce7a2")));
-        AnsiConsole.MarkupLine(ConsoleUi.Item(5, "Comparar capturas avulsas antes × depois"));
+        AnsiConsole.MarkupLine(ConsoleUi.Item(5, global::NovaisBoost.Core.Strings.T("legacy.24820b215a84424a")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(6, global::NovaisBoost.Core.Strings.T("legacy.1394bfb19202a841")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(7, global::NovaisBoost.Core.Strings.T("legacy.51cabca39ea74183")));
         AnsiConsole.MarkupLine(ConsoleUi.Item(8, global::NovaisBoost.Core.Strings.T("legacy.8a4bb4e7b17c7ef8")));
@@ -529,7 +529,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         }
         if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.14d48c522a951d09")))
             return;
-        var timestamps = Spin("Mexa o mouse sem parar...", () => app.ViewTools.MouseTimestamps(TimeSpan.FromSeconds(5)));
+        var timestamps = Spin(global::NovaisBoost.Core.Strings.T("legacy.94eae905941a4f72"), () => app.ViewTools.MouseTimestamps(TimeSpan.FromSeconds(5)));
         if (PollingRate.Analyze(timestamps) is not { } result)
         {
             AnsiConsole.MarkupLine("[yellow]Poucos movimentos registrados. Repita mexendo o mouse o tempo todo.[/]");
@@ -578,7 +578,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.95d044ae4cf01b74")))
             return;
         var duration = TimeSpan.FromSeconds(20);
-        var report = Spin("Gravando DPC/ISR por driver (20 s)...", () => app.ViewTools.KernelLatency(duration, app.Log));
+        var report = Spin(global::NovaisBoost.Core.Strings.T("legacy.5377829e0af4751d"), () => app.ViewTools.KernelLatency(duration, app.Log));
         RecordAll(ExistingMetrics.DriverLatency(report, DateTimeOffset.UtcNow));
         DrawKernelLatency(report);
     }
@@ -598,7 +598,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         }
         AnsiConsole.Write(table);
         var heaviest = report.ByTotal.Take(3).Select(driver => $"{driver.Module} ({driver.TotalMicroseconds / 1000:0.0} ms)");
-        AnsiConsole.MarkupLine($"[grey]{report.Events:N0} chamadas em {report.Duration.TotalSeconds:0} s. Mais tempo no total: {Markup.Escape(string.Join(", ", heaviest))}. " +
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.f46e85c758d085d9", ((object?)(report.Events) ?? string.Empty), ((object?)(report.Duration.TotalSeconds) ?? string.Empty), ((object?)(Markup.Escape(string.Join(", ", heaviest))) ?? string.Empty)) +
             global::NovaisBoost.Core.Strings.T("legacy.39022639effb7d5b", ((object?)(KernelLatencyAnalysis.WarningMicroseconds) ?? string.Empty), ((object?)(KernelLatencyAnalysis.CriticalMicroseconds) ?? string.Empty)));
         if (report.Scheduling is { } scheduling)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("kernel.scheduling", scheduling.ReadyToRunP50Microseconds,
@@ -619,7 +619,7 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
         var grid = new Grid().AddColumn().AddColumn();
         grid.AddRow(global::NovaisBoost.Core.Strings.T("legacy.e98b4794670f9608"), $"{sample.DpcPercent:0.00}% / {sample.DpcPeakPercent:0.00}%");
         grid.AddRow(global::NovaisBoost.Core.Strings.T("legacy.ea7b4abf2cc9f5da"), $"{sample.InterruptPercent:0.00}% / {sample.InterruptPeakPercent:0.00}%");
-        grid.AddRow("DPCs por segundo", sample.DpcPerSecond.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")));
+        grid.AddRow(global::NovaisBoost.Core.Strings.T("legacy.79526d3993e851f4"), sample.DpcPerSecond.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")));
         grid.AddRow(global::NovaisBoost.Core.Strings.T("legacy.0d36062f13c5fe91"), sample.InterruptsPerSecond.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")));
         grid.AddRow(global::NovaisBoost.Core.Strings.T("legacy.2ce55618dd3afdb6"), $"{sample.TimerResolutionMs:0.###} ms");
         AnsiConsole.Write(new Panel(grid).Header(global::NovaisBoost.Core.Strings.T("legacy.259cabb3e377e8b0")).BorderColor(Purple));

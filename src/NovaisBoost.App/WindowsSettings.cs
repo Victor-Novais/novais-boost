@@ -300,14 +300,14 @@ internal static class WindowsCommand
         foreach (var argument in arguments)
             info.ArgumentList.Add(argument);
 
-        using var process = Process.Start(info) ?? throw new InvalidOperationException($"Falha ao iniciar {executable}.");
+        using var process = Process.Start(info) ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.3fc99f5ac0dffab6", ((object?)(executable) ?? string.Empty)));
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeout))
         {
             if (!process.HasExited)
                 process.Kill();
-            throw new TimeoutException($"Tempo esgotado ao executar {executable}.");
+            throw new TimeoutException(global::NovaisBoost.Core.Strings.T("legacy.a8dd00022ec8497f", ((object?)(executable) ?? string.Empty)));
         }
 
         Task.WhenAll(output, error).GetAwaiter().GetResult();

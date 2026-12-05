@@ -44,7 +44,7 @@ public static class DeviceRules
                     global::NovaisBoost.Core.Strings.T("legacy.9d03ed357c29b6f2"), ReliabilitySource));
             else if (disk.Wear is >= 70)
                 findings.Add(new("disk-wear", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.e5877183d18b3e94", ((object?)(disk.Wear) ?? string.Empty), ((object?)(disk.Name) ?? string.Empty)),
-                    global::NovaisBoost.Core.Strings.T("legacy.9e3e2603fe7fe37c"), "Mantenha backup em dia.", ReliabilitySource));
+                    global::NovaisBoost.Core.Strings.T("legacy.9e3e2603fe7fe37c"), global::NovaisBoost.Core.Strings.T("legacy.236c4ab3db61ab18"), ReliabilitySource));
             if (disk.ReadErrorsUncorrected is > 0)
                 findings.Add(new("disk-read-errors", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.0a9e79c44a986b0d", ((object?)(disk.Name) ?? string.Empty), ((object?)(disk.ReadErrorsUncorrected) ?? string.Empty)),
                     global::NovaisBoost.Core.Strings.T("legacy.c161ec42532d87f4"), global::NovaisBoost.Core.Strings.T("legacy.dbabe32c006e9bbe"), ReliabilitySource));

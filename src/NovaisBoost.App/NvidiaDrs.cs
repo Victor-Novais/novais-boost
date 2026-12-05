@@ -170,7 +170,7 @@ internal sealed class NvidiaDrs : INvidiaSettings, INvidiaProfiles
         try
         {
             WriteString(info, 4, OwnProfilePrefix + exe);
-            Check(Function<CreateProfileFn>(0xCC176068)(session, info, out var profile), "criar o perfil nas");
+            Check(Function<CreateProfileFn>(0xCC176068)(session, info, out var profile), global::NovaisBoost.Core.Strings.T("legacy.9945c9afcddf0e9c"));
             WriteString(application, 8, exe);
             Check(Function<CreateApplicationFn>(0x4347A9DE)(session, profile, application), global::NovaisBoost.Core.Strings.T("legacy.2f440945525e0105"));
             return profile;

@@ -23,7 +23,7 @@ public sealed partial class HardcodedTextTests
     [GeneratedRegex("\"((?:[^\"\\\\\\n]|\\\\.)*)\"")]
     private static partial Regex Literal();
 
-    [GeneratedRegex(@"[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]|\b(de|do|da|para|com|que|não|seu|sua|uma|um|ajuste|ajustes|aplicar|nenhum|erro|use|veja|tela|jogo|jogos)\b")]
+    [GeneratedRegex(@"[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]|\b(de|do|da|para|com|que|não|seu|sua|uma|um|ajuste|ajustes|aplicar|nenhum|erro|use|veja|tela|jogo|jogos|em|na|nas|nos|por|mais|menos|sem|ativo|ativa|ativado|ativada|desativado|desativada|habilitado|desabilitado|todas|todos|novo|nova|atual|anterior|depois|antes|quando|durante|agora|arquivo|caminho|clique|selecione|digite|inicie|feche|abrir|fechar|pasta|baixo|alto|carregando|conectado|desconectado|requer|precisa|suporta|capturado|capturada|iniciado|iniciada|parado|interrompido|abre|aberto|pede|administrador|voltar|reverter|confirmar|cancelar|continuar|descartar|opção|opções|opcao|opcoes|nenhuma|atualizar|segurança|dispositivo|processador|memória|energia|temperatura|conhecido|desconhecido|possível|executar|executado|instalado|instalada|recomendado|recomendada|incompatível|detectado|detectada|encontrado|encontrada|concluído|concluída|pendente|falha|falhou|sucesso|problema|problemas|resolvido|resolvida|apague|limpe|abra|reabra|obrigatório|obrigatória|ajuda|reparo|reparar|relatório|configuração|configurações)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Portuguese();
 
     [GeneratedRegex(@"\b(log|Log)\.(Info|Warning|Error)\(")]
@@ -40,12 +40,15 @@ public sealed partial class HardcodedTextTests
             foreach (Match match in Literal().Matches(raw))
             {
                 var text = match.Groups[1].Value;
-                if (text.Length >= 6 && text.Contains(' ', StringComparison.Ordinal) && Portuguese().IsMatch(text))
+                if (text.Length >= 6 && text.Contains(' ', StringComparison.Ordinal) && !IsInvariant(text) && Portuguese().IsMatch(text))
                     count++;
             }
         }
         return count;
     }
+
+    private static bool IsInvariant(string text) => text.StartsWith("--", StringComparison.Ordinal) ||
+        text is "NOVAIS boost.anterior.exe" or "NOVAIS boost.novo.exe" or "PresentMon MsUntilDisplayed / DisplayedTime = NA";
 
     private static SortedDictionary<string, int> Scan(string root)
     {
@@ -70,6 +73,9 @@ public sealed partial class HardcodedTextTests
         Assert.Equal(0, Count("// Aplicar todos os ajustes de uma vez"));
         Assert.Equal(0, Count("var name = \"native\";"));
         Assert.Equal(2, Count("Row(\"Nenhum ajuste aplicado\", \"Use o menu de jogos\");"));
+        Assert.Equal(1, Count("AnsiConsole.MarkupLine(\"Abre o menu (pede administrador).\");"));
+        Assert.Equal(1, Count("AnsiConsole.MarkupLine(\"Monitor em segundo plano.\");"));
+        Assert.Equal(1, Count("AnsiConsole.MarkupLine(Item(4, \"Ajustes individuais\"));"));
     }
 
     [Fact]
@@ -83,6 +89,7 @@ public sealed partial class HardcodedTextTests
             File.WriteAllText(path, JsonSerializer.Serialize(current, Indented) + "\n");
             return;
         }
+        Assert.Empty(current);
         var baseline = JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(path))!;
         var worse = current.Where(pair => pair.Value > baseline.GetValueOrDefault(pair.Key)).Select(pair => $"{pair.Key}: {baseline.GetValueOrDefault(pair.Key)} → {pair.Value}").ToArray();
         Assert.True(worse.Length == 0, "New visible Portuguese text in code. Put it in data/i18n and use Strings.T:\n" + string.Join("\n", worse));

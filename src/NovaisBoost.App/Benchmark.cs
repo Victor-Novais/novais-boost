@@ -43,7 +43,7 @@ internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
 
     public string Record(ProcessStartInfo info, TimeSpan timeout, string csv)
     {
-        using var process = Process.Start(info) ?? throw new InvalidOperationException("Falha ao iniciar o PresentMon.");
+        using var process = Process.Start(info) ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7b28a07c187d79ff"));
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeout))

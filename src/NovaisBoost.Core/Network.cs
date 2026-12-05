@@ -52,7 +52,7 @@ public static class NetworkAnalysis
                 global::NovaisBoost.Core.Strings.T("legacy.6b0a24fa24024b1b")));
         if (ping.JitterMs >= 5)
             findings.Add(new Finding("jitter", ping.JitterMs >= 15 ? Severity.Critical : Severity.Warning,
-                $"Jitter alto: {ping.JitterMs:0.#} ms", "O ping varia muito entre pacotes.", global::NovaisBoost.Core.Strings.T("legacy.af340a5779da5adb")));
+                global::NovaisBoost.Core.Strings.T("legacy.dffb29ca54bc3d58", ((object?)(ping.JitterMs) ?? string.Empty)), "O ping varia muito entre pacotes.", global::NovaisBoost.Core.Strings.T("legacy.af340a5779da5adb")));
         if (grade is "C" or "D" or "F")
             findings.Add(new Finding("bufferbloat", grade == "C" ? Severity.Warning : Severity.Critical,
                 $"Bufferbloat nota {grade}", global::NovaisBoost.Core.Strings.T("legacy.41ecee1da585c98f"),

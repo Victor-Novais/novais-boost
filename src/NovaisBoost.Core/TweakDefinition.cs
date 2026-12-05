@@ -265,7 +265,7 @@ public sealed record DirectXSettingAction(string Key, string? Value) : TweakActi
 /// <summary>A device turned off or on in Device Manager (F19: unused HDMI/DisplayPort audio). Revert turns it back.</summary>
 public sealed record DeviceAction(string InstanceId, string Name, bool Enabled) : TweakAction
 {
-    internal override string Target => $"Dispositivo {Name}";
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a5d4976ebc055ab7", ((object?)(Name) ?? string.Empty));
     internal override string Identity => $"device:{InstanceId.ToLowerInvariant()}";
 }
 

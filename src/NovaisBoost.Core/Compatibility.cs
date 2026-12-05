@@ -30,7 +30,7 @@ public static partial class Compatibility
                 "ram-32gb" => pc.Memory is { TotalBytes: >= MinBytesFor32Gb } ? null : global::NovaisBoost.Core.Strings.T("legacy.8c7c95b22c218a14"),
                 // Windows Update for Business policies (deferrals) are ignored by the Home edition.
                 "not-home" => pc.Os.Caption.Contains("Home", StringComparison.OrdinalIgnoreCase) ? global::NovaisBoost.Core.Strings.T("legacy.b81c2ca489a51538") : null,
-                _ => $"requisito desconhecido \"{token}\""
+                _ => global::NovaisBoost.Core.Strings.T("legacy.acd129d66ade3eda", ((object?)(token) ?? string.Empty))
             };
             if (reason is not null)
                 return reason;

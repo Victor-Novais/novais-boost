@@ -83,14 +83,14 @@ public static partial class Debloat
             global::NovaisBoost.Core.Strings.T("legacy.6cb35bdcbe995dee") +
             global::NovaisBoost.Core.Strings.T("legacy.76d9a65caf79f7a7"),
             Category, TweakLevel.Safe, TweakEvidence.Documented,
-            "Nenhum. Abra o OneDrive pelo menu Iniciar quando quiser sincronizar.", false, None, actions.ToArray());
+            global::NovaisBoost.Core.Strings.T("legacy.68808b2776d8d802"), false, None, actions.ToArray());
     }
 
     /// <summary>
     /// 18.7: hibernation off frees a file the size of a good part of the RAM. Custom list only (no FPS effect), never on laptops.
     /// </summary>
     public static TweakDefinition HibernationTweak(long? hiberfilBytes) => new("hibernation-off", global::NovaisBoost.Core.Strings.T("legacy.9add364d132bb7e2"),
-        "Apaga o arquivo hiberfil.sys" + (hiberfilBytes is > 0 ? global::NovaisBoost.Core.Strings.T("legacy.e15157ca0f271b11", ((object?)(hiberfilBytes.Value / 1_073_741_824d) ?? string.Empty)) : "") +
+        global::NovaisBoost.Core.Strings.T("legacy.5ca4b8d7fbb6e0ce") + (hiberfilBytes is > 0 ? global::NovaisBoost.Core.Strings.T("legacy.e15157ca0f271b11", ((object?)(hiberfilBytes.Value / 1_073_741_824d) ?? string.Empty)) : "") +
         global::NovaisBoost.Core.Strings.T("legacy.e7e55274dd309541"),
         "Armazenamento", TweakLevel.Extreme, TweakEvidence.Experimental,
         global::NovaisBoost.Core.Strings.T("legacy.dcbc6d5d34f68cc9"), false, new TweakCompatibility(["desktop"], []),

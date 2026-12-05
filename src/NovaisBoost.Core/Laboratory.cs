@@ -24,7 +24,7 @@ public static class LabEvidence
         if (relevant.Any(observation => observation.Verdict == Verdict.Worse))
             return new(group, hardwareClass, "blocked", global::NovaisBoost.Core.Strings.T("legacy.751f5abb68a991a1"), relevant);
         if (classes >= 2)
-            return new(group, hardwareClass, "measured", $"Ganho real em {classes} classes sem piora comprovada.", relevant);
+            return new(group, hardwareClass, "measured", global::NovaisBoost.Core.Strings.T("legacy.fbfe8178cdf4cb1c", ((object?)(classes) ?? string.Empty)), relevant);
         if (relevant.All(observation => observation.Verdict == Verdict.WithinNoise))
             return new(group, hardwareClass, "custom", global::NovaisBoost.Core.Strings.T("legacy.eaa154eac32c620b"), relevant);
         return new(group, hardwareClass, "pending", global::NovaisBoost.Core.Strings.T("legacy.33ae31fdb76f0ab0", ((object?)(classes) ?? string.Empty)), relevant);

@@ -59,9 +59,9 @@ internal static class LaboratoryView
         AnsiConsole.Write(new Table().Border(TableBorder.Rounded).AddColumn("Campo").AddColumn("Valor")
             .AddRow("Cenário", Markup.Escape($"{scenario.Id} · {scenario.Game}"))
             .AddRow("Cena", Markup.Escape(scenario.Scene))
-            .AddRow("Rodadas", options.Rounds.ToString(CultureInfo.InvariantCulture) + " × antes/depois")
+            .AddRow("Rodadas", options.Rounds.ToString(CultureInfo.InvariantCulture) + global::NovaisBoost.Core.Strings.T("legacy.a9d04c1274fa48bb"))
             .AddRow("Grupo", Markup.Escape(options.Group!))
-            .AddRow("Segurança", Markup.Escape("somente leitura; nenhum ajuste foi aplicado")));
+            .AddRow("Segurança", Markup.Escape(global::NovaisBoost.Core.Strings.T("legacy.a2790530d81383dd"))));
         AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("lab.blocked"))}[/]");
         return 0;
     }

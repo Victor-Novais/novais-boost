@@ -136,7 +136,7 @@ internal sealed class DeviceTweaks(IActionLog log)
                 @"Software\Microsoft\DirectX\UserGpuPreferences", game.ExecutablePath, RegistryOperation.Set,
                 RegistryValue.From(RegistryValueType.String, "GpuPreference=2;")))
             .DistinctBy(action => ((RegistryAction)action).ValueName, StringComparer.OrdinalIgnoreCase).ToArray();
-        return new TweakDefinition("games-gpu-preference", "Jogos e OBS sempre na GPU dedicada",
+        return new TweakDefinition("games-gpu-preference", global::NovaisBoost.Core.Strings.T("legacy.2c8e166e025377b3"),
             global::NovaisBoost.Core.Strings.T("legacy.a29a67a3d9402e4d", ((object?)(string.Join(", ", games.Select(game => game.Game.Name).Distinct())) ?? string.Empty)) +
             global::NovaisBoost.Core.Strings.T("legacy.b1c4a9224dbc0aab"),
             "Jogos", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum.", false, new TweakCompatibility(["desktop", "gpu-discrete"], []), actions);

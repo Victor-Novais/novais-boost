@@ -925,7 +925,7 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
 | F41 | Dívida e correções | ✅C (evidência pendente) | Código em `3ee2866` com 0 avisos e CI verde. BUG-22 a BUG-31 tratados; Stryker 84,28%. O PR automático da evidência ainda depende da permissão de Actions no repositório. |
-| F42 | Textos 100% e GUI com paridade total | 🛠 em andamento | Branch `parte5-f42` a partir de `3ee2866`. F42.3/F42.4 integram as 14 telas e cobrem nomes acessíveis. F42.1 extraiu 770 expressões/758 chaves em 51 arquivos, reduzindo o baseline de 778 para 5 (5 arquivos); 1.424 chaves pt-BR/en-US. P-10: revisão humana en-US pendente. |
+| F42 | Textos 100% e GUI com paridade total | 🛠 em andamento | Branch `parte5-f42` a partir de `3ee2866`. F42.1/F42.2 zeraram o baseline em 57 arquivos; 1.499 chaves pt-BR/en-US com paridade. F42.3/F42.4 cobrem 14 telas embutidas e acessibilidade por teste. F42.5: A25 passou. Build 0 avisos; 922 Core + 503 App. P-10: revisão humana en-US pendente. |
 | F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
 | F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |
 | F45 | CPU X3D e híbrida, rede, áudio e energia | ⏳ pendente | CP-21/22, NW-11/12, AU-01 e EN-01. |

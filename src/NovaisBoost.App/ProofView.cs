@@ -35,9 +35,9 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         var state = Load();
         if (state is not null)
         {
-            AnsiConsole.MarkupLine($"Teste em andamento: [bold]{Markup.Escape(state.Group)}[/] em {Markup.Escape(state.Game)} " +
-                $"({state.Before.Count}/{state.Rounds} antes, {state.After.Count}/{state.Rounds} depois).");
-            AnsiConsole.MarkupLine($"{ConsoleUi.Item("C", "Continuar")}   {ConsoleUi.Item("D", "Descartar o teste")}   {ConsoleUi.Item(0, "Voltar")}");
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.4b6c659afbd0c566", ((object?)(Markup.Escape(state.Group)) ?? string.Empty), ((object?)(Markup.Escape(state.Game)) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.545b1272d5dc5ba3", ((object?)(state.Before.Count) ?? string.Empty), ((object?)(state.Rounds) ?? string.Empty), ((object?)(state.After.Count) ?? string.Empty), ((object?)(state.Rounds) ?? string.Empty)));
+            AnsiConsole.MarkupLine($"{ConsoleUi.Item("C", "Continuar")}   {ConsoleUi.Item("D", global::NovaisBoost.Core.Strings.T("legacy.3db13833a31c64f7"))}   {ConsoleUi.Item(0, "Voltar")}");
             switch (ConsoleUi.ReadChoice()?.ToUpperInvariant())
             {
                 case "C":
@@ -139,7 +139,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         while (runs.Count < state.Rounds)
         {
             var round = runs.Count + 1;
-            AnsiConsole.MarkupLine($"[bold #C084FC]Rodada {round}/{state.Rounds} ({side})[/]: abra {Markup.Escape(state.Game)} na mesma cena. " +
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.8d8611b856e21482", ((object?)(round) ?? string.Empty), ((object?)(state.Rounds) ?? string.Empty), ((object?)(side) ?? string.Empty), ((object?)(Markup.Escape(state.Game)) ?? string.Empty)) +
                 global::NovaisBoost.Core.Strings.T("legacy.e0d29a26342dfa5e", ((object?)(BenchmarkSession.WarmupSeconds) ?? string.Empty)));
             if (!ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.6f1cd798bc704ea9")))
             {

@@ -61,7 +61,7 @@ public static partial class ConfigText
         {
             0 => null,
             1 => matches[0],
-            _ => throw new InvalidDataException($"A chave {key} aparece {matches.Length} vezes no arquivo; nada foi alterado.")
+            _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4738adbd39f98f67", ((object?)(key) ?? string.Empty), ((object?)(matches.Length) ?? string.Empty)))
         };
     }
 
@@ -246,7 +246,7 @@ public static class GamePresets
                 $"game-{preset.Id}-{tweaks.Count + 1}", $"{preset.Name}: preset competitivo{suffix}",
                 global::NovaisBoost.Core.Strings.T("legacy.4388da8b808e734d", ((object?)(string.Join("; ", labels)) ?? string.Empty), ((object?)(preset.Notes) ?? string.Empty)) +
                 global::NovaisBoost.Core.Strings.T("legacy.359db0bc70a48008", ((object?)(file.Path) ?? string.Empty)),
-                $"Jogos: {preset.Name}", TweakLevel.Safe, preset.Evidence,
+                global::NovaisBoost.Core.Strings.T("legacy.c18160c21dea3701", ((object?)(preset.Name) ?? string.Empty)), TweakLevel.Safe, preset.Evidence,
                 global::NovaisBoost.Core.Strings.T("legacy.814f1ab91eb70855"), false,
                 new TweakCompatibility([], []), actions));
         }

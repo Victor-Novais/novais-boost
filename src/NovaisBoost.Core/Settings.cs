@@ -83,7 +83,7 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         if (settings.GuardianOrDefault.GamePriority is not (PriorityLevel.AboveNormal or PriorityLevel.High))
             throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.87c1dd7854d0afe5"));
         if (settings.PcOrDefault.PsuWatts is { } watts && watts is < 200 or > 3000)
-            throw new InvalidDataException("pc.psuWatts precisa estar entre 200 e 3000.");
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.85c6a60c5a4e3ef7"));
         if (settings.ErrorReportsOrDefault.Endpoint is { } endpoint &&
             (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps))
             throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.0f14b9970aa89793"));

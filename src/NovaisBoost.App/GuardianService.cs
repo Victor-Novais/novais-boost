@@ -89,7 +89,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         if (!_gameRunning)
         {
             var game = samples.First(sample => policy.IsGame(sample.Name)).Name;
-            Say(policy.MayTouchGame(game) ? $"Jogo detectado: {game}."
+            Say(policy.MayTouchGame(game) ? global::NovaisBoost.Core.Strings.T("legacy.e13c09604cb316fc", ((object?)(game) ?? string.Empty))
                 : global::NovaisBoost.Core.Strings.T("legacy.843887acea9fec17", ((object?)(game) ?? string.Empty)));
             SwitchPowerPlan(gameStarted: true);
             if (powerSource != PowerSource.Ac)
@@ -361,7 +361,7 @@ internal static class StartupApps
             if (!Directory.Exists(folder))
                 continue;
             foreach (var file in Directory.EnumerateFiles(folder).Where(file => !file.EndsWith("desktop.ini", StringComparison.OrdinalIgnoreCase)))
-                entries.Add(new StartupEntry(Path.GetFileName(file), file, "Pasta Inicializar", hive, Approved + "StartupFolder",
+                entries.Add(new StartupEntry(Path.GetFileName(file), file, global::NovaisBoost.Core.Strings.T("legacy.7e0c6fd8883f7e91"), hive, Approved + "StartupFolder",
                     IsEnabled(root, Approved + "StartupFolder", Path.GetFileName(file))));
         }
         return entries;
@@ -371,7 +371,7 @@ internal static class StartupApps
     public static TweakDefinition DisableTweak(IReadOnlyList<StartupEntry> entries) => new(
         "startup-disable", global::NovaisBoost.Core.Strings.T("legacy.5e9f19b9877baa9d"),
         global::NovaisBoost.Core.Strings.T("legacy.fc5be47dc6694cda", ((object?)(string.Join(", ", entries.Select(entry => entry.Name))) ?? string.Empty)),
-        "Inicialização", TweakLevel.Safe, TweakEvidence.Documented, "Nenhum. Os programas continuam instalados.", false, new TweakCompatibility([], []),
+        "Inicialização", TweakLevel.Safe, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.4a6f7822245a36d8"), false, new TweakCompatibility([], []),
         entries.Select(entry => (TweakAction)new RegistryAction(entry.Hive, entry.ApprovedKey, entry.Name, RegistryOperation.Set,
             DisabledStartup)).ToArray());
 

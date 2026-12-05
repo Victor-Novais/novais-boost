@@ -16,6 +16,7 @@ public sealed class GuiScreensTests : IDisposable
     public void EveryTerminalMenuEntryHasAScreenInTheWindow()
     {
         var covered = GuiScreens.All.Select(screen => screen.MenuKey).ToHashSet(StringComparer.Ordinal);
+        Assert.True(GuiScreens.All.Count >= 13);
         Assert.All(ConsoleUi.MenuKeys, key => Assert.Contains(key, covered));
         Assert.All(GuiScreens.All, screen => Assert.Equal(GuiAccess.Embedded, screen.Access));
         Assert.Equal(GuiScreens.All.Count, GuiScreens.All.Select(screen => screen.Id).Distinct(StringComparer.Ordinal).Count());

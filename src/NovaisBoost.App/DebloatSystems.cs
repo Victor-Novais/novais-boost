@@ -158,7 +158,7 @@ internal sealed class WindowsSystemFeatures(ISystemFeatureCommands system) : ISy
                 }
                 break;
             default:
-                throw new InvalidDataException($"Recurso desconhecido: {feature}.");
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.96d0f77d12b303cc", ((object?)(feature) ?? string.Empty)));
         }
     }
 

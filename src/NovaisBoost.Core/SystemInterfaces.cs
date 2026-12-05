@@ -265,7 +265,7 @@ public sealed record NvidiaProfileState(bool AppKnown, bool Defined, uint Value)
 {
     internal override bool Matches(SettingState other) =>
         other is NvidiaProfileState state && AppKnown == state.AppKnown && Defined == state.Defined && (!Defined || Value == state.Value);
-    internal override string Display => !AppKnown ? "sem perfil no driver" : Defined ? $"0x{Value:X}" : global::NovaisBoost.Core.Strings.T("legacy.5d7e1aa7969bcba5");
+    internal override string Display => !AppKnown ? global::NovaisBoost.Core.Strings.T("legacy.990acb93a906a31e") : Defined ? $"0x{Value:X}" : global::NovaisBoost.Core.Strings.T("legacy.5d7e1aa7969bcba5");
 }
 
 public sealed record AmdSettingState(bool Enabled) : SettingState

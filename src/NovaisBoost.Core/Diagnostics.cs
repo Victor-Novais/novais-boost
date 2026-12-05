@@ -93,7 +93,7 @@ public static class Diagnostics
         {
             var top = string.Join(", ", pc.TopProcesses.Take(3).Select(process => $"{process.Name} ({Gb(process.WorkingSetBytes)})"));
             findings.Add(new Finding("memory-pressure", used >= 90 ? Severity.Critical : Severity.Warning,
-                $"RAM quase cheia: {used:0}% em uso",
+                global::NovaisBoost.Core.Strings.T("legacy.113d6cf01c570f0b", ((object?)(used) ?? string.Empty)),
                 top.Length > 0 ? $"Maiores consumidores: {top}." : global::NovaisBoost.Core.Strings.T("legacy.57790f5280592be7"),
                 global::NovaisBoost.Core.Strings.T("legacy.400e709b20065a73")));
         }
@@ -134,7 +134,7 @@ public static class Diagnostics
             findings.Add(new Finding("xmp-expo", Severity.Critical,
                 global::NovaisBoost.Core.Strings.T("legacy.cad2157525e5e6a2", ((object?)(slow.ConfiguredMts) ?? string.Empty), ((object?)(slow.RatedMts) ?? string.Empty)),
                 global::NovaisBoost.Core.Strings.T("legacy.ab04dd51a5973d01"),
-                "Ative XMP (Intel) ou EXPO (AMD) na BIOS.", memory.ModuleSource));
+                global::NovaisBoost.Core.Strings.T("legacy.2790fc207b839299"), memory.ModuleSource));
             return;
         }
 
@@ -186,7 +186,7 @@ public static class Diagnostics
         if (deep.TrimEnabled == false && hasSsd)
             findings.Add(new Finding("trim-off", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.18c5f98858a8341d"),
                 global::NovaisBoost.Core.Strings.T("legacy.43aa61543fea76f7"),
-                "Rode como administrador: fsutil behavior set DisableDeleteNotify 0",
+                global::NovaisBoost.Core.Strings.T("legacy.ad917a7d2d6a4352"),
                 "fsutil behavior query DisableDeleteNotify"));
 
         if (deep.Pagefile is { } pagefile)
@@ -214,7 +214,7 @@ public static class Diagnostics
         if (discrete.Length > 0 && pc.Gpus.Any(gpu => gpu.IsIntegrated))
             findings.Add(new Finding("hybrid-gpu", Severity.Info,
                 global::NovaisBoost.Core.Strings.T("legacy.240e91ea30342208", ((object?)(discrete[0].Name) ?? string.Empty)),
-                "Jogos, OBS e o navegador podem acabar rodando na GPU integrada.",
+                global::NovaisBoost.Core.Strings.T("legacy.77f75478fdb814f4"),
                 global::NovaisBoost.Core.Strings.T("legacy.69432914d83fffcb")));
         if (pc.Deep?.Notebook?.Graphics is { IsHybrid: true } graphics && graphics.InternalDisplay == InternalDisplayPath.Integrated)
             findings.Add(new Finding("mux-integrated", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.57c84ceb7291e869"),
@@ -230,7 +230,7 @@ public static class Diagnostics
                     global::NovaisBoost.Core.Strings.T("legacy.f6c08a902ec7af01")));
             if (gpu.ResizableBar == false)
                 findings.Add(new Finding("resizable-bar", Severity.Warning, "Resizable BAR desligado",
-                    $"{gpu.Name} sem Resizable BAR/SAM ativo.", "Ative Above 4G Decoding e Resizable BAR na BIOS (CSM desligado)."));
+                    global::NovaisBoost.Core.Strings.T("legacy.2512dab55d18ff0f", ((object?)(gpu.Name) ?? string.Empty)), global::NovaisBoost.Core.Strings.T("legacy.79f906d69aa845f7")));
         }
 
         foreach (var gpu in discrete)
@@ -276,12 +276,12 @@ public static class Diagnostics
     {
         foreach (var display in pc.Displays.Where(display => display.CurrentHz > 1 && display.MaxHz >= display.CurrentHz + 10))
             findings.Add(new Finding("refresh-rate", Severity.Critical,
-                $"Monitor a {display.CurrentHz} Hz, mas suporta {display.MaxHz} Hz",
+                global::NovaisBoost.Core.Strings.T("legacy.507c39a9c76a8ed8", ((object?)(display.CurrentHz) ?? string.Empty), ((object?)(display.MaxHz) ?? string.Empty)),
                 global::NovaisBoost.Core.Strings.T("legacy.881fd126ba44cd36", ((object?)(display.Name) ?? string.Empty), ((object?)(display.Width) ?? string.Empty), ((object?)(display.Height) ?? string.Empty)),
                 global::NovaisBoost.Core.Strings.T("legacy.9656a7cc39488222", ((object?)(display.MaxHz) ?? string.Empty))));
 
         foreach (var display in pc.Displays.Where(display => display.Connection == DisplayConnection.Hdmi && display.MaxHz is > 1 and <= 120))
-            findings.Add(new Finding("display-hdmi", Severity.Warning, $"Monitor por HDMI limitado a {display.MaxHz} Hz",
+            findings.Add(new Finding("display-hdmi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.46c569f0bee960f9", ((object?)(display.MaxHz) ?? string.Empty)),
                 global::NovaisBoost.Core.Strings.T("legacy.df0bcc09f62ff742", ((object?)(display.Name) ?? string.Empty), ((object?)(display.Width) ?? string.Empty), ((object?)(display.Height) ?? string.Empty), ((object?)(display.MaxHz) ?? string.Empty)) +
                 global::NovaisBoost.Core.Strings.T("legacy.7141768ea074361e"),
                 global::NovaisBoost.Core.Strings.T("legacy.4ca145799f842703"),
@@ -297,7 +297,7 @@ public static class Diagnostics
     private static void Power(HardwareSnapshot pc, List<Finding> findings)
     {
         if (pc.Os.IsLaptop && pc.Os.OnBattery)
-            findings.Add(new Finding("on-battery", Severity.Warning, "Notebook na bateria",
+            findings.Add(new Finding("on-battery", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.45039ca1d52e2009"),
                 global::NovaisBoost.Core.Strings.T("legacy.da0cc560991ceb13"), global::NovaisBoost.Core.Strings.T("legacy.7518c9d2d4faed9b")));
 
         if (pc.Deep?.Notebook?.Battery is { WearPercent: >= 30 } battery)
@@ -376,7 +376,7 @@ public static class Diagnostics
             if (incidents > 0)
                 findings.Add(new Finding("crashes", incidents > 2 ? Severity.Critical : Severity.Warning,
                     global::NovaisBoost.Core.Strings.T("legacy.c810fc2498b9c3ab", ((object?)(incidents) ?? string.Empty), ((object?)(events.Days) ?? string.Empty)),
-                    $"Telas azuis: {blueScreens}. Desligamentos sem aviso (Kernel-Power 41): {events.UnexpectedShutdowns}. " +
+                    global::NovaisBoost.Core.Strings.T("legacy.9746baf5a9d07cab", ((object?)(blueScreens) ?? string.Empty), ((object?)(events.UnexpectedShutdowns) ?? string.Empty)) +
                     global::NovaisBoost.Core.Strings.T("legacy.05d2d34e44558bb5"),
                     global::NovaisBoost.Core.Strings.T("legacy.933adcc1bc0a5d12"), source));
 
@@ -430,7 +430,7 @@ public static class Diagnostics
             });
         }
         else if (deep.Optimizers is { Count: > 0 } optimizers)
-            findings.Add(new Finding("other-optimizers", Severity.Info, $"Outro otimizador instalado: {string.Join(", ", optimizers)}",
+            findings.Add(new Finding("other-optimizers", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.53c5a29edb6d575b", ((object?)(string.Join(", ", optimizers)) ?? string.Empty)),
                 global::NovaisBoost.Core.Strings.T("legacy.d44f036060770f45"),
                 global::NovaisBoost.Core.Strings.T("legacy.b70df43208bb917d"),
                 "Programas instalados (Uninstall) e processos + data/optimizers.json"));

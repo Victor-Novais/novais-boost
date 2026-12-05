@@ -90,7 +90,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
                 // Some editions hide the Ultimate Performance template; High Performance is always present.
                 system.Run("/duplicatescheme", HighPerformance.ToString("D"), id);
             }
-            system.Run("/changename", id, plan.Name, "Criado pelo NOVAIS boost. Removido ao reverter.");
+            system.Run("/changename", id, plan.Name, global::NovaisBoost.Core.Strings.T("legacy.11ea44b7ef2952ef"));
         }
 
         foreach (var setting in state.Settings ?? [])

@@ -184,7 +184,7 @@ internal static class Program
                     else
                     {
                         RepairView.Draw(scan);
-                        AnsiConsole.MarkupLine("[grey]Somente leitura: nada foi alterado. Para reparar, abra o menu [[10]] Modo Reparar (pede administrador).[/]");
+                        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.8651dc1300042a4b"));
                     }
                 }
                 return 0;
@@ -254,7 +254,7 @@ internal static class Program
             }
             catch (Exception logError) when (logError is IOException or UnauthorizedAccessException)
             {
-                AnsiConsole.MarkupLine("[yellow]Falha ao gravar o log.[/]");
+                AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.9f6b1c211bb889d9"));
             }
             AnsiConsole.MarkupLine($"[red]{Markup.Escape(error.Message)}[/]");
             return 1;
@@ -287,7 +287,7 @@ internal static class Program
     private static void Help()
     {
         var table = new Table().Border(TableBorder.Rounded).AddColumn("Comando").AddColumn(global::NovaisBoost.Core.Strings.T("legacy.4aa71d993b6937ea"));
-        table.AddRow("(sem argumentos)", "Abre o menu (pede administrador).");
+        table.AddRow(global::NovaisBoost.Core.Strings.T("legacy.8595923633494d77"), global::NovaisBoost.Core.Strings.T("legacy.458187586441d03e"));
         table.AddRow("--diagnostico", global::NovaisBoost.Core.Strings.T("legacy.13fd1e56a441e01d"));
         table.AddRow("--doctor", Markup.Escape(Strings.T("cli.doctorHelp")));
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
@@ -315,8 +315,8 @@ internal static class Program
 
     internal static int RequestElevation(string[] args)
     {
-        AnsiConsole.MarkupLine("[yellow]O NOVAIS boost precisa ser executado como administrador.[/]");
-        if (Console.IsInputRedirected || !ConsoleUi.Confirm("Reabrir como administrador?"))
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.e381da78d966b3a6"));
+        if (Console.IsInputRedirected || !ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.872bb7073c477cab")))
             return 1;
 
         var (command, arguments) = Launcher.Command(string.Join(' ', args.Select(arg => $"\"{arg}\"")), hidden: false);

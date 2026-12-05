@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../NovaisBoost.App/NovaisBoost.App.csproj" />
+    <InternalsVisibleTo Include="NovaisBoost.App.Tests" />
     <PackageReference Include="Avalonia" Version="11.2.3" />
     <!-- Windows only: Avalonia.Win32 + Skia instead of Avalonia.Desktop, which also pulls the Linux/macOS backends (DBus). -->
     <PackageReference Include="Avalonia.Win32" Version="11.2.3" />
