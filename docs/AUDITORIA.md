@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 04/12/2026 no commit `3fc9578`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `a5559c8`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -11,7 +11,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 |---|---|
 | Avisos do build | 0 |
 | Testes (Core + App) | 1361 |
-| Cobertura do Core / App (local) | 92.29% / 76.1% |
+| Cobertura do Core / App (local) | 92.29% / 77.1% |
 | Mutação (última execução na CI) | 81.91% (CI, workflow mutation.yml, execução 47332134280) |
 | Métricas | 119 native, 15 bridge, 2 declared de 136 |
 | Regras do diagnóstico | 68 |
@@ -123,7 +123,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 65 regras ou mais — 68 regras (mínimo 65)
 - **✓ ok** · Cada regra com teste — as 68 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 10.2 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 11.9 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -198,14 +198,14 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 70% — Core 92.29% (mínimo 90), App 76.1% (mínimo 70)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 70% — Core 92.29% (mínimo 90), App 77.1% (mínimo 70)
 - **✓ ok** · Mutação ≥ 75% — 81.91% (CI, workflow mutation.yml, execução 47332134280, 2026-12-04)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
 ### A22 · Transparência · 9,2
 
-- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 250 ids explicáveis (esperado 224)
+- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 251 ids explicáveis (esperado 224)
 - **✗ falta** · Fonte oficial em todo ajuste — 57 de 73 ajustes com fonte oficial
 - **✓ ok** · RESULTADOS.md e DECISOES.md no repositório — docs/RESULTADOS.md, docs/DECISOES.md
 - **⛔ pendente** · Builds reprodutíveis comprovados — P-01: Deterministic configurado; falta comparar o hash de duas builds limpas
