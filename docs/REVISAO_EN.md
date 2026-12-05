@@ -38,6 +38,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.mild` | Travadas leves | Mild stutters |
 | `benchmark.moderate` | Travadas médias | Moderate stutters |
 | `benchmark.severe` | Travadas graves | Severe stutters |
+| `benchmark.spikeAttribution` | Pico {0}: processo provável {1} · CPU {2} · I/O {3} · quadro {4} ms (correlação) | Peak {0}: likely process {1} · CPU {2} · I/O {3} · frame {4} ms (correlation) |
+| `benchmark.spikeAttributionUnavailable` | Pico {0}: {1:0.0} ms · processo provável indisponível nesta amostra | Peak {0}: {1:0.0} ms · likely process unavailable in this sample |
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
@@ -69,7 +71,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 146 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 146 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 150 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 150 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1300,7 +1302,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `metrics.area.network` | Rede | Network |
 | `metrics.area.storage` | Armazenamento | Storage |
 | `metrics.area.system` | Sistema | System |
+| `metrics.captureSpikeProcess` | {0}; CPU {1}%; I/O {2}; quadro {3} ms — correlação temporal, não causa comprovada | {0}; CPU {1}%; I/O {2}; frame {3} ms — temporal correlation, not confirmed cause |
+| `metrics.captureSpikeUnavailable` | Quadro {0} ms; processo provável indisponível perto deste pico | Frame {0} ms; likely process unavailable near this peak |
+| `metrics.coreParkingAc` | AC mínimo de núcleos liberados: {0}% | AC minimum unparked cores: {0}% |
+| `metrics.coreParkingDc` | Bateria mínimo de núcleos liberados: {0}% | DC minimum unparked cores: {0}% |
 | `metrics.coverage` | Cobertura | Coverage |
+| `metrics.ecoQosProcesses` | EcoQoS declarado em {0} de {1} processos consultáveis | EcoQoS declared by {0} of {1} readable processes |
 | `metrics.legend` | native: o app mede sozinho · bridge: lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles · declared: sem fonte segura ainda, com o motivo. | native: the app measures it itself · bridge: reads HWiNFO or LibreHardwareMonitor when you already run one · declared: no safe source yet, with the reason. |
 | `metrics.name` | Métrica | Metric |
 | `metrics.sensorsHint` | Sensores avançados: abra o HWiNFO e ative Shared Memory Support (a edição gratuita limita a 12 horas), ou execute o LibreHardwareMonitor com o servidor WMI. O NOVAIS apenas lê; não instala nem altera essas ferramentas. | Advanced sensors: open HWiNFO and enable Shared Memory Support (the free edition limits it to 12 hours), or run LibreHardwareMonitor with its WMI server. NOVAIS only reads; it does not install or change either tool. |
@@ -1414,6 +1421,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `repair.boot-integrity.name` | Verificações de segurança da inicialização desligadas | Boot security checks turned off |
 | `repair.boot-limits.description` | Remove numproc, maxproc, onecpu, truncatememory e removememory da inicialização (BCD). São opções de depuração que o Windows documenta e que "guias de FPS" e o msconfig deixam ativas: limitam os núcleos ou a RAM que o Windows enxerga. | Removes numproc, maxproc, onecpu, truncatememory and removememory from the boot configuration (BCD). They are debugging options documented by Microsoft that "FPS guides" and msconfig leave on: they limit the cores or RAM Windows can see. |
 | `repair.boot-limits.name` | Limites de núcleos e memória na inicialização | Core and memory limits at boot |
+| `repair.crashAfterAdjustment` | Um travamento de jogo registrado em {2:dd/MM/yyyy HH:mm} ocorreu após o backup mais recente do grupo {0} ({1:dd/MM/yyyy HH:mm}). | A game crash recorded at {2:MM/dd/yyyy HH:mm} happened after the latest backup of the {0} group ({1:MM/dd/yyyy HH:mm}). |
+| `repair.crashApplyRevert` | Aplicar a reversão revisada desse grupo? | Apply the reviewed revert of this group? |
+| `repair.crashCorrelationOnly` | A ordem no histórico sugere uma relação, mas não prova que o ajuste causou o travamento. | The history suggests a relationship, but it does not prove the adjustment caused the crash. |
+| `repair.crashHistoryUnavailable` | Não foi possível consultar o histórico de ajustes: {0} | Could not inspect the adjustment history: {0} |
+| `repair.crashOpenTerminal` | No terminal, use Modo Reparar para simular e revisar essa reversão. | Open Repair mode in the terminal to simulate and review this revert. |
+| `repair.crashPreviewRevert` | Revisar a reversão simulada desse grupo? | Review a simulated revert of this group? |
+| `repair.crashReverted` | O grupo selecionado foi revertido. Reinicie se algum ajuste exigia isso. | The selected group was reverted. Restart if any adjustment required it. |
 | `repair.dep.description` | Quando o nx está em AlwaysOff, a DEP fica desligada para todos os programas. Remover o valor volta ao padrão do Windows (OptIn). OptIn, OptOut e AlwaysOn são escolhas válidas e ficam como estão. | When nx is AlwaysOff, DEP is off for every program. Removing the value returns to the Windows default (OptIn). OptIn, OptOut and AlwaysOn are valid choices and are left alone. |
 | `repair.dep.name` | Proteção contra execução de dados (DEP) desligada | Data Execution Prevention (DEP) turned off |
 | `repair.firewall-policies.description` | Remove as políticas EnableFirewall dos perfis de domínio e padrão (privado) quando estão em 0. Origem comum: "debloaters" e guias de "internet mais rápida". Em PC de empresa, não aplique. | Removes the EnableFirewall policies of the domain and standard (private) profiles when they are 0. Common source: "debloaters" and "faster internet" guides. On a company PC, do not apply. |
