@@ -420,6 +420,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d8dfdd7594f2a67` | Perda de pacotes: {0:0.#}% | Packet loss: {0:0.#}% |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
+| `legacy.0da568a9aa10b04a` | A atualização só é aceita de https://github.com ou do endereço configurado em updates.manifestUrl. | Updates are accepted only from https://github.com or the address configured in updates.manifestUrl. |
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
 | `legacy.0f14b9970aa89793` | errorReports.endpoint precisa ser um endereço https. | errorReports.endpoint must be an https URL. |
 | `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
@@ -762,6 +763,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.884fb19f905ce7a2` | Capturar FPS de um jogo (uma rodada) | Capture a game's FPS (one run) |
 | `legacy.88b805e08233bfa4` | Driver NVIDIA (NVAPI) não encontrado. | NVIDIA driver (NVAPI) not found. |
 | `legacy.88c427235e3f8c39` | Use um monitor externo ligado à GPU dedicada ou o modo MUX/Only dGPU do utilitário oficial do notebook, se existir. | Use an external monitor connected to the dedicated GPU or the official laptop utility MUX/Only dGPU mode, if any. |
+| `legacy.88e3c933324e12a9` | SHA256 inválido em latest.json. | Invalid SHA256 in latest.json. |
 | `legacy.88e667b53766a8f0` | Revisar os presets dos jogos? | Review game presets? |
 | `legacy.894dbe8879bea90a` | [grey](veja o menu [[3]])[/] | [grey](see menu [[3]])[/] |
 | `legacy.899f0bcc312c3473` | O HAGS é necessário para Frame Generation (DLSS 3/4, FSR 3) e reduz a carga da CPU. | HAGS is required for Frame Generation (DLSS 3/4, FSR 3) and reduces CPU load. |
@@ -940,6 +942,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c50bfe51757c9632` | não encontrado | not found |
 | `legacy.c578f9f67721463e` | A chave {0} não existe no arquivo; o formato do jogo pode ter mudado. | Key {0} does not exist in the file; the game configuration format may have changed. |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
+| `legacy.c6157cb3ce10e434` | Versão inválida em latest.json: {0}. | Invalid version in latest.json: {0}. |
 | `legacy.c6383b2da071df94` | abrir a sessão de | open the session for |
 | `legacy.c695d6a75e7cb913` | O app {0} não está instalado. | App {0} is not installed. |
 | `legacy.c6af1357971e9a4c` | Integridade de memória | Memory integrity |

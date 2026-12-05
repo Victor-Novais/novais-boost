@@ -1403,5 +1403,8 @@
   "legacy.ec478e1329a2208b": "Nada foi alterado. Tire o \"Somente leitura\" nas propriedades do arquivo se quiser aplicar.",
   "legacy.714a90b3b7a99a1a": "Troca o DNS de {0} para {1} e {2}, o mais rápido no teste.",
   "legacy.8b456cf27d0a4ced": "Adaptador {0} não encontrado.",
-  "legacy.d5bed80b551625b9": "Nenhum. Reverter volta ao DNS anterior (automático ou manual)."
+  "legacy.d5bed80b551625b9": "Nenhum. Reverter volta ao DNS anterior (automático ou manual).",
+  "legacy.0da568a9aa10b04a": "A atualização só é aceita de https://github.com ou do endereço configurado em updates.manifestUrl.",
+  "legacy.88e3c933324e12a9": "SHA256 inválido em latest.json.",
+  "legacy.c6157cb3ce10e434": "Versão inválida em latest.json: {0}."
 }

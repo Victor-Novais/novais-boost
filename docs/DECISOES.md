@@ -90,6 +90,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `NetworkTools.cs` extraiu três mensagens do ajuste de DNS: adaptador ausente, estado restaurável e seleção do servidor mais rápido no teste. O compilador exigiu explicitar o contrato não nulo do adaptador e dos dois endereços DNS na ação; a entrada continua tipada como `string`. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 24 em 13 arquivos; 739 chaves novas e 1.405 no catálogo. Próximo: `Distribution.cs` (3 textos).
 
+`Distribution.cs` extraiu três validações de atualização: host permitido, SHA256 e versão em `latest.json`. As fontes HTTP continuam rejeitadas. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 21 em 12 arquivos; 742 chaves novas na F42 e 1.408 no catálogo. Próximo: `KernelLatency.cs` (3 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
