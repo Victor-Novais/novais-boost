@@ -16,20 +16,20 @@ public static partial class Compatibility
                 "desktop" => pc.Os.FormFactor switch
                 {
                     FormFactor.Desktop => null,
-                    FormFactor.Laptop => "requer um desktop (em notebook afeta bateria e temperatura)",
+                    FormFactor.Laptop => global::NovaisBoost.Core.Strings.T("legacy.fcabe04ec982ca45"),
                     _ => Strings.T("formFactor.desktopBlocked")
                 },
                 "laptop-ac-only" => NotebookRules.BatteryHostileReason(pc),
-                "gpu-discrete" => pc.Gpus.Any(gpu => gpu.IsDiscrete) ? null : "requer uma GPU dedicada",
-                "gpu-nvidia" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Nvidia) ? null : "requer uma GPU NVIDIA",
+                "gpu-discrete" => pc.Gpus.Any(gpu => gpu.IsDiscrete) ? null : global::NovaisBoost.Core.Strings.T("legacy.e6c5051f03d07ed4"),
+                "gpu-nvidia" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Nvidia) ? null : global::NovaisBoost.Core.Strings.T("legacy.f1380ce5d87646fb"),
                 "gpu-amd" => pc.Gpus.Any(gpu => gpu.IsDiscrete && gpu.Vendor == GpuVendor.Amd) ? null : Strings.T("vendorGpu.requiresRadeon"),
                 "gpu-hags" => pc.Gpus.Any(SupportsHags) ? null : Strings.T("compatibility.gpuHags"),
                 "not-dual-ccd-x3d" => topology is { HasCacheSizeData: true } knownTopology
                     ? knownTopology.RequiresBalancedPowerPlan ? Strings.T("compatibility.cacheTopologyAsymmetric") : null
                     : Strings.T("compatibility.cacheTopologyUnknown"),
-                "ram-32gb" => pc.Memory is { TotalBytes: >= MinBytesFor32Gb } ? null : "requer 32 GB de RAM ou mais",
+                "ram-32gb" => pc.Memory is { TotalBytes: >= MinBytesFor32Gb } ? null : global::NovaisBoost.Core.Strings.T("legacy.8c7c95b22c218a14"),
                 // Windows Update for Business policies (deferrals) are ignored by the Home edition.
-                "not-home" => pc.Os.Caption.Contains("Home", StringComparison.OrdinalIgnoreCase) ? "não funciona no Windows Home (só Pro, Education e Enterprise)" : null,
+                "not-home" => pc.Os.Caption.Contains("Home", StringComparison.OrdinalIgnoreCase) ? global::NovaisBoost.Core.Strings.T("legacy.b81c2ca489a51538") : null,
                 _ => $"requisito desconhecido \"{token}\""
             };
             if (reason is not null)
@@ -65,8 +65,8 @@ public static partial class Compatibility
         if (games.Length == 0)
             return null;
         var list = string.Join(", ", games.Select(game => $"{game.Name} ({game.AntiCheat})"));
-        return $"Jogo instalado com anti-cheat que pode recusar este ajuste: {list}. " +
-            "Se o jogo pedir, desfaça o ajuste em Reverter / Backups.";
+        return global::NovaisBoost.Core.Strings.T("legacy.fc28bd248cdebb3a", ((object?)(list) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.7ff672c42d7351e8");
     }
 
     /// <summary>32 GB modules report a little less to Windows (reserved memory, integrated GPU), so 30 GiB counts as 32 GB.</summary>

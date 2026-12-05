@@ -1333,5 +1333,12 @@
   "legacy.b9f36c09b36c86de": "{0} is a Windows component and cannot be removed.",
   "legacy.c695d6a75e7cb913": "App {0} is not installed.",
   "legacy.c86511dd71940744": "Microsoft Store did not confirm reinstalling {0}. Run Revert all again; the backup is still available.",
-  "legacy.fe8d8d2b815b8186": "winget (App Installer) was not found to reinstall {0}. Install it from Microsoft Store and run Revert all again; the backup is still available."
+  "legacy.fe8d8d2b815b8186": "winget (App Installer) was not found to reinstall {0}. Install it from Microsoft Store and run Revert all again; the backup is still available.",
+  "legacy.7ff672c42d7351e8": "If the game prompts you, revert the tweak under Revert / Backups.",
+  "legacy.8c7c95b22c218a14": "requires 32 GB of RAM or more",
+  "legacy.b81c2ca489a51538": "does not work on Windows Home (Pro, Education, and Enterprise only)",
+  "legacy.e6c5051f03d07ed4": "requires a dedicated GPU",
+  "legacy.f1380ce5d87646fb": "requires an NVIDIA GPU",
+  "legacy.fc28bd248cdebb3a": "Installed game has an anti-cheat that may reject this tweak: {0}. ",
+  "legacy.fcabe04ec982ca45": "requires a desktop PC (on laptops, it affects battery life and temperature)"
 }

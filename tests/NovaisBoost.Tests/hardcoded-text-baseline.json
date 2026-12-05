@@ -13,7 +13,6 @@
   "src/NovaisBoost.App/WindowsTasksAndPower.cs": 2,
   "src/NovaisBoost.App/Wmi.cs": 2,
   "src/NovaisBoost.Core/Community.cs": 2,
-  "src/NovaisBoost.Core/Compatibility.cs": 7,
   "src/NovaisBoost.Core/DefenderExclusions.cs": 4,
   "src/NovaisBoost.Core/Distribution.cs": 3,
   "src/NovaisBoost.Core/FrameInsights.cs": 1,

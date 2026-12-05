@@ -704,6 +704,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
 | `legacy.7e7a7da6f4857371` | Use só se o jogo não tiver limite de FPS próprio; com Reflex, o limite do jogo é melhor. | Use only if the game has no FPS cap of its own; with Reflex, the in-game cap is better. |
 | `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
+| `legacy.7ff672c42d7351e8` | Se o jogo pedir, desfaça o ajuste em Reverter / Backups. | If the game prompts you, revert the tweak under Revert / Backups. |
 | `legacy.801b5e55ffd14f15` | Use o dissipador do slot M.2 da placa-mãe e melhore o fluxo de ar do gabinete. | Use the motherboard's M.2 heatsink and improve airflow through the case. |
 | `legacy.80907a21eeea5289` | O valor de registro mudou durante a leitura. | The registry value changed while it was being read. |
 | `legacy.811795a92c2ed49a` | Coloque a placa no primeiro slot x16 (o mais perto da CPU), sem riser, e confira no manual se algum M.2 divide as linhas com ele. | Place the card on the first x16 slot (the closest to the CPU), without riser, and check the manual if any M.2 shares the lines with it. |
@@ -738,6 +739,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
 | `legacy.8b0b35bb9f5f505d` | Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU. | Each packet triggers an interrupt immediately instead of being batched. This can reduce network latency but increase CPU usage. |
 | `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
+| `legacy.8c7c95b22c218a14` | requer 32 GB de RAM ou mais | requires 32 GB of RAM or more |
 | `legacy.8c81d0d75724307b` | Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo. | Applying the setting and rolling it back both failed. The active backup was preserved so you can use Revert All. |
 | `legacy.8ce850580fbeebd9` | abrir o perfil global de | open the global profile for |
 | `legacy.8d1eb15b0631527d` | Nada a fazer se o modelo do notebook é assim de fábrica. | There is nothing to change if this is how the laptop was designed. |
@@ -846,6 +848,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b729c0ec44e496e0` | Procurando jogos instalados... | Looking for installed games... |
 | `legacy.b7399f784154fc4e` | Tipo de inicialização inválido. | Invalid startup type. |
 | `legacy.b77f79fc22e7179a` | Confira a velocidade do seu kit{0} e ative XMP/EXPO na BIOS. | Check your memory kit{0} speed and enable XMP/EXPO in the BIOS. |
+| `legacy.b81c2ca489a51538` | não funciona no Windows Home (só Pro, Education e Enterprise) | does not work on Windows Home (Pro, Education, and Enterprise only) |
 | `legacy.b89960b06f3659c6` | Otimização do SSD | SSD Optimization |
 | `legacy.b8e7f30a5a36d288` | </ul> <div style="margin-top:12px"><b>Ajustes aplicados entre as medições</b></div> <ul>  | </ul> <div style="margin-top:12px"><b>Adjustments applied between measurements</b></div> <ul>  |
 | `legacy.b986a4339d05bd0f` | procurar o perfil do jogo nas | find the game profile in |
@@ -992,6 +995,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e6153d09d86270dc` | [bold red]Nível Extremo[/]: inclui ajustes que [bold]reduzem a segurança[/] do Windows (VBS/Integridade de memória)  | [bold red]Extreme level[/]: includes settings that [bold]reduce Windows security[/] (VBS/Memory Integrity)  |
 | `legacy.e6275cdc39ac9c93` | Será ligado na otimização universal para GPUs compatíveis. | It will be enabled during universal optimization for compatible GPUs. |
 | `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |
+| `legacy.e6c5051f03d07ed4` | requer uma GPU dedicada | requires a dedicated GPU |
 | `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
 | `legacy.e7847889e7262054` | Plano de energia NOVAIS boost ativado durante o jogo. | NOVAIS boost power plan activated while gaming. |
 | `legacy.e79abac5f69a611f` | Serviço {0} | Service {0} |
@@ -1020,6 +1024,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.f020db6e6ad73f5e` | Feche jogos e programas pesados antes. | Close heavy games and programs first. |
 | `legacy.f11bf837b68051d3` | Números para FECHAR agora (Enter para nenhum):  | Numbers to Close Now (Enter for None):  |
 | `legacy.f1343534fd5fdc3a` | Grupo para testar:  | Group to test:  |
+| `legacy.f1380ce5d87646fb` | requer uma GPU NVIDIA | requires an NVIDIA GPU |
 | `legacy.f18e33a924965d8d` | Gerenciador de Dispositivos → Unidades de disco → Propriedades → Políticas → "Habilitar cache de gravação" (só com no-break ou notebook). | Device Manager → Disk drives → Properties → Policies → "Enable write caching on the device" (only with a UPS or laptop). |
 | `legacy.f1b8c8ab1f63fbcc` | painel interno não associado a um adaptador | internal display not associated with an adapter |
 | `legacy.f1c5c4b783a0f2d4` | Use o codificador da GPU, nunca x264, enquanto joga. | Use the GPU encoder, never x264 while playing. |
@@ -1049,7 +1054,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.fafde6b88473100b` | [grey]Nenhum jogo conhecido encontrado. Abra o jogo e volte a esta tela para detectá-lo pelo processo.[/] | [grey] No known game found. Open the game and return to this screen to detect it through the process. [/] |
 | `legacy.fb0a9904e7405725` | Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups. | Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups. |
 | `legacy.fb7beac4cc200de5` | Propriedades avançadas (*RSS) | Advanced properties (*RSS) |
+| `legacy.fc28bd248cdebb3a` | Jogo instalado com anti-cheat que pode recusar este ajuste: {0}.  | Installed game has an anti-cheat that may reject this tweak: {0}.  |
 | `legacy.fc5be47dc6694cda` | Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas). | Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager. |
+| `legacy.fcabe04ec982ca45` | requer um desktop (em notebook afeta bateria e temperatura) | requires a desktop PC (on laptops, it affects battery life and temperature) |
 | `legacy.fccf7d2819dcc192` | Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)? | Review settings for detected games (dedicated GPU and network priority)? |
 | `legacy.fd85d371db9edd1d` | Acima do normal | Above normal |
 | `legacy.fdd1c2fad46402fe` | Taxa de atualização variável do Windows desligada | Windows variable refresh rate is disabled |

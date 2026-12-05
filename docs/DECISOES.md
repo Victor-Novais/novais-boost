@@ -62,6 +62,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `DebloatSystems.cs` extraiu sete mensagens de reversão e disponibilidade da Store/winget. Mantive explícita a exigência do backup e a instrução para repetir a reversão. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 96 em 27 arquivos; 669 chaves novas na F42 e 1.335 no catálogo. Próximo: `Compatibility.cs` (7 textos).
 
+`Compatibility.cs` extraiu sete condições e avisos de perfil de hardware/anti-cheat. Os textos não recomendam desativar proteções e deixam claro quando o jogo pode rejeitar um ajuste. Build sem avisos e suíte 922 Core + 502 App. Baseline 88 em 26 arquivos; F42 tem 676 chaves novas e 1.342 no catálogo. Próximo: `Guardian.cs` (7 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

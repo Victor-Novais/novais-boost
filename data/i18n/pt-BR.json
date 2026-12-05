@@ -1333,5 +1333,12 @@
   "legacy.b9f36c09b36c86de": "{0} é um componente do Windows e não pode ser removido.",
   "legacy.c695d6a75e7cb913": "O app {0} não está instalado.",
   "legacy.c86511dd71940744": "A Microsoft Store não confirmou a reinstalação de {0}. Use Reverter tudo de novo; o backup continua guardado.",
-  "legacy.fe8d8d2b815b8186": "O winget (Instalador de Aplicativo) não foi encontrado para reinstalar {0}. Instale-o pela Microsoft Store e use Reverter tudo de novo; o backup continua guardado."
+  "legacy.fe8d8d2b815b8186": "O winget (Instalador de Aplicativo) não foi encontrado para reinstalar {0}. Instale-o pela Microsoft Store e use Reverter tudo de novo; o backup continua guardado.",
+  "legacy.7ff672c42d7351e8": "Se o jogo pedir, desfaça o ajuste em Reverter / Backups.",
+  "legacy.8c7c95b22c218a14": "requer 32 GB de RAM ou mais",
+  "legacy.b81c2ca489a51538": "não funciona no Windows Home (só Pro, Education e Enterprise)",
+  "legacy.e6c5051f03d07ed4": "requer uma GPU dedicada",
+  "legacy.f1380ce5d87646fb": "requer uma GPU NVIDIA",
+  "legacy.fc28bd248cdebb3a": "Jogo instalado com anti-cheat que pode recusar este ajuste: {0}. ",
+  "legacy.fcabe04ec982ca45": "requer um desktop (em notebook afeta bateria e temperatura)"
 }
