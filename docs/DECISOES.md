@@ -94,6 +94,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `KernelLatency.cs` extraiu três avisos de DPC/ISR e recomendações de drivers e dispositivos USB. Mantive o formato numérico e a unidade µs. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 18 em 11 arquivos; 745 chaves novas e 1.411 no catálogo. Próximo: `Knowledge.cs` (3 textos).
 
+`Knowledge.cs` extraiu três erros de integridade de fontes/arquivos de conhecimento. O diagnóstico mantém o caminho, a linha e o campo em placeholders separados. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 15 em 10 arquivos; 748 chaves novas na F42, 1.414 no catálogo. Próximo: `Benchmark.cs` (2 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

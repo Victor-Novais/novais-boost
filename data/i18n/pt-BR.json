@@ -1409,5 +1409,8 @@
   "legacy.c6157cb3ce10e434": "Versão inválida em latest.json: {0}.",
   "legacy.1328fb701a986b06": "{0}: DPC/ISR de até {1:0} µs",
   "legacy.ce7c1b40588e19db": "Acima de {0:0} µs o driver pode causar travadas curtas, estalos no áudio e input lag ",
-  "legacy.cfd82242552bc43f": "Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um."
+  "legacy.cfd82242552bc43f": "Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um.",
+  "legacy.9b07b807c48297b1": "Base de dados inválida em {0} (linha {1}, campo {2}).",
+  "legacy.cf1712306983b1f4": "Base de dados ausente: {0}.",
+  "legacy.e4d36ed63ef977e5": "{0} está vazio."
 }

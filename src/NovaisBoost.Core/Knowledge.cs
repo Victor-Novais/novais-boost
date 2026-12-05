@@ -41,14 +41,14 @@ public static partial class DataCatalog
     {
         var name = resource[(resource.IndexOf('.') + 1)..];
         using var stream = typeof(DataCatalog).Assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidDataException($"Base de dados ausente: {name}.");
+            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.cf1712306983b1f4", ((object?)(name) ?? string.Empty)));
         try
         {
-            return JsonSerializer.Deserialize<T>(stream, TweakCatalog.JsonOptions) ?? throw new InvalidDataException($"{name} está vazio.");
+            return JsonSerializer.Deserialize<T>(stream, TweakCatalog.JsonOptions) ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.e4d36ed63ef977e5", ((object?)(name) ?? string.Empty)));
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException($"Base de dados inválida em {name} (linha {(error.LineNumber ?? 0) + 1}, campo {error.Path}).", error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.9b07b807c48297b1", ((object?)(name) ?? string.Empty), ((object?)((error.LineNumber ?? 0) + 1) ?? string.Empty), ((object?)(error.Path) ?? string.Empty)), error);
         }
     }
 }

@@ -821,6 +821,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.9add364d132bb7e2` | Desligar a hibernação | Disable hibernation |
 | `legacy.9adf9b9a51476ac6` | [yellow]O ajuste '{0}' é bloqueado neste PC pelo perfil de hardware.[/] | [yellow]The hardware profile blocks the {0} tweak on this PC.[/] |
 | `legacy.9afde51329849874` | Varredura de redes Wi-Fi em segundo plano pausada durante o jogo. | Background Wi-Fi network scans paused while gaming. |
+| `legacy.9b07b807c48297b1` | Base de dados inválida em {0} (linha {1}, campo {2}). | Invalid database at {0} (line {1}, field {2}). |
 | `legacy.9b5ffe11b4e3de45` | Logs da Steam | Steam Logs |
 | `legacy.9b6e4f7e361cd372` | Disco com problema de saúde: {0} | Disco with health problem: {0} |
 | `legacy.9bb8c931f8ed0f69` | NVMe acima de ~70 °C reduz a velocidade para se proteger (thermal throttling), o que vira travada ao carregar mapas. | Above about 70 °C, an NVMe drive may slow down to protect itself (thermal throttling), which can cause stutters while loading maps. |
@@ -986,6 +987,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.ce7c1b40588e19db` | Acima de {0:0} µs o driver pode causar travadas curtas, estalos no áudio e input lag  | Above {0:0} µs the driver may cause brief stutters, audio pops, and input lag  |
 | `legacy.ce9ba19380d89b4e` | Afinidade de interrupções | Interrupt affinity |
 | `legacy.cec266098ed5e719` | Não foi possível limpar a lista standby. | Could not clear standby list. |
+| `legacy.cf1712306983b1f4` | Base de dados ausente: {0}. | Missing database: {0}. |
 | `legacy.cf949faf91e85552` | [grey]Fonte informada: {0} W ({1}). Para mudar, use Configurações.[/] | [grey] Source informed: {0} W ({1}). To change, use Settings. [/] |
 | `legacy.cfd82242552bc43f` | Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um. | Update chipset, GPU, network, and audio drivers, and disconnect USB devices one at a time. |
 | `legacy.cff2a4d620e395b4` | transmissão durante o jogo | streaming while gaming |
@@ -1047,6 +1049,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e30ebc615ed3431c` | [grey]Mais FPS · Menos latência · Otimizador para Windows 11 · v{0}[/] | [grey]More FPS · Less latency · Optimizer for Windows 11 · v{0}[/] |
 | `legacy.e378a73107fecdcb` | Rodar o Guardian agora nesta janela (Ctrl+C para parar) | Run Guardian in this window now (Ctrl+C to stop) |
 | `legacy.e43ae9f808fbd2c2` | [grey]{0}: limite de FPS calculado em {1} (VRR{2}, {3} Hz).[/] | [grey]{0}: FPS limit calculated in {1} (VRR{2}, {3} Hz). [/] |
+| `legacy.e4d36ed63ef977e5` | {0} está vazio. | {0} is empty. |
 | `legacy.e4e45106240b455d` | Placa de vídeo no limite de energia sob carga | Video card at power limit under load |
 | `legacy.e5005506118eb5eb` | Em notebook, use o modo de desempenho do fabricante e jogue na tomada. | On laptops, use the manufacturer performance mode and play while plugged in. |
 | `legacy.e51043d80d65791e` | [yellow]Use --confirmar para alterar sem perguntas, ou --simular para só ver o que mudaria.[/] | [yellow]Use --confirmar to apply changes without prompts, or --simular to preview them.[/] |

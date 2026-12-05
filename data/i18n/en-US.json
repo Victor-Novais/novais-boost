@@ -1409,5 +1409,8 @@
   "legacy.c6157cb3ce10e434": "Invalid version in latest.json: {0}.",
   "legacy.1328fb701a986b06": "{0}: DPC/ISR up to {1:0} µs",
   "legacy.ce7c1b40588e19db": "Above {0:0} µs the driver may cause brief stutters, audio pops, and input lag ",
-  "legacy.cfd82242552bc43f": "Update chipset, GPU, network, and audio drivers, and disconnect USB devices one at a time."
+  "legacy.cfd82242552bc43f": "Update chipset, GPU, network, and audio drivers, and disconnect USB devices one at a time.",
+  "legacy.9b07b807c48297b1": "Invalid database at {0} (line {1}, field {2}).",
+  "legacy.cf1712306983b1f4": "Missing database: {0}.",
+  "legacy.e4d36ed63ef977e5": "{0} is empty."
 }
