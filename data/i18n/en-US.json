@@ -1326,5 +1326,12 @@
   "legacy.3a8641cabe5e95f9": "The catalog contains duplicate tweak IDs.",
   "legacy.407af154526e0203": "Repair {0} must use category \"{1}\" and an ID beginning with \"repair-\".",
   "legacy.5b4be28fecb2968c": "the same target appears more than once.",
-  "legacy.6f8a9b8eb9166e5d": "required fields are missing or unknown properties are present."
+  "legacy.6f8a9b8eb9166e5d": "required fields are missing or unknown properties are present.",
+  "legacy.11dc2472827d5eb5": "Could not reinstall {0} through Microsoft Store ({1}). Check your internet connection and run Revert all again; the backup is still available.",
+  "legacy.1706a8b467683dd9": "Could not change memory compression. It requires the SysMain service to be enabled ",
+  "legacy.a12deff270a8490e": "(revert the \"sysmain-off\" tweak if it is applied).",
+  "legacy.b9f36c09b36c86de": "{0} is a Windows component and cannot be removed.",
+  "legacy.c695d6a75e7cb913": "App {0} is not installed.",
+  "legacy.c86511dd71940744": "Microsoft Store did not confirm reinstalling {0}. Run Revert all again; the backup is still available.",
+  "legacy.fe8d8d2b815b8186": "winget (App Installer) was not found to reinstall {0}. Install it from Microsoft Store and run Revert all again; the backup is still available."
 }

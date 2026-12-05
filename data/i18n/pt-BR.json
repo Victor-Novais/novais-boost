@@ -1326,5 +1326,12 @@
   "legacy.3a8641cabe5e95f9": "O catálogo contém identificadores de ajuste repetidos.",
   "legacy.407af154526e0203": "O reparo {0} precisa da categoria \"{1}\" e de um id começando com \"repair-\".",
   "legacy.5b4be28fecb2968c": "o mesmo alvo aparece mais de uma vez.",
-  "legacy.6f8a9b8eb9166e5d": "campos obrigatórios ausentes ou propriedades desconhecidas."
+  "legacy.6f8a9b8eb9166e5d": "campos obrigatórios ausentes ou propriedades desconhecidas.",
+  "legacy.11dc2472827d5eb5": "Não foi possível reinstalar {0} pela Microsoft Store ({1}). Confira a internet e use Reverter tudo de novo; o backup continua guardado.",
+  "legacy.1706a8b467683dd9": "Não foi possível mudar a compressão de memória. Ela exige o serviço SysMain ligado ",
+  "legacy.a12deff270a8490e": "(reverta o ajuste \"sysmain-off\" se ele estiver aplicado).",
+  "legacy.b9f36c09b36c86de": "{0} é um componente do Windows e não pode ser removido.",
+  "legacy.c695d6a75e7cb913": "O app {0} não está instalado.",
+  "legacy.c86511dd71940744": "A Microsoft Store não confirmou a reinstalação de {0}. Use Reverter tudo de novo; o backup continua guardado.",
+  "legacy.fe8d8d2b815b8186": "O winget (Instalador de Aplicativo) não foi encontrado para reinstalar {0}. Instale-o pela Microsoft Store e use Reverter tudo de novo; o backup continua guardado."
 }
