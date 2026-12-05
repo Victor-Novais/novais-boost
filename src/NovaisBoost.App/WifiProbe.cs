@@ -31,19 +31,22 @@ internal static class WifiProbe
     }
 }
 
-internal sealed partial class WindowsWifiReader : IWifiReader
+internal interface IWifiReadBuffers
 {
-    public static readonly WindowsWifiReader Instance = new();
+    int Query(nint handle, Guid adapter, int opcode, out int size, out nint data);
+    int GetBssList(nint handle, Guid adapter, out nint data);
+    void Free(nint data);
+}
+
+internal sealed class WindowsWifiReader(IWifiDriver driver, IWifiReadBuffers buffers) : IWifiReader
+{
+    public static readonly WindowsWifiReader Instance = new(new WindowsWifiDriver(), new WindowsWifiReadBuffers());
 
     // WLAN_INTF_OPCODE (wlanapi.h): current_connection = 7, channel_number = 8, rssi = 0x10000102.
     private const int CurrentConnectionOpcode = 7, ChannelOpcode = 8, RssiOpcode = 0x10000102;
-    private const int AnyBssType = 3; // dot11_BSS_type_any
-
-    private WindowsWifiReader() { }
 
     public IReadOnlyList<Guid> ConnectedAdapters()
     {
-        var driver = new WindowsWifiDriver();
         if (!driver.TryOpen(out var handle))
             return [];
         try
@@ -65,12 +68,11 @@ internal sealed partial class WindowsWifiReader : IWifiReader
 
     public byte[]? BssList(Guid adapter)
     {
-        var driver = new WindowsWifiDriver();
         if (!driver.TryOpen(out var handle))
             return null;
         try
         {
-            if (WlanGetNetworkBssList(handle, ref adapter, IntPtr.Zero, AnyBssType, false, IntPtr.Zero, out var list) != 0)
+            if (buffers.GetBssList(handle, adapter, out var list) != 0 || list == 0)
                 return null;
             try
             {
@@ -84,7 +86,7 @@ internal sealed partial class WindowsWifiReader : IWifiReader
             }
             finally
             {
-                WlanFreeMemory(list);
+                buffers.Free(list);
             }
         }
         finally
@@ -93,14 +95,13 @@ internal sealed partial class WindowsWifiReader : IWifiReader
         }
     }
 
-    private static byte[]? Query(Guid adapter, int opcode)
+    private byte[]? Query(Guid adapter, int opcode)
     {
-        var driver = new WindowsWifiDriver();
         if (!driver.TryOpen(out var handle))
             return null;
         try
         {
-            if (WlanQueryInterface(handle, ref adapter, opcode, IntPtr.Zero, out var size, out var data, out _) != 0)
+            if (buffers.Query(handle, adapter, opcode, out var size, out var data) != 0 || data == 0)
                 return null;
             try
             {
@@ -112,7 +113,7 @@ internal sealed partial class WindowsWifiReader : IWifiReader
             }
             finally
             {
-                WlanFreeMemory(data);
+                buffers.Free(data);
             }
         }
         finally
@@ -120,6 +121,19 @@ internal sealed partial class WindowsWifiReader : IWifiReader
             driver.Close(handle);
         }
     }
+}
+
+internal sealed partial class WindowsWifiReadBuffers : IWifiReadBuffers
+{
+    private const int AnyBssType = 3; // dot11_BSS_type_any
+
+    public int Query(nint handle, Guid adapter, int opcode, out int size, out nint data) =>
+        WlanQueryInterface(handle, ref adapter, opcode, 0, out size, out data, out _);
+
+    public int GetBssList(nint handle, Guid adapter, out nint data) =>
+        WlanGetNetworkBssList(handle, ref adapter, 0, AnyBssType, false, 0, out data);
+
+    public void Free(nint data) => WlanFreeMemory(data);
 
     [LibraryImport("wlanapi.dll")]
     private static partial int WlanQueryInterface(IntPtr handle, ref Guid interfaceGuid, int opCode, IntPtr reserved, out int dataSize, out IntPtr data,
