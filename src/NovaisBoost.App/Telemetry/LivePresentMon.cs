@@ -5,10 +5,87 @@ using NovaisBoost.Core;
 namespace NovaisBoost.App.Telemetry;
 
 internal sealed record LiveFrameRateReading(string? Game, double? FramesPerSecond);
+internal sealed record LiveProcessSnapshot(int ProcessId, string Name);
 
 internal interface ILiveFrameRateSampler : IDisposable
 {
     LiveFrameRateReading Sample();
+}
+
+internal interface ILiveProcessSnapshotSource
+{
+    IReadOnlyList<LiveProcessSnapshot> Snapshot();
+}
+
+internal interface ILiveCaptureProcess : IDisposable
+{
+    bool HasExited { get; }
+    void Kill();
+    bool WaitForExit(TimeSpan timeout);
+}
+
+internal interface ILiveCaptureProcessFactory
+{
+    ILiveCaptureProcess? Start(string executable, IReadOnlyList<string> arguments);
+}
+
+internal sealed class WindowsLiveProcessSnapshotSource : ILiveProcessSnapshotSource
+{
+    public IReadOnlyList<LiveProcessSnapshot> Snapshot()
+    {
+        Process[] active;
+        try { active = Process.GetProcesses(); }
+        catch (Exception error) when (Recoverable(error)) { return []; }
+
+        var running = new List<LiveProcessSnapshot>(active.Length);
+        try
+        {
+            foreach (var process in active)
+                try
+                {
+                    running.Add(new(process.Id, process.ProcessName));
+                }
+                catch (Exception error) when (Recoverable(error)) { }
+        }
+        finally
+        {
+            foreach (var process in active)
+                process.Dispose();
+        }
+        return running;
+    }
+
+    private static bool Recoverable(Exception error) => error is not OutOfMemoryException and not StackOverflowException;
+}
+
+internal sealed class WindowsLiveCaptureProcessFactory : ILiveCaptureProcessFactory
+{
+    public ILiveCaptureProcess? Start(string executable, IReadOnlyList<string> arguments)
+    {
+        var info = new ProcessStartInfo(executable)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        foreach (var argument in arguments)
+            info.ArgumentList.Add(argument);
+        var process = Process.Start(info);
+        if (process is null)
+            return null;
+        _ = process.StandardOutput.ReadToEndAsync();
+        _ = process.StandardError.ReadToEndAsync();
+        return new WindowsLiveCaptureProcess(process);
+    }
+
+    private sealed class WindowsLiveCaptureProcess(Process process) : ILiveCaptureProcess
+    {
+        public bool HasExited => process.HasExited;
+        public void Kill() => process.Kill(entireProcessTree: true);
+        public bool WaitForExit(TimeSpan timeout) => process.WaitForExit((int)timeout.TotalMilliseconds);
+        public void Dispose() => process.Dispose();
+    }
 }
 
 internal sealed class UnavailableFrameRateSampler : ILiveFrameRateSampler
@@ -24,7 +101,9 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
     private readonly (string Name, string Executable, string Game)[] _targets;
     private readonly IActionLog _log;
     private readonly TimeProvider _clock;
-    private Process? _capture;
+    private readonly ILiveProcessSnapshotSource _processes;
+    private readonly ILiveCaptureProcessFactory _captureFactory;
+    private ILiveCaptureProcess? _capture;
     private string? _captureDirectory;
     private string? _csvPath;
     private string? _header;
@@ -37,7 +116,8 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
     private bool _disposed;
 
     public PresentMonLiveFrameRateSampler(string? presentMon, IReadOnlyList<GameDefinition> games, IActionLog log,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null, ILiveProcessSnapshotSource? processes = null,
+        ILiveCaptureProcessFactory? captureFactory = null)
     {
         _presentMon = presentMon;
         var processCatalog = new ProcessCatalog(DataCatalog.Processes());
@@ -52,6 +132,8 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
             .ToArray();
         _log = log;
         _clock = clock ?? TimeProvider.System;
+        _processes = processes ?? new WindowsLiveProcessSnapshotSource();
+        _captureFactory = captureFactory ?? new WindowsLiveCaptureProcessFactory();
     }
 
     public LiveFrameRateReading Sample()
@@ -106,27 +188,13 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
 
     private (int ProcessId, string Executable, string Game)? FindActiveGame()
     {
-        Process[] active;
-        try { active = Process.GetProcesses(); }
+        IReadOnlyList<LiveProcessSnapshot> active;
+        try { active = _processes.Snapshot(); }
         catch (Exception error) when (Recoverable(error)) { return null; }
         var running = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            foreach (var process in active)
-                try
-                {
-                    var id = process.Id;
-                    var name = process.ProcessName;
-                    if (!running.TryGetValue(name, out var existing) || id < existing)
-                        running[name] = id;
-                }
-                catch (Exception error) when (Recoverable(error)) { }
-        }
-        finally
-        {
-            foreach (var process in active)
-                process.Dispose();
-        }
+        foreach (var process in active)
+            if (!running.TryGetValue(process.Name, out var existing) || process.ProcessId < existing)
+                running[process.Name] = process.ProcessId;
         foreach (var target in _targets)
             if (running.TryGetValue(target.Name, out var processId))
                 return (processId, target.Executable, target.Game);
@@ -142,21 +210,11 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
             _captureDirectory = Path.Combine(Path.GetTempPath(), "NOVAIS boost", "monitor-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_captureDirectory);
             _csvPath = Path.Combine(_captureDirectory, "frames.csv");
-            var info = new ProcessStartInfo(_presentMon)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-            foreach (var argument in PresentMonTool.MonitorArguments(target.Executable, _csvPath,
-                         "NOVAIS-monitor-" + Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N")))
-                info.ArgumentList.Add(argument);
-            _capture = Process.Start(info);
+            var arguments = PresentMonTool.MonitorArguments(target.Executable, _csvPath,
+                "NOVAIS-monitor-" + Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N"));
+            _capture = _captureFactory.Start(_presentMon, arguments);
             if (_capture is null)
                 throw new InvalidOperationException("PresentMon did not start.");
-            _ = _capture.StandardOutput.ReadToEndAsync();
-            _ = _capture.StandardError.ReadToEndAsync();
             _lastSampleTimestamp = _clock.GetTimestamp();
             _hasLastSample = true;
         }
@@ -232,8 +290,8 @@ internal sealed class PresentMonLiveFrameRateSampler : ILiveFrameRateSampler
             {
                 if (!capture.HasExited)
                 {
-                    capture.Kill(entireProcessTree: true);
-                    capture.WaitForExit(1500);
+                    capture.Kill();
+                    capture.WaitForExit(TimeSpan.FromMilliseconds(1500));
                 }
             }
             catch (Exception error) when (Recoverable(error)) { }
