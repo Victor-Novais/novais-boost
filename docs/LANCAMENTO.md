@@ -70,7 +70,7 @@
 - [ ] Valide o PresentMon do build de desenvolvimento com o cache presente e ausente, e execute uma captura em VM com
       acesso a GPU ou em bancada separada. Confira os dois tipos de low FPS e as classes de travadas na tela, JSON e HTML.
 - [ ] Confira os artefatos de cobertura e mutação e a duração da CI no PR. Exija Core ≥ 90% de linhas, App ≥ 70%,
-      mutação ≥ 75% e CI em menos de 15 min.
+      mutação ≥ 83% (incluindo `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`) e CI em menos de 15 min.
 
 ### Portão V da F34
 
@@ -335,6 +335,11 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 
 - [ ] Rode as suítes Core e App com `pt-BR` e `en-US` forçados. As mensagens do comando devem usar o idioma injetado;
       `Strings.Language` deve voltar ao valor do chamador depois de `Program.Run`.
+
+### Portão C da F41.4
+
+- [ ] Rode o workflow `mutation.yml` no branch da fase. O Stryker deve medir os cinco módulos citados pela tarefa, passar
+      com pelo menos 83% e publicar os relatórios; os testes de limite e dados ausentes devem permanecer ativos.
 
 ## 3. Assinatura de código (evita alerta do SmartScreen e falso positivo de antivírus)
 

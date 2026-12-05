@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F41.4 / BUG-25: Stryker também mede `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; testes de borda elevam a mutação do Core para 84,28%, e o workflow falha abaixo de 83%.
 - F41.3 / BUG-24: `Program.Run` recebe o idioma da execução, limita a mudança ao escopo do comando e restaura o idioma do chamador; os testes podem forçar `pt-BR` ou `en-US` sem ler o locale do Windows.
 - F41.2 / BUG-23: os quatro fluxos App passaram a injetar leitores USB/registro, estado de reinício e operações de arquivo simulados; a CI executa esses testes também no Linux.
 - F41.1 / BUG-22: a GUI agora usa a política de `WindowsSupport` compartilhada com o terminal; Windows 10 e builds antigas ficam somente para leitura, com Aplicar e Reverter desabilitados e o motivo visível.

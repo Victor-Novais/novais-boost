@@ -10,6 +10,9 @@ O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um e
 A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
+A cobertura de mutação é uma medida separada da telemetria do PC. O workflow `mutation.yml` mede o Core crítico e inclui
+`Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`; o portão exige pelo menos 83%.
+
 A compatibilidade do sistema operacional não é uma métrica de desempenho: a GUI e o terminal usam `WindowsSupport.Level`
 para manter o Windows 10 em modo de leitura enquanto P-08 estiver pendente. A GUI desabilita Aplicar e Reverter e mantém
 o motivo visível.

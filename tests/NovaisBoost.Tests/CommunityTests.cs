@@ -32,6 +32,39 @@ public sealed class CommunityTests
                 Assert.DoesNotContain(personal, json, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void PayloadHandlesMissingHardwareAndUsesFastestMemoryModule()
+    {
+        var pc = Pc();
+        var entries = new[] { Entry("power-plan") };
+        var integratedOnly = pc with
+        {
+            Gpus = [pc.Gpus[1]],
+            Memory = pc.Memory! with
+            {
+                Modules = [pc.Memory.Modules[0] with { ConfiguredMts = 3600 }, pc.Memory.Modules[1] with { ConfiguredMts = 6000 }]
+            }
+        };
+        var integratedResult = Community.Build(integratedOnly, entries, "1.3.0");
+        Assert.Equal("AMD Radeon Graphics", integratedResult.Gpu);
+        Assert.Equal(6000, integratedResult.RamMts);
+
+        var integratedListedFirst = pc with { Gpus = [pc.Gpus[1], pc.Gpus[0]] };
+        Assert.Equal("NVIDIA GeForce RTX 4070", Community.Build(integratedListedFirst, entries, "1.3.0").Gpu);
+
+        var withoutHardware = pc with { Gpus = [], Memory = null };
+        var missingResult = Community.Build(withoutHardware, entries, "1.3.0");
+        Assert.Equal("desconhecido", missingResult.Gpu);
+        Assert.Equal((0, 0), (missingResult.RamGb, missingResult.RamMts));
+    }
+
+    [Fact]
+    public void PayloadRequiresAtLeastOneLocalResult()
+    {
+        var error = Assert.Throws<ArgumentException>(() => Community.Build(Pc(), [], "1.3.0"));
+        Assert.Equal("Sem resultado para enviar. (Parameter 'entries')", error.Message);
+    }
+
     [Theory]
     [InlineData("Intel(R) Core(TM) i7-14700K", "Intel Core i7-14700K")]
     [InlineData("AMD Ryzen 7 7800X3D 8-Core Processor", "AMD Ryzen 7 7800X3D")]
@@ -40,12 +73,25 @@ public sealed class CommunityTests
     public void ModelNames(string? raw, string expected) => Assert.Equal(expected, Community.Model(raw));
 
     [Fact]
+    public void LongModelsAreCappedAfterWhitespaceNormalization()
+    {
+        var model = Community.Model(new string('x', 61));
+        Assert.Equal(60, model.Length);
+        Assert.Equal(new string('x', 60), model);
+    }
+
+    [Fact]
     public void PromotionNeedsThirtyResultsAndAnIntervalAboveZero()
     {
         Assert.True(Community.IsProven(new("x", 214, 3.1, 1.8, 4.4)));
         Assert.False(Community.IsProven(new("x", 29, 3.1, 1.8, 4.4)));
         Assert.False(Community.IsProven(new("x", 500, 1.0, -0.2, 2.2)));
         Assert.True(Community.IsProvenWorse(new("x", 40, -3, -5, -1)));
+        Assert.True(Community.IsProven(new("x", 30, 2, 0.01, 4)));
+        Assert.False(Community.IsProven(new("x", 30, 2, 0, 4)));
+        Assert.False(Community.IsProvenWorse(new("x", 29, -3, -5, -1)));
+        Assert.False(Community.IsProvenWorse(new("x", 30, -3, -5, 0)));
+        Assert.True(Community.IsProvenWorse(new("x", 30, -3, -5, -0.01)));
         Assert.Equal("Testado em 214 PCs parecidos com o seu: +3,1% no 1% low (IC 95%: +1,8 a +4,4)", Community.Describe(new("x", 214, 3.1, 1.8, 4.4)));
     }
 
@@ -69,6 +115,7 @@ public sealed class CommunityTests
     {
         var evidence = Community.ParseEvidence("""[ { "tweak": "power-plan", "samples": 31, "onePercentLowChange": 2.0, "ciLowPercent": 0.5, "ciHighPercent": 3.5 } ]""");
         Assert.Equal(31, Assert.Single(evidence).Samples);
+        Assert.Empty(Community.ParseEvidence("null"));
         Assert.False(AppSettings.Parse("{}").CommunityOrDefault.Enabled);
         Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{ "community": { "endpoint": "http://x" } }"""));
     }

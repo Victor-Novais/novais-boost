@@ -35,6 +35,7 @@ public sealed class DiagnosticHtmlTests
         Assert.Contains($"score {css}", html);
         Assert.Contains(System.Net.WebUtility.HtmlEncode(Accessibility.Mark(Accessibility.ScoreBand(score))), html);
         Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.none")), html);
+        Assert.Contains($"<p>{System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.none"))}</p>\n", html);
     }
 
     [Fact]
@@ -44,5 +45,46 @@ public sealed class DiagnosticHtmlTests
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain("<b>x</b>", html);
         Assert.Equal("diagnostico-20261204-100000.html", DiagnosticHtml.FileName(Now));
+    }
+
+    [Fact]
+    public void PageKeepsItsLanguageBrandStructureFindingsAndPrivacyFooter()
+    {
+        var finding = new Finding("stream-idle", Severity.Info, "Encoder", "Sem atividade.", "Verifique a captura.");
+        var html = DiagnosticHtml.Html(Report(95, finding), ["CPU: Ryzen 5 7600X"], "1.2.3", Now);
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(Strings.Language);
+        var encodedMark = System.Net.WebUtility.HtmlEncode(Accessibility.Mark(Severity.Info));
+
+        Assert.Contains($"<html lang=\"{Strings.Language}\">", html);
+        Assert.Contains("<meta charset=\"utf-8\">", html);
+        Assert.Contains("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", html);
+        var encodedTitle = System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.title"));
+        Assert.Contains($"<title>NOVAIS boost · {encodedTitle}</title>", html);
+        Assert.Contains(":root { --bg: #0f0a1a;", html);
+        Assert.Contains("linear-gradient(90deg, #7c3aed, #a855f7, #c084fc)", html);
+        Assert.Contains(".score { font-size: 44px;", html);
+        Assert.Contains("<div class=\"brand\"><span class=\"n\">NOVAIS</span> boost</div>", html);
+        Assert.Contains($"<div class=\"muted\">{encodedTitle} · {Now.ToString("g", culture)} · v1.2.3</div>", html);
+        Assert.Contains($"<div class=\"muted\">{System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.score"))}</div>", html);
+        Assert.Contains($"<div><b>{Strings.T("diagnosticHtml.findings", 1)}</b></div>", html);
+        Assert.Contains($"<span class=\"tag muted\">{encodedMark}</span> <b>Encoder</b><br><span class=\"muted\">Sem atividade.</span><br>→ Verifique a captura.</p>\n", html);
+        Assert.Contains("<div><b>Hardware</b></div>\n<ul>\n<li>CPU: Ryzen 5 7600X</li>", html);
+        Assert.Contains($"<section class=\"card muted\">{Strings.T("diagnosticHtml.privacy")}</section>", html);
+        Assert.EndsWith("</html>\n", html);
+    }
+
+    [Fact]
+    public void FindingToneMatchesItsSeverity()
+    {
+        foreach (var (severity, tone) in new[]
+        {
+            (Severity.Critical, "worse"),
+            (Severity.Warning, "noise"),
+            (Severity.Info, "muted")
+        })
+        {
+            var html = DiagnosticHtml.Html(Report(70, new Finding("tone", severity, "Title", "Detail", "Action")), [], "1.0.0", Now);
+            Assert.Contains($"<span class=\"tag {tone}\">", html);
+        }
     }
 }

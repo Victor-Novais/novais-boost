@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F41.4 / BUG-25 · Escopo e limite da mutação
+
+O relatório semanal anterior não mutava `Distribution`, `Community`, `GuidedSetup`, `Explain` nem `DiagnosticHtml`, embora a F41.4 exija testes dessas áreas. O filtro do Stryker agora inclui esses cinco arquivos Core, mantém os alvos críticos anteriores e falha abaixo de 83%; nenhum código ou teste é excluído da pontuação por causa desta correção. Os testes acrescentados cobrem payload sem hardware, limites da evidência coletiva, termos, compatibilidade explicada, relatórios HTML e ramos de segurança da distribuição.
+
 ## 04/12/2026 · F30.16 · Oito reparos novos (15 no total)
 
 Cada reparo só age em valor fora do padrão e tem fonte oficial: bcdedit /set (testsigning, nointegritychecks, disableelamdrivers, numproc, maxproc, onecpu, truncatememory, removememory, nx), as políticas do SmartScreen, do Firewall e da Segurança do Windows conferidas nos ADMX instalados, o EnableLUA do UAC e as tarefas ScheduledDefrag e do Defender. A política de firewall cobre só os perfis de domínio e padrão porque o ADMX do Windows não traz o perfil público. `BcdAction` ganhou `accept` para deixar como está um valor válido (por exemplo `nx OptOut` ou `testsigning No`). Todos os textos usam chaves de idioma. O PC de empresa não é alvo: a F29 já o deixa somente leitura.

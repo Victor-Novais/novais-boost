@@ -2,12 +2,12 @@
 
 Atualizado em 05/12/2026 · Branch `parte5-plano` · Plano e prompt mesclados em `c141cc3` (PR #18).
 
-**Retomada:** a Parte 4 está concluída em código. A Parte 5 ainda não começou. Baseline de 05/12/2026: 1.361 testes
+**Retomada:** F41.1–F41.4 concluídas em código; próxima ação F41.5. Baseline de 05/12/2026: 1.361 testes
 (902 Core + 459 App), zero avisos, Core 92,29%, App 77,1%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`,
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.4 — elevar a mutação para ≥ 83% com testes das F30–F32 (BUG-25).**
+**Próxima ação: F41.5 — verificar as fontes oficiais dos ajustes sem fonte e mantê-los fora dos níveis quando necessário.**
 
 ### F41 — tarefas e baseline
 
@@ -20,7 +20,7 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | F41.1 | ✅C | BUG-22: GUI e terminal compartilham `WindowsSupport.Level`; Aplicar e Reverter são desabilitados no Windows 10 e o motivo fica visível. 6 testes de política passaram; build Release com `-warnaserror`, 0 avisos. |
 | F41.2 | ✅C | BUG-23: fakes de reboot, USB/registro e operações de arquivo; os quatro testes passaram localmente junto com 902 Core + 465 App. O job `core-linux` agora os executa no Ubuntu. |
 | F41.3 | ✅C | BUG-24: `Program.Run` recebe idioma injetável, aplica durante o comando e restaura o estado do chamador. As suítes completas passaram forçando pt-BR (902 Core + 466 App) e en-US (902 + 466); inicializador temporário removido. |
-| F41.4 | 🛠 em andamento | BUG-25: testes adicionais para mutação nas F30–F32, meta ≥ 83%. |
+| F41.4 | ✅C | BUG-25: cinco alvos F30–F32 incluídos no Stryker; testes de fronteira elevaram a mutação para 84,28% (1.295 mortos, 221 sobreviventes, 2 timeouts). Configuração quebra abaixo de 83%. |
 | F41.5 | ⏳ pendente | Conferir fonte oficial dos 16 ajustes sem fonte e removê-los dos níveis se necessário. |
 | F41.6 | ⏳ pendente | Workflow semanal de mutação e atualização automatizada de `docs/audit-evidence.json`. |
 
@@ -29,7 +29,7 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | Fase | Estado | Branch | PR / CI | Observação |
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
-| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1 e F41.2 concluídas; próxima ação F41.3. |
+| F41 | 🛠 em andamento | `parte5-f41` | — | F41.1–F41.4 concluídas; próxima ação F41.5. |
 | F42 | ⏳ pendente | — | — | — |
 | F43 | ⏳ pendente | — | — | — |
 | F44 | ⏳ pendente | — | — | — |

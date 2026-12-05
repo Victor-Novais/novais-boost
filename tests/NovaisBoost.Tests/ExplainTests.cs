@@ -64,6 +64,7 @@ public sealed class ExplainTests
         Assert.Null(native.Source);
         Assert.Equal(Strings.T("explain.reversal.metric"), native.Reversal);
         Assert.Contains("ms", native.Description);
+        Assert.Equal(Strings.T("metrics.area.frames"), native.Category);
 
         var declared = Find("CP-19")!;
         Assert.Equal("declared", declared.Evidence);
@@ -78,7 +79,33 @@ public sealed class ExplainTests
         Assert.Equal("measured", explanation.Evidence);
         Assert.Contains("cs2", explanation.LocalResult);
         Assert.Contains("RealGain", explanation.LocalResult);
+        Assert.EndsWith($"({entry.MeasuredAt.ToString("d", System.Globalization.CultureInfo.GetCultureInfo(Strings.Language))})", explanation.LocalResult);
         Assert.Null(Find("hags-on", LocalEvidence.Empty)!.LocalResult);
+    }
+
+    [Fact]
+    public void CompatibilityExplainsOperatingSystemBuildEditionHardwareAndAntiCheat()
+    {
+        var tweak = new TweakDefinition("compat-test", "test.name", "test.description", "System", TweakLevel.Safe,
+            TweakEvidence.Documented, "test.risk", false,
+            new TweakCompatibility(["desktop", "unknown-hardware-token"], ["Vanguard", "EAC"],
+                new OsCompatibility(["win10", "win11"], 26100, ["Pro", "Education"])), []);
+
+        var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
+
+        Assert.Equal("Windows 10 / Windows 11 (build 26100 ou mais nova) · Pro, Education · só desktop, unknown-hardware-token · pode conflitar com Vanguard, EAC",
+            explanation.Compatibility);
+    }
+
+    [Fact]
+    public void UnrestrictedCompatibilityExplainsItsSupportedScope()
+    {
+        var tweak = new TweakDefinition("unrestricted-test", "test.name", "test.description", "System", TweakLevel.Safe,
+            TweakEvidence.Documented, "test.risk", false, new TweakCompatibility([], []), []);
+
+        var explanation = Explainer.Find(tweak.Id, [tweak], [], Catalog)!;
+
+        Assert.Equal(Strings.T("explain.anyPc"), explanation.Compatibility);
     }
 
     [Fact]
