@@ -1416,5 +1416,7 @@
   "legacy.421550717afb9338": "O PresentMon não terminou no tempo esperado.",
   "legacy.dca436d9bf89b834": "O PresentMon não gerou dados. O jogo ({0}) estava aberto? {1}",
   "legacy.c10f049fbc1195fa": "O Defender recusou a exclusão (código 0x{0:X8}). Se a Proteção contra Adulteração ",
-  "legacy.e697a983e137f15d": "estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões."
+  "legacy.e697a983e137f15d": "estiver ligada, adicione a exclusão em Segurança do Windows > Proteção contra vírus e ameaças > Exclusões.",
+  "legacy.84b54101f2b014ab": "Falha ao {0} configuração de energia (código {1}).",
+  "legacy.93601de69f0bfac7": "O plano {0} está ativo; ative outro plano antes de removê-lo."
 }

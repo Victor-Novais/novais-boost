@@ -753,6 +753,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
 | `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
 | `legacy.84aae5073d0c9f31` | [grey]– {0}: não verificado ({1})[/] | [grey]– {0}: not checked ({1})[/] |
+| `legacy.84b54101f2b014ab` | Falha ao {0} configuração de energia (código {1}). | Failed to {0} power setting (code {1}). |
 | `legacy.85baccd78c133bdf` | {0}: transmissão nos núcleos de segundo plano, separada do jogo. | {0}: streaming assigned to background CPU cores, separate from the game. |
 | `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
 | `legacy.86dfa96738056275` | automático (atrasado) | automatic (delayed) |
@@ -800,6 +801,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.931cfb5c4b1d8c40` | Conta os reinícios depois de ajustes que pedem reinício. Se o Windows não chegar à área de trabalho 2 vezes seguidas, desfaz tudo. | Tracks reboots after settings that require one. If Windows fails to reach the desktop twice in a row, it automatically reverts all changes. |
 | `legacy.932435a0ca9a49c8` | {0} livres de {1}. Pouco espaço deixa o SSD e o Windows mais lentos. | {0} free {1}. Little space makes SSD and Windows slower. |
 | `legacy.933adcc1bc0a5d12` | Desfaça overclocks, atualize drivers de vídeo e chipset e a BIOS. Desligamentos sem tela azul podem ser a fonte ou a temperatura. | Remove overclocks and update the graphics and chipset drivers and BIOS. Shutdowns without a blue screen can point to a power supply or temperature problem. |
+| `legacy.93601de69f0bfac7` | O plano {0} está ativo; ative outro plano antes de removê-lo. | Plan {0} is active; activate another plan before removing it. |
 | `legacy.937b954c7308a82b` | Quer informar a potência da fonte (PSU)? Ajuda a avisar sobre desligamentos e overclock. | Would you like to enter the power supply wattage? This helps flag shutdown and overclocking risks. |
 | `legacy.93891a504372d7c2` | Erro do Windows ao acessar o Registro (código {0}). | Windows error while accessing the registry (code {0}). |
 | `legacy.93f9789453ecc434` | Saúde mensal | Monthly system health check |

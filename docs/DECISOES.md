@@ -100,6 +100,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `GuardianSystem.cs` extraiu as duas partes de uma orientação de exclusão bloqueada pelo Tamper Protection. A mensagem mantém a proteção ativa e encaminha o usuário para a configuração da Segurança do Windows; nenhum bypass é oferecido. Build sem avisos; 922 Core + 502 App passaram. Baseline 11 em 8 arquivos; 752 chaves novas e 1.418 no catálogo. Próximo: `WindowsTasksAndPower.cs` (2 textos).
 
+`WindowsTasksAndPower.cs` extraiu os dois erros de configuração de energia e remoção de plano ativo. A mensagem exige ativar outro plano antes da remoção. Build sem avisos; 922 Core + 502 App passaram. Baseline 9 em 7 arquivos; 754 chaves novas e 1.420 no catálogo. Próximo: `Wmi.cs` (2 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

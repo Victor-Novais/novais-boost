@@ -74,7 +74,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
             if (!Exists(plan.Id))
                 return;
             if (system.Active() == plan.Id)
-                throw new InvalidOperationException($"O plano {plan.Name} está ativo; ative outro plano antes de removê-lo.");
+                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.93601de69f0bfac7", ((object?)(plan.Name) ?? string.Empty)));
             system.Run("/delete", id);
             return;
         }
@@ -117,7 +117,7 @@ internal sealed class WindowsPowerPlans(IWindowsPowerSystem system) : IPowerPlan
     private static void Check(uint result, string operation)
     {
         if (result != 0)
-            throw new Win32Exception((int)result, $"Falha ao {operation} configuração de energia (código {result}).");
+            throw new Win32Exception((int)result, global::NovaisBoost.Core.Strings.T("legacy.84b54101f2b014ab", ((object?)(operation) ?? string.Empty), ((object?)(result) ?? string.Empty)));
     }
 }
 
