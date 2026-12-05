@@ -86,6 +86,7 @@ public static class TweakLevels
 [JsonDerivedType(typeof(SystemFeatureAction), "systemFeature")]
 [JsonDerivedType(typeof(DirectXSettingAction), "directxSetting")]
 [JsonDerivedType(typeof(DeviceAction), "device")]
+[JsonDerivedType(typeof(DisplayRefreshMaxAction), "displayRefreshMax")]
 public abstract record TweakAction
 {
     internal abstract string Target { get; }
@@ -267,6 +268,13 @@ public sealed record DeviceAction(string InstanceId, string Name, bool Enabled) 
 {
     internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a5d4976ebc055ab7", Name);
     internal override string Identity => $"device:{InstanceId.ToLowerInvariant()}";
+}
+
+/// <summary>Use the driver's highest advertised refresh mode at the currently active display resolution.</summary>
+public sealed record DisplayRefreshMaxAction : TweakAction
+{
+    internal override string Target => global::NovaisBoost.Core.Strings.T("display.refresh_max.target");
+    internal override string Identity => "display.refresh_max";
 }
 
 /// <summary>A power plan owned by NOVAIS boost: created from a template on apply, deleted on revert.</summary>

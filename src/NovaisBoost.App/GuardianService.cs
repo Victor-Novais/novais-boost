@@ -66,7 +66,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
         finally
         {
             RestoreAll();
-            Say("Process Guardian encerrado. Tudo restaurado.");
+            Say(global::NovaisBoost.Core.Strings.T("guardian.stopped"));
         }
     }
 

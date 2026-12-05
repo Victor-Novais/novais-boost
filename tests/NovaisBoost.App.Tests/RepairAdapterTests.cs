@@ -33,7 +33,7 @@ public sealed class RepairAdapterTests
         if (elevated)
             Assert.Same(error, Assert.Throws<Win32Exception>(() => store.Read("useplatformclock")));
         else
-            Assert.Contains("administrador", Assert.Throws<UnauthorizedAccessException>(() => store.Read("useplatformclock")).Message);
+            Assert.Contains(Strings.T("legacy.744833f568b515de"), Assert.Throws<UnauthorizedAccessException>(() => store.Read("useplatformclock")).Message);
     }
 
     [Theory]

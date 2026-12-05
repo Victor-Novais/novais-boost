@@ -27,7 +27,7 @@ public sealed class NotebookTests
     public void HybridGraphicsExplainsIntegratedInternalPanel()
     {
         var graphics = new HybridGraphicsInfo(true, true, InternalDisplayPath.Integrated, "fixture");
-        Assert.Contains("cópia de quadros", NotebookRules.GraphicsAdvice(graphics));
+        Assert.Equal(Strings.T("legacy.d09aa17bc7aec88c"), NotebookRules.GraphicsAdvice(graphics));
     }
 
     [Fact]

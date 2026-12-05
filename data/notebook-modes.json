@@ -3,30 +3,40 @@
     "manufacturer": "ASUS",
     "processNames": ["ArmouryCrate", "GHelper"],
     "recommendation": "Use o perfil Turbo/Desempenho do Armoury Crate ou o perfil equivalente do G-Helper quando estiver na tomada.",
-    "source": "Documentação do fabricante; o NOVAIS boost apenas identifica o fabricante e processos conhecidos."
+    "source": "Documentação do fabricante; o NOVAIS boost apenas identifica o fabricante e processos conhecidos.",
+    "recommendationEn": "When plugged in, use the Turbo/Performance profile in Armoury Crate or the equivalent G-Helper profile.",
+    "sourceEn": "Manufacturer documentation; NOVAIS boost only identifies the manufacturer and known processes."
   },
   {
     "manufacturer": "LENOVO",
     "processNames": ["LenovoVantage", "Lenovo.Modern.ImController"],
     "recommendation": "Use o modo Desempenho do Lenovo Vantage quando estiver na tomada.",
-    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost.",
+    "recommendationEn": "When plugged in, use Performance mode in Lenovo Vantage.",
+    "sourceEn": "Manufacturer documentation; NOVAIS boost does not write any settings."
   },
   {
     "manufacturer": "HP",
     "processNames": ["OMEN Gaming Hub", "HP.OmenCommandCenter"],
     "recommendation": "Use o modo Desempenho do OMEN Gaming Hub, se o modelo oferecer esse controle.",
-    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost.",
+    "recommendationEn": "Use Performance mode in OMEN Gaming Hub, if your model offers this control.",
+    "sourceEn": "Manufacturer documentation; NOVAIS boost does not write any settings."
   },
   {
     "manufacturer": "DELL",
     "processNames": ["AlienwareCommandCenter", "DellPowerManager"],
     "recommendation": "Use o modo Desempenho do Alienware Command Center ou Dell Power Manager.",
-    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost.",
+    "recommendationEn": "Use Performance mode in Alienware Command Center or Dell Power Manager.",
+    "sourceEn": "Manufacturer documentation; NOVAIS boost does not write any settings."
   },
   {
     "manufacturer": "MICRO-STAR",
     "processNames": ["MSI Center", "MSI.CentralServer"],
     "recommendation": "Use o perfil Extreme Performance do MSI Center quando estiver na tomada.",
-    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost."
+    "source": "Documentação do fabricante; nenhuma configuração é gravada pelo NOVAIS boost.",
+    "recommendationEn": "When plugged in, use the Extreme Performance profile in MSI Center.",
+    "sourceEn": "Manufacturer documentation; NOVAIS boost does not write any settings."
   }
 ]

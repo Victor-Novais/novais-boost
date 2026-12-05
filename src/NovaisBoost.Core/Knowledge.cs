@@ -53,7 +53,8 @@ public static partial class DataCatalog
     }
 }
 
-public sealed record NotebookModeDefinition(string Manufacturer, string[] ProcessNames, string Recommendation, string Source);
+public sealed record NotebookModeDefinition(string Manufacturer, string[] ProcessNames, string Recommendation, string Source,
+    string? RecommendationEn = null, string? SourceEn = null);
 public sealed record PrivacyMapping(string Id, string Policy, Uri Source);
 
 // ---------------------------------------------------------------- Hardware profiles (F4)

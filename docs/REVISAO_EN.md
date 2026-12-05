@@ -61,7 +61,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `capture.networkTitle` | {0} de {1} travadas coincidem com picos de ping | {0} of {1} stutters match ping spikes |
 | `cli.analyzeHelp` | Calcula FPS, lows, distribuição, pacing e latência de um CSV do PresentMon, sem administrador. | Computes FPS, lows, distribution, pacing and latency from a PresentMon CSV, without administrator rights. |
 | `cli.doctorHelp` | Verifica a instalação e o ambiente do PC sem precisar de administrador. | Checks the installation and the PC environment without administrator rights. |
-| `cli.explainHelp` | Explica um ajuste, reparo ou métrica: o que faz, fonte oficial, evidência, risco e como desfazer. Sem id, lista tudo. | Explains a tweak, repair or metric: what it does, official source, evidence, risk and how to undo it. Without an id, lists everything. |
+| `cli.explainHelp` | Explica um ajuste, reparo, métrica ou guia: o que faz, fontes oficiais, evidência, risco e como desfazer. Sem id, lista tudo. | Explains a tweak, repair, metric or guide: what it does, official sources, evidence, risk and how to undo it. Without an id, lists everything. |
 | `cli.guidedHelp` | Refaz o assistente do primeiro uso: diagnóstico, plano recomendado, aplicar e provar, em no máximo 3 decisões. | Repeats the first-run assistant: diagnosis, recommended plan, apply and prove, in at most 3 decisions. |
 | `cli.htmlHelp` | Com --diagnostico, grava também um relatório HTML compartilhável. | With --diagnostico, also writes a shareable HTML report. |
 | `cli.htmlSaved` | Relatório HTML salvo em {0} | HTML report saved to {0} |
@@ -69,7 +69,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 136 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 136 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 141 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 141 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -126,6 +126,34 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `diagnosticHtml.privacy` | Autocontido: sem scripts, sem internet e sem nome, e-mail, IP ou nome do PC. | Self-contained: no scripts, no internet and no name, e-mail, IP or PC name. |
 | `diagnosticHtml.score` | Nota de saúde | Health score |
 | `diagnosticHtml.title` | Diagnóstico do PC | PC diagnostic |
+| `display.connection.internal` | Tela integrada | Internal display |
+| `display.connection.other` | Outra tecnologia | Other technology |
+| `display.hdmi.advice` | Compare as especificações do monitor e da GPU e teste uma porta/cabo certificados compatíveis. O NOVAIS não consegue identificar o cabo conectado. | Compare the monitor and GPU specifications and try a compatible certified port/cable. NOVAIS cannot identify the connected cable. |
+| `display.hdmi.detail` | {0} ({1}×{2}) não tem modos acima de {3} Hz na lista atual do driver. Isso não identifica se o limite vem do monitor, da porta ou do cabo. | {0} ({1}×{2}) has no modes above {3} Hz in the current driver list. This does not identify whether the limit comes from the monitor, port, or cable. |
+| `display.hdmi.title` | O Windows anuncia até {0} Hz neste modo HDMI | Windows lists up to {0} Hz for this HDMI mode |
+| `display.presentation.composed.advice` | Compare a mesma cena e configuração com uma captura repetida; não altere MPO nem atribua perda apenas ao modo. | Compare the same scene and settings in a repeated capture; do not change MPO or attribute loss to the mode alone. |
+| `display.presentation.composed.detail` | PresentMon observou Composed Flip em {0:0.#}% dos quadros com modo conhecido. Este modo não prova perda de desempenho por si só. | PresentMon observed Composed Flip on {0:0.#}% of frames with a known mode. This mode alone does not prove performance loss. |
+| `display.presentation.composed.title` | A captura usou Composed Flip na maioria dos quadros | The capture used Composed Flip for most frames |
+| `display.presentation.mpo.advice` | Repita a captura e compare os modos antes de atribuir a causa. Este sinal é experimental e não altera a pontuação. | Repeat the capture and compare modes before attributing cause. This signal is experimental and does not change the score. |
+| `display.presentation.mpo.detail` | {0} quadro(s) acima do limiar ocorreram com Hardware Composed Independent Flip. É coocorrência observada, não prova de que MPO ou um driver causou a travada. | {0} frame(s) above the threshold occurred with Hardware Composed Independent Flip. This is observed co-occurrence, not proof that MPO or a driver caused the stutter. |
+| `display.presentation.mpo.title` | MPO e frametime alto apareceram juntos na captura | MPO and high frametime occurred together in the capture |
+| `display.refresh_max.applyFailed` | O Windows recusou o modo {0}×{1} a {2} Hz. | Windows rejected the {0}×{1} mode at {2} Hz. |
+| `display.refresh_max.autoRollback` | A taxa do monitor foi revertida automaticamente após 15 segundos sem confirmação. | The display rate was automatically restored after 15 seconds without confirmation. |
+| `display.refresh_max.confirmed` | O usuário confirmou a nova taxa do monitor. | The user confirmed the new display rate. |
+| `display.refresh_max.confirmPrompt` | A imagem está normal? Pressione Enter em até {0} segundos para manter a nova taxa. Qualquer outra tecla reverte. | Does the image look normal? Press Enter within {0} seconds to keep the new rate. Any other key reverts it. |
+| `display.refresh_max.description` | Seleciona a maior taxa publicada pelo driver para a resolução atual. Salva o modo anterior e volta automaticamente em 15 segundos se você não confirmar a nova imagem. | Selects the highest driver-reported rate at the current resolution. Saves the previous mode and automatically restores it after 15 seconds if you do not confirm the new image. |
+| `display.refresh_max.invalidMode` | O modo do monitor não é válido para aplicação ou reversão. | The display mode is not valid for applying or restoring. |
+| `display.refresh_max.manualRollback` | A taxa anterior do monitor foi restaurada. | The previous display rate was restored. |
+| `display.refresh_max.mode` | {0}×{1} a {2} Hz | {0}×{1} at {2} Hz |
+| `display.refresh_max.name` | Taxa máxima do monitor | Maximum display refresh rate |
+| `display.refresh_max.noDisplay` | Nenhum monitor ativo foi encontrado. | No active display was found. |
+| `display.refresh_max.noMode` | O modo atual do monitor não pôde ser lido com segurança. | The current display mode could not be read safely. |
+| `display.refresh_max.risk` | Médio. A imagem pode apagar ou ficar distorcida; a taxa anterior é restaurada automaticamente sem confirmação. | Medium. The image may go black or become distorted; the previous rate is restored automatically without confirmation. |
+| `display.refresh_max.target` | Modo atual do monitor principal | Current mode of the primary display |
+| `display.refresh_max.timeout` | A nova imagem não foi confirmada; o modo anterior foi restaurado. | The new image was not confirmed; the previous mode was restored. |
+| `display.vrr.advice` | Revise as Configurações de gráficos do Windows e o painel oficial do fabricante; confirme o comportamento em uma captura do jogo. | Review Windows Graphics settings and the vendor control panel; confirm behavior in a game capture. |
+| `display.vrr.detail` | A capacidade Adaptive-Sync foi confirmada e a configuração variável do Windows está desativada. Isso não confirma o estado de VRR dentro do jogo. | Adaptive-Sync capability was confirmed and the Windows variable refresh setting is off. This does not confirm VRR state inside the game. |
+| `display.vrr.title` | VRR do Windows está desativado em um monitor compatível | Windows VRR is off on a confirmed compatible display |
 | `doctor.adlx` | ADLX | ADLX |
 | `doctor.admin` | Administrador | Administrator |
 | `doctor.adminNo` | Processo sem elevação. | Non-elevated process. |
@@ -225,6 +253,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `explain.field.reboot` | Pede reinício | Needs a restart |
 | `explain.field.risk` | Risco | Risk |
 | `explain.field.source` | Fonte oficial | Official source |
+| `explain.field.sources` | Outras fontes oficiais | Other official sources |
 | `explain.field.touches` | Mexe em | Changes |
 | `explain.field.undo` | Como desfazer | How to undo |
 | `explain.field.unit` | Unidade | Unit |
@@ -238,6 +267,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `explain.hw.not-dual-ccd-x3d` | fora Ryzen X3D de 2 CCDs | except dual-CCD Ryzen X3D |
 | `explain.hw.not-home` | não funciona no Windows Home | not on Windows Home |
 | `explain.hw.ram-32gb` | 32 GB de RAM ou mais | 32 GB of RAM or more |
+| `explain.kind.guide` | Guia | Guide |
 | `explain.kind.metric` | Métrica | Metric |
 | `explain.kind.repair` | Reparo | Repair |
 | `explain.kind.tweak` | Ajuste | Tweak |
@@ -247,10 +277,19 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `explain.no` | não | no |
 | `explain.noSource` | Este ajuste ainda não tem fonte oficial registrada no catálogo. | This tweak has no official source registered in the catalog yet. |
 | `explain.osBuild` | {0} (build {1} ou mais nova) | {0} (build {1} or newer) |
+| `explain.reversal.guide` | Este guia é somente informativo; nenhuma configuração foi alterada. | This guide is informational only; no settings were changed. |
 | `explain.reversal.metric` | Não altera nada: é só leitura. | Changes nothing: read-only. |
 | `explain.reversal.repair` | Menu Reverter tudo ou --reverter-tudo --confirmar. O reparo também faz backup: dá para voltar ao valor que estava antes dele. | Undo everything menu or --reverter-tudo --confirmar. The repair also makes a backup: you can go back to the value it had before. |
 | `explain.reversal.tweak` | Menu Reverter tudo ou --reverter-tudo --confirmar. O backup feito antes de aplicar guarda o valor anterior de cada item acima e o restaura. | Undo everything menu or --reverter-tudo --confirmar. The backup made before applying keeps the previous value of each item above and restores it. |
-| `explain.unknown` | Não existe ajuste, reparo ou métrica com o id "{0}". | There is no tweak, repair or metric with the id "{0}". |
+| `explain.unknown` | Não existe ajuste, reparo, métrica ou guia com o id "{0}". | There is no tweak, repair, metric or guide with the id "{0}". |
+| `explain.vrr.amd` | AMD: no AMD Software: Adrenalin Edition, abra Display/Tela e confira o estado e o nível do FreeSync. O perfil individual do jogo também pode controlar essa opção. | AMD: in AMD Software: Adrenalin Edition, open Display and check FreeSync status and tier. An individual game profile can also control this option. |
+| `explain.vrr.category` | Monitor e apresentação | Display and presentation |
+| `explain.vrr.compatibility` | Disponibilidade e nomes variam conforme monitor, GPU, conexão, driver e versão do painel do fabricante. | Availability and names vary by display, GPU, connection, driver and vendor control-panel version. |
+| `explain.vrr.confirm` | A capacidade do monitor ou uma opção ligada no sistema não prova que o VRR está ativo dentro do jogo. Confira o indicador do fabricante ou valide durante uma captura compatível. | Display capability or an enabled system setting does not prove VRR is active in a game. Check the vendor indicator or validate during a compatible capture. |
+| `explain.vrr.intel` | Intel: consulte Display/Tela no Intel Graphics Command Center e procure Adaptive Sync. A opção só aparece quando a tela e a plataforma oferecem suporte. | Intel: check Display in Intel Graphics Command Center for Adaptive Sync. The option appears only when the display and platform support it. |
+| `explain.vrr.intro` | VRR (taxa de atualização variável) precisa de suporte e configuração compatíveis no monitor, no sistema, no driver e no jogo. | VRR (variable refresh rate) requires compatible support and settings on the display, in the operating system, in the driver and in the game. |
+| `explain.vrr.name` | Guia de VRR por fabricante | Vendor VRR guide |
+| `explain.vrr.nvidia` | NVIDIA: no Painel de Controle NVIDIA, abra Tela > Configurar G-SYNC e confira a opção e o modo para o monitor. O indicador G-SYNC do painel pode confirmar o estado durante um jogo. | NVIDIA: in NVIDIA Control Panel, open Display > Set up G-SYNC and check the option and mode for the display. The panel's G-SYNC indicator can confirm its state during a game. |
 | `explain.yes` | sim | yes |
 | `f41.fastStartupDescription` | Desativa a Inicialização Rápida para que o desligamento não hiberne a sessão do kernel. A inicialização seguinte pode demorar mais. | Disables Fast Startup so shutdown does not hibernate the kernel session. The next startup may take longer. |
 | `f41.gameModeDescription` | Ativa o Modo de Jogo do Windows para a conta atual. | Enables Windows Game Mode for the current account. |
@@ -284,9 +323,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `frames.queueAdvice` | Ative o Reflex ou o Anti-Lag no jogo, ou limite o FPS um pouco abaixo do máximo para a GPU não ficar 100% ocupada. | Turn on Reflex or Anti-Lag in the game, or cap FPS slightly below the maximum so the GPU is not 100% busy. |
 | `frames.queueDetail` | Cada quadro espera em média {0:0.0} ms entre o início na CPU e o início na GPU. Fila funda soma latência de entrada. | Each frame waits {0:0.0} ms on average between starting on the CPU and starting on the GPU. A deep queue adds input latency. |
 | `frames.queueTitle` | Fila de render alta: {0:0.0} quadros esperando a GPU | Deep render queue: {0:0.0} frames waiting for the GPU |
+| `guardian.disabled` | desligado | off |
+| `guardian.enabled` | ligado | on |
 | `guardian.powerAc` | Tomada conectada: perfil de jogo retomado. | AC connected: game profile resumed. |
 | `guardian.powerBattery` | Tomada removida: plano de jogo restaurado e EcoQoS econômico aplicado. | AC disconnected: game plan restored and economical EcoQoS applied. |
 | `guardian.powerUnknown` | Fonte de energia não confirmada: o perfil de jogo não foi alterado. | Power source could not be confirmed: the game profile was not changed. |
+| `guardian.stopped` | Process Guardian encerrado. Tudo restaurado. | Process Guardian stopped. All settings restored. |
 | `gui.analyzing` | Analisando o PC... | Analyzing the PC... |
 | `gui.applied` | {0} ajuste(s) aplicados, {1} falharam (e foram desfeitos). | {0} tweak(s) applied, {1} failed (and were rolled back). |
 | `gui.apply` | 4 · Aplicar | 4 · Apply |
@@ -1250,6 +1292,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `menu.universal` | Otimização Universal | Universal optimization |
 | `metrics.area` | Área | Area |
 | `metrics.area.cpu` | CPU | CPU |
+| `metrics.area.display` | Monitor | Display |
 | `metrics.area.frames` | Frames | Frames |
 | `metrics.area.gpu` | GPU | GPU |
 | `metrics.area.latency` | Latência | Latency |
@@ -1482,6 +1525,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `terms.declined` | Sem o aceite, só os modos somente leitura funcionam: --diagnostico, --simular e --reparar. | Without accepting, only the read-only modes work: --diagnostico, --simular and --reparar. |
 | `terms.interactive` | Abra o NOVAIS boost uma vez de forma interativa para aceitar o termo de uso. | Open NOVAIS boost once interactively to accept the terms of use. |
 | `terms.title` | Termo de uso | Terms of use |
+| `uninstall.removedNvidiaProfiles` | {0} perfil(is) NVIDIA próprios removido(s). | {0} NOVAIS boost NVIDIA profile(s) removed. |
 | `vendorGpu.adlxDescription` | Desliga Chill, Boost e Enhanced Sync e liga Radeon Anti-Lag nas placas compatíveis. | Disables Chill, Boost, and Enhanced Sync and enables Radeon Anti-Lag on supported cards. |
 | `vendorGpu.adlxFeature` | Não foi possível ler ou alterar o recurso ADLX {0}. | Could not read or change the ADLX feature {0}. |
 | `vendorGpu.adlxManual` | Radeon: confira Anti-Lag, Chill, Boost, Enhanced Sync e HYPR-RX no AMD Software. A aplicação pelo NOVAIS boost está indisponível. | Radeon: check Anti-Lag, Chill, Boost, Enhanced Sync, and HYPR-RX in AMD Software. Applying these settings from NOVAIS boost is unavailable. |

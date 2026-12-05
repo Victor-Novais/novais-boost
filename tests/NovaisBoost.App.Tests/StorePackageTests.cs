@@ -1,4 +1,5 @@
 using NovaisBoost.App;
+using NovaisBoost.Core;
 using Xunit;
 
 namespace NovaisBoost.App.Tests;
@@ -53,7 +54,7 @@ public sealed class StorePackageTests
         var system = new StoreFixture();
         var packages = new WindowsAppxPackages(log, system);
         Assert.False(packages.IsInstalled(AppName));
-        Assert.Contains("não confirmou", Assert.Throws<InvalidOperationException>(() => packages.Install(AppName, StoreId)).Message);
+        Assert.Contains(Strings.T("legacy.c86511dd71940744", AppName), Assert.Throws<InvalidOperationException>(() => packages.Install(AppName, StoreId)).Message);
 
         system.PackageAfterInstall = new(AppName, FullName, () => false);
         packages.Install(AppName, StoreId);

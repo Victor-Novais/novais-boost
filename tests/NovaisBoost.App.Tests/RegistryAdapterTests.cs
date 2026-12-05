@@ -105,7 +105,7 @@ public sealed class RegistryAdapterTests
         leaf.UnstableReads = 1;
         Assert.Equal(1, adapter.Read(action).Value!.Value.GetInt32());
         leaf.UnstableReads = 3;
-        Assert.Contains("mudou durante a leitura", Assert.Throws<InvalidOperationException>(() => adapter.Read(action)).Message);
+        Assert.Contains(Strings.T("legacy.80907a21eeea5289"), Assert.Throws<InvalidOperationException>(() => adapter.Read(action)).Message);
         leaf.VanishOnRead = true;
         Assert.Null(adapter.Read(action).Value);
         leaf.VanishOnRead = false;

@@ -268,17 +268,43 @@ public sealed class DeepDiagnosticsTests
     [InlineData(DisplayConnection.Hdmi, 120, true)]
     [InlineData(DisplayConnection.Hdmi, 144, false)]
     [InlineData(DisplayConnection.DisplayPort, 60, false)]
-    public void HdmiCappedRefreshRateIsAWarning(DisplayConnection connection, int hz, bool flagged)
+    public void HdmiModesAtOrBelow120HzOnlySuggestCheckingSpecifications(DisplayConnection connection, int hz, bool flagged)
     {
         var pc = Pc() with { Displays = [new DisplayInfo("XG27", 2560, 1440, hz, hz, connection)] };
-        Assert.Equal(flagged, Ids(pc).Contains("display-hdmi"));
+        var finding = Findings(pc).SingleOrDefault(item => item.Id == "display-hdmi");
+        Assert.Equal(flagged, finding is not null);
+        if (finding is not null)
+        {
+            Assert.Equal(Severity.Info, finding.Severity);
+            Assert.True(finding.Detail.Contains("não identifica", StringComparison.OrdinalIgnoreCase) ||
+                finding.Detail.Contains("does not identify", StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     [Fact]
-    public void WindowsVrrOffIsInfoAndUnsetIsQuiet()
+    public void WindowsVrrOffOnlyWarnsWhenMonitorCapabilityIsConfirmed()
     {
-        Assert.Equal("vrr-off", Assert.Single(Ids(Pc(deep => deep with { WindowedVrr = false }))));
+        var compatible = Pc() with { Displays = [Pc().Displays[0] with { AdaptiveSyncCapable = true }] };
+        Assert.Equal("vrr-off", Assert.Single(Ids(compatible with { Deep = compatible.Deep! with { WindowedVrr = false } })));
+        Assert.DoesNotContain("vrr-off", Ids(Pc(deep => deep with { WindowedVrr = false })));
         Assert.Empty(Ids(Pc(deep => deep with { WindowedVrr = null })));
+    }
+
+    [Fact]
+    public void RefreshRateLossLeadsTheReportAndRemainingFindingsFollowPenaltyCost()
+    {
+        var healthy = DiagnosticsTests.HealthyPc();
+        var pc = healthy with
+        {
+            Displays = [new DisplayInfo("XG27", 2560, 1440, 60, 240)],
+            Memory = healthy.Memory! with { AvailableBytes = 512 * 1_073_741_824L / 100 }
+        };
+
+        var findings = Diagnostics.Evaluate(pc, DiagnosticsTests.Today).Findings;
+
+        Assert.Equal("refresh-rate", findings[0].Id);
+        Assert.Equal(Severity.Critical, findings[0].Severity);
+        Assert.Equal(findings.Select(item => item.Penalty).OrderDescending(), findings.Select(item => item.Penalty));
     }
 
     // ------------------------------------------------------------------ 13.15 health score v2
@@ -314,6 +340,8 @@ public sealed class DeepDiagnosticsTests
     [InlineData("disk-space-d", FindingCategory.Storage)]
     [InlineData("ram-same-channel", FindingCategory.Memory)]
     [InlineData("display-hdmi", FindingCategory.Display)]
+    [InlineData("composed-flip", FindingCategory.Display)]
+    [InlineData("mpo-frame-stutter", FindingCategory.Display)]
     [InlineData("other-optimizers", FindingCategory.Software)]
     [InlineData("uptime", FindingCategory.Windows)]
     public void FindingsAreGroupedByCategory(string id, FindingCategory category) => Assert.Equal(category, Diagnostics.CategoryOf(id));

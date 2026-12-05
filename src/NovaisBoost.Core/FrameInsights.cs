@@ -27,6 +27,9 @@ public sealed record FrameInsights(double FrameTimeStdDevMs, double FrameTimeCv,
     double? RenderQueueMs, double? RenderQueueFrames, LatencyBreakdown? Latency,
     string? PresentMode = null, bool? AllowsTearing = null)
 {
+    public double? ComposedFlipPercent { get; init; }
+    public int MpoStutterFrames { get; init; }
+
     /// <summary>Frame pacing value shown to the user: animation error when available, else the frame-to-frame change.</summary>
     public double PacingMs => AnimationErrorMs ?? FrameTimeDeltaMeanMs;
 }
@@ -61,6 +64,14 @@ public static class FrameInsightAnalysis
             findings.Add(new Finding("frame-pacing-uneven", Severity.Info, Strings.T("frames.pacingTitle", insights.PacingMs),
                 Strings.T("frames.pacingDetail", 100 * insights.PacingMs / medianFrameTimeMs), Strings.T("frames.pacingAdvice"),
                 insights.AnimationErrorMs is null ? "PresentMon CSV" : "PresentMon MsAnimationError"));
+        if (insights.ComposedFlipPercent is >= 50)
+            findings.Add(new Finding("composed-flip", Severity.Info, Strings.T("display.presentation.composed.title"),
+                Strings.T("display.presentation.composed.detail", insights.ComposedFlipPercent.Value),
+                Strings.T("display.presentation.composed.advice"), "PresentMon PresentMode"));
+        if (insights.MpoStutterFrames > 0)
+            findings.Add(new Finding("mpo-frame-stutter", Severity.Info, Strings.T("display.presentation.mpo.title"),
+                Strings.T("display.presentation.mpo.detail", insights.MpoStutterFrames),
+                Strings.T("display.presentation.mpo.advice"), "PresentMon PresentMode + MsBetweenPresents") { CorroboratingOnly = true });
         return findings;
     }
 
@@ -96,13 +107,23 @@ public static class FrameInsightAnalysis
 
         var queue = valid.Select(frame => frame.GpuLatencyMs).OfType<double>().Where(value => value >= 0).ToArray();
         double? queueMs = queue.Length < 10 ? null : queue.Average();
+        var presentModes = valid.Select(frame => frame.PresentMode).Where(mode => !string.IsNullOrWhiteSpace(mode)).ToArray();
+        double? composedFlipPercent = presentModes.Length == 0 ? null
+            : 100d * presentModes.Count(PresentModeClassifier.IsComposedFlip) / presentModes.Length;
+        var stutterThreshold = Math.Max(median * FrameAnalysis.StutterFactor, median + FrameAnalysis.DefaultStutterMinimumMs);
+        var mpoStutterFrames = valid.Count(frame => PresentModeClassifier.IsHardwareComposedIndependentFlip(frame.PresentMode) &&
+            frame.FrameTimeMs > stutterThreshold);
 
         return new FrameInsights(stdDev, mean > 0 ? stdDev / mean : 0, histogram, curve,
             animation.Length < 10 ? null : animation.Average(), deltas.Length == 0 ? 0 : deltas.Average(),
             deltas.Length == 0 ? 0 : FrameAnalysis.Percentile(deltas, 0.95),
             dropped, dropped is { } count ? 100d * count / tracked.Length : null, generated,
             queueMs, queueMs is { } ms && median > 0 ? ms / median : null, Latency(valid),
-            Mode(valid.Select(frame => frame.PresentMode)), Mode(valid.Select(frame => frame.AllowsTearing)));
+            Mode(valid.Select(frame => frame.PresentMode)), Mode(valid.Select(frame => frame.AllowsTearing)))
+        {
+            ComposedFlipPercent = composedFlipPercent,
+            MpoStutterFrames = mpoStutterFrames
+        };
     }
 
     /// <summary>Averages over frames that have every column of the breakdown; null with fewer than ten such frames.</summary>
@@ -131,4 +152,15 @@ public static class FrameInsightAnalysis
 
     private static T? Mode<T>(IEnumerable<T?> values) =>
         values.Where(value => value is not null).GroupBy(value => value).OrderByDescending(group => group.Count()).Select(group => group.Key).FirstOrDefault();
+}
+
+public static class PresentModeClassifier
+{
+    public static bool IsComposedFlip(string? mode) => Normalize(mode) == "composedflip";
+
+    public static bool IsHardwareComposedIndependentFlip(string? mode) => Normalize(mode) == "hardwarecomposedindependentflip";
+
+    private static string Normalize(string? mode) => mode is null
+        ? string.Empty
+        : new string(mode.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 }

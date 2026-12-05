@@ -4,7 +4,7 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
-/// <summary>F39.2: "--explicar &lt;id&gt;" explains one tweak, repair or metric; without an id it lists what can be explained. Read-only.</summary>
+/// <summary>F39.2: "--explicar &lt;id&gt;" explains a tweak, repair, metric or guide; without an id it lists what can be explained. Read-only.</summary>
 internal static class ExplainView
 {
     internal static int Run(string? id, bool json, AppServices app) =>
@@ -53,7 +53,8 @@ internal static class ExplainView
         Row("category", explanation.Category);
         Row("evidence", Strings.T("explain.evidence." + explanation.Evidence));
         Row("local", explanation.LocalResult);
-        Row("source", explanation.Source?.AbsoluteUri ?? (explanation.Kind == ExplanationKind.Metric ? null : Strings.T("explain.noSource")));
+        Row("source", explanation.Source?.AbsoluteUri ?? (explanation.Kind is ExplanationKind.Tweak or ExplanationKind.Repair ? Strings.T("explain.noSource") : null));
+        Row("sources", explanation.AdditionalSources is { Count: > 0 } sources ? string.Join(Environment.NewLine, sources.Select(source => source.AbsoluteUri)) : null);
         Row("risk", explanation.Risk);
         Row("reboot", explanation.RequiresReboot is { } reboot ? Strings.T(reboot ? "explain.yes" : "explain.no") : null);
         Row("compat", explanation.Compatibility);

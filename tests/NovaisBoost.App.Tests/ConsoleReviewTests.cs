@@ -45,8 +45,8 @@ public sealed class ConsoleReviewTests
         Assert.Contains(Strings.T("menu.invalid", 11), output);
         Assert.Contains("A [Primeiro]", output);
         Assert.Contains("B Segundo", output);
-        Assert.Contains("1 ajuste(s) aplicados", output);
-        Assert.Contains("Reversão concluída", output);
+        LocalizedAssert.Contains("1 ajuste(s) aplicados", "1 adjustment(s) applied", output);
+        LocalizedAssert.Contains("Reversão concluída", "Reversal complete", output);
         Assert.Contains("Reversão cancelada.", fixture.Messages);
         Assert.Equal(["restore-point", "write:first", "restore-point", "write:first"], fixture.Events);
         Assert.Equal(original.Kind, fixture.Values[first.Id].Kind);
@@ -90,8 +90,8 @@ public sealed class ConsoleReviewTests
 
         Assert.Contains("chave [bloqueada]", output);
         Assert.Contains("C Experimental", output);
-        Assert.Contains("Efeito não comprovado", output, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("1 ajuste(s) já estavam aplicados", output);
+        LocalizedAssert.Contains("Efeito não comprovado", "Unproven effect", output);
+        LocalizedAssert.Contains("1 ajuste(s) já estavam aplicados", "1 adjustment(s) were already applied", output);
         Assert.Empty(fixture.Events);
     }
 
@@ -104,8 +104,8 @@ public sealed class ConsoleReviewTests
 
         var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\nN\n8\n0\n0\n");
 
-        Assert.Contains("Proteção do Sistema está desativada", output);
-        Assert.Contains("Nenhum backup ativo", output);
+        Assert.Contains(Strings.T("legacy.836a54c4c5d0c08f"), output);
+        LocalizedAssert.Contains("Nenhum backup ativo", "There is no active backup", output);
         Assert.Equal(["restore-point"], fixture.Events);
         Assert.Empty(fixture.Values);
     }

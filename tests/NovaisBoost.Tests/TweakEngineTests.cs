@@ -102,6 +102,45 @@ public sealed partial class TweakEngineTests : IDisposable
     }
 
     [Fact]
+    public void DisplayRefreshMaxUsesConfirmedModeAndRevertsToSavedMode()
+    {
+        var original = new DisplayModeState(@"\\.\DISPLAY1", 1920, 1080, 60);
+        var maximum = original with { RefreshRate = 144 };
+        _windows.DisplayMode = original;
+        _windows.MaximumDisplayMode = maximum;
+        var tweak = Tweak("display.refresh_max", new DisplayRefreshMaxAction());
+
+        var preview = Assert.Single(Engine.Detect(tweak));
+        Assert.Contains("60 Hz", preview.Current);
+        Assert.Contains("144 Hz", preview.Expected);
+        Engine.Apply(tweak, dryRun: false);
+        Assert.Equal(maximum, _windows.DisplayMode);
+        Assert.Equal(TimeSpan.FromSeconds(15), _windows.DisplayConfirmationWindow);
+
+        Engine.Revert(tweak.Id, dryRun: false);
+
+        Assert.Equal(original, _windows.DisplayMode);
+    }
+
+    [Fact]
+    public void DisplayRefreshMaxRestoresModeWhenTheUserDoesNotConfirm()
+    {
+        var original = new DisplayModeState(@"\\.\DISPLAY1", 1920, 1080, 60);
+        _windows.DisplayMode = original;
+        _windows.MaximumDisplayMode = original with { RefreshRate = 144 };
+        _windows.ConfirmDisplayMode = false;
+        var tweak = Tweak("display.refresh_max", new DisplayRefreshMaxAction());
+
+        var error = Assert.Throws<InvalidOperationException>(() => Engine.Apply(tweak, dryRun: false));
+
+        Assert.True(error.Message.Contains("restaurado", StringComparison.OrdinalIgnoreCase) ||
+            error.Message.Contains("restored", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(original, _windows.DisplayMode);
+        Assert.Null(Snapshots.GetActive());
+        Assert.Equal(TimeSpan.FromSeconds(15), _windows.DisplayConfirmationWindow);
+    }
+
+    [Fact]
     public void EveryWriteFollowsARestorePointAndPersistedBackup()
     {
         var action = RegistrySet("Expected");
@@ -529,7 +568,8 @@ public sealed partial class TweakEngineTests : IDisposable
 
     private TweakEngine CreateEngine(string owner) =>
         new(_windows, _windows, _windows, CreateSnapshots(owner), _log, _windows, _windows, _compatibility, _windows, _windows,
-            _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows);
+            _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows, _windows,
+            displayModes: _windows);
 
     private Func<TweakCompatibility, string?>? _compatibility;
 
@@ -548,8 +588,31 @@ public sealed partial class TweakEngineTests : IDisposable
     }
 
     private sealed class FakeWindows : IRegistry, IServiceController, IPowerConfig, IScheduledTasks, IPowerPlans, INvidiaSettings, IDnsSettings,
-        IBcdStore, IPagefile, ITcpSettings, IConfigFiles, INvidiaProfiles, IAmdSettings, IDefenderExclusions, IAppxPackages, ISystemFeatures, IDirectXSettings, IDevices
+        IBcdStore, IPagefile, ITcpSettings, IConfigFiles, INvidiaProfiles, IAmdSettings, IDefenderExclusions, IAppxPackages,
+        ISystemFeatures, IDirectXSettings, IDevices, IDisplayModeSettings
     {
+        public DisplayModeState DisplayMode { get; set; } = new(@"\\.\DISPLAY1", 1920, 1080, 60);
+        public DisplayModeState MaximumDisplayMode { get; set; } = new(@"\\.\DISPLAY1", 1920, 1080, 144);
+        public bool ConfirmDisplayMode { get; set; } = true;
+        public TimeSpan DisplayConfirmationWindow { get; private set; }
+
+        DisplayModeState IDisplayModeSettings.ReadCurrent(DisplayRefreshMaxAction action) => DisplayMode;
+        DisplayModeState IDisplayModeSettings.ReadMaximum(DisplayRefreshMaxAction action) => MaximumDisplayMode;
+
+        bool IDisplayModeSettings.ApplyWithRollback(DisplayModeState previous, DisplayModeState target, TimeSpan confirmationWindow)
+        {
+            DisplayConfirmationWindow = confirmationWindow;
+            OnWrite();
+            DisplayMode = ConfirmDisplayMode ? target : previous;
+            return ConfirmDisplayMode;
+        }
+
+        void IDisplayModeSettings.Write(DisplayModeState mode)
+        {
+            OnWrite();
+            DisplayMode = mode;
+        }
+
         public string? DirectX { get; set; }
 
         string? IDirectXSettings.Read(string key) => DirectXSettings.Get(DirectX, key);

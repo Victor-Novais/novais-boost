@@ -36,7 +36,8 @@ public sealed class RepairAndFileAdapterTests
         Assert.Contains(now.Target, output);
         Assert.Contains("leitura [negada]", output);
         Assert.DoesNotContain(clean.Name, output);
-        Assert.Contains("Nenhuma alteração suspeita", Render(() => RepairView.Draw(new RepairScan([], []))));
+        Assert.Contains(Strings.T("legacy.9fa0070c0a6e2a05").Replace("[green]", "").Replace("[/]", ""),
+            Render(() => RepairView.Draw(new RepairScan([], []))));
     }
 
     [Fact]
@@ -130,7 +131,7 @@ public sealed class RepairAndFileAdapterTests
                         ManufacturerMode: new ManufacturerModeAdvice("OEM", "Modelo", "Modo desempenho recomendado", "fixture"))));
             var log = new NullLog();
             var first = Render(() => DiagnosticView.Run(() => pc, log, directory.FullName));
-            Assert.Contains("Hardware detectado", first);
+            Assert.Contains(Strings.T("legacy.5122cb3af8d81305").Replace("[bold]", "").Replace("[/]", ""), first);
             Assert.Contains("PCIe Gen 3 x8", first);
             Assert.DoesNotContain("PCIe Gen 1 x1", first);
             Assert.Contains("processo-de-teste", first);
@@ -142,7 +143,7 @@ public sealed class RepairAndFileAdapterTests
 
             var next = pc with { CapturedAt = pc.CapturedAt.AddHours(1), Displays = [] };
             var second = Render(() => DiagnosticView.Run(() => next, log, directory.FullName));
-            Assert.Contains("Nota de saúde", second);
+            LocalizedAssert.Contains("Nota de saúde", "Health score", second);
             Assert.Contains(Strings.T("history.removed", "").Trim(), second, StringComparison.Ordinal);
             Assert.Equal(2, File.ReadAllLines(Path.Combine(directory.FullName, "history.jsonl")).Length);
             Assert.NotEmpty(directory.GetFiles("diagnostico-*.json"));
@@ -151,10 +152,11 @@ public sealed class RepairAndFileAdapterTests
     }
 
     [Theory]
-    [InlineData(false, 100, "O processador manteve")]
-    [InlineData(false, 80, "Processador limitado sob carga")]
-    [InlineData(true, 80, "")]
-    public void NotebookDiagnosticsDisplaysReadingsAndConfirmsCpuLoadBeforeCollecting(bool redirected, int limit, string explanation)
+    [InlineData(false, 100, "O processador manteve", "The CPU maintained")]
+    [InlineData(false, 80, "Processador limitado sob carga", "Processor limited under load")]
+    [InlineData(true, 80, "", "")]
+    public void NotebookDiagnosticsDisplaysReadingsAndConfirmsCpuLoadBeforeCollecting(bool redirected, int limit,
+        string explanationPortuguese, string explanationEnglish)
     {
         using var fixture = new MenuFixture();
         fixture.Hardware = fixture.Hardware with
@@ -187,7 +189,7 @@ public sealed class RepairAndFileAdapterTests
         else
         {
             Assert.Equal(TimeSpan.FromSeconds(20), Assert.Single(durations));
-            Assert.Contains(explanation, output);
+            LocalizedAssert.Contains(explanationPortuguese, explanationEnglish, output);
         }
         Assert.Single(Directory.EnumerateFiles(Path.Combine(fixture.Directory, "reports"), "diagnostico-*.json"));
         Assert.Empty(fixture.Events);
@@ -240,7 +242,7 @@ public sealed class RepairAndFileAdapterTests
             }
             Assert.Contains(Strings.T("benchmark.severe"), comparison);
             Assert.Contains(Strings.T("benchmark.stutters", 0, 0, 1), capture);
-            Assert.Contains("latência do PC", capture);
+            LocalizedAssert.Contains("latência do PC", "PC latency", capture);
             Assert.Contains("Jogo [teste]", comparison);
             Assert.Null(app.Snapshots.GetActive());
         }

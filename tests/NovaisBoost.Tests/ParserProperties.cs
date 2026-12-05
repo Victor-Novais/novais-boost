@@ -143,12 +143,12 @@ public sealed class ParserProperties
         Assert.Empty(encoding.GetPreamble());
         Assert.Throws<DecoderFallbackException>(() => ConfigFiles.Decode([0x80]));
         var action = new ConfigFileAction("game", ConfigFormat.Ini, null, "fps", "240", []);
-        Assert.Contains("não tinha valor", Assert.Throws<InvalidDataException>(() =>
+        LocalizedAssert.Contains("não tinha valor", "had no value", Assert.Throws<InvalidDataException>(() =>
             ConfigFiles.Compute(action, valid, new ConfigFileState(true, null))).Message);
         var invalidJson = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"fps":1,"fps":2}""", null, "fps", "3"));
         Assert.Contains(invalidJson.Message, new[] { "JSON inválido ou com chaves duplicadas.", "JSON is invalid or contains duplicate keys." });
         var missing = Assert.Throws<InvalidDataException>(() => ConfigText.Set(ConfigFormat.Json, """{"other":1}""", null, "fps", "3"));
-        Assert.Contains("fps não existe", missing.Message);
+        LocalizedAssert.Contains("fps não existe no arquivo", "Key fps does not exist in the file", missing.Message);
         Assert.Contains("\n", ConfigText.Set(ConfigFormat.Json, """{"fps":1}""", null, "fps", "3"));
     }
 

@@ -167,18 +167,20 @@ internal sealed class WindowsTcpSettings(IRepairCommandSystem system) : ITcpSett
     {
         var (labels, values) = setting.ToLowerInvariant() switch
         {
-            "autotuninglevel" => (new[] { "Receive Window Auto-Tuning Level", global::NovaisBoost.Core.Strings.T("legacy.cbd53ba246d58f1a") }, AutoTuningLevels),
-            "rss" => (new[] { "Receive-Side Scaling State", global::NovaisBoost.Core.Strings.T("legacy.fc6ebe0750fe34fc") }, new[] { "enabled", "disabled" }),
+            "autotuninglevel" => (Strings.Languages.Select(language => Strings.ForLanguage(language, "legacy.cbd53ba246d58f1a")).ToArray(), AutoTuningLevels),
+            "rss" => (Strings.Languages.Select(language => Strings.ForLanguage(language, "legacy.fc6ebe0750fe34fc")).ToArray(), new[] { "enabled", "disabled" }),
             _ => (Array.Empty<string>(), Array.Empty<string>())
         };
         foreach (var line in output.Split('\n'))
         {
             var parts = line.Split(':', 2, StringSplitOptions.TrimEntries);
-            if (parts.Length == 2 && labels.Contains(parts[0], StringComparer.OrdinalIgnoreCase))
+            if (parts.Length == 2 && labels.Select(NormalizeLabel).Contains(NormalizeLabel(parts[0]), StringComparer.OrdinalIgnoreCase))
                 return values.FirstOrDefault(value => value.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
         }
         return null;
     }
+
+    private static string NormalizeLabel(string label) => string.Concat(label.Where(char.IsLetterOrDigit));
 
     public void Write(string setting, TcpState state)
     {

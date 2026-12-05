@@ -25,7 +25,8 @@ public sealed class NotebookProbeTests
     [Fact]
     public void ManufacturerAdviceHandlesMissingDataAndProcessState()
     {
-        var mode = new NotebookModeDefinition("Lenovo", ["LenovoVantage"], "Use o perfil Equilibrado.", "API oficial");
+        var mode = new NotebookModeDefinition("Lenovo", ["LenovoVantage"], "Use o perfil Equilibrado.", "API oficial",
+            "Use the Balanced profile.", "Official API");
 
         Assert.Null(WindowsHardwareProbe.ManufacturerAdvice(null, "Lenovo", "Legion", []));
         Assert.Null(WindowsHardwareProbe.ManufacturerAdvice(mode, null, "Legion", []));
@@ -34,9 +35,26 @@ public sealed class NotebookProbeTests
         var unknown = WindowsHardwareProbe.ManufacturerAdvice(mode, "Lenovo Group", "Legion", []);
         var runningAdvice = Assert.IsType<ManufacturerModeAdvice>(running);
         var unknownAdvice = Assert.IsType<ManufacturerModeAdvice>(unknown);
-        Assert.Contains("está em execução", runningAdvice.Recommendation);
-        Assert.Contains("estado exato", unknownAdvice.Recommendation);
+        LocalizedAssert.Contains("está em execução", "is running", runningAdvice.Recommendation);
+        LocalizedAssert.Contains("Use o perfil Equilibrado.", "Use the Balanced profile.", unknownAdvice.Recommendation);
+        LocalizedAssert.Contains("estado exato", "exact profile state", unknownAdvice.Recommendation);
         Assert.False(runningAdvice.OfficialWriteApiAvailable);
+    }
+
+    [Fact]
+    public void ManufacturerModeCatalogHasLocalizedRecommendationsAndSources()
+    {
+        foreach (var mode in DataCatalog.NotebookModes())
+        {
+            Assert.False(string.IsNullOrWhiteSpace(mode.RecommendationEn));
+            Assert.False(string.IsNullOrWhiteSpace(mode.SourceEn));
+            var expectedRecommendation = Assert.IsType<string>(mode.RecommendationEn);
+            var expectedSource = Assert.IsType<string>(mode.SourceEn);
+            var advice = Assert.IsType<ManufacturerModeAdvice>(WindowsHardwareProbe.ManufacturerAdvice(mode,
+                mode.Manufacturer, null, [], Strings.English));
+            Assert.Contains(expectedRecommendation, advice.Recommendation, StringComparison.Ordinal);
+            Assert.Equal(expectedSource, advice.Source);
+        }
     }
 
     [Fact]

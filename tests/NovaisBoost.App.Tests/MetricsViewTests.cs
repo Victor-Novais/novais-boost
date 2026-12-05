@@ -21,11 +21,11 @@ public sealed class MetricsViewTests : IDisposable
         using var json = CommandLineTests.Serialize(MetricsView.Report(catalog));
         var root = json.RootElement;
         var coverage = root.GetProperty("coverage");
-        Assert.Equal(136, coverage.GetProperty("total").GetInt32());
+        Assert.Equal(141, coverage.GetProperty("total").GetInt32());
         Assert.Equal(catalog.Coverage.Native, coverage.GetProperty("native").GetInt32());
         Assert.Equal(MetricsView.Percent(catalog.Coverage), coverage.GetProperty("percent").GetDouble());
-        Assert.Equal(136, root.GetProperty("metrics").GetArrayLength());
-        Assert.Equal(8, root.GetProperty("areas").GetArrayLength());
+        Assert.Equal(141, root.GetProperty("metrics").GetArrayLength());
+        Assert.Equal(9, root.GetProperty("areas").GetArrayLength());
         var metrics = root.GetProperty("metrics").EnumerateArray().ToArray();
         var fps = metrics.Single(metric => metric.GetProperty("id").GetString() == "FR-01");
         Assert.Equal("native", fps.GetProperty("state").GetString());
@@ -55,6 +55,7 @@ public sealed class MetricsViewTests : IDisposable
             Assert.Contains(Strings.T("metrics.title"), terminal.Output);
             Assert.Contains(Strings.T("metrics.area.network"), terminal.Output);
             Assert.Contains("NW-10", terminal.Output);
+            Assert.Contains("DS-01", terminal.Output);
             Assert.Contains("FR-01", terminal.Output);
             Assert.Contains("presentmon", terminal.Output);
         }

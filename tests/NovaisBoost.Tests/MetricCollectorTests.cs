@@ -12,11 +12,11 @@ public sealed class MetricCollectorTests
     {
         var catalog = MetricCatalog.LoadEmbedded();
         Assert.Empty(MetricCollectors.Problems(catalog));
-        Assert.Equal(136, catalog.Coverage.Total);
+        Assert.Equal(141, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
-        Assert.Equal(119, catalog.Coverage.Native);
+        Assert.Equal(123, catalog.Coverage.Native);
         Assert.Equal(15, catalog.Coverage.Bridge);
-        Assert.Equal(2, catalog.Coverage.Declared);
+        Assert.Equal(3, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
     }
 
@@ -63,6 +63,27 @@ public sealed class MetricCollectorTests
         Assert.Equal(192 / 8d * 10_501e6 * 2 * 0.5, bandwidth.Value!.Value, 3);
         Assert.Null(new GpuSensors(1, 1, 0) { MemoryClockMhz = 1, MemoryBusWidthBits = 64 }.MemoryBandwidthBytesPerSecond);
         Assert.All(ExistingMetrics.NvmlExtras(new GpuSensors(1, 1, 0), At, "x"), sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
+    }
+
+    [Fact]
+    public void DisplayHardwareMetricsKeepRateDimensionsAndUnknownConnectionsUnavailable()
+    {
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Displays = [new DisplayInfo("Panel", 2560, 1440, 144, 240, DisplayConnection.DisplayPort),
+                new DisplayInfo("Unknown panel", 1920, 1080, 60, 0)]
+        };
+
+        var samples = ExistingMetrics.Hardware(pc, "X64").Where(sample => sample.MetricId is "DS-01" or "DS-04").ToArray();
+
+        Assert.Equal(6, samples.Length);
+        Assert.Equal(144, samples.Single(sample => sample.MetricId == "DS-01" && sample.Dimension == "Panel:current").Value);
+        Assert.Equal(240, samples.Single(sample => sample.MetricId == "DS-01" && sample.Dimension == "Panel:maximum").Value);
+        Assert.Equal("DisplayPort", samples.Single(sample => sample.MetricId == "DS-04" && sample.Dimension == "Panel").Text);
+        Assert.Equal(MetricQuality.Unavailable, samples.Single(sample => sample.MetricId == "DS-01" && sample.Dimension == "Unknown panel:maximum").Quality);
+        Assert.Equal(MetricQuality.Unavailable, samples.Single(sample => sample.MetricId == "DS-04" && sample.Dimension == "Unknown panel").Quality);
+        AssertOwned("hardware", samples);
     }
 
     [Fact]
@@ -162,6 +183,26 @@ public sealed class MetricCollectorTests
         Assert.Equal(60 * stats.Stutters / stats.DurationSeconds, perMinute, 6);
         Assert.Equal(2, samples.Count(sample => sample.MetricId == "FR-02"));
         Assert.DoesNotContain(samples, sample => sample.MetricId is "FR-07" or "LT-03");
+    }
+
+    [Fact]
+    public void DisplayCaptureMetricsReportDominantModeAndOnlyExplicitMpoObservations()
+    {
+        var frames = Enumerable.Range(0, 12).Select(index => new FrameSample(8)
+        {
+            PresentMode = index < 9 ? "Hardware_Composed_Independent_Flip" : "Composed_Flip"
+        }).ToArray();
+        var samples = ExistingMetrics.Frames(FrameAnalysis.Compute(frames), frames, At).Where(sample => sample.MetricId is "DS-03" or "DS-05").ToArray();
+
+        Assert.Equal("Hardware_Composed_Independent_Flip", samples.Single(sample => sample.MetricId == "DS-03").Text);
+        Assert.Equal(75, samples.Single(sample => sample.MetricId == "DS-05").Value);
+        AssertOwned("presentmon", samples);
+
+        var noModes = Enumerable.Range(0, 12).Select(_ => new FrameSample(8)).ToArray();
+        var unavailable = ExistingMetrics.Frames(FrameAnalysis.Compute(noModes), noModes, At)
+            .Single(sample => sample.MetricId == "DS-05");
+        Assert.Null(unavailable.Value);
+        Assert.Equal(MetricQuality.Unavailable, unavailable.Quality);
     }
 
     [Fact]

@@ -34,7 +34,7 @@ public sealed class LaboratoryTests
         var decision = LabEvidence.Decide("energia", "all", observations);
 
         Assert.Equal("blocked", decision.Status);
-        Assert.Contains("piora", decision.Reason, StringComparison.OrdinalIgnoreCase);
+        LocalizedAssert.Contains("piora", "regression", decision.Reason);
     }
 
     [Fact]

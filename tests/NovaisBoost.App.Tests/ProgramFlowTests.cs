@@ -181,7 +181,7 @@ public sealed class ProgramFlowTests
         Assert.Equal(0, repair.Code);
         using var repairs = JsonDocument.Parse(repair.Json);
         Assert.Contains(repairs.RootElement.GetProperty("found").EnumerateArray(), item => item.GetProperty("id").GetString() == "repair-cpu-mitigations");
-        Assert.Contains("Somente leitura", Invoke(host, "--reparar").Screen);
+        LocalizedAssert.Contains("Somente leitura", "Read-only", Invoke(host, "--reparar").Screen);
         Assert.Empty(fixture.Events);
         Assert.Equal(0, host.OpenCalls);
     }
@@ -288,7 +288,7 @@ public sealed class ProgramFlowTests
         var metrics = Invoke(host, "--metricas", "--json");
         Assert.Equal(0, metrics.Code);
         using (var json = JsonDocument.Parse(metrics.Json))
-            Assert.Equal(136, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+            Assert.Equal(141, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
         Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
 
         var monitorJson = Invoke(host, "--monitor", "--json");

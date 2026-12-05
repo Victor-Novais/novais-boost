@@ -1,0 +1,14 @@
+{
+  "id": "display.refresh_max",
+  "name": "display.refresh_max.name",
+  "description": "display.refresh_max.description",
+  "category": "Monitor",
+  "level": "safe",
+  "evidence": "documented",
+  "source": "https://learn.microsoft.com/en-us/windows/desktop/api/winuser/nf-winuser-changedisplaysettingsexa",
+  "risk": "display.refresh_max.risk",
+  "requiresReboot": false,
+  "individualOnly": true,
+  "compat": { "hardware": [], "antiCheat": [], "os": { "windows": ["win11"] } },
+  "actions": [{ "type": "displayRefreshMax" }]
+}

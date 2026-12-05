@@ -98,7 +98,7 @@ public sealed class AdapterReplayTests
         var now = new DateTime(2026, 12, 3, 12, 0, 0, DateTimeKind.Local);
         Assert.Throws<SystemProtectionDisabledException>(() => new WindowsRestorePoints(new RestoreDouble(now, 0, [], [])).Ensure());
         var stale = new WindowsRestorePoint(46, now.AddDays(-5), "NOVAIS boost");
-        Assert.Contains("não confirmou", Assert.Throws<InvalidOperationException>(() =>
+        Assert.Contains(Strings.T("legacy.38efcd46a7caa862"), Assert.Throws<InvalidOperationException>(() =>
             new WindowsRestorePoints(new RestoreDouble(now, 0, [stale], [stale])).Ensure()).Message);
     }
 

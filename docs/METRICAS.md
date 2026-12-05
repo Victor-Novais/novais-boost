@@ -1,13 +1,27 @@
 # Métricas do NOVAIS boost
 
-O catálogo `data/metrics.json` tem 136 métricas em 8 áreas. Cada uma tem um estado:
+## F43 — monitor e apresentação
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| DS-01 | `EnumDisplaySettings` | Hz atual e maior modo que o driver anuncia na resolução atual; a segunda dimensão é `maximum`. Não é uma leitura de taxa variável nem prova do limite físico do cabo. |
+| DS-02 | NVIDIA NVAPI / AMD ADL / Intel IGCL | `declared`: sem integração que confirme VRR ativo. Capacidade e configuração global do Windows não provam uso durante o jogo. |
+| DS-03 | PresentMon `PresentMode` | Modo mais frequente na captura; indisponível sem modo reconhecido no CSV. |
+| DS-04 | `QueryDisplayConfig.outputTechnology` | Tipo de conexão reportado pelo Windows. A largura de banda do cabo/link não é exposta e não é estimada. |
+| DS-05 | PresentMon `Hardware_Composed_Independent_Flip` | Percentual dos quadros da captura com observação explícita desse modo; indisponível sem modos. Isso observa uma apresentação compatível com MPO, não capacidade DXGI. |
+
+O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
+
+`--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
+
+O catálogo `data/metrics.json` tem 141 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
 - `bridge`: leitura de uma ferramenta que o usuário já usa (HWiNFO ou LibreHardwareMonitor).
 - `declared`: ainda sem fonte segura. O motivo aparece em pt-BR e en-US.
 
-A cobertura de `--metricas` é `(native + bridge) ÷ 136`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
+A cobertura de `--metricas` é `(native + bridge) ÷ total`, com uma casa decimal. Leituras ausentes são gravadas com qualidade
 `Unavailable` e valor nulo.
 
 A cobertura de mutação é uma medida separada da telemetria do PC. O workflow semanal `mutation.yml` mede o Core crítico e
@@ -53,7 +67,7 @@ que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](h
 
 ## Leituras auxiliares do notebook no F27
 
-As leituras de bateria do painel `--monitor` não entram nas 136 métricas do catálogo: são linhas auxiliares no CSV, com IDs
+As leituras de bateria do painel `--monitor` não entram nas métricas do catálogo: são linhas auxiliares no CSV, com IDs
 `battery.power-source`, `battery.charge-percent`, `battery.discharge-watts`, `battery.estimated-runtime-minutes`,
 `battery.status`, `battery.wear-percent` e `battery.cycle-count`. A fonte nativa é `CallNtPowerInformation(SystemBatteryState)`;
 status, desgaste e ciclos usam `Win32_Battery` quando expostos. Ausência vira `Unavailable`, sem estimar valores.

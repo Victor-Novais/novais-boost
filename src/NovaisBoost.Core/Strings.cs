@@ -26,8 +26,11 @@ public static class Strings
     /// <summary>Portuguese for pt-*, English for everything else.</summary>
     public static string Detect(CultureInfo culture) => culture.TwoLetterISOLanguageName == "pt" ? Portuguese : English;
 
-    public static string T(string key) =>
-        Tables.Value[Language].GetValueOrDefault(key) ?? Tables.Value[Portuguese].GetValueOrDefault(key) ?? key;
+    public static string T(string key) => ForLanguage(Language, key);
+
+    /// <summary>Gets a localized string without changing the process-wide language.</summary>
+    public static string ForLanguage(string language, string key) =>
+        Tables.Value.GetValueOrDefault(language)?.GetValueOrDefault(key) ?? Tables.Value[Portuguese].GetValueOrDefault(key) ?? key;
 
     public static string T(string key, params object?[] args) => string.Format(CultureInfo.GetCultureInfo(Language), T(key), args);
 

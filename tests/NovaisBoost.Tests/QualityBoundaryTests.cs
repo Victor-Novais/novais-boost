@@ -215,13 +215,13 @@ public sealed class QualityBoundaryTests
             Flags = new SystemFlags(false, true, true, true)
         };
         var findings = Evaluate(pc).Findings;
-        Assert.Contains("carregador", Assert.Single(findings, item => item.Id == "on-battery").Recommendation);
+        Assert.Equal(Strings.T("legacy.7518c9d2d4faed9b"), Assert.Single(findings, item => item.Id == "on-battery").Recommendation);
         Assert.Contains("Equilibrado [teste]", Assert.Single(findings, item => item.Id == "power-plan").Title);
-        Assert.Equal("BIOS de 11/2024", Assert.Single(findings, item => item.Id == "bios-age").Title);
-        Assert.Contains("8 dias", Assert.Single(findings, item => item.Id == "uptime").Title);
-        Assert.Contains("prioridade", Assert.Single(findings, item => item.Id == "game-mode").Detail);
-        Assert.Contains("segurança", Assert.Single(findings, item => item.Id == "memory-integrity").Recommendation);
-        Assert.Contains("reinicia", Assert.Single(findings, item => item.Id == "fast-startup").Detail);
+        Assert.Contains("11/2024", Assert.Single(findings, item => item.Id == "bios-age").Title);
+        Assert.Equal(Strings.T("legacy.e96dc67866b4e24d", 8), Assert.Single(findings, item => item.Id == "uptime").Title);
+        Assert.Equal(Strings.T("legacy.4c0f94855a40ecce"), Assert.Single(findings, item => item.Id == "game-mode").Detail);
+        Assert.Equal(Strings.T("legacy.7670b97204b5ab0c"), Assert.Single(findings, item => item.Id == "memory-integrity").Recommendation);
+        Assert.Equal(Strings.T("legacy.c7464c989d4c2a80"), Assert.Single(findings, item => item.Id == "fast-startup").Detail);
         AssertComplete(findings);
 
         var saver = Evaluate(pc with { PowerPlan = new(PowerPlanInfo.PowerSaver, "Economia") }).Findings;
@@ -264,7 +264,9 @@ public sealed class QualityBoundaryTests
         Assert.Contains("100 Mbps", Assert.Single(findings, item => item.Id == "link-speed").Title);
         Assert.Contains(slowEthernet.Name, Assert.Single(findings, item => item.Id == "link-speed").Detail);
         Assert.Contains("110 Hz", Assert.Single(findings, item => item.Id == "refresh-rate").Title);
-        Assert.Contains("DisplayPort", Assert.Single(findings, item => item.Id == "display-hdmi").Recommendation);
+        var hdmiAdvice = Assert.Single(findings, item => item.Id == "display-hdmi").Recommendation;
+        LocalizedAssert.Contains("especificações", "specifications", hdmiAdvice);
+        LocalizedAssert.Contains("cabo", "cable", hdmiAdvice);
         AssertComplete(findings);
         Assert.DoesNotContain(Evaluate(pc with { Networks = [] }).Findings, item => item.Id == "wifi");
         AssertComplete(Evaluate(pc with { Networks = [wifi] }).Findings);
@@ -318,7 +320,7 @@ public sealed class QualityBoundaryTests
         Assert.Equal(Verdict.WithinNoise, result.Overall);
         Assert.Contains("\"antes\"", Assert.Throws<ArgumentException>(() => BenchmarkSession.Evaluate([], after)).Message);
         Assert.Contains("\"depois\"", Assert.Throws<ArgumentException>(() => BenchmarkSession.Evaluate(before, [])).Message);
-        Assert.Contains("pelo menos uma rodada", Assert.Throws<ArgumentException>(() =>
+        LocalizedAssert.Contains("pelo menos uma rodada", "at least one round", Assert.Throws<ArgumentException>(() =>
             BenchmarkSession.Compare(BenchmarkMetric.AverageFps, [100.0], [], new Random(1))).Message);
     }
 

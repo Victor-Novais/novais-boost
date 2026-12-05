@@ -130,6 +130,32 @@ public sealed class FrameInsightsTests
     }
 
     [Fact]
+    public void PresentationRulesRequireComposedFlipOrMpoAndStutterEvidence()
+    {
+        var composed = Enumerable.Range(0, 100).Select(index => new FrameSample(10)
+        {
+            PresentMode = index < 80 ? "Composed: Flip" : "Hardware: Independent Flip"
+        }).ToArray();
+        var composedFinding = Assert.Single(FrameInsightAnalysis.Evaluate(FrameInsightAnalysis.Compute(composed), 10));
+        Assert.Equal("composed-flip", composedFinding.Id);
+        Assert.Equal(Severity.Info, composedFinding.Severity);
+        Assert.Contains("80", composedFinding.Detail);
+
+        var mpo = Enumerable.Range(0, 100).Select(index => new FrameSample(index < 2 ? 40 : 8)
+        {
+            PresentMode = "Hardware_Composed_Independent_Flip"
+        }).ToArray();
+        var mpoFinding = Assert.Single(FrameInsightAnalysis.Evaluate(FrameInsightAnalysis.Compute(mpo), 8));
+        Assert.Equal("mpo-frame-stutter", mpoFinding.Id);
+        Assert.Equal(0, mpoFinding.Penalty);
+        Assert.True(mpoFinding.Detail.Contains("coocorrência", StringComparison.OrdinalIgnoreCase) ||
+            mpoFinding.Detail.Contains("co-occurrence", StringComparison.OrdinalIgnoreCase));
+
+        var noMpo = mpo.Select(frame => frame with { PresentMode = "Hardware: Independent Flip" }).ToArray();
+        Assert.Empty(FrameInsightAnalysis.Evaluate(FrameInsightAnalysis.Compute(noMpo), 8));
+    }
+
+    [Fact]
     public void V2MetricsLayoutUsesDisplayLatencyAndDisplayedTime()
     {
         const string csv = "Application,FrameTime,CPUBusy,CPUWait,GPULatency,GPUTime,GPUBusy,GPUWait,DisplayLatency,DisplayedTime,AnimationError\n" +

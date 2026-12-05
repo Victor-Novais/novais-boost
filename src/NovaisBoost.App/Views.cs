@@ -272,7 +272,10 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
     {
         var guardian = Core.Schedules.Find("guardian");
         var active = app.BootSystem.IsRegistered(guardian);
-        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a04a8d3887d7d778", ((object?)((active ? "[green]ligado[/]" : "[grey]desligado[/]")) ?? string.Empty)));
+        var state = active
+            ? "[green]" + global::NovaisBoost.Core.Strings.T("guardian.enabled") + "[/]"
+            : "[grey]" + global::NovaisBoost.Core.Strings.T("guardian.disabled") + "[/]";
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a04a8d3887d7d778", ((object?)(state) ?? string.Empty)));
         var priority = app.Settings.GuardianOrDefault.GamePriority;
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.31e238f7af763ee9", ((object?)((priority == PriorityLevel.High ? "Alta" : global::NovaisBoost.Core.Strings.T("legacy.fd85d371db9edd1d"))) ?? string.Empty)) +
             global::NovaisBoost.Core.Strings.T("legacy.dac772aa3068aa13", ((object?)(Markup.Escape(Path.Combine(app.DataDirectory, AppSettings.FileName))) ?? string.Empty)));

@@ -118,9 +118,13 @@ public sealed class ReadOnlyHardwareSmokeTests
                 Assert.Contains(Strings.T("doctor.title"), terminal.Output);
                 Assert.Contains("Win32_OperatingSystem", terminal.Output);
                 ui.Preview(TweakLevel.Competitive);
-                Assert.Contains("ajuste(s) já aplicados", terminal.Output);
-                RepairView.Draw(RepairView.Scan(app));
-                Assert.Contains("alteração", terminal.Output);
+                LocalizedAssert.Contains("ajuste(s) já aplicados", "adjustment(s) already applied", terminal.Output);
+                var repairs = RepairView.Scan(app);
+                RepairView.Draw(repairs);
+                if (repairs.Found.Count == 0)
+                    LocalizedAssert.Contains("Nenhuma alteração suspeita encontrada", "No suspicious changes found", terminal.Output);
+                else
+                    LocalizedAssert.Contains("alteração(ões) de outros otimizadores", "change(s) from other optimizers", terminal.Output);
             }
             finally { AnsiConsole.Console = previous; }
 
