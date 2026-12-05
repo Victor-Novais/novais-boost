@@ -355,6 +355,13 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 - [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
 - [ ] Rode `scripts/perf-budget.ps1` com os executáveis `win-x64` da fase e da `main` de partida. Confirme os limites de doctor, p95 do diagnóstico e crescimento do pacote.
 
+### Portão C da F42.1/F42.2/F42.5/F42.6
+
+- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.499 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
+- [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina sem avisos; Core e App passam na CI em Windows 2022 e 2025, e o Core passa em Linux.
+- [ ] `scripts/audit.ps1` marca A25 aprovado e A21 com mutação ≥ 83%; a evidência inclui o ID do run do Stryker.
+- [ ] A revisão editorial humana do inglês (P-10) é registrada em `docs/REVISAO_EN.md` antes da distribuição.
+
 ### Portão C da F42.3/F42.4
 
 - [ ] Abra cada tela de menu na janela. Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações devem mostrar os dados sem abrir o terminal.

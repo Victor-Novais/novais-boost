@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F42.6: `Strings.T` aceita argumentos de formatação anuláveis; os 215 casts e coalescências redundantes foram removidos sem alterar a formatação de valor nulo. Teste explícito confirma placeholder vazio; auditoria local mede 92,56% Core, 80,35% App e Stryker 84,09%.
 - F42.3/F42.4: Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações agora renderizam dentro da janela. Capturas de tela usam entrada vazia, não aceitam uma escolha por acidente e mantêm os fluxos de mutação protegidos pelas confirmações existentes. Todas as 14 telas têm título de menu localizado e nomes de automação.
 - BUG-31 restaura a execução da medição F38 e confere os totais de CPUs e GPUs usando os catálogos testados.
 - BUG-30 mantém a leitura de atualizações do diagnóstico no cache local. Um estado que o Windows não retornou fica indisponível na telemetria.

@@ -1,18 +1,18 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `764b8ef`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `9d134cc`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
-**Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 1 de 26.
+**Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
 
 ## Indicadores medidos
 
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1425 |
-| Cobertura do Core / App (local) | 92.61% / 80.35% |
-| Mutação (última execução na CI) | 81.91% (CI, workflow mutation.yml, execução 47332134280) |
+| Testes (Core + App) | 1426 |
+| Cobertura do Core / App (local) | 92.56% / 80.35% |
+| Mutação (última execução na CI) | 84.09% (GitHub Actions mutation.yml run 47541029398) |
 | Métricas | 119 native, 15 bridge, 2 declared de 136 |
 | Regras do diagnóstico | 68 |
 | Reparos | 15 |
@@ -44,7 +44,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A18 Configuração dentro dos jogos | 4,5 | **7,8** | 9,5 | 2/3 | ⛔ P-09 |
 | A19 Instalação e primeiro uso | 7,0 | **7,6** | 9,5 | 1/4 | ⛔ P-01, P-05, P-06 |
 | A20 Distribuição e confiança | 3,0 | **5,6** | 9,5 | 2/5 | ⛔ P-05 |
-| A21 Engenharia e testes | 9,0 | **9,4** | 9,5 | 4/5 | código: Mutação ≥ 83% |
+| A21 Engenharia e testes | 9,0 | **9,5** | 9,5 | 5/5 | nada |
 | A22 Transparência | 9,0 | **9,4** | 9,5 | 3/4 | ⛔ P-01 |
 | A23 Automação | 8,0 | **8,5** | 9,5 | 1/3 | ⛔ P-01, P-03 |
 | A24 Debloat e privacidade | 7,0 | **8,7** | 9,5 | 2/3 | ⛔ P-01 |
@@ -123,7 +123,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 65 regras ou mais — 68 regras (mínimo 65)
 - **✓ ok** · Cada regra com teste — as 68 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.5 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 6.1 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -136,7 +136,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 - **⛔ pendente** · Diff vazio após aplicar tudo e reverter em todas as edições — P-01: vm-test.ps1 na VM
 - **⛔ pendente** · Queda de energia em 3 pontos recuperada — P-01: exige a VM
-- **✓ ok** · Mutação ≥ 75% no motor — 81.91% (CI, workflow mutation.yml, execução 47332134280, 2026-12-04)
+- **✓ ok** · Mutação ≥ 75% no motor — 84.09% (GitHub Actions mutation.yml run 47541029398, 2026-12-05)
 
 ### A12 · Anti-cheat · 9,2
 
@@ -195,11 +195,11 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · Atualização automática com rollback — tests/NovaisBoost.App.Tests/DistributionFlowTests.cs contém /NewOneCannotBePutInPlace/
 - **✓ ok** · SBOM e SHA256 — scripts/release-assets.ps1
 
-### A21 · Engenharia e testes · 9,4
+### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.61% (mínimo 90), App 80.35% (mínimo 75)
-- **✗ falta** · Mutação ≥ 83% — 81.91% (CI, workflow mutation.yml, execução 47332134280, 2026-12-04)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.56% (mínimo 90), App 80.35% (mínimo 75)
+- **✓ ok** · Mutação ≥ 83% — 84.09% (GitHub Actions mutation.yml run 47541029398, 2026-12-05)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
