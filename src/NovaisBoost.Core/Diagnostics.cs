@@ -93,7 +93,7 @@ public static class Diagnostics
         {
             var top = string.Join(", ", pc.TopProcesses.Take(3).Select(process => $"{process.Name} ({Gb(process.WorkingSetBytes)})"));
             findings.Add(new Finding("memory-pressure", used >= 90 ? Severity.Critical : Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.113d6cf01c570f0b", ((object?)(used) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.113d6cf01c570f0b", used),
                 top.Length > 0 ? $"Maiores consumidores: {top}." : global::NovaisBoost.Core.Strings.T("legacy.57790f5280592be7"),
                 global::NovaisBoost.Core.Strings.T("legacy.400e709b20065a73")));
         }
@@ -102,13 +102,13 @@ public static class Diagnostics
             .MaxBy(process => process.WorkingSetBytes);
         if (vm is { WorkingSetBytes: >= 4 * 1_073_741_824L })
             findings.Add(new Finding("wsl-vm", Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.a4c7066c6e627edb", ((object?)(Gb(vm.WorkingSetBytes)) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.a4c7066c6e627edb", Gb(vm.WorkingSetBytes)),
                 global::NovaisBoost.Core.Strings.T("legacy.c99909df6216d84a"),
                 global::NovaisBoost.Core.Strings.T("legacy.d9431cf499fc1ff5")));
 
         if (memory.NonPagedPoolBytes > 2 * 1_073_741_824L)
             findings.Add(new Finding("nonpaged-pool", Severity.Info,
-                global::NovaisBoost.Core.Strings.T("legacy.072f69c48c259f0f", ((object?)(Gb(memory.NonPagedPoolBytes)) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.072f69c48c259f0f", Gb(memory.NonPagedPoolBytes)),
                 global::NovaisBoost.Core.Strings.T("legacy.d3106bc8273d884d"),
                 global::NovaisBoost.Core.Strings.T("legacy.7748114baa90ad93")));
 
@@ -122,7 +122,7 @@ public static class Diagnostics
             var channels = memory.Modules.Select(module => KnownSoftware.ChannelOf(module, pc.Board?.Manufacturer, patterns)).ToArray();
             if (channels.All(channel => channel is not null) && channels.Distinct().Count() == 1)
                 findings.Add(new Finding("ram-same-channel", Severity.Warning,
-                    global::NovaisBoost.Core.Strings.T("legacy.cb887490304cfe54", ((object?)(channels[0]) ?? string.Empty), ((object?)(string.Join(", ", memory.Modules.Select(module => module.Slot))) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.cb887490304cfe54", channels[0], string.Join(", ", memory.Modules.Select(module => module.Slot))),
                     global::NovaisBoost.Core.Strings.T("legacy.e6dadedcbdae4806"),
                     global::NovaisBoost.Core.Strings.T("legacy.7e3adf3c69bf530d"),
                     $"{memory.ModuleSource ?? "Win32_PhysicalMemory"} + data/memory-slots.json"));
@@ -132,7 +132,7 @@ public static class Diagnostics
         if (slow is not null)
         {
             findings.Add(new Finding("xmp-expo", Severity.Critical,
-                global::NovaisBoost.Core.Strings.T("legacy.cad2157525e5e6a2", ((object?)(slow.ConfiguredMts) ?? string.Empty), ((object?)(slow.RatedMts) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.cad2157525e5e6a2", slow.ConfiguredMts, slow.RatedMts),
                 global::NovaisBoost.Core.Strings.T("legacy.ab04dd51a5973d01"),
                 global::NovaisBoost.Core.Strings.T("legacy.2790fc207b839299"), memory.ModuleSource));
             return;
@@ -143,9 +143,9 @@ public static class Diagnostics
             module.Kind == MemoryKind.Ddr4 && module.ConfiguredMts is > 0 and <= 2666);
         if (baseline is not null)
             findings.Add(new Finding("xmp-expo-likely", Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.edc6b863715b3958", ((object?)(Kind(baseline.Kind)) ?? string.Empty), ((object?)(baseline.ConfiguredMts) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.edc6b863715b3958", Kind(baseline.Kind), baseline.ConfiguredMts),
                 global::NovaisBoost.Core.Strings.T("legacy.c32a5c043f6ffee0"),
-                global::NovaisBoost.Core.Strings.T("legacy.b77f79fc22e7179a", ((object?)((baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")) ?? string.Empty)), memory.ModuleSource));
+                global::NovaisBoost.Core.Strings.T("legacy.b77f79fc22e7179a", (baseline.PartNumber is { Length: > 0 } part ? $" ({part.Trim()})" : "")), memory.ModuleSource));
     }
 
     private static void Storage(HardwareSnapshot pc, List<Finding> findings)
@@ -155,17 +155,17 @@ public static class Diagnostics
             var free = volume.FreePercent;
             if (volume.IsSystem && free < 15)
                 findings.Add(new Finding("system-disk-space", free < 10 ? Severity.Critical : Severity.Warning,
-                    global::NovaisBoost.Core.Strings.T("legacy.c9c1eee66e54ac90", ((object?)(volume.Letter) ?? string.Empty), ((object?)(free) ?? string.Empty)),
-                    global::NovaisBoost.Core.Strings.T("legacy.932435a0ca9a49c8", ((object?)(Gb(volume.FreeBytes)) ?? string.Empty), ((object?)(Gb(volume.TotalBytes)) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.c9c1eee66e54ac90", volume.Letter, free),
+                    global::NovaisBoost.Core.Strings.T("legacy.932435a0ca9a49c8", Gb(volume.FreeBytes), Gb(volume.TotalBytes)),
                     global::NovaisBoost.Core.Strings.T("legacy.d059ffb36c4945ba")));
             else if (!volume.IsSystem && free < 10)
                 findings.Add(new Finding($"disk-space-{volume.Letter?.TrimEnd(':').ToLowerInvariant() ?? string.Empty}", Severity.Info,
-                    global::NovaisBoost.Core.Strings.T("legacy.d62671bffb710e79", ((object?)(volume.Letter) ?? string.Empty), ((object?)(free) ?? string.Empty)), global::NovaisBoost.Core.Strings.T("legacy.ab0398ff37f424a1", ((object?)(Gb(volume.FreeBytes)) ?? string.Empty), ((object?)(Gb(volume.TotalBytes)) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.d62671bffb710e79", volume.Letter, free), global::NovaisBoost.Core.Strings.T("legacy.ab0398ff37f424a1", Gb(volume.FreeBytes), Gb(volume.TotalBytes)),
                     global::NovaisBoost.Core.Strings.T("legacy.6fa952c1923b1ed3")));
         }
 
         foreach (var disk in pc.Disks.Where(disk => disk.Health is DiskHealth.Warning or DiskHealth.Unhealthy))
-            findings.Add(new Finding("disk-health", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.9b6e4f7e361cd372", ((object?)(disk.Name) ?? string.Empty)),
+            findings.Add(new Finding("disk-health", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.9b6e4f7e361cd372", disk.Name),
                 "O Windows reporta falhas neste disco.", global::NovaisBoost.Core.Strings.T("legacy.410c36f901ee93ba")));
 
         if (pc.Disks.Any(disk => disk.IsSystem && disk.Media == DiskMedia.Hdd))
@@ -177,7 +177,7 @@ public static class Diagnostics
         var hasSsd = pc.Disks.Any(disk => disk.Media == DiskMedia.Ssd);
         var onHdd = (deep.Games ?? []).Where(game => game.Media == DiskMedia.Hdd).Select(game => game.Name).Distinct().ToArray();
         if (onHdd.Length > 0)
-            findings.Add(new Finding("game-on-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.f8dc95196c35f0d1", ((object?)(string.Join(", ", onHdd)) ?? string.Empty)),
+            findings.Add(new Finding("game-on-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.f8dc95196c35f0d1", string.Join(", ", onHdd)),
                 global::NovaisBoost.Core.Strings.T("legacy.62683af82288a200"),
                 hasSsd ? global::NovaisBoost.Core.Strings.T("legacy.565c0632a1afbd7e")
                     : global::NovaisBoost.Core.Strings.T("legacy.a66014dde6946b70"),
@@ -198,7 +198,7 @@ public static class Diagnostics
                     "Win32_ComputerSystem.AutomaticManagedPagefile, Win32_PageFileUsage"));
             var hddFiles = pagefile.Files.Where(file => VolumeOf(pc, file.Path)?.Media == DiskMedia.Hdd).ToArray();
             if (hddFiles.Length > 0 && hasSsd)
-                findings.Add(new Finding("pagefile-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.601a44f18c80d8d3", ((object?)(hddFiles[0].Path) ?? string.Empty)),
+                findings.Add(new Finding("pagefile-hdd", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.601a44f18c80d8d3", hddFiles[0].Path),
                     global::NovaisBoost.Core.Strings.T("legacy.56185270f1e2da7b"),
                     global::NovaisBoost.Core.Strings.T("legacy.2bee406479aec915"),
                     "Win32_PageFileUsage + MSFT_PhysicalDisk.MediaType"));
@@ -213,7 +213,7 @@ public static class Diagnostics
         var discrete = pc.Gpus.Where(gpu => gpu.IsDiscrete).ToArray();
         if (discrete.Length > 0 && pc.Gpus.Any(gpu => gpu.IsIntegrated))
             findings.Add(new Finding("hybrid-gpu", Severity.Info,
-                global::NovaisBoost.Core.Strings.T("legacy.240e91ea30342208", ((object?)(discrete[0].Name) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.240e91ea30342208", discrete[0].Name),
                 global::NovaisBoost.Core.Strings.T("legacy.77f75478fdb814f4"),
                 global::NovaisBoost.Core.Strings.T("legacy.69432914d83fffcb")));
         if (pc.Deep?.Notebook?.Graphics is { IsHybrid: true } graphics && graphics.InternalDisplay == InternalDisplayPath.Integrated)
@@ -225,28 +225,28 @@ public static class Diagnostics
         {
             if (gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > 180)
                 findings.Add(new Finding("gpu-driver-age", Severity.Warning,
-                    global::NovaisBoost.Core.Strings.T("legacy.e984b869e31d690b", ((object?)(date.ToString("dd/MM/yyyy", PtBr)) ?? string.Empty)),
-                    global::NovaisBoost.Core.Strings.T("legacy.eea5f8b346bff707", ((object?)(gpu.Name) ?? string.Empty), ((object?)(gpu.DriverVersion ?? "?") ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.e984b869e31d690b", date.ToString("dd/MM/yyyy", PtBr)),
+                    global::NovaisBoost.Core.Strings.T("legacy.eea5f8b346bff707", gpu.Name, gpu.DriverVersion ?? "?"),
                     global::NovaisBoost.Core.Strings.T("legacy.f6c08a902ec7af01")));
             if (gpu.ResizableBar == false)
                 findings.Add(new Finding("resizable-bar", Severity.Warning, "Resizable BAR desligado",
-                    global::NovaisBoost.Core.Strings.T("legacy.2512dab55d18ff0f", ((object?)(gpu.Name) ?? string.Empty)), global::NovaisBoost.Core.Strings.T("legacy.79f906d69aa845f7")));
+                    global::NovaisBoost.Core.Strings.T("legacy.2512dab55d18ff0f", gpu.Name), global::NovaisBoost.Core.Strings.T("legacy.79f906d69aa845f7")));
         }
 
         foreach (var gpu in discrete)
         {
             if (gpu.IsDiscrete && gpu.Pcie is { } link && link.CurrentWidth > 0 && link.CurrentWidth < link.MaxWidth)
                 findings.Add(new Finding("gpu-pcie-width", pc.Os.IsLaptop ? Severity.Info : Severity.Critical,
-                    global::NovaisBoost.Core.Strings.T("legacy.5f3b6a7627ce8c4c", ((object?)(link.CurrentWidth) ?? string.Empty), ((object?)(link.MaxWidth) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.5f3b6a7627ce8c4c", link.CurrentWidth, link.MaxWidth),
                     pc.Os.IsLaptop
-                        ? global::NovaisBoost.Core.Strings.T("legacy.11c5cb7b3d6b820c", ((object?)(gpu.Name) ?? string.Empty))
-                        : global::NovaisBoost.Core.Strings.T("legacy.2062e8000815504b", ((object?)(gpu.Name) ?? string.Empty)),
+                        ? global::NovaisBoost.Core.Strings.T("legacy.11c5cb7b3d6b820c", gpu.Name)
+                        : global::NovaisBoost.Core.Strings.T("legacy.2062e8000815504b", gpu.Name),
                     pc.Os.IsLaptop ? global::NovaisBoost.Core.Strings.T("legacy.8d1eb15b0631527d")
                         : global::NovaisBoost.Core.Strings.T("legacy.811795a92c2ed49a"),
                     "Win32_PnPEntity DEVPKEY_PciDevice_CurrentLinkWidth/MaxLinkWidth"));
             else if (gpu.IsDiscrete && gpu.Pcie is { } speed && speed.CurrentGeneration > 0 && speed.CurrentGeneration < speed.MaxGeneration)
                 findings.Add(new Finding("gpu-pcie-gen", Severity.Info,
-                    global::NovaisBoost.Core.Strings.T("legacy.9f292335b63c8582", ((object?)(speed.CurrentGeneration) ?? string.Empty), ((object?)(speed.MaxGeneration) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.9f292335b63c8582", speed.CurrentGeneration, speed.MaxGeneration),
                     global::NovaisBoost.Core.Strings.T("legacy.dc48991d3361cac9"),
                     global::NovaisBoost.Core.Strings.T("legacy.e9e8bcd008fb0717"),
                     "Win32_PnPEntity DEVPKEY_PciDevice_CurrentLinkSpeed/MaxLinkSpeed"));
@@ -254,13 +254,13 @@ public static class Diagnostics
             if (gpu.Sensors is { } sensors)
             {
                 if (sensors.ThermalLimited || sensors.TemperatureC >= 90)
-                    findings.Add(new Finding("gpu-thermal", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.d9fc019bcdf3e1f9", ((object?)(sensors.TemperatureC) ?? string.Empty)),
-                        global::NovaisBoost.Core.Strings.T("legacy.f5aa437bd928f4ad", ((object?)(gpu.Name) ?? string.Empty)),
+                    findings.Add(new Finding("gpu-thermal", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.d9fc019bcdf3e1f9", sensors.TemperatureC),
+                        global::NovaisBoost.Core.Strings.T("legacy.f5aa437bd928f4ad", gpu.Name),
                         global::NovaisBoost.Core.Strings.T("legacy.11fb3e2a78245b53"),
                         "NVML: nvmlDeviceGetTemperature, nvmlDeviceGetCurrentClocksEventReasons"));
                 else if (sensors.PowerLimited && sensors.UtilizationPercent >= 80)
                     findings.Add(new Finding("gpu-power-limit", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e4e45106240b455d"),
-                        global::NovaisBoost.Core.Strings.T("legacy.1ab5bcb96aac1c90", ((object?)(gpu.Name) ?? string.Empty), ((object?)(sensors.UtilizationPercent) ?? string.Empty)),
+                        global::NovaisBoost.Core.Strings.T("legacy.1ab5bcb96aac1c90", gpu.Name, sensors.UtilizationPercent),
                         global::NovaisBoost.Core.Strings.T("legacy.a98d06630817866a"),
                         "NVML: nvmlDeviceGetUtilizationRates, nvmlDeviceGetCurrentClocksEventReasons"));
             }
@@ -276,13 +276,13 @@ public static class Diagnostics
     {
         foreach (var display in pc.Displays.Where(display => display.CurrentHz > 1 && display.MaxHz >= display.CurrentHz + 10))
             findings.Add(new Finding("refresh-rate", Severity.Critical,
-                global::NovaisBoost.Core.Strings.T("legacy.507c39a9c76a8ed8", ((object?)(display.CurrentHz) ?? string.Empty), ((object?)(display.MaxHz) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.881fd126ba44cd36", ((object?)(display.Name) ?? string.Empty), ((object?)(display.Width) ?? string.Empty), ((object?)(display.Height) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.9656a7cc39488222", ((object?)(display.MaxHz) ?? string.Empty))));
+                global::NovaisBoost.Core.Strings.T("legacy.507c39a9c76a8ed8", display.CurrentHz, display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("legacy.881fd126ba44cd36", display.Name, display.Width, display.Height),
+                global::NovaisBoost.Core.Strings.T("legacy.9656a7cc39488222", display.MaxHz)));
 
         foreach (var display in pc.Displays.Where(display => display.Connection == DisplayConnection.Hdmi && display.MaxHz is > 1 and <= 120))
-            findings.Add(new Finding("display-hdmi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.46c569f0bee960f9", ((object?)(display.MaxHz) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.df0bcc09f62ff742", ((object?)(display.Name) ?? string.Empty), ((object?)(display.Width) ?? string.Empty), ((object?)(display.Height) ?? string.Empty), ((object?)(display.MaxHz) ?? string.Empty)) +
+            findings.Add(new Finding("display-hdmi", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.46c569f0bee960f9", display.MaxHz),
+                global::NovaisBoost.Core.Strings.T("legacy.df0bcc09f62ff742", display.Name, display.Width, display.Height, display.MaxHz) +
                 global::NovaisBoost.Core.Strings.T("legacy.7141768ea074361e"),
                 global::NovaisBoost.Core.Strings.T("legacy.4ca145799f842703"),
                 "QueryDisplayConfig (outputTechnology), EnumDisplaySettings"));
@@ -301,11 +301,11 @@ public static class Diagnostics
                 global::NovaisBoost.Core.Strings.T("legacy.da0cc560991ceb13"), global::NovaisBoost.Core.Strings.T("legacy.7518c9d2d4faed9b")));
 
         if (pc.Deep?.Notebook?.Battery is { WearPercent: >= 30 } battery)
-            findings.Add(new Finding("battery-wear", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.92ee96134918fe4f", ((object?)(battery.WearPercent) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.8309345f5ad62461", ((object?)(battery.FullChargeCapacityMwh) ?? string.Empty), ((object?)(battery.DesignCapacityMwh) ?? string.Empty)),
+            findings.Add(new Finding("battery-wear", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.92ee96134918fe4f", battery.WearPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.8309345f5ad62461", battery.FullChargeCapacityMwh, battery.DesignCapacityMwh),
                 global::NovaisBoost.Core.Strings.T("legacy.f7e250c8485afd45"), "Win32_Battery"));
         if (pc.Deep?.Notebook?.Thermal is { TemperatureC: >= 85 } thermal)
-            findings.Add(new Finding("thermal-throttling", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.8e5d05e99f0216b0", ((object?)(thermal.TemperatureC) ?? string.Empty)),
+            findings.Add(new Finding("thermal-throttling", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.8e5d05e99f0216b0", thermal.TemperatureC),
                 global::NovaisBoost.Core.Strings.T("legacy.5088dbdc0a8e58ce"),
                 global::NovaisBoost.Core.Strings.T("legacy.50c3921aa87d342d"), thermal.Source));
 
@@ -315,10 +315,10 @@ public static class Diagnostics
             findings.Add(new Finding("power-plan", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.e21a66bbca02f6c2"),
                 global::NovaisBoost.Core.Strings.T("legacy.615ac7227dd70f2f"), global::NovaisBoost.Core.Strings.T("legacy.0d956d794f2af5fa")));
         else if (plan.Id == PowerPlanInfo.Balanced)
-            findings.Add(new Finding("power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.69a6a24d233957ea", ((object?)(plan.Name) ?? string.Empty)),
+            findings.Add(new Finding("power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.69a6a24d233957ea", plan.Name),
                 global::NovaisBoost.Core.Strings.T("legacy.adebc01a633c2191"), global::NovaisBoost.Core.Strings.T("legacy.46d1ec79ae6a5efa")));
         else if (!plan.IsWindowsDefault)
-            findings.Add(new Finding("custom-power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.1935f2b2b811d650", ((object?)(plan.Name) ?? string.Empty)),
+            findings.Add(new Finding("custom-power-plan", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.1935f2b2b811d650", plan.Name),
                 global::NovaisBoost.Core.Strings.T("legacy.6942f8dcfb9e6e55"),
                 global::NovaisBoost.Core.Strings.T("legacy.bc70c386960a32fa")));
     }
@@ -335,11 +335,11 @@ public static class Diagnostics
             findings.Add(new Finding("memory-integrity", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.9867c6940a06f392"),
                 global::NovaisBoost.Core.Strings.T("legacy.548d62a1c0c7a85f"), global::NovaisBoost.Core.Strings.T("legacy.7670b97204b5ab0c")));
         if (pc.Os.Uptime > TimeSpan.FromDays(7))
-            findings.Add(new Finding("uptime", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e96dc67866b4e24d", ((object?)(pc.Os.Uptime.Days) ?? string.Empty)),
+            findings.Add(new Finding("uptime", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.e96dc67866b4e24d", pc.Os.Uptime.Days),
                 global::NovaisBoost.Core.Strings.T("legacy.6ef303720d4cf740"), global::NovaisBoost.Core.Strings.T("legacy.2ad4e38ec360e93b")));
         if (pc.Board?.BiosDate is { } bios && today.DayNumber - bios.DayNumber > 730)
-            findings.Add(new Finding("bios-age", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.c6e64cd4c09286bd", ((object?)(bios.ToString("MM/yyyy", PtBr)) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.7baa03968937c47a", ((object?)(pc.Board.Manufacturer) ?? string.Empty), ((object?)(pc.Board.Product) ?? string.Empty), ((object?)(pc.Board.BiosVersion) ?? string.Empty)),
+            findings.Add(new Finding("bios-age", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.c6e64cd4c09286bd", bios.ToString("MM/yyyy", PtBr)),
+                global::NovaisBoost.Core.Strings.T("legacy.7baa03968937c47a", pc.Board.Manufacturer, pc.Board.Product, pc.Board.BiosVersion),
                 global::NovaisBoost.Core.Strings.T("legacy.41abfed1fa7ed995")));
     }
 
@@ -351,7 +351,7 @@ public static class Diagnostics
                 global::NovaisBoost.Core.Strings.T("legacy.4cb1ec7fff27da94"), global::NovaisBoost.Core.Strings.T("legacy.903a6105f2ce2f1c")));
         foreach (var wired in connected.Where(network => network.Wired && network.LinkBitsPerSecond is > 0 and < 1_000_000_000))
             findings.Add(new Finding("link-speed", Severity.Info, $"Rede cabeada a {wired.LinkBitsPerSecond / 1_000_000} Mbps",
-                global::NovaisBoost.Core.Strings.T("legacy.301a4b0e6d41f1ea", ((object?)(wired.Name) ?? string.Empty)), global::NovaisBoost.Core.Strings.T("legacy.ef4219eb6b7af68c")));
+                global::NovaisBoost.Core.Strings.T("legacy.301a4b0e6d41f1ea", wired.Name), global::NovaisBoost.Core.Strings.T("legacy.ef4219eb6b7af68c")));
     }
 
     private static void Stability(HardwareSnapshot pc, List<Finding> findings)
@@ -363,11 +363,11 @@ public static class Diagnostics
         {
             var source = global::NovaisBoost.Core.Strings.T("legacy.236aae8deedcc256");
             if (events.WheaFatal > 0)
-                findings.Add(new Finding("whea-fatal", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.05f930d79e03e990", ((object?)(events.Days) ?? string.Empty), ((object?)(events.WheaFatal) ?? string.Empty)),
+                findings.Add(new Finding("whea-fatal", Severity.Critical, global::NovaisBoost.Core.Strings.T("legacy.05f930d79e03e990", events.Days, events.WheaFatal),
                     global::NovaisBoost.Core.Strings.T("legacy.f9ed449b0eb3e76c"),
                     global::NovaisBoost.Core.Strings.T("legacy.abd5c43eb4f0ae67"), source));
             else if (events.WheaCorrected > 0)
-                findings.Add(new Finding("whea-corrected", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.a0770903a74477de", ((object?)(events.Days) ?? string.Empty), ((object?)(events.WheaCorrected) ?? string.Empty)),
+                findings.Add(new Finding("whea-corrected", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.a0770903a74477de", events.Days, events.WheaCorrected),
                     "O hardware se recuperou sozinho, mas erros corrigidos frequentes avisam instabilidade (RAM, CPU, PCIe ou riser).",
                     global::NovaisBoost.Core.Strings.T("legacy.6a363767f1ef3bb8"), source));
 
@@ -375,14 +375,14 @@ public static class Diagnostics
             var incidents = Math.Max(events.UnexpectedShutdowns, blueScreens);
             if (incidents > 0)
                 findings.Add(new Finding("crashes", incidents > 2 ? Severity.Critical : Severity.Warning,
-                    global::NovaisBoost.Core.Strings.T("legacy.c810fc2498b9c3ab", ((object?)(incidents) ?? string.Empty), ((object?)(events.Days) ?? string.Empty)),
-                    global::NovaisBoost.Core.Strings.T("legacy.9746baf5a9d07cab", ((object?)(blueScreens) ?? string.Empty), ((object?)(events.UnexpectedShutdowns) ?? string.Empty)) +
+                    global::NovaisBoost.Core.Strings.T("legacy.c810fc2498b9c3ab", incidents, events.Days),
+                    global::NovaisBoost.Core.Strings.T("legacy.9746baf5a9d07cab", blueScreens, events.UnexpectedShutdowns) +
                     global::NovaisBoost.Core.Strings.T("legacy.05d2d34e44558bb5"),
                     global::NovaisBoost.Core.Strings.T("legacy.933adcc1bc0a5d12"), source));
 
             var resets = events.DisplayResets + events.NvidiaDriverErrors;
             if (resets > 0)
-                findings.Add(new Finding("gpu-tdr", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.ede8899abdcc7e25", ((object?)(resets) ?? string.Empty), ((object?)(events.Days) ?? string.Empty)),
+                findings.Add(new Finding("gpu-tdr", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.ede8899abdcc7e25", resets, events.Days),
                     global::NovaisBoost.Core.Strings.T("legacy.35eb87b694e9d8b6"),
                     global::NovaisBoost.Core.Strings.T("legacy.ef437054c6b94f45"), source));
         }
@@ -395,9 +395,9 @@ public static class Diagnostics
                     continue;
                 var outdated = revision < requirement.MinimumRevision;
                 findings.Add(new Finding(outdated ? "microcode-outdated" : "microcode-update", outdated ? Severity.Critical : Severity.Warning,
-                    global::NovaisBoost.Core.Strings.T("legacy.5154241116cc7441", ((object?)(revision) ?? string.Empty), ((object?)((outdated ? "mínimo" : "recomendado")) ?? string.Empty), ((object?)((outdated ? requirement.MinimumRevision : requirement.RecommendedRevision)) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.5154241116cc7441", revision, (outdated ? "mínimo" : "recomendado"), (outdated ? requirement.MinimumRevision : requirement.RecommendedRevision)),
                     $"{requirement.Name}. {requirement.Detail}",
-                    global::NovaisBoost.Core.Strings.T("legacy.4bfd0edc19998e57", ((object?)(requirement.Recommended) ?? string.Empty)),
+                    global::NovaisBoost.Core.Strings.T("legacy.4bfd0edc19998e57", requirement.Recommended),
                     @"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0 [Update Revision] + data/microcode.json"));
             }
         }
@@ -412,7 +412,7 @@ public static class Diagnostics
             return;
         if (deep.Overlays is { Count: >= 2 } overlays)
             findings.Add(new Finding("overlays", Severity.Info, $"{overlays.Count} overlays abertos ao mesmo tempo",
-                global::NovaisBoost.Core.Strings.T("legacy.fa9531ff61677736", ((object?)(string.Join(", ", overlays)) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.fa9531ff61677736", string.Join(", ", overlays)),
                 global::NovaisBoost.Core.Strings.T("legacy.b1c4abe33b879a26"),
                 global::NovaisBoost.Core.Strings.T("legacy.de43c0f0472f8dac")));
         if (deep.OptimizerTraces is { Count: > 0 } traces)
@@ -430,7 +430,7 @@ public static class Diagnostics
             });
         }
         else if (deep.Optimizers is { Count: > 0 } optimizers)
-            findings.Add(new Finding("other-optimizers", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.53c5a29edb6d575b", ((object?)(string.Join(", ", optimizers)) ?? string.Empty)),
+            findings.Add(new Finding("other-optimizers", Severity.Info, global::NovaisBoost.Core.Strings.T("legacy.53c5a29edb6d575b", string.Join(", ", optimizers)),
                 global::NovaisBoost.Core.Strings.T("legacy.d44f036060770f45"),
                 global::NovaisBoost.Core.Strings.T("legacy.b70df43208bb917d"),
                 "Programas instalados (Uninstall) e processos + data/optimizers.json"));

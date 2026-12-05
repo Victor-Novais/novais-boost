@@ -111,8 +111,8 @@ public sealed class GuardianPolicy(ProcessCatalog catalog, IEnumerable<string> g
 
     private string? BackgroundReason(ProcessSample process, ProcessEntry? entry) =>
         _lower.Contains(process.Name) ? global::NovaisBoost.Core.Strings.T("legacy.d3098f3ac59a5a8f")
-        : entry?.LowerDuringGame == true ? global::NovaisBoost.Core.Strings.T("legacy.b342f60f6d5a1501", ((object?)(entry.Label) ?? string.Empty))
-        : process.CpuPercent >= HogCpuPercent ? global::NovaisBoost.Core.Strings.T("legacy.9cbfdffe0e4a0457", ((object?)(process.CpuPercent) ?? string.Empty))
+        : entry?.LowerDuringGame == true ? global::NovaisBoost.Core.Strings.T("legacy.b342f60f6d5a1501", entry.Label)
+        : process.CpuPercent >= HogCpuPercent ? global::NovaisBoost.Core.Strings.T("legacy.9cbfdffe0e4a0457", process.CpuPercent)
         : null;
 
     private static HashSet<string> Names(IEnumerable<string> names) =>
@@ -241,9 +241,9 @@ public static class GuardianRules
     {
         var alerts = new List<string>();
         if (ramUsedPercent >= RamAlertPercent)
-            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.c38aab0a59eb4544", ((object?)(ramUsedPercent) ?? string.Empty)));
+            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.c38aab0a59eb4544", ramUsedPercent));
         if (vramUsedPercent >= VramAlertPercent)
-            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.83beca51a7c58285", ((object?)(vramUsedPercent) ?? string.Empty)));
+            alerts.Add(global::NovaisBoost.Core.Strings.T("legacy.83beca51a7c58285", vramUsedPercent));
         return alerts;
     }
 }

@@ -85,7 +85,7 @@ public sealed class TweakEngine(
         if (active?.State.Pending == true)
             throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.c85cf55b67df3210"));
         if (CheckCompatibility(tweak) is { } reason)
-            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7a5b3a2ccb05ae6a", ((object?)(reason) ?? string.Empty)));
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7a5b3a2ccb05ae6a", reason));
 
         var plan = Plan(tweak);
         var changes = Describe(plan);
@@ -230,7 +230,7 @@ public sealed class TweakEngine(
     private void EnsureNotInUse(IEnumerable<TweakAction> actions)
     {
         if (actions.OfType<ConfigFileAction>().FirstOrDefault(config => Require(configs).IsInUse(config)) is { } busy)
-            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.2e0908fa8ec7c293", ((object?)(string.Join(", ", busy.LockedBy)) ?? string.Empty)));
+            throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.2e0908fa8ec7c293", string.Join(", ", busy.LockedBy)));
     }
 
     private static string Label(IReadOnlyCollection<string>? tweakIds) => tweakIds is null ? "tudo" : string.Join(", ", tweakIds);
@@ -273,9 +273,9 @@ public sealed class TweakEngine(
             TcpGlobalAction setting => new TcpState(setting.Expected),
             // Fail closed: never create a file or a key the game did not write itself.
             ConfigFileAction config when before is ConfigFileState { FileExists: false } =>
-                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.ae9e0d8628b79fd9", ((object?)(WindowsPath.GetFileName(config.Path)) ?? string.Empty))),
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.ae9e0d8628b79fd9", WindowsPath.GetFileName(config.Path))),
             ConfigFileAction config when before is ConfigFileState { Value: null } =>
-                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c1986c0cb197f84b", ((object?)(config.Key) ?? string.Empty), ((object?)(WindowsPath.GetFileName(config.Path)) ?? string.Empty))),
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c1986c0cb197f84b", config.Key, WindowsPath.GetFileName(config.Path))),
             ConfigFileAction config => new ConfigFileState(true, config.Value),
             NvidiaProfileAction profile => new NvidiaProfileState(true, true, profile.Expected),
             AmdSettingAction feature => new AmdSettingState(feature.Enabled),
@@ -317,7 +317,7 @@ public sealed class TweakEngine(
     };
 
     private static T Require<T>(T? dependency) where T : class =>
-        dependency ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.503ffbd4c08fba1b", ((object?)(typeof(T).Name) ?? string.Empty)));
+        dependency ?? throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.503ffbd4c08fba1b", typeof(T).Name));
 
     private void Write(TweakAction action, SettingState state)
     {
@@ -407,7 +407,7 @@ public sealed class TweakEngine(
             if (restoring && entry.Action is RegistryAction registry && !registry.MayRestore(current))
                 continue;
             if (!current.Matches(entry.Before))
-                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7dd358b822f2647a", ((object?)(entry.Action.Target) ?? string.Empty)));
+                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.7dd358b822f2647a", entry.Action.Target));
         }
     }
 

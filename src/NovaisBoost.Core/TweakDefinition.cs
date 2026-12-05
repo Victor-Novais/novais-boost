@@ -132,7 +132,7 @@ public sealed record RegistryAction(
 /// <param name="Accept">Startup types that already satisfy the action (repairs: only fix a service that is disabled).</param>
 public sealed record ServiceAction(string Name, ServiceStartup Expected, ServiceStartup[]? Accept = null) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e79abac5f69a611f", ((object?)(Name) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e79abac5f69a611f", Name);
 }
 
 public sealed record PowerAction(Guid Expected) : TweakAction
@@ -157,7 +157,7 @@ public sealed record NvidiaSettingAction(uint SettingId, string Name, uint Expec
 /// <summary>IPv4 DNS servers of one network adapter. An empty list means "automatic (DHCP)".</summary>
 public sealed record DnsAction(Guid InterfaceId, string Alias, string[] Servers) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.89cacffcad53591f", ((object?)(Alias) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.89cacffcad53591f", Alias);
     internal override string Identity => $"dns:{InterfaceId:D}";
 }
 
@@ -171,7 +171,7 @@ public sealed record NumberRange(long Min, long Max);
 public sealed record BcdAction(string Element, string? Expected,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? Accept = null) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a9626793920c7ec2", ((object?)(Element) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a9626793920c7ec2", Element);
     internal override string Identity => $"bcd:{Element.ToLowerInvariant()}";
 }
 
@@ -223,7 +223,7 @@ public sealed record AmdSettingAction(string Feature, bool Enabled) : TweakActio
 /// <summary>A Microsoft Defender folder exclusion (17.7). Revert removes it again; the antivirus itself is never turned off.</summary>
 public sealed record DefenderExclusionAction(string Path) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e8fad5b1349dc626", ((object?)(Path) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.e8fad5b1349dc626", Path);
     internal override string Identity => $"defender:{Path.TrimEnd('\\').ToLowerInvariant()}";
 }
 
@@ -234,7 +234,7 @@ public sealed record DefenderExclusionAction(string Path) : TweakAction
 /// <param name="Name">Package name (Package.Id.Name), e.g. "Clipchamp.Clipchamp".</param>
 public sealed record AppxPackageAction(string Name, string StoreId) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.4ce6472a25a08a30", ((object?)(Name) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.4ce6472a25a08a30", Name);
     internal override string Identity => $"appx:{Name.ToLowerInvariant()}";
 }
 
@@ -258,21 +258,21 @@ public sealed record SystemFeatureAction(SystemFeature Feature, bool Enabled) : 
 /// </summary>
 public sealed record DirectXSettingAction(string Key, string? Value) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.7d5eec0b95ec40c0", ((object?)(Key) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.7d5eec0b95ec40c0", Key);
     internal override string Identity => $"directx:{Key.ToLowerInvariant()}";
 }
 
 /// <summary>A device turned off or on in Device Manager (F19: unused HDMI/DisplayPort audio). Revert turns it back.</summary>
 public sealed record DeviceAction(string InstanceId, string Name, bool Enabled) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a5d4976ebc055ab7", ((object?)(Name) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.a5d4976ebc055ab7", Name);
     internal override string Identity => $"device:{InstanceId.ToLowerInvariant()}";
 }
 
 /// <summary>A power plan owned by NOVAIS boost: created from a template on apply, deleted on revert.</summary>
 public sealed record PowerPlanAction(Guid Id, string Name, Guid Template, PowerSettingValue[] Settings) : TweakAction
 {
-    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.50b5208f7e5435a3", ((object?)(Name) ?? string.Empty));
+    internal override string Target => global::NovaisBoost.Core.Strings.T("legacy.50b5208f7e5435a3", Name);
     internal override string Identity => $"plan:{Id:D}";
 }
 
@@ -300,6 +300,6 @@ public sealed record RegistryValue(RegistryValueType Kind, JsonElement Value)
             _ => false
         };
         if (!valid)
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.2e7a1b43747ac718", ((object?)(Kind) ?? string.Empty)));
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.2e7a1b43747ac718", Kind));
     }
 }

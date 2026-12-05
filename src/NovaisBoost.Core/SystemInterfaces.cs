@@ -246,7 +246,7 @@ public sealed record PagefileState(bool SystemManaged, PagefileSetting[] Files) 
 
     internal override string Display => SystemManaged ? "gerenciado pelo sistema"
         : Files.Length == 0 ? global::NovaisBoost.Core.Strings.T("legacy.b9ad14a294d4a3eb")
-        : string.Join(", ", Files.Select(file => file.InitialMb == 0 && file.MaximumMb == 0 ? global::NovaisBoost.Core.Strings.T("legacy.588beca14fc029cc", ((object?)(file.Path) ?? string.Empty))
+        : string.Join(", ", Files.Select(file => file.InitialMb == 0 && file.MaximumMb == 0 ? global::NovaisBoost.Core.Strings.T("legacy.588beca14fc029cc", file.Path)
             : $"{file.Path} ({file.InitialMb}-{file.MaximumMb} MB)"));
 }
 
@@ -311,5 +311,5 @@ public sealed record PowerPlanState(bool Exists, PowerSettingValue[]? Settings) 
     internal override bool Matches(SettingState other) =>
         other is PowerPlanState plan && Exists == plan.Exists && (!Exists || (Settings ?? []).SequenceEqual(plan.Settings ?? []));
 
-    internal override string Display => !Exists ? "ausente" : global::NovaisBoost.Core.Strings.T("legacy.5f0f17778d63f173", ((object?)(Settings?.Length ?? 0) ?? string.Empty));
+    internal override string Display => !Exists ? "ausente" : global::NovaisBoost.Core.Strings.T("legacy.5f0f17778d63f173", Settings?.Length ?? 0);
 }

@@ -35,7 +35,7 @@ public static class DriverCheck
 
     public static IReadOnlyList<string> Outdated(HardwareSnapshot pc, DateOnly today) => pc.Gpus
         .Where(gpu => gpu.IsDiscrete && gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > MaxAgeDays)
-        .Select(gpu => global::NovaisBoost.Core.Strings.T("legacy.70554e36bef6e165", ((object?)(gpu.Name) ?? string.Empty), ((object?)(gpu.DriverVersion ?? "?") ?? string.Empty), ((object?)(gpu.DriverDate!.Value) ?? string.Empty), ((object?)(today.DayNumber - gpu.DriverDate!.Value.DayNumber) ?? string.Empty)) +
+        .Select(gpu => global::NovaisBoost.Core.Strings.T("legacy.70554e36bef6e165", gpu.Name, gpu.DriverVersion ?? "?", gpu.DriverDate!.Value, today.DayNumber - gpu.DriverDate!.Value.DayNumber) +
             (gpu.Vendor switch
             {
                 GpuVendor.Nvidia => global::NovaisBoost.Core.Strings.T("legacy.e913b2cb59d69619"),
@@ -92,7 +92,7 @@ public static partial class PowerSupply
             .Where(item => item.Watts is not null).DefaultIfEmpty().MaxBy(item => item.Watts);
         if (gpu.Watts is not { } needed || watts >= needed)
             return null;
-        return new Finding("psu-undersized", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.75ea8db32cdc38c5", ((object?)(watts) ?? string.Empty), ((object?)(gpu.Name) ?? string.Empty), ((object?)(needed) ?? string.Empty)),
+        return new Finding("psu-undersized", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.75ea8db32cdc38c5", watts, gpu.Name, needed),
             global::NovaisBoost.Core.Strings.T("legacy.a949419f9fb68e77"),
             global::NovaisBoost.Core.Strings.T("legacy.7c4ee59c85c97eaa"),
             global::NovaisBoost.Core.Strings.T("legacy.32820dcf03c9d87e"));
@@ -147,7 +147,7 @@ public static class QuickBench
                 return;
             if (measured < baseline.ExpectedMbps * FlagBelow)
                 findings.Add(new Finding(id, Severity.Warning, $"{title}: {measured / 1000:0.0} GB/s (esperado ~{baseline.ExpectedMbps / 1000:0.0} GB/s)",
-                    global::NovaisBoost.Core.Strings.T("legacy.c6cee26ced399337", ((object?)(klass) ?? string.Empty)), baseline.Hint, global::NovaisBoost.Core.Strings.T("legacy.28848e4144731a67")));
+                    global::NovaisBoost.Core.Strings.T("legacy.c6cee26ced399337", klass), baseline.Hint, global::NovaisBoost.Core.Strings.T("legacy.28848e4144731a67")));
         }
         Check(BenchComponent.Memory, MemoryClass(pc), result.MemoryMbps, "memory-slow", global::NovaisBoost.Core.Strings.T("legacy.cde90d78d5e0e459"));
         Check(BenchComponent.Disk, DiskClass(pc), result.DiskMbps, "disk-slow", global::NovaisBoost.Core.Strings.T("legacy.d66666e534451f81"));

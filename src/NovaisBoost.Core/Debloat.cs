@@ -37,7 +37,7 @@ public static partial class Debloat
     /// <summary>One tweak per app, so each can be chosen in the individual list. Null for a protected package.</summary>
     public static TweakDefinition? AppxTweak(AppxBloatEntry entry) => NeverRemove.Contains(entry.Name) ? null : new(
         $"appx-{Slug(entry.Name)}", $"Remover {entry.Label}",
-        global::NovaisBoost.Core.Strings.T("legacy.97b9f8847d833c85", ((object?)(entry.Description) ?? string.Empty)),
+        global::NovaisBoost.Core.Strings.T("legacy.97b9f8847d833c85", entry.Description),
         Category, TweakLevel.Competitive, TweakEvidence.Documented,
         global::NovaisBoost.Core.Strings.T("legacy.cdc2378b576bfa87"), false, None,
         [new AppxPackageAction(entry.Name, entry.StoreId)]);
@@ -53,7 +53,7 @@ public static partial class Debloat
         if (present.Length == 0)
             return null;
         return new("oem-services-manual", global::NovaisBoost.Core.Strings.T("legacy.0183a42f202e621c"),
-            global::NovaisBoost.Core.Strings.T("legacy.bbfc813e94f5934b", ((object?)(string.Join(", ", present.Select(group => group.Vendor))) ?? string.Empty)) +
+            global::NovaisBoost.Core.Strings.T("legacy.bbfc813e94f5934b", string.Join(", ", present.Select(group => group.Vendor))) +
             string.Join(" ", present.Select(group => group.Warning)),
             Category, TweakLevel.Competitive, TweakEvidence.Experimental,
             global::NovaisBoost.Core.Strings.T("legacy.fb0a9904e7405725"), true, None,
@@ -90,7 +90,7 @@ public static partial class Debloat
     /// 18.7: hibernation off frees a file the size of a good part of the RAM. Custom list only (no FPS effect), never on laptops.
     /// </summary>
     public static TweakDefinition HibernationTweak(long? hiberfilBytes) => new("hibernation-off", global::NovaisBoost.Core.Strings.T("legacy.9add364d132bb7e2"),
-        global::NovaisBoost.Core.Strings.T("legacy.5ca4b8d7fbb6e0ce") + (hiberfilBytes is > 0 ? global::NovaisBoost.Core.Strings.T("legacy.e15157ca0f271b11", ((object?)(hiberfilBytes.Value / 1_073_741_824d) ?? string.Empty)) : "") +
+        global::NovaisBoost.Core.Strings.T("legacy.5ca4b8d7fbb6e0ce") + (hiberfilBytes is > 0 ? global::NovaisBoost.Core.Strings.T("legacy.e15157ca0f271b11", hiberfilBytes.Value / 1_073_741_824d) : "") +
         global::NovaisBoost.Core.Strings.T("legacy.e7e55274dd309541"),
         "Armazenamento", TweakLevel.Extreme, TweakEvidence.Experimental,
         global::NovaisBoost.Core.Strings.T("legacy.dcbc6d5d34f68cc9"), false, new TweakCompatibility(["desktop"], []),

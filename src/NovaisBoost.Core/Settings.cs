@@ -78,7 +78,7 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.6aad29a3839bfed9", ((object?)((error.LineNumber ?? 0) + 1) ?? string.Empty), ((object?)(error.Path ?? "$") ?? string.Empty)), error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.6aad29a3839bfed9", (error.LineNumber ?? 0) + 1, error.Path ?? "$"), error);
         }
         if (settings.GuardianOrDefault.GamePriority is not (PriorityLevel.AboveNormal or PriorityLevel.High))
             throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.87c1dd7854d0afe5"));

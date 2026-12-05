@@ -66,7 +66,7 @@ public sealed class SnapshotManager(
             if (state is null || state.Version != Version || state.Owner != owner ||
                 state.RestorePointNumber <= 0 || state.Tweaks is not { Length: > 0 } ||
                 state.Tweaks.Any(tweak => string.IsNullOrWhiteSpace(tweak.Id) || tweak.Settings is not { Length: > 0 }))
-                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4510638d23a2ef02", ((object?)(path) ?? string.Empty)));
+                throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.4510638d23a2ef02", path));
 
             if (state.Closed)
                 continue;
@@ -83,7 +83,7 @@ public sealed class SnapshotManager(
         if (point.SequenceNumber <= 0)
             throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.b46ec8d599ad59a0"));
         log.Info(point.Reused ? $"Ponto de restauração existente verificado: {point.SequenceNumber}."
-            : global::NovaisBoost.Core.Strings.T("legacy.50df131569796797", ((object?)(point.SequenceNumber) ?? string.Empty)));
+            : global::NovaisBoost.Core.Strings.T("legacy.50df131569796797", point.SequenceNumber));
         return point;
     }
 

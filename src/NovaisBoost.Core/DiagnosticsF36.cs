@@ -15,7 +15,7 @@ public static class F36Diagnostics
         foreach (var device in pc.Deep?.Storage?.Devices ?? [])
             if (device.Pcie is { } link && link.CurrentWidth > 0 && link.MaxWidth > link.CurrentWidth ||
                 device.Pcie is { } generation && generation.CurrentGeneration > 0 && generation.MaxGeneration > generation.CurrentGeneration)
-                Add(findings, "nvme-link-reduced", "nvme", global::NovaisBoost.Core.Strings.T("legacy.bd2313aa601dc250", ((object?)(device.Name) ?? string.Empty), ((object?)(device.Pcie!.CurrentWidth) ?? string.Empty), ((object?)(device.Pcie.CurrentGeneration) ?? string.Empty), ((object?)(device.Pcie.MaxWidth) ?? string.Empty), ((object?)(device.Pcie.MaxGeneration) ?? string.Empty)),
+                Add(findings, "nvme-link-reduced", "nvme", global::NovaisBoost.Core.Strings.T("legacy.bd2313aa601dc250", device.Name, device.Pcie!.CurrentWidth, device.Pcie.CurrentGeneration, device.Pcie.MaxWidth, device.Pcie.MaxGeneration),
                     "CfgMgr32 DEVPKEY_PciDevice_CurrentLinkSpeed/Width");
         if (pc.Deep?.Storage?.Devices is { Count: > 0 } storage && storage.All(device => string.IsNullOrWhiteSpace(device.Driver)))
             Add(findings, "storage-driver-missing", "storage-driver", global::NovaisBoost.Core.Strings.T("legacy.1cb9b6291c80f732"), "driverquery /fo csv");
@@ -36,9 +36,9 @@ public static class F36Diagnostics
         if (AtLeast("CP-14", 80) && AtLeast("LT-10", 5))
             Add(findings, "cstate-latency", "cstate", global::NovaisBoost.Core.Strings.T("legacy.298dbc74ad33ec62"), "PDH C-state residency + ETW DPC");
         if (AtLeast("SY-23", 1))
-            Add(findings, "device-errors", "device", global::NovaisBoost.Core.Strings.T("legacy.ed75bc90c49aa0b4", ((object?)(Value("SY-23")) ?? string.Empty)), "Win32_PnPEntity.ConfigManagerErrorCode");
+            Add(findings, "device-errors", "device", global::NovaisBoost.Core.Strings.T("legacy.ed75bc90c49aa0b4", Value("SY-23")), "Win32_PnPEntity.ConfigManagerErrorCode");
         if (Value("SY-04") is > 60_000)
-            Add(findings, "boot-slow", "boot", global::NovaisBoost.Core.Strings.T("legacy.fe1310c556ab02d9", ((object?)(Value("SY-04") / 1000) ?? string.Empty)), "Diagnostics-Performance Event ID 100");
+            Add(findings, "boot-slow", "boot", global::NovaisBoost.Core.Strings.T("legacy.fe1310c556ab02d9", Value("SY-04") / 1000), "Diagnostics-Performance Event ID 100");
         if (Value("SY-21") is 0)
             Add(findings, "firewall-off", "firewall", global::NovaisBoost.Core.Strings.T("legacy.1804f76f1701aefd"), "MSFT_NetFirewallProfile.Enabled");
         if (Value("SY-22") is 1 && pc.Deep?.System?.UpdatesPending is true)
@@ -50,7 +50,7 @@ public static class F36Diagnostics
         if (vram.Any(group => group.Any(sample => sample.MetricId == "GP-13" && group.FirstOrDefault(item => item.MetricId == "GP-14")?.Value is { } budget && sample.Value > budget)))
             Add(findings, "vram-over-budget", "vram", global::NovaisBoost.Core.Strings.T("legacy.503d095d7c78d3bd"), "NVML/DXGI QueryVideoMemoryInfo");
         if (AtLeast("DK-08", 2))
-            Add(findings, "disk-queue-high", "disk-queue", global::NovaisBoost.Core.Strings.T("legacy.6e5a78b2f66b41f5", ((object?)(Value("DK-08")) ?? string.Empty)), "PDH PhysicalDisk\\Current Disk Queue Length");
+            Add(findings, "disk-queue-high", "disk-queue", global::NovaisBoost.Core.Strings.T("legacy.6e5a78b2f66b41f5", Value("DK-08")), "PDH PhysicalDisk\\Current Disk Queue Length");
     }
 
     private static void Add(List<Finding> findings, string id, string key, string detail, string source) =>

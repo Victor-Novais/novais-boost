@@ -35,7 +35,7 @@ public static class TweakCatalog
     {
         var repairs = Load(RepairPrefix);
         if (repairs.FirstOrDefault(repair => repair.Category != Repairs.Category || !repair.Id.StartsWith("repair-", StringComparison.Ordinal)) is { } wrong)
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.407af154526e0203", ((object?)(wrong.Id) ?? string.Empty), ((object?)(Repairs.Category) ?? string.Empty)));
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.407af154526e0203", wrong.Id, Repairs.Category));
         return repairs;
     }
 
@@ -64,7 +64,7 @@ public static class TweakCatalog
                 var fields = string.Join(", ", locations);
                 throw new InvalidDataException(fields.Length == 0
                     ? global::NovaisBoost.Core.Strings.T("legacy.6f8a9b8eb9166e5d")
-                    : global::NovaisBoost.Core.Strings.T("legacy.10b90296e1754ee3", ((object?)(fields) ?? string.Empty)));
+                    : global::NovaisBoost.Core.Strings.T("legacy.10b90296e1754ee3", fields));
             }
 
             var tweak = document.RootElement.Deserialize<TweakDefinition>(JsonOptions)!;
@@ -80,18 +80,18 @@ public static class TweakCatalog
         }
         catch (JsonException error)
         {
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.187d2af2d0946c6f", ((object?)(source) ?? string.Empty), ((object?)((error.LineNumber ?? 0) + 1) ?? string.Empty), ((object?)(error.Path ?? "$") ?? string.Empty)), error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.187d2af2d0946c6f", source, (error.LineNumber ?? 0) + 1, error.Path ?? "$"), error);
         }
         catch (InvalidDataException error)
         {
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.083046e3d1a07ea1", ((object?)(source) ?? string.Empty), ((object?)(error.Message) ?? string.Empty)), error);
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.083046e3d1a07ea1", source, error.Message), error);
         }
     }
 
     private static string ReadResource(string name)
     {
         using var stream = typeof(TweakCatalog).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.32cdce886b3567a1", ((object?)(name) ?? string.Empty)));
+            ?? throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.32cdce886b3567a1", name));
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

@@ -48,11 +48,11 @@ public static class NetworkAnalysis
         var findings = new List<Finding>();
         if (ping.LossPercent > 0)
             findings.Add(new Finding("packet-loss", ping.LossPercent >= 2 ? Severity.Critical : Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.0d8dfdd7594f2a67", ((object?)(ping.LossPercent) ?? string.Empty)), global::NovaisBoost.Core.Strings.T("legacy.09cbf976f71cc10c"),
+                global::NovaisBoost.Core.Strings.T("legacy.0d8dfdd7594f2a67", ping.LossPercent), global::NovaisBoost.Core.Strings.T("legacy.09cbf976f71cc10c"),
                 global::NovaisBoost.Core.Strings.T("legacy.6b0a24fa24024b1b")));
         if (ping.JitterMs >= 5)
             findings.Add(new Finding("jitter", ping.JitterMs >= 15 ? Severity.Critical : Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.dffb29ca54bc3d58", ((object?)(ping.JitterMs) ?? string.Empty)), "O ping varia muito entre pacotes.", global::NovaisBoost.Core.Strings.T("legacy.af340a5779da5adb")));
+                global::NovaisBoost.Core.Strings.T("legacy.dffb29ca54bc3d58", ping.JitterMs), "O ping varia muito entre pacotes.", global::NovaisBoost.Core.Strings.T("legacy.af340a5779da5adb")));
         if (grade is "C" or "D" or "F")
             findings.Add(new Finding("bufferbloat", grade == "C" ? Severity.Warning : Severity.Critical,
                 $"Bufferbloat nota {grade}", global::NovaisBoost.Core.Strings.T("legacy.41ecee1da585c98f"),
@@ -73,7 +73,7 @@ public static class NetworkAnalysis
         {
             var bytes = Encoding.ASCII.GetBytes(label);
             if (bytes.Length is 0 or > 63)
-                throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.c817414e6977c1a6", ((object?)(name) ?? string.Empty)), nameof(name));
+                throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.c817414e6977c1a6", name), nameof(name));
             buffer.Add((byte)bytes.Length);
             buffer.AddRange(bytes);
         }

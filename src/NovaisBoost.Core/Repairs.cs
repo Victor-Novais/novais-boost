@@ -23,8 +23,8 @@ public static class Repairs
         var build = int.TryParse(osBuild, out var number) ? number : int.MaxValue;
         var enabled = Enum.GetValues<ServiceStartup>().Where(startup => startup != ServiceStartup.Disabled).ToArray();
         return services.Where(service => build >= service.MinBuild).Select(service => new TweakDefinition(
-                $"repair-service-{service.Name.ToLowerInvariant()}", global::NovaisBoost.Core.Strings.T("legacy.840bf27a25e23a3c", ((object?)(service.Label) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.5404f126cd9520be", ((object?)(service.Name) ?? string.Empty)) +
+                $"repair-service-{service.Name.ToLowerInvariant()}", global::NovaisBoost.Core.Strings.T("legacy.840bf27a25e23a3c", service.Label),
+                global::NovaisBoost.Core.Strings.T("legacy.5404f126cd9520be", service.Name) +
                 global::NovaisBoost.Core.Strings.T("legacy.8a984051f1eb3a6b") +
                 global::NovaisBoost.Core.Strings.T("legacy.6e097756430a52f8"),
                 Category, TweakLevel.Safe, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.6c12fdb03863bc08"), true,

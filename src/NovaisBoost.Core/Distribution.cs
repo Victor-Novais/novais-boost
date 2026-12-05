@@ -75,7 +75,7 @@ public static partial class Updates
     {
         var manifest = JsonSerializer.Deserialize<UpdateManifest>(json, TweakCatalog.JsonOptions) ?? throw new InvalidDataException("latest.json vazio.");
         if (!System.Version.TryParse(manifest.Version, out _))
-            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c6157cb3ce10e434", ((object?)(manifest.Version) ?? string.Empty)));
+            throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.c6157cb3ce10e434", manifest.Version));
         if (!Sha256Pattern().IsMatch(manifest.Sha256))
             throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.88e3c933324e12a9"));
         var trustedHost = manifestUrl is not null && Uri.TryCreate(manifestUrl, UriKind.Absolute, out var source) ? source.Host : "github.com";

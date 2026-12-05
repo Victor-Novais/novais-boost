@@ -50,7 +50,7 @@ public static class BenchmarkReport
         var verdictClass = verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
 
         var html = new StringBuilder();
-        html.Append(global::NovaisBoost.Core.Strings.T("legacy.a23e6dc005d7770c", ((object?)(E(input.Game)) ?? string.Empty), ((object?)(E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr))) ?? string.Empty), ((object?)(E(input.AppVersion)) ?? string.Empty), ((object?)(E(input.Game)) ?? string.Empty), ((object?)(E(input.Group)) ?? string.Empty), ((object?)(verdictClass) ?? string.Empty), ((object?)(E(BenchmarkSession.Describe(verdict))) ?? string.Empty), ((object?)(input.Before.Count) ?? string.Empty), ((object?)(input.After.Count) ?? string.Empty), ((object?)(N(BenchmarkSession.WarmupSeconds, "0")) ?? string.Empty), ((object?)(N(BenchmarkSession.Resamples, "N0")) ?? string.Empty), ((object?)(SummaryCard(input)) ?? string.Empty)));
+        html.Append(global::NovaisBoost.Core.Strings.T("legacy.a23e6dc005d7770c", E(input.Game), E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr)), E(input.AppVersion), E(input.Game), E(input.Group), verdictClass, E(BenchmarkSession.Describe(verdict)), input.Before.Count, input.After.Count, N(BenchmarkSession.WarmupSeconds, "0"), N(BenchmarkSession.Resamples, "N0"), SummaryCard(input)));
         foreach (var metric in input.Result.Metrics)
         {
             var format = metric.Metric == BenchmarkMetric.P99FrameTimeMs ? "0.0" : "0";
@@ -86,7 +86,7 @@ public static class BenchmarkReport
         foreach (var line in input.Hardware)
             html.Append(PtBr, $"<li>{E(line)}</li>\n");
         if (bottleneck != Bottleneck.Unknown)
-            html.Append(global::NovaisBoost.Core.Strings.T("legacy.390e89220c3954b1", ((object?)(E(Describe(bottleneck))) ?? string.Empty)));
+            html.Append(global::NovaisBoost.Core.Strings.T("legacy.390e89220c3954b1", E(Describe(bottleneck))));
         html.Append(global::NovaisBoost.Core.Strings.T("legacy.b8e7f30a5a36d288"));
         foreach (var tweak in input.Tweaks)
             html.Append(PtBr, $"<li>{E(tweak)}</li>\n");
@@ -254,7 +254,7 @@ public static class BenchmarkReport
             return null;
         var top = Math.Max(1, FrameAnalysis.Percentile(all, 0.99) * 1.2);
 
-        var svg = new StringBuilder(global::NovaisBoost.Core.Strings.T("legacy.dcdb46ca6381759a", ((object?)(width) ?? string.Empty), ((object?)(height) ?? string.Empty)));
+        var svg = new StringBuilder(global::NovaisBoost.Core.Strings.T("legacy.dcdb46ca6381759a", width, height));
         for (var step = 0; step <= 4; step++)
         {
             var y = pad + (height - 2 * pad) * step / 4;

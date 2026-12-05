@@ -22,7 +22,8 @@ para manter o Windows 10 em modo de leitura enquanto P-08 estiver pendente. A GU
 o motivo visível.
 
 Os rótulos das métricas seguem o idioma da configuração durante cada chamada à CLI; `Program.Run` restaura o idioma do
-processo ao retornar. Os IDs, estados, valores e fontes do catálogo não dependem do idioma.
+processo ao retornar. Os IDs, estados, valores e fontes do catálogo não dependem do idioma. A revisão F42 confere que
+`pt-BR` e `en-US` têm o mesmo conjunto de chaves e os mesmos placeholders.
 
 Os rótulos de limite PPT e junção de memória são classificados como CP-12 e GP-07. Testes com leituras simuladas
 verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a segunda ponte está disponível.

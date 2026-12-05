@@ -273,7 +273,7 @@ public static class BenchmarkSession
     {
         foreach (var (side, rounds) in new[] { ("antes", before), ("depois", after) })
             if (rounds.Count is < MinRounds or > MaxRounds)
-                throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.f8144e19377ace82", ((object?)(side) ?? string.Empty), ((object?)(MinRounds) ?? string.Empty), ((object?)(MaxRounds) ?? string.Empty), ((object?)(rounds.Count) ?? string.Empty)));
+                throw new ArgumentException(global::NovaisBoost.Core.Strings.T("legacy.f8144e19377ace82", side, MinRounds, MaxRounds, rounds.Count));
 
         var random = seed is { } value ? new Random(value) : new Random();
         var metrics = Enum.GetValues<BenchmarkMetric>()
@@ -381,12 +381,12 @@ public static class LatencyRules
         var findings = new List<Finding>();
         if (sample.DpcPeakPercent >= 5 || sample.DpcPercent >= 2)
             findings.Add(new Finding("dpc-high", sample.DpcPeakPercent >= 10 ? Severity.Critical : Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.3fa1e595cd22adf2", ((object?)(sample.DpcPercent) ?? string.Empty), ((object?)(sample.DpcPeakPercent) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.3fa1e595cd22adf2", sample.DpcPercent, sample.DpcPeakPercent),
                 global::NovaisBoost.Core.Strings.T("legacy.b3576e9e0024d79a"),
                 global::NovaisBoost.Core.Strings.T("legacy.89d84934b87ca681")));
         if (sample.InterruptPeakPercent >= 5 || sample.InterruptPercent >= 2)
             findings.Add(new Finding("isr-high", Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.3dfba10ff65e7e11", ((object?)(sample.InterruptPercent) ?? string.Empty), ((object?)(sample.InterruptPeakPercent) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.3dfba10ff65e7e11", sample.InterruptPercent, sample.InterruptPeakPercent),
                 global::NovaisBoost.Core.Strings.T("legacy.3c5179d6681bb3df"), global::NovaisBoost.Core.Strings.T("legacy.584dfa0e55ab809c")));
         return findings;
     }

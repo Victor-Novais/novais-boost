@@ -30,7 +30,7 @@ public static partial class Compatibility
                 "ram-32gb" => pc.Memory is { TotalBytes: >= MinBytesFor32Gb } ? null : global::NovaisBoost.Core.Strings.T("legacy.8c7c95b22c218a14"),
                 // Windows Update for Business policies (deferrals) are ignored by the Home edition.
                 "not-home" => pc.Os.Caption.Contains("Home", StringComparison.OrdinalIgnoreCase) ? global::NovaisBoost.Core.Strings.T("legacy.b81c2ca489a51538") : null,
-                _ => global::NovaisBoost.Core.Strings.T("legacy.acd129d66ade3eda", ((object?)(token) ?? string.Empty))
+                _ => global::NovaisBoost.Core.Strings.T("legacy.acd129d66ade3eda", token)
             };
             if (reason is not null)
                 return reason;
@@ -65,7 +65,7 @@ public static partial class Compatibility
         if (games.Length == 0)
             return null;
         var list = string.Join(", ", games.Select(game => $"{game.Name} ({game.AntiCheat})"));
-        return global::NovaisBoost.Core.Strings.T("legacy.fc28bd248cdebb3a", ((object?)(list) ?? string.Empty)) +
+        return global::NovaisBoost.Core.Strings.T("legacy.fc28bd248cdebb3a", list) +
             global::NovaisBoost.Core.Strings.T("legacy.7ff672c42d7351e8");
     }
 

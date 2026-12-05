@@ -83,15 +83,15 @@ public static class CpuLoadRules
         var findings = new List<Finding>();
         if (sample.MinimumPerformanceLimitPercent < LimitThreshold)
             findings.Add(new Finding("cpu-throttling", Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.289afe82a0571a85", ((object?)(sample.MinimumPerformanceLimitPercent) ?? string.Empty)),
-                global::NovaisBoost.Core.Strings.T("legacy.f7dd06f4b36b0042", ((object?)(sample.Seconds) ?? string.Empty)) +
-                global::NovaisBoost.Core.Strings.T("legacy.4c2cd44c268ee88a", ((object?)(sample.PerformancePercent) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.289afe82a0571a85", sample.MinimumPerformanceLimitPercent),
+                global::NovaisBoost.Core.Strings.T("legacy.f7dd06f4b36b0042", sample.Seconds) +
+                global::NovaisBoost.Core.Strings.T("legacy.4c2cd44c268ee88a", sample.PerformancePercent),
                 global::NovaisBoost.Core.Strings.T("legacy.99c28ad853e0fc32") +
                 global::NovaisBoost.Core.Strings.T("legacy.e5005506118eb5eb"),
                 "Processor Information: % Performance Limit, % Processor Performance"));
         else if (sample.PerformancePercent < 100)
             findings.Add(new Finding("cpu-below-base", Severity.Warning,
-                global::NovaisBoost.Core.Strings.T("legacy.1551648570b22d71", ((object?)(sample.PerformancePercent) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.1551648570b22d71", sample.PerformancePercent),
                 global::NovaisBoost.Core.Strings.T("legacy.1a7c95ece3f085e7"),
                 global::NovaisBoost.Core.Strings.T("legacy.5cc92b80dc11ecf2"),
                 "Processor Information: % Processor Performance"));
