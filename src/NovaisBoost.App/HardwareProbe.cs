@@ -60,7 +60,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     private OsInfo ReadOs()
     {
         var os = Try("Windows", () => Wmi.Query("SELECT Caption FROM Win32_OperatingSystem", item => (string)item["Caption"]).Single());
-        var release = Try("Versão do Windows", () =>
+        var release = Try(global::NovaisBoost.Core.Strings.T("legacy.bbb1d63d92b1d8d3"), () =>
         {
             using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
             return key?.GetValue("DisplayVersion") as string;
@@ -84,7 +84,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     {
         var vram = ReadVramByName();
         var rebar = Try("Resizable BAR", ReadNvidiaBar1);
-        var sensors = Try("Sensores da GPU", Nvml.Read) ?? [];
+        var sensors = Try(global::NovaisBoost.Core.Strings.T("legacy.92f4f3ec7ed26969"), Nvml.Read) ?? [];
         return Wmi.Query("SELECT Name, DriverVersion, DriverDate, PNPDeviceID FROM Win32_VideoController", item =>
             {
                 var name = ((string?)item["Name"] ?? "").Trim();
@@ -95,7 +95,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
                     ? DateOnly.FromDateTime(ManagementDateTimeConverter.ToDateTime(text)) : null;
                 bool? bar = pciId.Vendor() == GpuVendor.Nvidia && rebar is not null ? rebar.Value : null;
                 return new GpuInfo(name, item["DriverVersion"] as string, date, vram.GetValueOrDefault(name), bar,
-                    ReadGpuPcie(pciId, () => Try("PCIe da GPU", () => ReadPcieLink(pnp))), sensors.GetValueOrDefault(name), pciId);
+                    ReadGpuPcie(pciId, () => Try(global::NovaisBoost.Core.Strings.T("legacy.3cc21982df542139"), () => ReadPcieLink(pnp))), sensors.GetValueOrDefault(name), pciId);
             })
             .OfType<GpuInfo>().ToArray();
     }
@@ -176,7 +176,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
     private IReadOnlyList<VolumeInfo> ReadVolumes()
     {
         var system = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
-        var media = Try("Tipo de mídia dos volumes", ReadVolumeMedia) ?? [];
+        var media = Try(global::NovaisBoost.Core.Strings.T("legacy.da4a75810aec66bf"), ReadVolumeMedia) ?? [];
         return DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)
             .Select(drive => new VolumeInfo(drive.Name.TrimEnd('\\'), drive.TotalSize, drive.AvailableFreeSpace,
                 string.Equals(drive.Name, system, StringComparison.OrdinalIgnoreCase),
@@ -244,13 +244,13 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         }
 
         return new SystemFlags(
-            Flag("Modo de Jogo", () => Value(Registry.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled") is not int value || value != 0),
+            Flag(global::NovaisBoost.Core.Strings.T("legacy.70e6adbce7ecd1a1"), () => Value(Registry.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled") is not int value || value != 0),
             Flag("HAGS", () => Value(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode") switch
             {
                 2 => true, 1 => false, _ => null
             }),
-            Flag("Inicialização rápida", () => Value(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled") is 1),
-            Flag("Integridade de memória", () => Wmi.Query("SELECT SecurityServicesRunning FROM Win32_DeviceGuard",
+            Flag(global::NovaisBoost.Core.Strings.T("legacy.2bea22daf8ef3312"), () => Value(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled") is 1),
+            Flag(global::NovaisBoost.Core.Strings.T("legacy.c6af1357971e9a4c"), () => Wmi.Query("SELECT SecurityServicesRunning FROM Win32_DeviceGuard",
                 item => item["SecurityServicesRunning"] as uint[] ?? [], @"root\Microsoft\Windows\DeviceGuard").Any(running => running.Contains(2u))),
             ReadAntivirus());
 
@@ -263,7 +263,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                _errors.Add($"Antivírus: {error.Message}");
+                _errors.Add(global::NovaisBoost.Core.Strings.T("legacy.2f0c8921193aa4f1", ((object?)(error.Message) ?? string.Empty)));
                 return null;
             }
         }
@@ -303,7 +303,7 @@ internal sealed partial class WindowsHardwareProbe(IActionLog log, Func<IReadOnl
         const int currentSettings = -1;
         var displays = new List<DisplayInfo>();
         var friendly = ReadMonitorNames();
-        var connections = Try("Conexão dos monitores", ReadDisplayConnections) ?? [];
+        var connections = Try(global::NovaisBoost.Core.Strings.T("legacy.0f9dafd88562642f"), ReadDisplayConnections) ?? [];
         for (uint index = 0; ; index++)
         {
             var adapter = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };

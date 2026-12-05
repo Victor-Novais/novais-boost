@@ -415,6 +415,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
 | `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
 | `legacy.0f67f54f587bac94` | Hive de registro desconhecido. | Unknown registry hive. |
+| `legacy.0f9dafd88562642f` | Conexão dos monitores | Monitor connection |
 | `legacy.0fdb85f576cf86e3` | Reverta primeiro o ajuste mais recente ou escolha Reverter tudo. | Revert the most recent setting first or choose Revert All. |
 | `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
@@ -471,6 +472,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2a74b5ff8bf5ed95` | [yellow]Não foi possível abrir o relatório: {0}[/] | [yellow] Could not open report: {0}[/] |
 | `legacy.2acd89547c598489` | [grey]Dica: com `guardian.obsCpuSets: true` em settings.json, o Guardian põe o OBS nos E-cores / no CCD sem V-Cache  | [grey]Tip: with `guardian.obsCpuSets: true` in settings.json, the Guardian puts the OBS in the E-cores / in the CCD without V-Cache  |
 | `legacy.2ad4e38ec360e93b` | Reinicie o PC pelo menos uma vez por semana. | Restart the PC at least once a week. |
+| `legacy.2bea22daf8ef3312` | Inicialização rápida | Fast startup |
 | `legacy.2bee406479aec915` | Deixe a paginação gerenciada pelo sistema no SSD do Windows. | Keep the paging file system-managed on the Windows SSD. |
 | `legacy.2c90802be8ab8633` | NVENC AV1 (YouTube) ou NVENC H.264 (Twitch), preset P5/P6, sem impacto perceptível no FPS. | NVENC AV1 (YouTube) or NVENC H.264 (Twitch), preset P5/P6, without noticeable impact on FPS. |
 | `legacy.2ce55618dd3afdb6` | Resolução do timer | Timer resolution |
@@ -479,6 +481,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2e28b18411a8e628` | Será desligada na otimização universal. | It will be shut down in universal optimization. |
 | `legacy.2e7a1b43747ac718` | Valor de registro inválido para o tipo {0}. | Invalid registry value for type {0}. |
 | `legacy.2ed70bff2e7e209f` | Conectado só por Wi-Fi | Connected over Wi-Fi only |
+| `legacy.2f0c8921193aa4f1` | Antivírus: {0} | Antivirus: {0} |
 | `legacy.2f440945525e0105` | adicionar o jogo ao perfil nas | add the game to the profile in |
 | `legacy.2ff5e17c272cbd5f` | [green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/] | [green]Update complete. Close and reopen NOVAIS boost. To roll back, run --voltar-versao.[/] |
 | `legacy.301a4b0e6d41f1ea` | {0} não negociou 1 Gbps. | {0} did not negotiate 1 Gbps. |
@@ -637,6 +640,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6f1cd798bc704ea9` | Começar a captura agora? | Start the capture now? |
 | `legacy.6fa952c1923b1ed3` | Libere espaço se houver jogos instalados nesse disco. | Clear space if there are games installed on this disk. |
 | `legacy.70554e36bef6e165` | {0}: driver {1} de {2:dd/MM/yyyy} ({3} dias).  | {0}: driver {1} dated {2:dd/MM/yyyy} ({3} days old).  |
+| `legacy.70e6adbce7ecd1a1` | Modo de Jogo | Game Mode |
 | `legacy.7141768ea074361e` | só chegam a 144 Hz ou mais por DisplayPort ou HDMI 2.1. | They only reach 144 Hz or more by DisplayPort or HDMI 2.1. |
 | `legacy.718ff579efea4106` | Ligar o início automático | Enable automatic startup |
 | `legacy.7220cf320295d738` | Relatórios de erro (fila) | Error reports (queue) |
@@ -812,6 +816,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.baf4cdea8390c6dc` | O estado do backup não corresponde à operação. | The backup state does not match the operation. |
 | `legacy.bb17a61da1bab2b2` | Modo de Jogo desligado | Game Mode Off |
 | `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
+| `legacy.bbb1d63d92b1d8d3` | Versão do Windows | Windows version |
 | `legacy.bbfc813e94f5934b` | Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {0}.  | Sets {0} update, diagnostic, and telemetry services to Manual.  |
 | `legacy.bc5740e1f80e60bd` | O que fazer | What to do |
 | `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |
@@ -840,6 +845,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c50bfe51757c9632` | não encontrado | not found |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
 | `legacy.c6383b2da071df94` | abrir a sessão de | open the session for |
+| `legacy.c6af1357971e9a4c` | Integridade de memória | Memory integrity |
 | `legacy.c6bc546eeeb5b709` | Mostra a versão. | Show the version. |
 | `legacy.c6cee26ced399337` | Rendeu menos da metade do esperado para {0}. | Scored less than half the expected performance for {0}. |
 | `legacy.c6e64cd4c09286bd` | BIOS de {0} | {0} BIOS |
@@ -896,6 +902,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.d9fc019bcdf3e1f9` | Placa de vídeo limitada por temperatura ({0} °C) | Temperature limited video card ({0} °C) |
 | `legacy.da0cc560991ceb13` | Na bateria o processador e a GPU são limitados. | On the battery the processor and the GPU are limited. |
 | `legacy.da2629bdf8d78dc5` | Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2 | Level 3 · Extreme — PC dedicated to games, includes 1 and 2 |
+| `legacy.da4a75810aec66bf` | Tipo de mídia dos volumes | Volume media type |
 | `legacy.da5b4839b8bdb1f6` | O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado. | The downloaded file's SHA-256 does not match latest.json. No files were changed. |
 | `legacy.dac772aa3068aa13` | [grey](para mudar: "guardian": {{{{ "gamePriority": "high" }}}} em {0})[/] | [grey](to change: "guardian": {{ "gamePriority": "high" }} in {0})[/] |
 | `legacy.db7e8052b39128b9` | [yellow]Não há versão anterior guardada.[/] | [yellow]No previous version is available.[/] |

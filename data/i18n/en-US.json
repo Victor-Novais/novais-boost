@@ -1269,5 +1269,12 @@
   "legacy.88b805e08233bfa4": "NVIDIA driver (NVAPI) not found.",
   "legacy.8ce850580fbeebd9": "open the global profile for",
   "legacy.b986a4339d05bd0f": "find the game profile in",
-  "legacy.c6383b2da071df94": "open the session for"
+  "legacy.c6383b2da071df94": "open the session for",
+  "legacy.0f9dafd88562642f": "Monitor connection",
+  "legacy.2bea22daf8ef3312": "Fast startup",
+  "legacy.2f0c8921193aa4f1": "Antivirus: {0}",
+  "legacy.70e6adbce7ecd1a1": "Game Mode",
+  "legacy.bbb1d63d92b1d8d3": "Windows version",
+  "legacy.c6af1357971e9a4c": "Memory integrity",
+  "legacy.da4a75810aec66bf": "Volume media type"
 }

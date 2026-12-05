@@ -46,6 +46,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `NvidiaDrs.cs` extraiu dez expressões em nove chaves; preservei os fragmentos minúsculos usados para compor mensagens e o formato hexadecimal NVAPI. Build Release sem avisos e suíte completa com 922 Core + 502 App. Baseline 162 em 35 arquivos; 605 chaves novas na F42 e 1.271 no catálogo. Próximo: `HardwareProbe.cs` (9 textos).
 
+`HardwareProbe.cs` extraiu nove rótulos de diagnóstico. A suíte completa passou com 922 Core + 502 App e o build Release não gerou avisos. Baseline 153 em 34 arquivos; 614 chaves novas na F42 e 1.278 no catálogo. Próximo: `BenchmarkReport.cs` (9 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
