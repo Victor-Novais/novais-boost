@@ -218,6 +218,22 @@ public sealed class StringsTests
         Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{ "language": "fr-FR" }"""));
     }
 
+    [Fact]
+    public void NullFormatArgumentsRenderAsEmptyText()
+    {
+        var previousLanguage = Strings.Language;
+        try
+        {
+            Strings.Use(Strings.English);
+            Assert.Equal("Resolved · ", Strings.T("history.removed", new object?[] { null }));
+            Assert.Equal(Strings.T("history.removed", string.Empty), Strings.T("history.removed", new object?[] { null }));
+        }
+        finally
+        {
+            Strings.Use(previousLanguage);
+        }
+    }
+
     /// <summary>F22: the migrated screens must not get new fixed texts (Portuguese words outside Strings.T).</summary>
     [Fact]
     public void MigratedScreensHaveNoFixedTexts()
