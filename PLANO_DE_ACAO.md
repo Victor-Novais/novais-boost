@@ -925,8 +925,8 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
 | F41 | Dívida e correções | ✅C (evidência pendente) | Código em `3ee2866` com 0 avisos e CI verde. BUG-22 a BUG-31 tratados; Stryker 84,28%. O PR automático da evidência ainda depende da permissão de Actions no repositório. |
-| F42 | Textos 100% e GUI com paridade total | 🛠 em andamento | Branch `parte5-f42` a partir de `3ee2866`. F42.1–F42.5 zeraram o baseline em 57 arquivos, mantêm 1.499 chaves pt-BR/en-US e cobrem 14 telas acessíveis. F42.6 aceita argumentos anuláveis e remove invólucros de formatação redundantes. Build sem avisos; 923 Core + 503 App; cobertura 92,56% / 80,35%; Stryker 84,09%; CI verde. A25 passou; P-10 aguarda revisão humana do inglês. |
-| F43 | Monitor e apresentação | ⏳ pendente | DS-01 a DS-05, regras, reversão segura da taxa de atualização. |
+| F42 | Textos 100% e GUI com paridade total | ✅C | Branch `parte5-f42`, PR #21, merge `6763e40`. F42.1–F42.5 zeraram o baseline em 57 arquivos, mantêm 1.499 chaves pt-BR/en-US e cobrem 14 telas acessíveis. F42.6 aceita argumentos anuláveis e remove invólucros redundantes. Build sem avisos; 923 Core + 503 App; Stryker 84,09%; CI verde. A25 passou; P-10 continua pendente de revisão humana. |
+| F43 | Monitor e apresentação | 🛠 em andamento | Branch `parte5-f43` a partir de `6763e40`. Baseline: 1.426 testes, 0 avisos, 92,56% / 80,35% cobertura, 84,09% mutação, 136 métricas (119 `native`, 15 `bridge`, 2 `declared`) e 68 regras. Implementar DS-01 a DS-05, regras, reversão segura da taxa de atualização e guia VRR; MPO só será diagnosticado com evidência de apresentação em execução. |
 | F44 | Shaders, estabilidade e segundo plano | ⏳ pendente | SH-01/02, HW-01 a HW-03 e SY-25 a SY-28. |
 | F45 | CPU X3D e híbrida, rede, áudio e energia | ⏳ pendente | CP-21/22, NW-11/12, AU-01 e EN-01. |
 | F46 | Streaming e OBS | ⏳ pendente | ST-01 a ST-03, integração local opt-in. |

@@ -1,12 +1,12 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f42` · F41 mesclada em `3ee2866` (PR #20).
+Atualizado em 05/12/2026 · Branch `parte5-f43` · F42 mesclada em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
-**Retomada:** F42.6 concluída; fechar documentação e checks do PR #21, mesclar F42 e iniciar F43.1 a partir da `main` atualizada. F41 foi mesclada em `3ee2866` com o PR #20. A mutação da F42 mediu 84,09% no run 47541029398; o workflow gravou a evidência, mas o GitHub bloqueou a criação automática do PR. Baseline local antes da acessibilidade: 1.424 testes (922 Core + 502 App), Core 92,34%, App 80,20%, mutação 81,91%, 136 métricas (119 `native`, 15 `bridge`, 2 `declared`), 68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`) e 778 textos fixos.
-Os catálogos pt-BR/en-US têm 1.499 chaves. A varredura sensível a caixa revelou 72 mensagens que o detector anterior não encontrava; elas também foram localizadas.
+**Retomada:** iniciar F43.1 em `parte5-f43`. Baseline local: build Release sem avisos; 1.426 testes (923 Core + 503 App), cobertura Core 92,56% / App 80,35%, mutação 84,09%, 136 métricas (119 `native`, 15 `bridge`, 2 `declared`), 68 regras, 15 reparos, 73 ajustes (68 com fonte, 0 `measured`) e zero textos fixos em 57 arquivos. A auditoria está em 7,8; a F42 deixou A25 aprovado e P-10 para revisão humana do inglês.
+O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Após a mesclagem:** atualizar P5.2 e abrir `parte5-f43` a partir da `main` atualizada; começar F43.1. F42 fechou com 1.426 testes (923 Core + 503 App), build sem avisos, cobertura local 92,56% / 80,35%, mutação 84,09%, 136 métricas, 68 regras, 15 reparos e zero textos fixos.
+**Próxima ação — F43.1:** adicionar DS-01 a DS-05 com estado, coletor e fontes honestos, testar a inclusão e manter medidas não disponíveis como indisponíveis. A F42 fechou com 1.426 testes, build sem avisos, 92,56% / 80,35% de cobertura e mutação 84,09%.
 
 ### F41 — tarefas e baseline
 
@@ -41,8 +41,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 |---|---|---|---|---|
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
-| F42 | 🛠 em andamento | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21) | F42.1–F42.5: baseline vazio em 57 arquivos, 1.499 chaves bilíngues e 14 telas acessíveis dentro da janela; A25 aprovado. F42.6: `Strings.T` aceita placeholders nulos sem wrappers redundantes; teste de formatação incluído. Build sem avisos; 923 Core + 503 App; cobertura local 92,56% / 80,35%; Stryker 84,09% ([run 47541029398](https://github.com/Victor-Novais/novais-boost/actions/runs/47541029398)). CI verde nos seis jobs ([run 47540655231](https://github.com/Victor-Novais/novais-boost/actions/runs/47540655231)). P-10 aguarda revisão humana do inglês; política do GitHub bloqueia PR automático de evidência. |
-| F43 | ⏳ pendente | — | — | — |
+| F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
+| F43 | 🛠 em andamento | `parte5-f43` | — | Baseline: 1.426 testes, 0 avisos, 92,56% / 80,35% cobertura, 84,09% mutação, 136 métricas (119/15/2), 68 regras e 15 reparos. F43.1–F43.5 em ordem; fontes consultadas antes da implementação. |
 | F44 | ⏳ pendente | — | — | — |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
@@ -50,6 +50,16 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F48 | ⏳ pendente | — | — | — |
 | F49 | ⏳ pendente | — | — | — |
 | F50 | ⏳ pendente | — | — | — |
+
+### F43 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F43.1 | 🛠 em andamento | DS-01–DS-05 e coletores; lista `--metricas` deve chegar a 141. |
+| F43.2 | ⏳ pendente | Cinco regras com teste de disparo e não disparo; nenhuma causa MPO será afirmada sem evidência. |
+| F43.3 | ⏳ pendente | `display.refresh_max` com backup do modo, confirmação e rollback automático de 15 s; somente fakes nos testes. |
+| F43.4 | ⏳ pendente | Guia VRR NVIDIA/AMD/Intel via `--explicar`, leitura somente. |
+| F43.5 | ⏳ pendente | Monitor no topo quando houver perda; ordenar por custo observado. |
 
 ## Parte 4 — fases concluídas em código
 
