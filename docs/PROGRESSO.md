@@ -56,7 +56,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F43.1 | ✅C | DS-01–DS-05; `--metricas` lista 141 métricas. VRR ativo fica declarado até haver fonte de leitura integrada. |
+| F43.1 | ✅C | DS-01–DS-05; `--metricas` lista 141 métricas. `f28-smoke.ps1` atualizado e aprovado localmente com 123/141 native. VRR ativo fica declarado até haver fonte de leitura integrada. |
 | F43.2 | ✅C | Taxa máxima, VRR compatível, HDMI, Composed Flip e coocorrência MPO/frametime; testes de disparo/não disparo. MPO não penaliza a nota nem afirma causa. |
 | F43.3 | ✅C | `display.refresh_max` individual; backup antes da alteração, confirmação após mudar a tela e rollback automático em 15 s. Testes com fake, inclusive recusa, confirmação e reversão interrompida. |
 | F43.4 | ✅C | `--explicar display.vrr` documenta passos e fontes oficiais NVIDIA/AMD/Intel em terminal e JSON; guia validado em pt-BR e en-US, sem alegar estado ativo no jogo. |
