@@ -32,8 +32,8 @@ public sealed class MetricCatalog
     private static readonly (string Prefix, string Area, int Count)[] Groups =
     [
         ("FR", "frames", 13), ("LT", "latency", 12), ("CP", "cpu", 20), ("GP", "gpu", 20),
-        ("RM", "memory", 21), ("DK", "storage", 16), ("SY", "system", 24), ("NW", "network", 10),
-        ("DS", "display", 5)
+        ("RM", "memory", 21), ("DK", "storage", 16), ("SY", "system", 28), ("NW", "network", 10),
+        ("DS", "display", 5), ("SH", "frames", 2)
     ];
 
     private static readonly Lazy<JsonSchema> Schema = new(() => JsonSchema.Build(JsonElement.Parse(ReadResource("metrics.schema.json"))));
@@ -62,7 +62,8 @@ public sealed class MetricCatalog
 
         var entries = document.RootElement.Deserialize<MetricDefinition[]>(TweakCatalog.JsonOptions)!;
         var expected = Groups.SelectMany(group => Enumerable.Range(1, group.Count)
-            .Select(index => (Id: string.Create(CultureInfo.InvariantCulture, $"{group.Prefix}-{index:D2}"), group.Area)));
+                .Select(index => (Id: string.Create(CultureInfo.InvariantCulture, $"{group.Prefix}-{index:D2}"), group.Area)))
+            .Concat([("HW-01", "system"), ("HW-02", "gpu"), ("HW-03", "system")]);
         if (!entries.Select(entry => (entry.Id, entry.Area)).ToHashSet().SetEquals(expected))
             throw new InvalidDataException("Metric catalog contains a missing, duplicate or misplaced metric ID.");
 

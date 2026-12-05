@@ -31,7 +31,8 @@ public sealed partial class TweakEngineTests
         new DirectXSettingAction("SwapEffectUpgradeEnable", "1"),
         new DeviceAction("sample-device", "sample-device", false),
         new DisplayRefreshMaxAction(),
-        new PowerPlanAction(TestPlan, "sample-plan", TestTarget, [new(TestTarget, TestTarget, 1, 2)])
+        new PowerPlanAction(TestPlan, "sample-plan", TestTarget, [new(TestTarget, TestTarget, 1, 2)]),
+        new ShaderCacheAction()
     ];
 
     public static TheoryData<string, RevertInterruption> RevertScenarios
@@ -202,6 +203,10 @@ public sealed partial class TweakEngineTests
         _windows.Packages.Add("sample-package");
         _windows.Features[SystemFeature.Hibernation] = false;
         _windows.Devices["sample-device"] = true;
+        if (action is ShaderCacheAction)
+            _windows.ShaderCache = new([new ShaderCacheDirectoryState(
+                @"C:\Users\test\AppData\Local\D3DSCache", 1, 1024,
+                DateTime.UnixEpoch, DateTime.UnixEpoch.AddHours(1))], false);
         var tweak = Tweak("interrupted-revert", sentinel, action);
         var original = Engine.Detect(tweak).ToArray();
         Assert.Equal(2, original.Length);

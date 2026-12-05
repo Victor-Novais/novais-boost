@@ -38,6 +38,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.mild` | Travadas leves | Mild stutters |
 | `benchmark.moderate` | Travadas médias | Moderate stutters |
 | `benchmark.severe` | Travadas graves | Severe stutters |
+| `benchmark.spikeAttribution` | Pico {0}: processo provável {1} · CPU {2} · I/O {3} · quadro {4} ms (correlação) | Peak {0}: likely process {1} · CPU {2} · I/O {3} · frame {4} ms (correlation) |
+| `benchmark.spikeAttributionUnavailable` | Pico {0}: {1:0.0} ms · processo provável indisponível nesta amostra | Peak {0}: {1:0.0} ms · likely process unavailable in this sample |
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
@@ -69,7 +71,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 141 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 141 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 150 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 150 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1300,7 +1302,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `metrics.area.network` | Rede | Network |
 | `metrics.area.storage` | Armazenamento | Storage |
 | `metrics.area.system` | Sistema | System |
+| `metrics.captureSpikeProcess` | {0}; CPU {1}%; I/O {2}; quadro {3} ms — correlação temporal, não causa comprovada | {0}; CPU {1}%; I/O {2}; frame {3} ms — temporal correlation, not confirmed cause |
+| `metrics.captureSpikeUnavailable` | Quadro {0} ms; processo provável indisponível perto deste pico | Frame {0} ms; likely process unavailable near this peak |
+| `metrics.coreParkingAc` | AC mínimo de núcleos liberados: {0}% | AC minimum unparked cores: {0}% |
+| `metrics.coreParkingDc` | Bateria mínimo de núcleos liberados: {0}% | DC minimum unparked cores: {0}% |
 | `metrics.coverage` | Cobertura | Coverage |
+| `metrics.ecoQosProcesses` | EcoQoS declarado em {0} de {1} processos consultáveis | EcoQoS declared by {0} of {1} readable processes |
 | `metrics.legend` | native: o app mede sozinho · bridge: lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles · declared: sem fonte segura ainda, com o motivo. | native: the app measures it itself · bridge: reads HWiNFO or LibreHardwareMonitor when you already run one · declared: no safe source yet, with the reason. |
 | `metrics.name` | Métrica | Metric |
 | `metrics.sensorsHint` | Sensores avançados: abra o HWiNFO e ative Shared Memory Support (a edição gratuita limita a 12 horas), ou execute o LibreHardwareMonitor com o servidor WMI. O NOVAIS apenas lê; não instala nem altera essas ferramentas. | Advanced sensors: open HWiNFO and enable Shared Memory Support (the free edition limits it to 12 hours), or run LibreHardwareMonitor with its WMI server. NOVAIS only reads; it does not install or change either tool. |
@@ -1414,6 +1421,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `repair.boot-integrity.name` | Verificações de segurança da inicialização desligadas | Boot security checks turned off |
 | `repair.boot-limits.description` | Remove numproc, maxproc, onecpu, truncatememory e removememory da inicialização (BCD). São opções de depuração que o Windows documenta e que "guias de FPS" e o msconfig deixam ativas: limitam os núcleos ou a RAM que o Windows enxerga. | Removes numproc, maxproc, onecpu, truncatememory and removememory from the boot configuration (BCD). They are debugging options documented by Microsoft that "FPS guides" and msconfig leave on: they limit the cores or RAM Windows can see. |
 | `repair.boot-limits.name` | Limites de núcleos e memória na inicialização | Core and memory limits at boot |
+| `repair.crashAfterAdjustment` | Um travamento de jogo registrado em {2:dd/MM/yyyy HH:mm} ocorreu após o backup mais recente do grupo {0} ({1:dd/MM/yyyy HH:mm}). | A game crash recorded at {2:MM/dd/yyyy HH:mm} happened after the latest backup of the {0} group ({1:MM/dd/yyyy HH:mm}). |
+| `repair.crashApplyRevert` | Aplicar a reversão revisada desse grupo? | Apply the reviewed revert of this group? |
+| `repair.crashCorrelationOnly` | A ordem no histórico sugere uma relação, mas não prova que o ajuste causou o travamento. | The history suggests a relationship, but it does not prove the adjustment caused the crash. |
+| `repair.crashHistoryUnavailable` | Não foi possível consultar o histórico de ajustes: {0} | Could not inspect the adjustment history: {0} |
+| `repair.crashOpenTerminal` | No terminal, use Modo Reparar para simular e revisar essa reversão. | Open Repair mode in the terminal to simulate and review this revert. |
+| `repair.crashPreviewRevert` | Revisar a reversão simulada desse grupo? | Review a simulated revert of this group? |
+| `repair.crashReverted` | O grupo selecionado foi revertido. Reinicie se algum ajuste exigia isso. | The selected group was reverted. Restart if any adjustment required it. |
 | `repair.dep.description` | Quando o nx está em AlwaysOff, a DEP fica desligada para todos os programas. Remover o valor volta ao padrão do Windows (OptIn). OptIn, OptOut e AlwaysOn são escolhas válidas e ficam como estão. | When nx is AlwaysOff, DEP is off for every program. Removing the value returns to the Windows default (OptIn). OptIn, OptOut and AlwaysOn are valid choices and are left alone. |
 | `repair.dep.name` | Proteção contra execução de dados (DEP) desligada | Data Execution Prevention (DEP) turned off |
 | `repair.firewall-policies.description` | Remove as políticas EnableFirewall dos perfis de domínio e padrão (privado) quando estão em 0. Origem comum: "debloaters" e guias de "internet mais rápida". Em PC de empresa, não aplique. | Removes the EnableFirewall policies of the domain and standard (private) profiles when they are 0. Common source: "debloaters" and "faster internet" guides. On a company PC, do not apply. |
@@ -1424,6 +1438,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `repair.scheduled-maintenance.name` | Manutenção agendada do Windows desativada | Scheduled Windows maintenance turned off |
 | `repair.security-center-hidden.description` | Remove as políticas que escondem o ícone, calam os avisos e bloqueiam as telas de vírus e firewall da Segurança do Windows. Sem elas você volta a ver quando a proteção falha. Em PC de empresa, não aplique. | Removes the policies that hide the tray icon, silence notifications and lock the virus and firewall pages of Windows Security. Without them you see again when protection fails. On a company PC, do not apply. |
 | `repair.security-center-hidden.name` | Segurança do Windows escondida por política | Windows Security hidden by policy |
+| `repair.shader-cache.description` | Move para backup os caches DirectX e de drivers gráficos encontrados nas pastas convencionais deste usuário. O sistema, o driver e os jogos recriam os caches; na primeira partida, o carregamento pode demorar mais e ocorrerem travadas. Feche jogos e programas gráficos antes de aplicar. Pastas desconhecidas ou em outros locais não são incluídas. | Moves DirectX and graphics-driver caches found in this user's conventional folders to a backup. Windows, the driver and games rebuild these caches; the first game launch may take longer and stutter. Close games and graphics applications before applying. Unknown folders and other locations are not included. |
+| `repair.shader-cache.name` | Cache de shaders acumulado | Accumulated shader cache |
+| `repair.shader-cache.risk` | Médio. Os caches são reconstruídos e a primeira partida pode carregar mais devagar. O backup permanece no disco até a reversão. | Medium. Caches are rebuilt and the first launch may load more slowly. The backup remains on disk until reverted. |
 | `repair.smartscreen-policy.description` | Remove a política EnableSmartScreen quando ela está em 0, o que desliga a verificação de programas baixados. Origem comum: "debloaters". Em PC de empresa essa política pode ter sido posta pelo TI: nesse caso, não aplique. | Removes the EnableSmartScreen policy when it is 0, which turns off the check of downloaded programs. Common source: "debloaters". On a company PC IT may have set it: in that case, do not apply. |
 | `repair.smartscreen-policy.name` | SmartScreen desligado por política | SmartScreen turned off by policy |
 | `repair.uac.description` | Liga de novo o UAC (EnableLUA = 1). Com ele desligado, nenhum programa pede permissão para virar administrador e os apps da Microsoft Store deixam de funcionar. Exige reiniciar o PC. | Turns UAC back on (EnableLUA = 1). With it off, no program asks before running as administrator and Microsoft Store apps stop working. Requires a restart. |
@@ -1515,6 +1532,32 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `settings.updates` | Procurar atualizações ao abrir | Check for updates on start |
 | `settings.value` | Valor | Value |
 | `settings.wifi` | Pausar a varredura Wi-Fi durante o jogo | Pause Wi-Fi scans while gaming |
+| `shaderCache.ageUnknown` | idade indisponível | age unavailable |
+| `shaderCache.backupAlreadyExists` | Já existe um backup de cache em {0}. Reverta a reparação anterior antes de iniciar outra. | A cache backup already exists at {0}. Revert the previous repair before starting another. |
+| `shaderCache.backupMissing` | O backup necessário para restaurar o cache não foi encontrado: {0}. | The backup required to restore the cache was not found: {0}. |
+| `shaderCache.backupPresent` | Backup salvo; os caches atuais têm {0} pasta(s), {1} arquivo(s) e {2} bytes. | Backup saved; current caches have {0} folder(s), {1} file(s) and {2} bytes. |
+| `shaderCache.empty` | Nenhum cache conhecido encontrado; nada será alterado. | No known cache was found; nothing will change. |
+| `shaderCache.metric.ageUnknown` | idade indisponível | age unavailable |
+| `shaderCache.metric.empty` | Nenhum arquivo nas pastas convencionais | No files in the conventional folders |
+| `shaderCache.metric.summary` | {0} arquivo(s) · {1} bytes · o mais antigo há {2} dia(s) | {0} file(s) · {1} bytes · oldest is {2} day(s) |
+| `shaderCache.reparsePoint` | A pasta contém um link ou ponto de nova análise e foi ignorada para evitar acesso fora do cache: {0}. | The folder contains a link or reparse point and was skipped to prevent access outside the cache: {0}. |
+| `shaderCache.restoreConflict` | A pasta {0} recebeu arquivos depois da limpeza. Feche os programas gráficos e mova esses arquivos antes de reverter; o backup original está preservado em {1}. | Folder {0} received files after cleanup. Close graphics applications and move those files before reverting; the original backup is preserved at {1}. |
+| `shaderCache.summary` | {0} pasta(s), {1} arquivo(s), {2} bytes; arquivo mais antigo: {3} UTC | {0} folder(s), {1} file(s), {2} bytes; oldest file: {3} UTC |
+| `shaderCache.target` | Pastas convencionais de cache de shaders deste usuário | Conventional shader-cache folders for this user |
+| `shaderCache.unknownBackupPath` | O backup do cache contém caminhos desconhecidos ou foi alterado. Nenhuma pasta será removida. | The cache backup contains unknown paths or was changed. No folders will be removed. |
+| `stability.gameCrash.area` | Falhas de jogos | Game failures |
+| `stability.gameCrash.detail` | Executável: {0}. Evento mais recente: {1:g}. A proximidade temporal com um ajuste não comprova que ele causou a falha. | Executable: {0}. Latest event: {1:g}. Timing near an adjustment does not prove it caused the failure. |
+| `stability.gameCrash.recommendation` | Compare o horário com o histórico de ajustes. Reverta somente um grupo recente relacionado ao jogo se a falha começou depois dele e confirme o resultado. | Compare the event time with adjustment history. Revert only a recent group related to the game if the failure began afterward, then confirm the result. |
+| `stability.gameCrash.title.many` | Falhas em {0}: {1} eventos nos últimos {2} dias | Failures in {0}: {1} events in the last {2} days |
+| `stability.gameCrash.title.one` | Falha em {0}: {1} evento nos últimos {2} dias | Failure in {0}: {1} event in the last {2} days |
+| `stability.gpuTdr.detail` | Eventos Display 4101: {0}; eventos do driver NVIDIA: {1}; arquivos recentes em LiveKernelReports: {2}; dumps WATCHDOG identificados: {3}. As fontes podem descrever o mesmo incidente. | Display 4101 events: {0}; NVIDIA driver events: {1}; recent LiveKernelReports files: {2}; recognized WATCHDOG dumps: {3}. These sources may describe the same incident. |
+| `stability.gpuTdr.eventsTitle.many` | Driver de vídeo reiniciou {0} vezes nos últimos {1} dias | Display driver reset {0} times in the last {1} days |
+| `stability.gpuTdr.eventsTitle.one` | Driver de vídeo reiniciou {0} vez nos últimos {1} dias | Display driver reset {0} time in the last {1} days |
+| `stability.gpuTdr.recommendation` | Confira horário e módulo nos eventos e relatórios. Reverta overclock ou ajuste recente de GPU e valide temperaturas, alimentação e versão do driver. | Check the event and report time and module. Revert recent GPU overclocks or adjustments, then validate temperatures, power, and driver version. |
+| `stability.gpuTdr.reportsTitle` | Relatório(s) recente(s) de falha de vídeo: {0} | Recent display failure report(s): {0} |
+| `stability.gpuTdr.unknown` | indisponível | unavailable |
+| `stability.wheaCorrected.detail` | O Windows registrou erros corrigidos. Eles podem estar ligados a CPU, RAM, PCIe, placa-mãe ou firmware; o evento não identifica sozinho uma peça defeituosa. | Windows recorded corrected errors. They may involve the CPU, memory, PCIe, motherboard, or firmware; the event alone does not identify a defective part. |
+| `stability.wheaCorrected.recommendation` | Confira o componente e os dados do evento no Visualizador de Eventos. Se os registros se repetirem, reverta ajustes recentes de CPU, memória ou PCIe e valide a estabilidade em configurações padrão. | Inspect the component and event details in Event Viewer. If entries recur, revert recent CPU, memory, or PCIe adjustments and validate stability at default settings. |
 | `terms.1` | O NOVAIS boost altera configurações do Windows, de drivers e de jogos para ganhar desempenho. | NOVAIS boost changes Windows, driver and game settings to gain performance. |
 | `terms.2` | Antes de qualquer alteração ele cria um ponto de restauração e um backup, e tudo pode ser desfeito em Reverter / Backups. | Before any change it creates a restore point and a backup, and everything can be undone in Revert / Backups. |
 | `terms.3` | Ele nunca desliga Secure Boot, TPM, a assinatura de drivers nem o Defender, não injeta nada em jogos e não faz overclock. | It never turns off Secure Boot, TPM, driver signing or Defender, never injects anything into games and never overclocks. |

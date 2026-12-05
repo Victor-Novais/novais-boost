@@ -40,6 +40,7 @@ internal static class MonitorView
 
     internal static IReadOnlyList<ITelemetrySource> DefaultSources() =>
         [new PerfCounterSource(), new MemorySource(), new CpuCoresSource(), new DiskCountersSource(), new GpuEngineSource(),
+            new ShaderCacheSource(new WindowsShaderCaches(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))),
             new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new AdlxSource(), new IgclSource(),
             new SensorBridgeSource(), new WifiSource()];
 

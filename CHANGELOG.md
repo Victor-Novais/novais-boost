@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- F44.5: Modo Reparar detecta travamento de jogo registrado depois do backup mais recente e oferece uma reversão simulada do grupo mais recente; aplicar segue com revisão e confirmação explícitas.
+- F44.4: adiciona timer, suporte MSI por dispositivo, CPMinCores/EcoQoS e uma pista de processo para cada pico de frametime. CPU/I/O são amostrados por processo a cada 250 ms; a associação é temporal, não causal.
+- F44: a CI de PR passa a executar Stryker no Core e bloquear mutação abaixo de 83%; os testes incluem `FrameAttribution` e `CrashAfterAdjustment`.
+- F44.3: HW-01 a HW-03 contam WHEA, reinícios de vídeo e falhas/hangs por executável de jogo nos últimos 30 dias. LiveKernelReports ficam separados por evidência e somente WATCHDOG contribui para a regra de TDR; textos pt-BR/en-US e fixtures cobrem formatos de evento.
 - F43.5: diagnóstico ordena `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; os demais achados seguem a penalidade do score. A leitura de fallback do `netsh` reconhece rótulos dos dois idiomas do Windows; o estado do Guardian, a remoção de perfis e as recomendações de notebook têm texto em pt-BR/en-US.
 - F43.4: `--explicar display.vrr` orienta a conferência de VRR nos painéis NVIDIA, AMD e Intel com fontes oficiais e sem escrever no driver.
 - F43.3: `display.refresh_max` usa a maior taxa anunciada pelo driver na resolução atual; guarda o modo anterior, exige confirmação da imagem e reverte por timer em 15 s. Testes usam fakes e não chamam a API nativa.
@@ -102,3 +106,5 @@
 - F2 otimização universal (níveis 1 e 2)
 - F0 fundação e F1 diagnóstico
 
+- F44.1: `SH-01` entra como `declared`; a documentação pública de ETW/DxgKrnl consultada não define um evento estável que associe criação/compilação de pipeline a um frame. Picos de frametime sem essa evidência não recebem causa.
+- F44.2: `SH-02` inventaria bytes e idade das pastas convencionais de cache; Modo Reparar move-as para backup reversível e bloqueia a restauração se houver arquivos novos em conflito.

@@ -91,6 +91,29 @@ internal sealed partial class WindowsHardwareProbe
         return result;
     }
 
+    internal static IReadOnlyList<MsiDeviceSupport> ReadMsiDevices()
+    {
+        var devices = Wmi.Query("SELECT PNPDeviceID, Name, PNPClass FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'PCI\\\\%'",
+            item => (Id: item["PNPDeviceID"] as string, Name: (item["Name"] as string ?? "?").Trim(), Class: item["PNPClass"] as string));
+        return MapMsiSupport(devices.Where(device => device.Id is not null && device.Class is "Display" or "Net" or "USB" or "SCSIAdapter" or "HDC"),
+            id =>
+            {
+                using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Enum\{id}\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties");
+                return key?.GetValue("MSISupported") switch
+                {
+                    int value => value == 1,
+                    uint value => value == 1,
+                    _ => (bool?)null
+                };
+            });
+    }
+
+    internal static IReadOnlyList<MsiDeviceSupport> MapMsiSupport(IEnumerable<(string? Id, string Name, string? Class)> devices,
+        Func<string, bool?> readSupport) => devices.Where(device => device.Id is not null &&
+            device.Class is "Display" or "Net" or "USB" or "SCSIAdapter" or "HDC")
+        .Select(device => new MsiDeviceSupport(device.Name, readSupport(device.Id!)))
+        .ToArray();
+
     private static IReadOnlyList<UsbDevice> ReadUsb()
     {
         var controllers = Wmi.Query("SELECT PNPDeviceID, Name FROM Win32_PnPEntity WHERE PNPClass = 'USB' AND PNPDeviceID LIKE 'PCI\\\\%'",

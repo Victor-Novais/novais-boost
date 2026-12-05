@@ -2,7 +2,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
-/// <summary>F30.16: the eight repairs added to reach 15, each on fakes (nothing touches the real system).</summary>
+/// <summary>Repair catalog coverage; actions run against fakes and never touch the real system.</summary>
 public sealed partial class TweakEngineTests
 {
     private const string DefenderTasks = @"\Microsoft\Windows\Windows Defender\";
@@ -14,10 +14,10 @@ public sealed partial class TweakEngineTests
         _windows.Seed(RegistryOf(repairId, valueName), RegistryValue.From(RegistryValueType.Dword, value));
 
     [Fact]
-    public void RepairCatalogHasFifteenDocumentedRepairsWithSourceAndBothLanguages()
+    public void RepairCatalogHasSixteenDocumentedRepairsWithSourceAndBothLanguages()
     {
         var repairs = TweakCatalog.LoadRepairs();
-        Assert.True(repairs.Count >= 15, $"{repairs.Count} reparos");
+        Assert.Equal(16, repairs.Count);
         foreach (var repair in repairs.Where(repair => repair.Name.StartsWith("repair.", StringComparison.Ordinal)))
         {
             Assert.Equal(TweakEvidence.Documented, repair.Evidence);

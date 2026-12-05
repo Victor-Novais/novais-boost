@@ -53,7 +53,7 @@
       { "text": "Histórico e diferença entre execuções", "check": "grep", "path": "src/NovaisBoost.Core/Diagnostics.cs", "pattern": "HealthScoreDiff" }
     ] },
     { "id": "A10", "name": "Modo Reparar", "today": 8.5, "criteria": [
-      { "text": "15 reparos ou mais", "check": "count", "path": "data/repairs", "min": 15 },
+      { "text": "16 reparos ou mais", "check": "count", "path": "data/repairs", "min": 16 },
       { "text": "vm-damage.ps1 cobre todos", "pending": "P-01", "why": "só roda na VM" },
       { "text": "Restauração validada com reinício saudável", "pending": "P-01", "why": "só roda na VM" }
     ] },
@@ -139,7 +139,7 @@
       { "text": "Manual em português e em inglês", "check": "exists", "paths": ["docs/MANUAL.md", "docs/MANUAL.en.md"] }
     ] },
     { "id": "A26", "name": "Amplitude de métricas", "today": 5.2, "criteria": [
-      { "text": "141 de 141 métricas com estado", "check": "metrics", "total": 141 },
+      { "text": "150 de 150 métricas com estado", "check": "metrics", "total": 150 },
       { "text": "Pelo menos 116 native neste PC", "check": "metrics", "minNative": 116 },
       { "text": "Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real", "pending": "P-03", "why": "testadas só com fakes" },
       { "text": "--monitor e exportação", "check": "grep", "path": "src/NovaisBoost.App/MonitorView.cs", "pattern": "csv" }

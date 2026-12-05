@@ -66,7 +66,7 @@ public static class Diagnostics
 
     public static FindingCategory CategoryOf(string id) => id switch
     {
-        "whea-fatal" or "whea-corrected" or "crashes" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
+        "whea-fatal" or "whea-corrected" or "crashes" or "game-crash" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
         "memory-unreadable" or "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
         "hybrid-gpu" or "mux-integrated" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
         "ram-rank-mixed" or "page-faults-high" or "hard-faults-high" => FindingCategory.Memory,
@@ -368,8 +368,8 @@ public static class Diagnostics
                     global::NovaisBoost.Core.Strings.T("legacy.abd5c43eb4f0ae67"), source));
             else if (events.WheaCorrected > 0)
                 findings.Add(new Finding("whea-corrected", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.a0770903a74477de", events.Days, events.WheaCorrected),
-                    "O hardware se recuperou sozinho, mas erros corrigidos frequentes avisam instabilidade (RAM, CPU, PCIe ou riser).",
-                    global::NovaisBoost.Core.Strings.T("legacy.6a363767f1ef3bb8"), source));
+                    global::NovaisBoost.Core.Strings.T("stability.wheaCorrected.detail"),
+                    global::NovaisBoost.Core.Strings.T("stability.wheaCorrected.recommendation"), source));
 
             var blueScreens = Math.Max(events.BugChecks, events.Minidumps ?? 0);
             var incidents = Math.Max(events.UnexpectedShutdowns, blueScreens);
@@ -380,11 +380,24 @@ public static class Diagnostics
                     global::NovaisBoost.Core.Strings.T("legacy.05d2d34e44558bb5"),
                     global::NovaisBoost.Core.Strings.T("legacy.933adcc1bc0a5d12"), source));
 
-            var resets = events.DisplayResets + events.NvidiaDriverErrors;
-            if (resets > 0)
-                findings.Add(new Finding("gpu-tdr", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.ede8899abdcc7e25", resets, events.Days),
-                    global::NovaisBoost.Core.Strings.T("legacy.35eb87b694e9d8b6"),
-                    global::NovaisBoost.Core.Strings.T("legacy.ef437054c6b94f45"), source));
+            var resets = events.DisplayResets;
+            if (resets > 0 || events.VideoLiveKernelReports is > 0)
+            {
+                var title = resets > 0
+                    ? global::NovaisBoost.Core.Strings.T(resets == 1 ? "stability.gpuTdr.eventsTitle.one" : "stability.gpuTdr.eventsTitle.many", resets, events.Days)
+                    : global::NovaisBoost.Core.Strings.T("stability.gpuTdr.reportsTitle", events.VideoLiveKernelReports);
+                var reports = events.LiveKernelReports?.ToString(CultureInfo.InvariantCulture) ?? global::NovaisBoost.Core.Strings.T("stability.gpuTdr.unknown");
+                var videoReports = events.VideoLiveKernelReports?.ToString(CultureInfo.InvariantCulture) ?? global::NovaisBoost.Core.Strings.T("stability.gpuTdr.unknown");
+                findings.Add(new Finding("gpu-tdr", Severity.Warning, title,
+                    global::NovaisBoost.Core.Strings.T("stability.gpuTdr.detail", events.DisplayResets, events.NvidiaDriverErrors, reports, videoReports),
+                    global::NovaisBoost.Core.Strings.T("stability.gpuTdr.recommendation"), source));
+            }
+
+            foreach (var crash in GameCrashMatcher.Summarize(deep.Games ?? [], events.GameCrashEvents ?? [], pc.CapturedAt, events.Days))
+                findings.Add(new Finding("game-crash", Severity.Warning,
+                    global::NovaisBoost.Core.Strings.T(crash.Count == 1 ? "stability.gameCrash.title.one" : "stability.gameCrash.title.many", crash.GameName, crash.Count, events.Days),
+                    global::NovaisBoost.Core.Strings.T("stability.gameCrash.detail", crash.ExecutablePath, crash.Latest.ToLocalTime()),
+                    global::NovaisBoost.Core.Strings.T("stability.gameCrash.recommendation"), source));
         }
 
         if (deep.MicrocodeRevision is { } revision && pc.Cpu is { } cpu && cpu.Manufacturer.Contains("Intel", StringComparison.OrdinalIgnoreCase))

@@ -688,6 +688,16 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 AnsiConsole.WriteLine($"  {BenchmarkSession.Name(metric)} {fps:0} FPS");
         if (stats.StutterBreakdown is { } stutters)
             AnsiConsole.WriteLine(Strings.T("benchmark.stutters", stutters.Mild, stutters.Moderate, stutters.Severe));
+        foreach (var spike in run.SpikeAttributions ?? [])
+        {
+            var detail = spike.Process is { } process
+                ? Strings.T("benchmark.spikeAttribution", spike.FrameIndex + 1, process,
+                    (spike.CpuPercent?.ToString("0.0", CultureInfo.GetCultureInfo(Strings.Language)) ?? "—") + "%",
+                    spike.IoBytesPerSecond is { } io ? (io / 1_048_576d).ToString("0.00", CultureInfo.GetCultureInfo(Strings.Language)) + " MiB/s" : "—",
+                    spike.FrameTimeMs.ToString("0.0", CultureInfo.GetCultureInfo(Strings.Language)))
+                : Strings.T("benchmark.spikeAttributionUnavailable", spike.FrameIndex + 1, spike.FrameTimeMs);
+            AnsiConsole.MarkupLine($"  [yellow]{Markup.Escape(detail)}[/]");
+        }
         if (run.Timeline is { Length: > 1 } timeline)
             AnsiConsole.MarkupLine($"  [#C084FC]{FrameAnalysis.Sparkline(timeline, Math.Clamp(AnsiConsole.Profile.Width - 4, 20, 100))}[/]");
         if (run.Network is { } network)

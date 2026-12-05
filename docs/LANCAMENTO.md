@@ -74,7 +74,7 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 141 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 150 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
@@ -138,7 +138,7 @@
 
 - [ ] Em uma VM com snapshot, rode `--otimizar` (simulação) e `--otimizar --confirmar`; confira o relatório, o backup e
       `Reverter tudo` voltando ao estado original.
-- [ ] Rode `scripts\vm-damage.ps1 -IUnderstandThisIsAVm` e confirme que `--reparar` acha cada um dos 15 reparos e que aplicar zera
+- [ ] Rode `scripts\vm-damage.ps1 -IUnderstandThisIsAVm` e confirme que `--reparar` acha cada um dos 16 reparos e que aplicar zera
       a lista. Reinicie e confira que o Windows sobe saudável.
 - [ ] Em Windows Pro e em Home, confira que as políticas de privacidade com `editions` só aparecem nas edições que as aceitam.
 - [ ] Troque o driver da GPU na VM com um jogo aberto: a tarefa `reaplicar` não pode limpar o cache; feche o jogo e rode de novo:
@@ -182,6 +182,25 @@
 - [x] `display.refresh_max` tem backup, teste de modo, confirmação e rollback temporizado cobertos com fake; nenhuma API nativa foi chamada no PC de desenvolvimento.
 - [ ] Em VM/monitor de laboratório (P-03), confira a taxa, aplique `display.refresh_max`, confirme imagem normal em até 15 s e teste o timeout; revise backup e log. Não executar neste PC de desenvolvimento.
 - [ ] Em VM limpa (P-01), meça memória privada do Guardian e abertura do menu; não iniciar o Guardian nesta máquina de desenvolvimento.
+
+### Portão C da F44.2
+
+- [ ] Em cada fabricante do P-03, confira SH-02 no `--monitor --segundos 60 --csv` e compare os bytes/idade com as pastas convencionais reconhecidas; registre os caminhos e o driver em `lab/<maquina>/<data>/`.
+- [ ] Em VM descartável com snapshot, aplique `repair-shader-cache`, confira que o backup preserva nomes e conteúdo byte a byte, depois reverta e compare novamente.
+- [ ] Com o cache ativo novamente, crie um arquivo de fixture dentro da pasta antes de reverter; a reversão deve parar, preservar o arquivo novo e deixar o backup original intacto.
+
+### Portão C da F44.3
+
+- [ ] Em VM Windows 11 com jogos detectados, compare `HW-01` com WHEA-Logger 17/19/47, `HW-02` com Display 4101 e os arquivos WATCHDOG/LiveKernelReports, e `HW-03` com Application Error 1000 / Application Hang 1002. O filtro deve cobrir exatamente os 30 dias anteriores.
+- [ ] Confirme que o relatório não soma 4101 e dumps como incidentes separados nem dispara TDR com dumps de outras pastas de componentes; valide crashes apenas por caminho de jogo ou nome de executável não ambíguo.
+- [ ] Não gere travamentos nem injete eventos de hardware. Registre o resultado somente de logs históricos da VM em `lab/<maquina>/<data>/`.
+
+### Portão C da F44.4/F44.5
+
+- [ ] Em PCs de laboratório (P-03), compare timer, MSISupported, CPMinCores e a consulta EcoQoS com as fontes locais. A leitura MSI informa suporte declarado, não o modo de interrupção ativo; nenhum valor deve ser alterado.
+- [ ] Faça capturas PresentMon de jogos e confira os picos anotados em `SY-28` contra CPU/I/O do Gerenciador de Tarefas ou PerfMon. A pista não deve ser exibida como causa comprovada; registre processo indisponível quando faltar amostra.
+- [ ] Em VM descartável, confira um crash histórico posterior ao backup de um grupo e revise a simulação de reversão. Confirme que cancelar em qualquer pergunta não escreve; ao aprovar, o Engine usa o backup existente e registra a reversão.
+- [ ] Não gere travamentos artificiais nem execute ajustes reais na máquina de desenvolvimento.
 
 ## 2. Checklist de testes manuais (com administrador)
 
@@ -366,7 +385,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 
 ### Portão C da F42.1/F42.2/F42.5/F42.6
 
-- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.543 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
+- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.572 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
 - [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina sem avisos; Core e App passam na CI em Windows 2022 e 2025, e o Core passa em Linux.
 - [ ] `scripts/audit.ps1` marca A25 aprovado e A21 com mutação ≥ 83%; a evidência inclui o ID do run do Stryker.
 - [ ] A revisão editorial humana do inglês (P-10) é registrada em `docs/REVISAO_EN.md` antes da distribuição.

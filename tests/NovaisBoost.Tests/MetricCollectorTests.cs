@@ -1,3 +1,4 @@
+using System.Globalization;
 using NovaisBoost.Core;
 using NovaisBoost.Core.Telemetry;
 
@@ -12,11 +13,11 @@ public sealed class MetricCollectorTests
     {
         var catalog = MetricCatalog.LoadEmbedded();
         Assert.Empty(MetricCollectors.Problems(catalog));
-        Assert.Equal(141, catalog.Coverage.Total);
+        Assert.Equal(150, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
-        Assert.Equal(123, catalog.Coverage.Native);
+        Assert.Equal(131, catalog.Coverage.Native);
         Assert.Equal(15, catalog.Coverage.Bridge);
-        Assert.Equal(3, catalog.Coverage.Declared);
+        Assert.Equal(4, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
     }
 
@@ -66,6 +67,27 @@ public sealed class MetricCollectorTests
     }
 
     [Fact]
+    public void EventLogSnapshotPublishesWheaTdrAndPerGameMetrics()
+    {
+        var game = new GameInstall("Counter-Strike 2", @"C:\Steam\cs2.exe", DiskMedia.Ssd);
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Deep = new DeepInfo(Events: new SystemEvents(30, 0, 4, 0, 0, 0, 2, 0, 3,
+                [new GameCrashEvent(At.AddDays(-1), game.Path, "cs2.exe", 1000)], VideoLiveKernelReports: 2), Games: [game])
+        };
+
+        var samples = ExistingMetrics.Hardware(pc, "X64").Where(sample => sample.MetricId.StartsWith("HW-", StringComparison.Ordinal)).ToArray();
+
+        Assert.Equal(4, samples.Single(sample => sample.MetricId == "HW-01").Value);
+        Assert.Equal(2, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "event-4101").Value);
+        Assert.Equal(3, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "live-kernel-report-files").Value);
+        Assert.Equal(2, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "video-watchdog-dump-files").Value);
+        Assert.Equal(1, samples.Single(sample => sample.MetricId == "HW-03").Value);
+        AssertOwned("event-log", samples);
+    }
+
+    [Fact]
     public void DisplayHardwareMetricsKeepRateDimensionsAndUnknownConnectionsUnavailable()
     {
         var pc = DiagnosticsTests.HealthyPc() with
@@ -109,7 +131,7 @@ public sealed class MetricCollectorTests
         AssertOwned("cfgmgr-storage", samples.Where(sample => sample.MetricId is "DK-13" or "DK-14" or "DK-16").ToArray());
         AssertOwned("system-health", samples.Where(sample => sample.MetricId.StartsWith("SY-", StringComparison.Ordinal) &&
             sample.MetricId is not "SY-01" and not "SY-02" and not "SY-03" and not "SY-13" and not "SY-14" and not "SY-15" and
-            not "SY-17" and not "SY-19" and not "SY-20" and not "SY-24").ToArray());
+                not "SY-17" and not "SY-19" and not "SY-20" and not "SY-24" and not "SY-25" and not "SY-26" and not "SY-27").ToArray());
     }
 
     [Fact]
@@ -126,6 +148,36 @@ public sealed class MetricCollectorTests
         Assert.Null(ExistingMetrics.Bufferbloat(lost, lost, At).Value);
         Assert.Null(ExistingMetrics.QuickBench(new QuickBenchResult(1, 1, 1, double.NaN), At).Value);
         Assert.Null(ExistingMetrics.Dns([new DnsResult("Atual", "192.168.0.1", double.PositiveInfinity, 3)], At).Single().Value);
+    }
+
+    [Fact]
+    public void F44SystemTuningAndCaptureActivityPublishWithHonestSources()
+    {
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Deep = new DeepInfo(System: new SystemDiagnostics(TimerResolutionMs: 0.5,
+                MsiDevices: [new MsiDeviceSupport("GPU", true), new MsiDeviceSupport("NIC", false)],
+                CoreParkingMinCoresAc: 100, CoreParkingMinCoresDc: 50, EcoQosProcesses: 2, EcoQosProcessesReadable: 12))
+        };
+
+        var system = ExistingMetrics.Hardware(pc, "X64").Where(sample => sample.MetricId is "SY-25" or "SY-26" or "SY-27").ToArray();
+        var spikes = ExistingMetrics.CaptureAttributions(
+            [new FrameSpikeAttribution(4, 1.2, 31, "updater", 12, 1_048_576),
+             new FrameSpikeAttribution(9, 2.4, 45, null, null, null)], At).ToArray();
+
+        Assert.Equal(0.5, system.Single(sample => sample.MetricId == "SY-25").Value);
+        Assert.Equal(1, system.Single(sample => sample.MetricId == "SY-26" && sample.Dimension == "GPU").Value);
+        Assert.Equal(0, system.Single(sample => sample.MetricId == "SY-26" && sample.Dimension == "NIC").Value);
+        Assert.Contains(system, sample => sample.MetricId == "SY-27" && sample.Dimension == "core-parking" &&
+            sample.Text!.Contains(Strings.T("metrics.coreParkingAc", 100)));
+        Assert.Contains(system, sample => sample.MetricId == "SY-27" && sample.Dimension == "ecoqos" &&
+            sample.Text!.Contains(Strings.T("metrics.ecoQosProcesses", 2, 12)));
+        Assert.Contains(spikes, sample => sample.Dimension == "spike-5" && sample.Text!.Contains("updater"));
+        Assert.Contains(spikes, sample => sample.Dimension == "spike-10" && sample.Text!.Contains(
+            Strings.T("metrics.captureSpikeUnavailable", 45d.ToString("0.0", CultureInfo.GetCultureInfo(Strings.Language)))));
+        AssertOwned("hardware", system);
+        AssertOwned("process-activity", spikes);
     }
 
     [Theory]
@@ -179,6 +231,7 @@ public sealed class MetricCollectorTests
         var stats = FrameAnalysis.Compute(frames);
         var samples = ExistingMetrics.Frames(stats, frames, At).ToArray();
         AssertOwned("presentmon", samples);
+        Assert.DoesNotContain(samples, sample => sample.MetricId == "SH-01");
         var perMinute = samples.Single(sample => sample.MetricId == "FR-11").Value!.Value;
         Assert.Equal(60 * stats.Stutters / stats.DurationSeconds, perMinute, 6);
         Assert.Equal(2, samples.Count(sample => sample.MetricId == "FR-02"));

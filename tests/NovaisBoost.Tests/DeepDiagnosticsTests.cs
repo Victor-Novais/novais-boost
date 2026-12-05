@@ -120,7 +120,36 @@ public sealed class DeepDiagnosticsTests
     {
         var finding = Assert.Single(Findings(Pc(deep => deep with { Events = deep.Events! with { DisplayResets = 1, NvidiaDriverErrors = 2 } })));
         Assert.Equal(("gpu-tdr", Severity.Warning), (finding.Id, finding.Severity));
-        LocalizedAssert.Contains("3 vez", "3 times", finding.Title);
+        LocalizedAssert.Contains("1 vez", "1 time", finding.Title);
+        Assert.Contains("2", finding.Detail);
+    }
+
+    [Fact]
+    public void OnlyVideoWatchdogReportsTriggerVideoStabilityFinding()
+    {
+        Assert.Empty(Findings(Pc(deep => deep with { Events = deep.Events! with { LiveKernelReports = 2 } })));
+        var finding = Assert.Single(Findings(Pc(deep => deep with { Events = deep.Events! with { VideoLiveKernelReports = 2 } })));
+        Assert.Equal("gpu-tdr", finding.Id);
+        Assert.Contains("2", finding.Title);
+        Assert.Contains("2", finding.Detail);
+        Assert.Empty(Findings(Pc(deep => deep with { Events = deep.Events! with { VideoLiveKernelReports = null } })));
+    }
+
+    [Fact]
+    public void GameCrashFindingMatchesExecutableAndRespectsThirtyDayWindow()
+    {
+        var game = new GameInstall("Counter-Strike 2", @"C:\Steam\cs2.exe", DiskMedia.Ssd);
+        var current = new GameCrashEvent(DateTimeOffset.Now.AddDays(-2), game.Path, "cs2.exe", 1000);
+        var old = new GameCrashEvent(DateTimeOffset.Now.AddDays(-31), game.Path, "cs2.exe", 1000);
+        var finding = Assert.Single(Findings(Pc(deep => deep with
+        {
+            Games = [game], Events = deep.Events! with { GameCrashEvents = [current, old] }
+        })));
+        Assert.Equal("game-crash", finding.Id);
+        Assert.Contains("Counter-Strike 2", finding.Title);
+        Assert.Contains("1", finding.Title);
+        LocalizedAssert.Contains("não comprova", "does not prove", finding.Detail);
+        Assert.Empty(Findings(Pc(deep => deep with { Events = deep.Events! with { GameCrashEvents = [old] } })));
     }
 
     // ------------------------------------------------------------------ 13.6 microcode

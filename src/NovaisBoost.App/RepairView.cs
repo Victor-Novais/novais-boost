@@ -55,15 +55,52 @@ internal static class RepairView
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.a90453e3db599031") +
             global::NovaisBoost.Core.Strings.T("legacy.0fc3b65de6af5190") +
             global::NovaisBoost.Core.Strings.T("legacy.bbe825ee2a4d979c"));
+        if (FindRecentCrashSuggestion(app) is { } suggestion)
+            SuggestRevert(app, suggestion);
         var scan = Spin(() => Scan(app));
         Draw(scan);
         if (scan.Found.Count > 0 && ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.2873f8daaccb2ded")))
             ui.ReviewAndApply(scan.Found.Select(item => item.Repair));
     }
 
-    /// <summary>Read-only listing used by the --reparar command line option and by the menu.</summary>
-    public static void Draw(RepairScan scan)
+    internal static CrashAfterAdjustmentSuggestion? FindRecentCrashSuggestion(AppServices app)
     {
+        try
+        {
+            var snapshot = app.Snapshots.GetActive();
+            if (snapshot is null || !File.Exists(snapshot.Path))
+                return null;
+            var updatedAt = new DateTimeOffset(File.GetLastWriteTimeUtc(snapshot.Path), TimeSpan.Zero);
+            return CrashAfterAdjustment.Find(snapshot, app.AllTweaks, app.Pc.Deep?.Events?.GameCrashEvents ?? [], updatedAt);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            app.Log.Warning(Strings.T("repair.crashHistoryUnavailable", error.Message));
+            return null;
+        }
+    }
+
+    private static void SuggestRevert(AppServices app, CrashAfterAdjustmentSuggestion suggestion)
+    {
+        DrawCrashNotice(suggestion, includeTerminalHint: false);
+        if (!ConsoleUi.Confirm(Strings.T("repair.crashPreviewRevert")))
+            return;
+
+        var changes = app.Engine.RevertLatest(suggestion.TweakIds);
+        ConsoleUi.DrawPreview(changes);
+        if (changes.Count == 0 || !ConsoleUi.Confirm(Strings.T("repair.crashApplyRevert")))
+            return;
+        app.Engine.RevertLatest(suggestion.TweakIds, dryRun: false, reviewedChanges: changes);
+        app.Refresh();
+        AnsiConsole.MarkupLine(Strings.T("repair.crashReverted"));
+    }
+
+    /// <summary>Read-only listing used by the --reparar command line option and by the menu.</summary>
+    public static void Draw(RepairScan scan, CrashAfterAdjustmentSuggestion? suggestion = null,
+        bool showTerminalHint = false)
+    {
+        if (suggestion is not null)
+            DrawCrashNotice(suggestion, includeTerminalHint: showTerminalHint);
         if (scan.Found.Count == 0)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.9fa0070c0a6e2a05"));
         else
@@ -79,6 +116,17 @@ internal static class RepairView
         }
         foreach (var (repair, reason) in scan.Unreadable)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.84aae5073d0c9f31", ((object?)(Markup.Escape(repair.DisplayName)) ?? string.Empty), ((object?)(Markup.Escape(reason)) ?? string.Empty)));
+    }
+
+    private static void DrawCrashNotice(CrashAfterAdjustmentSuggestion suggestion, bool includeTerminalHint)
+    {
+        AnsiConsole.MarkupLine(Strings.T("repair.crashAfterAdjustment", suggestion.Category,
+            suggestion.AppliedAt.ToLocalTime(), suggestion.CrashAt.ToLocalTime()));
+        foreach (var name in suggestion.TweakNames)
+            AnsiConsole.MarkupLine($"  • {Markup.Escape(name)}");
+        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("repair.crashCorrelationOnly"))}[/]");
+        if (includeTerminalHint)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("repair.crashOpenTerminal"))}[/]");
     }
 
     private static T Spin<T>(Func<T> work)

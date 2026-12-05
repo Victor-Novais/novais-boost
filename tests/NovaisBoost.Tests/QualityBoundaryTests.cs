@@ -101,7 +101,7 @@ public sealed class QualityBoundaryTests
     }
 
     [Theory]
-    [InlineData(FindingCategory.Stability, "whea-fatal,whea-corrected,crashes,psu-undersized,gpu-tdr,microcode-outdated,microcode-update")]
+    [InlineData(FindingCategory.Stability, "whea-fatal,whea-corrected,crashes,game-crash,psu-undersized,gpu-tdr,microcode-outdated,microcode-update")]
     [InlineData(FindingCategory.Memory, "memory-unreadable,memory-pressure,memory-slow,wsl-vm,nonpaged-pool,single-channel,ram-same-channel,xmp-expo,xmp-expo-likely")]
     [InlineData(FindingCategory.Graphics, "hybrid-gpu,resizable-bar,hags,gpu-thermal,gpu-power-limit,gpu-pcie")]
     [InlineData(FindingCategory.Display, "refresh-rate,display-hdmi,vrr-off")]

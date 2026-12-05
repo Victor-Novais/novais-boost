@@ -15,7 +15,7 @@ public sealed class TweakEngine(
     INvidiaProfiles? nvidiaProfiles = null, IAmdSettings? amd = null, IDefenderExclusions? defender = null,
     IAppxPackages? appx = null, ISystemFeatures? features = null, IDirectXSettings? directx = null, IDevices? devices = null,
     Func<TweakDefinition, string?>? optimizationPolicy = null,
-    IDisplayModeSettings? displayModes = null)
+    IDisplayModeSettings? displayModes = null, IShaderCaches? shaderCaches = null)
 {
     private RestorePoint? _batchPoint;
     private bool _inBatch;
@@ -300,6 +300,8 @@ public sealed class TweakEngine(
             DeviceAction when before is DeviceState { Enabled: null } => before,
             DeviceAction device => new DeviceState(device.Enabled),
             DisplayRefreshMaxAction display => Require(displayModes).ReadMaximum(display),
+            ShaderCacheAction when before is ShaderCacheState { Directories.Length: 0, BackupPresent: false } => before,
+            ShaderCacheAction => new ShaderCacheState([], true),
             _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.dd4ceb05a52e75b2"))
         };
         return new PlannedChange(action, before, expected);
@@ -326,6 +328,7 @@ public sealed class TweakEngine(
         DirectXSettingAction setting => new DirectXSettingState(Require(directx).Read(setting.Key)),
         DeviceAction device => new DeviceState(Require(devices).IsEnabled(device.InstanceId)),
         DisplayRefreshMaxAction display => Require(displayModes).ReadCurrent(display),
+        ShaderCacheAction cache => Require(shaderCaches).Read(cache),
         _ => throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.f533cb1df83307e7"))
     };
 
@@ -396,6 +399,9 @@ public sealed class TweakEngine(
                 break;
             case (DisplayRefreshMaxAction, DisplayModeState mode):
                 Require(displayModes).Write(mode);
+                break;
+            case (ShaderCacheAction cache, ShaderCacheState cacheState):
+                Require(shaderCaches).Write(cache, cacheState);
                 break;
             default:
                 throw new InvalidDataException(global::NovaisBoost.Core.Strings.T("legacy.baf4cdea8390c6dc"));
