@@ -38,6 +38,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `WindowsSettings.cs` adicionou 12 chaves para falhas de registro e controle de energia. Ajustei a terminologia de hive, chave, valor, serviço e plano ativo. A suíte completa passou; baseline 207 em 39 arquivos. O catálogo tem 1.227 chaves, com 561 novas na F42. Próximo: `Debloat.cs` (12 textos).
 
+`Debloat.cs` extraiu 12 mensagens de remoção e serviços. Corrigi Fast Startup, hibernação, a localização do menu Power e as instruções de reversão pela Store. Baseline 195 em 38 arquivos; 573 chaves novas na F42. Próximo: `MaintenanceV2.cs` (12 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

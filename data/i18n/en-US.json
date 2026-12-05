@@ -1225,5 +1225,17 @@
   "legacy.9050797d5d056864": "Unknown startup type.",
   "legacy.93891a504372d7c2": "Windows error while accessing the registry (code {0}).",
   "legacy.9a67d66a7048e6c8": "The user profile is not loaded; rollback will take effect at the next sign-in.",
-  "legacy.ed27336a67730d98": "Invalid service name."
+  "legacy.ed27336a67730d98": "Invalid service name.",
+  "legacy.0183a42f202e621c": "Manufacturer services set to Manual",
+  "legacy.6cb35bdcbe995dee": "OneDrive and Teams will no longer launch with Windows, just as in Task Manager. They remain installed and ",
+  "legacy.76d9a65caf79f7a7": "sync normally when you open them.",
+  "legacy.97b9f8847d833c85": "{0} Removes the app from your account only. To restore it, Revert reinstalls it from Microsoft Store.",
+  "legacy.9add364d132bb7e2": "Disable hibernation",
+  "legacy.bbfc813e94f5934b": "Sets {0} update, diagnostic, and telemetry services to Manual. ",
+  "legacy.c8775524890cb765": "Keep OneDrive and Teams out of startup",
+  "legacy.cdc2378b576bfa87": "Low impact. The app is removed from the Start menu. Restoring it with Revert requires an internet connection and Microsoft Store.",
+  "legacy.dcbc6d5d34f68cc9": "Low impact on desktops. Hibernate is removed from the Power menu.",
+  "legacy.e15157ca0f271b11": " and frees up {0:0.#} GB on the Windows drive",
+  "legacy.e7e55274dd309541": ". Fast startup is also disabled. This does not affect FPS; it frees disk space.",
+  "legacy.fb0a9904e7405725": "Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups."
 }

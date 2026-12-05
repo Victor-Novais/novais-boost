@@ -1225,5 +1225,17 @@
   "legacy.9050797d5d056864": "Tipo de inicialização desconhecido.",
   "legacy.93891a504372d7c2": "Erro do Windows ao acessar o Registro (código {0}).",
   "legacy.9a67d66a7048e6c8": "O perfil do usuário não está carregado; a reversão termina no próximo logon.",
-  "legacy.ed27336a67730d98": "Nome de serviço inválido."
+  "legacy.ed27336a67730d98": "Nome de serviço inválido.",
+  "legacy.0183a42f202e621c": "Serviços de fabricantes sob demanda",
+  "legacy.6cb35bdcbe995dee": "OneDrive e Teams deixam de abrir junto com o Windows (igual ao Gerenciador de Tarefas). Eles continuam instalados e ",
+  "legacy.76d9a65caf79f7a7": "sincronizam normalmente quando você os abre.",
+  "legacy.97b9f8847d833c85": "{0} Remove o app só da sua conta. Para voltar, Reverter reinstala pela Microsoft Store.",
+  "legacy.9add364d132bb7e2": "Desligar a hibernação",
+  "legacy.bbfc813e94f5934b": "Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {0}. ",
+  "legacy.c8775524890cb765": "OneDrive e Teams fora da inicialização",
+  "legacy.cdc2378b576bfa87": "Baixo. O app some do menu Iniciar; a reinstalação no Reverter precisa de internet e da Microsoft Store.",
+  "legacy.dcbc6d5d34f68cc9": "Baixo em desktop. Hibernar deixa de aparecer no menu Ligar/Desligar.",
+  "legacy.e15157ca0f271b11": " e libera {0:0.#} GB no disco do Windows",
+  "legacy.e7e55274dd309541": ". A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço.",
+  "legacy.fb0a9904e7405725": "Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups."
 }

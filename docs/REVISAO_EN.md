@@ -390,6 +390,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `lab.missingScenario` | Informe --laboratorio com o ID de um cenário. | Pass --laboratorio with a scenario ID. |
 | `lab.unknownScenario` | Cenário não encontrado: {0}. | Scenario not found: {0}. |
 | `legacy.00243086c0efe43b` | Poucos quadros capturados. O jogo estava aberto e em foco? | Too few frames were captured. Was the game open and in focus? |
+| `legacy.0183a42f202e621c` | Serviços de fabricantes sob demanda | Manufacturer services set to Manual |
 | `legacy.022c667a66e3799e` | Latência de DPC/ISR por driver (µs, ETW) — 20 segundos | DPC/ISR latency per driver (μs, ETW) — 20 seconds |
 | `legacy.02558433f085d1d4` | A opção "Taxa de atualização variável" leva o G-Sync/FreeSync a jogos que não suportam VRR sozinhos. | The "Variable refresh rate" setting enables G-Sync/FreeSync in games that do not support VRR on their own. |
 | `legacy.02a59bf476f85195` | Apagar {0} de arquivos temporários? | Delete {0} temporary files? |
@@ -615,6 +616,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6bbb139982be93c9` | quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado  | how much performance changed on PCs similar to yours. Shared data: CPU/GPU model, RAM (GB and MT/s), Windows build, tested settings, and the  |
 | `legacy.6c3e98cecac229fe` | Cache web da Steam | Steam web cache |
 | `legacy.6c72a8658158a070` | Proteção depois do reinício | Protection after restart |
+| `legacy.6cb35bdcbe995dee` | OneDrive e Teams deixam de abrir junto com o Windows (igual ao Gerenciador de Tarefas). Eles continuam instalados e  | OneDrive and Teams will no longer launch with Windows, just as in Task Manager. They remain installed and  |
 | `legacy.6d5cf23f2b37e4bc` | Saúde dos discos (SMART) | Drive health (SMART) |
 | `legacy.6dc63910568261d8` | Desliga Energy Efficient Ethernet, Green Ethernet e economias de energia da placa de rede, que adicionam atraso ao acordar o link. | Disables Energy Efficient Ethernet, Green Ethernet, and network adapter power-saving features that can delay link wake-up. |
 | `legacy.6e3f8177bb62a39b` | A GPU está limitada por potência sem estar quente. | The GPU is power-limited without being thermally constrained. |
@@ -634,6 +636,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
 | `legacy.7664d6e986a39096` |  [yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/] |  [yellow]Unproven effect (experimental; within noise on this PC)[/] |
 | `legacy.7670b97204b5ab0c` | Só é desligada no nível Extremo, com aviso de segurança. | It is disabled only at the Extreme level, with a safety warning. |
+| `legacy.76d9a65caf79f7a7` | sincronizam normalmente quando você os abre. | sync normally when you open them. |
 | `legacy.7748114baa90ad93` | Atualize drivers de rede e chipset. Se esse valor crescer a cada dia, há um driver vazando memória. | Update network drivers and chipset. If that value grows every day, there's a driver leaking memory. |
 | `legacy.776ce3e2975accdd` | --aplicar <1\|2\|3> --confirmar | --apply <1\|2\|3> --confirm |
 | `legacy.7867727a032fd96e` | A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups. | Automatic rollback was incomplete. Open NOVAIS boost and use Revert / Backups. |
@@ -710,12 +713,14 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.967f367e5569eb0d` |   [bold]Nota de saúde:[/] [bold {0}]{1}/100[/] [grey]({2})[/] |   [bold]Health score:[/] [bold {0}]{1}/100[/] [grey]({2})[/] |
 | `legacy.96a1225c9b32c6df` | Logs da Epic Games | Epic Games Logs |
 | `legacy.970f457410a03354` | [grey]{0}: chaves conferidas em fontes públicas ({1}), ainda não testadas numa instalação.[/] | [grey]{0}: keys checked in public sources ({1}), not yet tested in an installation. [/] |
+| `legacy.97b9f8847d833c85` | {0} Remove o app só da sua conta. Para voltar, Reverter reinstala pela Microsoft Store. | {0} Removes the app from your account only. To restore it, Revert reinstalls it from Microsoft Store. |
 | `legacy.97fdb36363ed0370` | NVML (nvml.dll do driver NVIDIA) | NVML (nvml.dll NVIDIA driver) |
 | `legacy.98356cf081f1b4df` | Medir o upload da internet para sugerir o bitrate da transmissão (~10 s, envia 25 MB de dados aleatórios)? | Measure the upload of the internet to suggest the transmission bitrate (~10 s, send 25 MB of random data)? |
 | `legacy.9867c6940a06f392` | Integridade de memória (VBS/HVCI) ligada | Memory integrity (VBS/HVCI) on |
 | `legacy.98e0633d65e14586` | Potência em watts (ex.: 650): | Power in watts (e.g. 650): |
 | `legacy.9a04fcaac4d4d360` | Use sempre a mesma cena (ex.: mapa de treino, mesmo ponto, sem bots). | Always use the same scene (e.g. training map, same point, no bots). |
 | `legacy.9a67d66a7048e6c8` | O perfil do usuário não está carregado; a reversão termina no próximo logon. | The user profile is not loaded; rollback will take effect at the next sign-in. |
+| `legacy.9add364d132bb7e2` | Desligar a hibernação | Disable hibernation |
 | `legacy.9adf9b9a51476ac6` | [yellow]O ajuste '{0}' é bloqueado neste PC pelo perfil de hardware.[/] | [yellow]The hardware profile blocks the {0} tweak on this PC.[/] |
 | `legacy.9afde51329849874` | Varredura de redes Wi-Fi em segundo plano pausada durante o jogo. | Background Wi-Fi network scans paused while gaming. |
 | `legacy.9b5ffe11b4e3de45` | Logs da Steam | Steam Logs |
@@ -784,6 +789,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.baf4cdea8390c6dc` | O estado do backup não corresponde à operação. | The backup state does not match the operation. |
 | `legacy.bb17a61da1bab2b2` | Modo de Jogo desligado | Game Mode Off |
 | `legacy.bb8088f9df3fc57c` | [green]Carga de DPC/ISR saudável.[/] | [green] Healthy DPC/ISR load. [/] |
+| `legacy.bbfc813e94f5934b` | Coloca em Manual os serviços de atualização, diagnóstico e telemetria de {0}.  | Sets {0} update, diagnostic, and telemetry services to Manual.  |
 | `legacy.bc5740e1f80e60bd` | O que fazer | What to do |
 | `legacy.bc70c386960a32fa` | Na otimização, o NOVAIS boost compara este plano com o dele e mostra as diferenças antes de trocar. | During optimization, NOVAIS boost compares this plan with its own and shows the differences before switching. |
 | `legacy.bd2313aa601dc250` | {0}: x{1}/Gen {2} de x{3}/Gen {4} | {0}: x{1}/Gen {2} of x{3}/Gen {4} |
@@ -819,6 +825,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c83f5b9c29d792ba` | [grey]Teste descartado. Os ajustes já aplicados continuam (desfaça em Reverter / Backups).[/] | [grey]Test canceled. Previously applied settings remain in place. Revert them from Revert / Backups.[/] |
 | `legacy.c85cf55b67df3210` | Há um ajuste incompleto. Use Reverter tudo antes de aplicar outro ajuste. | A setting is only partially applied. Use Revert All before applying another setting. |
 | `legacy.c8680347e828e0ee` | [grey]– {0} não se aplica: {1}[/] | [grey]– {0} does not apply: {1}[/] |
+| `legacy.c8775524890cb765` | OneDrive e Teams fora da inicialização | Keep OneDrive and Teams out of startup |
 | `legacy.c8f63bef4440e5d2` | CPU · todos os núcleos | CPU · all cores |
 | `legacy.c902f21c4b8c13a1` | Carga de DPC/ISR (%) e resolução do timer — 20 segundos | DPC/ISR (%) load and timer resolution — 20 seconds |
 | `legacy.c99909df6216d84a` | O Docker Desktop e o WSL reservam memória e não devolvem ao Windows enquanto estão abertos. | Docker Desktop and WSL reserve memory and do not return to Windows while they are open. |
@@ -833,6 +840,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cc350089fb1a658a` | CSV do PresentMon vazio. | Empty PresentMon CSV. |
 | `legacy.cc3ebe9be82861c4` | Máx. DPC (µs) | Max. DPC (μs) |
 | `legacy.cc6f814f3891f251` | Placas de rede (RSS/buffers) | Network adapters (RSS/buffers) |
+| `legacy.cdc2378b576bfa87` | Baixo. O app some do menu Iniciar; a reinstalação no Reverter precisa de internet e da Microsoft Store. | Low impact. The app is removed from the Start menu. Restoring it with Revert requires an internet connection and Microsoft Store. |
 | `legacy.cdc2ab4afe17e606` | Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar) | Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.) |
 | `legacy.ce25d4a4586f2549` | Polling de 4.000/8.000 Hz gera milhares de interrupções por segundo e pode custar FPS em CPUs com poucos núcleos. | Polling at 4,000/8,000 Hz generates thousands of interrupts per second and can reduce FPS on CPUs with few cores. |
 | `legacy.ce7111554fa4fd36` | Saúde dos discos | Drive health |
@@ -865,6 +873,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.db7e8052b39128b9` | [yellow]Não há versão anterior guardada.[/] | [yellow]No previous version is available.[/] |
 | `legacy.dbabe32c006e9bbe` | Faça backup agora e troque o disco. | Back up your data now and replace the drive. |
 | `legacy.dc48991d3361cac9` | Parada, a GPU reduz a geração do PCIe para economizar energia; isso é normal. Só importa se continuar baixa durante o jogo. | At idle, the GPU lowers its PCIe link speed to save power. This is normal unless it stays low during a game. |
+| `legacy.dcbc6d5d34f68cc9` | Baixo em desktop. Hibernar deixa de aparecer no menu Ligar/Desligar. | Low impact on desktops. Hibernate is removed from the Power menu. |
 | `legacy.dd4ceb05a52e75b2` | Operação de ajuste inválida. | Invalid adjustment operation. |
 | `legacy.dd5fd4fd889cb7a9` | Placas de rede (ajustes) | Network adapter settings |
 | `legacy.de43c0f0472f8dac` | Processos em execução | Running processes |
@@ -878,6 +887,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e0bb052096276fdc` | Processos em execução, HKLM/HKCU\...\Uninstall [DisplayName], data/optimizers.json | Running processes, HKLM/HKCU\...\Uninstall [DisplayName], data/optimizers.json |
 | `legacy.e0d29a26342dfa5e` | Os primeiros {0:0} s são descartados. | The first {0:0} s are discarded. |
 | `legacy.e10f7082d1d836e9` | Cache do Chrome | Chrome Cache |
+| `legacy.e15157ca0f271b11` |  e libera {0:0.#} GB no disco do Windows |  and frees up {0:0.#} GB on the Windows drive |
 | `legacy.e1641e0242cb78f1` | [bold]Streaming com {0}:[/] {1} | [bold]Streaming with {0}:[/] {1} |
 | `legacy.e1ee03b1529e10ec` | O Windows aguarda reinicialização para concluir uma alteração. | Windows is waiting to restart to complete a change. |
 | `legacy.e21a66bbca02f6c2` | Plano de energia em Economia | Power plan is set to Power saver |
@@ -898,6 +908,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e64079a90de603de` | [grey]Proteção ligada: se o Windows não chegar à área de trabalho 2 vezes seguidas, tudo é desfeito sozinho.[/] | [grey]Protection is on. If Windows fails to reach the desktop twice in a row, all changes are automatically undone.[/] |
 | `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
 | `legacy.e7847889e7262054` | Plano de energia NOVAIS boost ativado durante o jogo. | NOVAIS boost power plan activated while gaming. |
+| `legacy.e7e55274dd309541` | . A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço. | . Fast startup is also disabled. This does not affect FPS; it frees disk space. |
 | `legacy.e960aff8264cae0f` | Poucos buffers de recepção na placa {0} ({1}) | Too few receive buffers on network adapter {0} ({1}) |
 | `legacy.e96dc67866b4e24d` | PC ligado há {0} dias sem reiniciar | PC has been running for {0} days without a restart |
 | `legacy.e984b869e31d690b` | Driver de vídeo antigo ({0}) | Old Video Driver ({0}) |
@@ -941,6 +952,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.fa1cae32324e46cf` | Mede a CPU (1 núcleo e todos), a banda da memória e a leitura do disco do Windows (grava e apaga um arquivo de 1 GB).  | Measures single-core and all-core CPU performance, memory bandwidth, and Windows drive read speed (writes and deletes a 1 GB file).  |
 | `legacy.fa9531ff61677736` | {0}. Cada overlay intercepta os quadros do jogo; vários juntos aumentam o tempo de quadro e causam conflitos. | {0}. Each overlay intercepts the game frames; several together increase frame time and cause conflicts. |
 | `legacy.fafde6b88473100b` | [grey]Nenhum jogo conhecido encontrado. Abra o jogo e volte a esta tela para detectá-lo pelo processo.[/] | [grey] No known game found. Open the game and return to this screen to detect it through the process. [/] |
+| `legacy.fb0a9904e7405725` | Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups. | Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups. |
 | `legacy.fb7beac4cc200de5` | Propriedades avançadas (*RSS) | Advanced properties (*RSS) |
 | `legacy.fc5be47dc6694cda` | Impede que {0} abram junto com o Windows (igual ao Gerenciador de Tarefas). | Prevents {0} from launching with Windows, like the Startup Apps page in Task Manager. |
 | `legacy.fccf7d2819dcc192` | Revisar os ajustes para os jogos detectados (GPU dedicada e prioridade de rede)? | Review settings for detected games (dedicated GPU and network priority)? |
