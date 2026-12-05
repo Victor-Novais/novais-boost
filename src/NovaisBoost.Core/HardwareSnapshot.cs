@@ -107,8 +107,17 @@ public sealed record UsbDevice(string Name, UsbDeviceKind Kind, string Controlle
 /// <param name="Minidumps">Files in %SystemRoot%\Minidump from the same period; null without administrator.</param>
 /// <param name="DisplayResets">Display 4101 (TDR: the video driver stopped responding and recovered).</param>
 /// <param name="NvidiaDriverErrors">nvlddmkm 13, 14 and 153.</param>
+/// <param name="LiveKernelReports">Recent dump files in the default or configured WER live-report directory; null if inaccessible or unsupported.</param>
+/// <param name="GameCrashEvents">Application Error 1000 and Application Hang 1002 events mapped to detected game executables; null if the Application log could not be read.</param>
+/// <param name="VideoLiveKernelReports">Recent .dmp files named WATCHDOG or found under a WATCHDOG component folder; null when inventory is unavailable.</param>
 public sealed record SystemEvents(int Days, int WheaFatal, int WheaCorrected, int BugChecks, int UnexpectedShutdowns,
-    int? Minidumps, int DisplayResets, int NvidiaDriverErrors);
+    int? Minidumps, int DisplayResets, int NvidiaDriverErrors, int? LiveKernelReports = null,
+    IReadOnlyList<GameCrashEvent>? GameCrashEvents = null, int? VideoLiveKernelReports = null);
+
+/// <summary>A Windows Application Error or Application Hang event mapped to its executable.</summary>
+public sealed record GameCrashEvent(DateTimeOffset Timestamp, string? ExecutablePath, string? ExecutableName, int EventId);
+
+public sealed record GameCrashSummary(string GameName, string ExecutablePath, int Count, DateTimeOffset Latest);
 
 /// <param name="Automatic">Win32_ComputerSystem.AutomaticManagedPagefile.</param>
 /// <param name="Files">Paging files in use (Win32_PageFileUsage).</param>

@@ -17,11 +17,19 @@
 | SH-01 | ETW/DxgKrnl | `declared`: a documentação pública consultada não define um evento estável que ligue criação/compilação de PSO ao frame. Picos de frametime não são rotulados como compilação de shader por coocorrência genérica de atividade GPU. |
 | SH-02 | Metadados de arquivos em `LocalAppData` | `native`: inventaria as pastas convencionais Windows DirectX, NVIDIA e AMD que existem e podem ser lidas. Mostra bytes e idade do arquivo mais antigo; pastas personalizadas ou de outros locais não entram. `--monitor` refaz a leitura a cada minuto. |
 
+## F44 — estabilidade
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| HW-01 | WHEA-Logger, IDs 17, 19 e 47 | Contagem de eventos corrigidos no log System nos últimos 30 dias. Indica que o Windows registrou o erro, mas não identifica por si só o componente físico. |
+| HW-02 | Display 4101 e WER LiveKernelReports | Lê reinícios registrados, dumps recentes e WATCHDOG em dimensões separadas; arquivos genéricos de outros componentes não viram TDR e evidências possivelmente duplicadas não são somadas. Caminho padrão ou local redirecionado local no registro. |
+| HW-03 | Application Error 1000 / Application Hang 1002 | Conta falhas por executável de jogo detectado nos últimos 30 dias. Caminho exato é preferido; nome é aceito só se único. Uma falha depois de um ajuste não prova causalidade. |
+
 O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 143 métricas em 9 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 146 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
@@ -61,6 +69,7 @@ verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a se
 | `startup` | SY-08 | Na tela de inicialização |
 | `pdh` | CP-01, CP-15, CP-16, RM-17 | No `--monitor` e no teste de latência |
 | `dxgi` | GP-14 | No `--monitor`, por adaptador compatível |
+| `event-log` | HW-01 a HW-03 | Em cada diagnóstico detalhado; janela de 30 dias |
 
 `GP-14` lê `Budget`, em bytes, em `IDXGIAdapter3::QueryVideoMemoryInfo` com o segmento de memória local. É o orçamento
 que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiadapter3-queryvideomemoryinfo).

@@ -74,7 +74,7 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 143 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 146 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
@@ -188,6 +188,12 @@
 - [ ] Em cada fabricante do P-03, confira SH-02 no `--monitor --segundos 60 --csv` e compare os bytes/idade com as pastas convencionais reconhecidas; registre os caminhos e o driver em `lab/<maquina>/<data>/`.
 - [ ] Em VM descartável com snapshot, aplique `repair-shader-cache`, confira que o backup preserva nomes e conteúdo byte a byte, depois reverta e compare novamente.
 - [ ] Com o cache ativo novamente, crie um arquivo de fixture dentro da pasta antes de reverter; a reversão deve parar, preservar o arquivo novo e deixar o backup original intacto.
+
+### Portão C da F44.3
+
+- [ ] Em VM Windows 11 com jogos detectados, compare `HW-01` com WHEA-Logger 17/19/47, `HW-02` com Display 4101 e os arquivos WATCHDOG/LiveKernelReports, e `HW-03` com Application Error 1000 / Application Hang 1002. O filtro deve cobrir exatamente os 30 dias anteriores.
+- [ ] Confirme que o relatório não soma 4101 e dumps como incidentes separados nem dispara TDR com dumps de outras pastas de componentes; valide crashes apenas por caminho de jogo ou nome de executável não ambíguo.
+- [ ] Não gere travamentos nem injete eventos de hardware. Registre o resultado somente de logs históricos da VM em `lab/<maquina>/<data>/`.
 
 ## 2. Checklist de testes manuais (com administrador)
 
@@ -372,7 +378,7 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
 
 ### Portão C da F42.1/F42.2/F42.5/F42.6
 
-- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.543 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
+- [ ] `hardcoded-text-baseline.json` permanece `{}`; os catálogos `pt-BR` e `en-US` têm 1.572 chaves e placeholders compatíveis (`scripts/i18n-review.ps1`).
 - [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina sem avisos; Core e App passam na CI em Windows 2022 e 2025, e o Core passa em Linux.
 - [ ] `scripts/audit.ps1` marca A25 aprovado e A21 com mutação ≥ 83%; a evidência inclui o ID do run do Stryker.
 - [ ] A revisão editorial humana do inglês (P-10) é registrada em `docs/REVISAO_EN.md` antes da distribuição.

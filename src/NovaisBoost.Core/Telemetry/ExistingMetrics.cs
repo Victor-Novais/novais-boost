@@ -59,6 +59,21 @@ public static class ExistingMetrics
             yield return Number("DK-12", timestamp, disk.ReadErrorsUncorrected, "MSFT_StorageReliabilityCounter.ReadErrorsUncorrected", disk.Name);
         }
         yield return Number("DK-15", timestamp, Flag(pc.Deep?.TrimEnabled), "fsutil behavior query DisableDeleteNotify");
+        if (pc.Deep?.Events is { } events)
+        {
+            const string eventSource = "Windows Event Log, preceding 30 days";
+            yield return Number("HW-01", timestamp, events.WheaCorrected, "WHEA-Logger event IDs 17, 19 and 47, System log / " + eventSource);
+            yield return Number("HW-02", timestamp, events.DisplayResets, "Display event ID 4101, System log / " + eventSource, "event-4101");
+            yield return Number("HW-02", timestamp, events.LiveKernelReports, "%SystemRoot%\\LiveKernelReports recent dump files / " + eventSource, "live-kernel-report-files");
+            yield return Number("HW-02", timestamp, events.VideoLiveKernelReports, "WATCHDOG-named files under the default or configured LiveKernelReports path / " + eventSource, "video-watchdog-dump-files");
+            var gameCrashes = GameCrashMatcher.Summarize(pc.Deep.Games ?? [], events.GameCrashEvents ?? [], timestamp, events.Days);
+            foreach (var game in pc.Deep.Games ?? [])
+            {
+                var crashes = gameCrashes.FirstOrDefault(summary => string.Equals(summary.ExecutablePath, game.Path, StringComparison.OrdinalIgnoreCase));
+                yield return Number("HW-03", timestamp, events.GameCrashEvents is null ? null : crashes?.Count ?? 0,
+                    "Application Error 1000 / Application Hang 1002, Application log / " + eventSource, game.Name);
+            }
+        }
         foreach (var device in pc.Deep?.Storage?.Devices ?? [])
         {
             if (device.Pcie is { } pcie)

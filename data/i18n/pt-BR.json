@@ -270,7 +270,7 @@
   "cli.jsonUsage": "Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv.",
   "cli.readOnlyConflict": "Escolha um único modo somente leitura.",
   "cli.doctorHelp": "Verifica a instalação e o ambiente do PC sem precisar de administrador.",
-  "cli.metricsHelp": "Lista as 143 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador.",
+  "cli.metricsHelp": "Lista as 146 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador.",
   "metrics.title": "Métricas do NOVAIS boost",
   "metrics.area": "Área",
   "metrics.coverage": "Cobertura",
@@ -1557,5 +1557,18 @@
   "shaderCache.backupMissing": "O backup necessário para restaurar o cache não foi encontrado: {0}.",
   "shaderCache.restoreConflict": "A pasta {0} recebeu arquivos depois da limpeza. Feche os programas gráficos e mova esses arquivos antes de reverter; o backup original está preservado em {1}.",
   "shaderCache.unknownBackupPath": "O backup do cache contém caminhos desconhecidos ou foi alterado. Nenhuma pasta será removida.",
-  "shaderCache.reparsePoint": "A pasta contém um link ou ponto de nova análise e foi ignorada para evitar acesso fora do cache: {0}."
+  "shaderCache.reparsePoint": "A pasta contém um link ou ponto de nova análise e foi ignorada para evitar acesso fora do cache: {0}.",
+  "stability.wheaCorrected.detail": "O Windows registrou erros corrigidos. Eles podem estar ligados a CPU, RAM, PCIe, placa-mãe ou firmware; o evento não identifica sozinho uma peça defeituosa.",
+  "stability.wheaCorrected.recommendation": "Confira o componente e os dados do evento no Visualizador de Eventos. Se os registros se repetirem, reverta ajustes recentes de CPU, memória ou PCIe e valide a estabilidade em configurações padrão.",
+  "stability.gpuTdr.eventsTitle.one": "Driver de vídeo reiniciou {0} vez nos últimos {1} dias",
+  "stability.gpuTdr.eventsTitle.many": "Driver de vídeo reiniciou {0} vezes nos últimos {1} dias",
+  "stability.gpuTdr.reportsTitle": "Relatório(s) recente(s) de falha de vídeo: {0}",
+  "stability.gpuTdr.detail": "Eventos Display 4101: {0}; eventos do driver NVIDIA: {1}; arquivos recentes em LiveKernelReports: {2}; dumps WATCHDOG identificados: {3}. As fontes podem descrever o mesmo incidente.",
+  "stability.gpuTdr.recommendation": "Confira horário e módulo nos eventos e relatórios. Reverta overclock ou ajuste recente de GPU e valide temperaturas, alimentação e versão do driver.",
+  "stability.gpuTdr.unknown": "indisponível",
+  "stability.gameCrash.title.one": "Falha em {0}: {1} evento nos últimos {2} dias",
+  "stability.gameCrash.title.many": "Falhas em {0}: {1} eventos nos últimos {2} dias",
+  "stability.gameCrash.area": "Falhas de jogos",
+  "stability.gameCrash.detail": "Executável: {0}. Evento mais recente: {1:g}. A proximidade temporal com um ajuste não comprova que ele causou a falha.",
+  "stability.gameCrash.recommendation": "Compare o horário com o histórico de ajustes. Reverta somente um grupo recente relacionado ao jogo se a falha começou depois dele e confirme o resultado."
 }

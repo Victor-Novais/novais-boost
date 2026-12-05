@@ -12,9 +12,9 @@ public sealed class MetricCollectorTests
     {
         var catalog = MetricCatalog.LoadEmbedded();
         Assert.Empty(MetricCollectors.Problems(catalog));
-        Assert.Equal(143, catalog.Coverage.Total);
+        Assert.Equal(146, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
-        Assert.Equal(124, catalog.Coverage.Native);
+        Assert.Equal(127, catalog.Coverage.Native);
         Assert.Equal(15, catalog.Coverage.Bridge);
         Assert.Equal(4, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
@@ -63,6 +63,27 @@ public sealed class MetricCollectorTests
         Assert.Equal(192 / 8d * 10_501e6 * 2 * 0.5, bandwidth.Value!.Value, 3);
         Assert.Null(new GpuSensors(1, 1, 0) { MemoryClockMhz = 1, MemoryBusWidthBits = 64 }.MemoryBandwidthBytesPerSecond);
         Assert.All(ExistingMetrics.NvmlExtras(new GpuSensors(1, 1, 0), At, "x"), sample => Assert.Equal(MetricQuality.Unavailable, sample.Quality));
+    }
+
+    [Fact]
+    public void EventLogSnapshotPublishesWheaTdrAndPerGameMetrics()
+    {
+        var game = new GameInstall("Counter-Strike 2", @"C:\Steam\cs2.exe", DiskMedia.Ssd);
+        var pc = DiagnosticsTests.HealthyPc() with
+        {
+            CapturedAt = At,
+            Deep = new DeepInfo(Events: new SystemEvents(30, 0, 4, 0, 0, 0, 2, 0, 3,
+                [new GameCrashEvent(At.AddDays(-1), game.Path, "cs2.exe", 1000)], VideoLiveKernelReports: 2), Games: [game])
+        };
+
+        var samples = ExistingMetrics.Hardware(pc, "X64").Where(sample => sample.MetricId.StartsWith("HW-", StringComparison.Ordinal)).ToArray();
+
+        Assert.Equal(4, samples.Single(sample => sample.MetricId == "HW-01").Value);
+        Assert.Equal(2, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "event-4101").Value);
+        Assert.Equal(3, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "live-kernel-report-files").Value);
+        Assert.Equal(2, samples.Single(sample => sample.MetricId == "HW-02" && sample.Dimension == "video-watchdog-dump-files").Value);
+        Assert.Equal(1, samples.Single(sample => sample.MetricId == "HW-03").Value);
+        AssertOwned("event-log", samples);
     }
 
     [Fact]

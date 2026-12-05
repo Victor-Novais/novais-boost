@@ -31,7 +31,8 @@ public sealed partial class TweakEngineTests
         new DirectXSettingAction("SwapEffectUpgradeEnable", "1"),
         new DeviceAction("sample-device", "sample-device", false),
         new DisplayRefreshMaxAction(),
-        new PowerPlanAction(TestPlan, "sample-plan", TestTarget, [new(TestTarget, TestTarget, 1, 2)])
+        new PowerPlanAction(TestPlan, "sample-plan", TestTarget, [new(TestTarget, TestTarget, 1, 2)]),
+        new ShaderCacheAction()
     ];
 
     public static TheoryData<string, RevertInterruption> RevertScenarios

@@ -64,7 +64,7 @@ All commands run in the terminal: `NOVAIS boost.exe <command>`. `--ajuda` lists 
 | `--assistente` | Repeats the first-run assistant. |
 | `--diagnostico [--json]` | Read-only diagnostic. |
 | `--doctor [--json]` | Checks the installation and the environment. |
-| `--metricas [--json]` | Lists the 143 metrics, the state of each and the coverage. |
+| `--metricas [--json]` | Lists the 146 metrics, the state of each and the coverage. |
 | `--monitor [--segundos N] [--csv file.csv]` | Live panel; shader-cache size and age are refreshed once per minute. |
 | `--entrada [--json]` | Mouse and keyboard polling, shared USB controllers, mouse acceleration. |
 | `--explicar [id] [--json]` | Explains a tweak, repair or metric. Without an id, lists them all. |

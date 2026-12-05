@@ -30,7 +30,8 @@ public static class MetricCollectors
         ["system-health"] = Ids("SY-04 SY-07 SY-09 SY-16 SY-18 SY-21 SY-22 SY-23"),
         ["dxgi"] = Ids("GP-14"),
         ["game-threads"] = Ids("CP-03"),
-        ["shader-cache"] = Ids("SH-02")
+        ["shader-cache"] = Ids("SH-02"),
+        ["event-log"] = Ids("HW-01 HW-02 HW-03")
     };
 
     /// <summary>Bridge metrics are tracked separately because they improve coverage but are not native measurements.</summary>

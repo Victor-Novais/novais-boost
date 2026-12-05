@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Microsoft.Win32;
 using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
@@ -51,13 +53,14 @@ internal sealed partial class WindowsHardwareProbe
         var processes = Try("Processos", () => ProcessNames()) ?? [];
         var affinity = Try(global::NovaisBoost.Core.Strings.T("legacy.ce9ba19380d89b4e"), ReadAffinity);
         var traces = CollectOptimizerTraces(log, scanRepairs, processes, affinity ?? []);
+        var games = Try("Jogos", () => ReadGames(volumes)) ?? [];
         return new DeepInfo(
-            Try("Eventos", ReadEvents),
+            Try("Eventos", () => ReadEvents(games)),
             Try("Microcódigo", () => ReadMicrocode() is { } revision ? new StrongBoxed<uint>(revision) : null)?.Value,
             Try("Paginação", ReadPagefile),
             Try("TRIM", () => ReadTrim() is { } trim ? new StrongBoxed<bool>(trim) : null)?.Value,
             Try("VRR", () => ReadWindowedVrr() is { } vrr ? new StrongBoxed<bool>(vrr) : null)?.Value,
-            Try("Jogos", () => ReadGames(volumes)),
+            games,
             KnownSoftware.MatchOverlays(processes),
             OptimizerNames(traces),
             Try(global::NovaisBoost.Core.Strings.T("legacy.6d5cf23f2b37e4bc"), ReadReliability),
@@ -451,7 +454,7 @@ internal sealed partial class WindowsHardwareProbe
 
     // ------------------------------------------------------------------ event log (13.3, 13.4, 13.5)
 
-    private static SystemEvents ReadEvents()
+    private SystemEvents ReadEvents(GameInstall[] games)
     {
         int Count(string provider, params int[] ids)
         {
@@ -481,6 +484,16 @@ internal sealed partial class WindowsHardwareProbe
             // Without administrator the folder is not readable; the event log still counts blue screens.
         }
 
+        var now = DateTimeOffset.Now;
+        GameCrashEvent[]? appEvents;
+        if (games.Length == 0)
+            appEvents = [];
+        else
+        {
+            var allAppEvents = Try(global::NovaisBoost.Core.Strings.T("stability.gameCrash.area"), ReadApplicationCrashes);
+            appEvents = allAppEvents is null ? null : GameCrashMatcher.ForGames(games, allAppEvents, now, EventDays).ToArray();
+        }
+        var liveReports = CountLiveKernelReports(now);
         return new SystemEvents(EventDays,
             WheaFatal: Count("Microsoft-Windows-WHEA-Logger", 18),
             WheaCorrected: Count("Microsoft-Windows-WHEA-Logger", 17, 19, 47),
@@ -488,7 +501,108 @@ internal sealed partial class WindowsHardwareProbe
             UnexpectedShutdowns: Count("Microsoft-Windows-Kernel-Power", 41),
             Minidumps: minidumps,
             DisplayResets: Count("Display", 4101),
-            NvidiaDriverErrors: Count("nvlddmkm", 13, 14, 153));
+            NvidiaDriverErrors: Count("nvlddmkm", 13, 14, 153),
+            LiveKernelReports: liveReports.Total,
+            GameCrashEvents: appEvents,
+            VideoLiveKernelReports: liveReports.Video);
+    }
+
+    private static GameCrashEvent[] ReadApplicationCrashes()
+    {
+        var query = new EventLogQuery("Application", PathType.LogName,
+            $"*[System[((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002)) and TimeCreated[timediff(@SystemTime) <= {EventDays * 86_400_000L}]]]");
+        using var reader = new EventLogReader(query);
+        var crashes = new List<GameCrashEvent>();
+        for (var record = reader.ReadEvent(); record is not null; record = reader.ReadEvent())
+        {
+            using (record)
+            {
+                if (record.TimeCreated is not { } created)
+                    continue;
+                var timestamp = new DateTimeOffset(created).ToUniversalTime();
+                if (ApplicationCrashEventParser.Parse(record.ToXml(), timestamp) is { } crash)
+                    crashes.Add(crash);
+            }
+        }
+        return crashes.ToArray();
+    }
+
+    private static LiveKernelReportCounts CountLiveKernelReports(DateTimeOffset now)
+    {
+        try
+        {
+            using var crashControl = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\CrashControl");
+            var windowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            var root = ResolveLiveKernelReportsPath(windowsDirectory, crashControl?.GetValue("LiveKernelReportsPath") as string);
+            if (root is null)
+                return new(null, null);
+            if (!Directory.Exists(root))
+                return new(0, 0);
+            if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+                return new(null, null);
+
+            var count = 0;
+            var videoCount = 0;
+            var pending = new Stack<string>();
+            pending.Push(root);
+            var cutoff = now.AddDays(-EventDays).UtcDateTime;
+            var visitedFiles = 0;
+            var visitedDirectories = 0;
+            while (pending.Count > 0)
+            {
+                if (++visitedDirectories > 1000)
+                    return new(null, null);
+                var folder = pending.Pop();
+                foreach (var file in Directory.EnumerateFiles(folder, "*.dmp", SearchOption.TopDirectoryOnly))
+                {
+                    if (++visitedFiles > 5000)
+                        return new(null, null);
+                    var fileAttributes = File.GetAttributes(file);
+                    var lastWrite = File.GetLastWriteTimeUtc(file);
+                    if ((fileAttributes & FileAttributes.ReparsePoint) == 0 && lastWrite >= cutoff && lastWrite <= now.AddMinutes(5).UtcDateTime)
+                    {
+                        count++;
+                        if (IsVideoWatchdogDump(root, folder, file))
+                            videoCount++;
+                    }
+                }
+                foreach (var directory in Directory.EnumerateDirectories(folder, "*", SearchOption.TopDirectoryOnly))
+                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
+                        pending.Push(directory);
+            }
+            return new(count, videoCount);
+        }
+        catch (Exception error) when (error is UnauthorizedAccessException or IOException or SecurityException or ArgumentException)
+        {
+            return new(null, null);
+        }
+    }
+
+    private static bool IsVideoWatchdogDump(string root, string folder, string file)
+    {
+        var fileName = Path.GetFileName(file);
+        if (fileName.StartsWith("WATCHDOG", StringComparison.OrdinalIgnoreCase) ||
+            fileName.StartsWith("AMD_WATCHDOG", StringComparison.OrdinalIgnoreCase))
+            return true;
+        var relativeFolder = Path.GetRelativePath(root, folder);
+        return relativeFolder.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries)
+            .Any(segment => segment.Equals("WATCHDOG", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private sealed record LiveKernelReportCounts(int? Total, int? Video);
+
+    internal static string? ResolveLiveKernelReportsPath(string windowsDirectory, string? redirectedPath)
+    {
+        if (string.IsNullOrWhiteSpace(redirectedPath))
+            return Path.Combine(windowsDirectory, "LiveKernelReports");
+        var path = Environment.ExpandEnvironmentVariables(redirectedPath.Trim()).Replace('/', '\\');
+        if (path.StartsWith(@"\??\", StringComparison.Ordinal))
+            path = path[4..];
+        else if (path.StartsWith("??\\", StringComparison.Ordinal))
+            path = path[3..];
+        return Path.IsPathFullyQualified(path) && Regex.IsMatch(path, @"^[A-Za-z]:\\", RegexOptions.CultureInvariant)
+            ? path
+            : null;
     }
 
     // ------------------------------------------------------------------ microcode, paging file, TRIM, VRR

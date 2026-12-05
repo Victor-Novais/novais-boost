@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F44.3: HW-01 a HW-03 contam WHEA, reinícios de vídeo e falhas/hangs por executável de jogo nos últimos 30 dias. LiveKernelReports ficam separados por evidência e somente WATCHDOG contribui para a regra de TDR; textos pt-BR/en-US e fixtures cobrem formatos de evento.
 - F43.5: diagnóstico ordena `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; os demais achados seguem a penalidade do score. A leitura de fallback do `netsh` reconhece rótulos dos dois idiomas do Windows; o estado do Guardian, a remoção de perfis e as recomendações de notebook têm texto em pt-BR/en-US.
 - F43.4: `--explicar display.vrr` orienta a conferência de VRR nos painéis NVIDIA, AMD e Intel com fontes oficiais e sem escrever no driver.
 - F43.3: `display.refresh_max` usa a maior taxa anunciada pelo driver na resolução atual; guarda o modo anterior, exige confirmação da imagem e reverte por timer em 15 s. Testes usam fakes e não chamam a API nativa.

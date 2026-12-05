@@ -270,7 +270,7 @@
   "cli.jsonUsage": "Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv.",
   "cli.readOnlyConflict": "Choose a single read-only mode.",
   "cli.doctorHelp": "Checks the installation and the PC environment without administrator rights.",
-  "cli.metricsHelp": "Lists the 143 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights.",
+  "cli.metricsHelp": "Lists the 146 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights.",
   "metrics.title": "NOVAIS boost metrics",
   "metrics.area": "Area",
   "metrics.coverage": "Coverage",
@@ -1557,5 +1557,18 @@
   "shaderCache.backupMissing": "The backup required to restore the cache was not found: {0}.",
   "shaderCache.restoreConflict": "Folder {0} received files after cleanup. Close graphics applications and move those files before reverting; the original backup is preserved at {1}.",
   "shaderCache.unknownBackupPath": "The cache backup contains unknown paths or was changed. No folders will be removed.",
-  "shaderCache.reparsePoint": "The folder contains a link or reparse point and was skipped to prevent access outside the cache: {0}."
+  "shaderCache.reparsePoint": "The folder contains a link or reparse point and was skipped to prevent access outside the cache: {0}.",
+  "stability.wheaCorrected.detail": "Windows recorded corrected errors. They may involve the CPU, memory, PCIe, motherboard, or firmware; the event alone does not identify a defective part.",
+  "stability.wheaCorrected.recommendation": "Inspect the component and event details in Event Viewer. If entries recur, revert recent CPU, memory, or PCIe adjustments and validate stability at default settings.",
+  "stability.gpuTdr.eventsTitle.one": "Display driver reset {0} time in the last {1} days",
+  "stability.gpuTdr.eventsTitle.many": "Display driver reset {0} times in the last {1} days",
+  "stability.gpuTdr.reportsTitle": "Recent display failure report(s): {0}",
+  "stability.gpuTdr.detail": "Display 4101 events: {0}; NVIDIA driver events: {1}; recent LiveKernelReports files: {2}; recognized WATCHDOG dumps: {3}. These sources may describe the same incident.",
+  "stability.gpuTdr.recommendation": "Check the event and report time and module. Revert recent GPU overclocks or adjustments, then validate temperatures, power, and driver version.",
+  "stability.gpuTdr.unknown": "unavailable",
+  "stability.gameCrash.title.one": "Failure in {0}: {1} event in the last {2} days",
+  "stability.gameCrash.title.many": "Failures in {0}: {1} events in the last {2} days",
+  "stability.gameCrash.area": "Game failures",
+  "stability.gameCrash.detail": "Executable: {0}. Latest event: {1:g}. Timing near an adjustment does not prove it caused the failure.",
+  "stability.gameCrash.recommendation": "Compare the event time with adjustment history. Revert only a recent group related to the game if the failure began afterward, then confirm the result."
 }
