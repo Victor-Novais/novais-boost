@@ -32,6 +32,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `DiagnosticsF36.cs` acrescentou 13 chaves para estados de hardware e inicialização. Ajustei DPC, E-cores/P-cores e linguagem de orçamento de VRAM. A suíte passou (922 Core + 502 App); baseline 245 em 42 arquivos e 1.191 chaves. Próximo: `Protection.cs` (13 textos).
 
+`Protection.cs` acrescentou 12 chaves sobre assinatura, rollback e remoção de dados. A build apontou nulabilidade na chamada de exclusão agendada; o caminho já declarado não nulo foi mantido explicitamente. A suíte passou; baseline 232 em 41 arquivos e 1.203 chaves. Próximo: `Performance.cs` (13 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

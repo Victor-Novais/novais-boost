@@ -1189,5 +1189,17 @@
   "legacy.bd2313aa601dc250": "{0}: x{1}/Gen {2} de x{3}/Gen {4}",
   "legacy.e1ee03b1529e10ec": "O Windows aguarda reinicialização para concluir uma alteração.",
   "legacy.ed75bc90c49aa0b4": "{0:0} dispositivo(s) com erro no Gerenciador de Dispositivos.",
-  "legacy.fe1310c556ab02d9": "Inicialização em {0:0}s."
+  "legacy.fe1310c556ab02d9": "Inicialização em {0:0}s.",
+  "legacy.0ec1fef0c106a0ef": "A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado.",
+  "legacy.149f6125e8a63923": "Apagar também os backups, relatórios e logs em {0}? (sem eles, não dá para reverter depois)",
+  "legacy.18eed32fc77357d9": "[green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/]",
+  "legacy.33752064e7c4504c": "[grey]A pasta será apagada quando o programa fechar.[/]",
+  "legacy.3c2def5fa1c317d7": "A atualização automática só funciona na versão publicada (NOVAIS boost.exe).",
+  "legacy.5cb08942b6011228": "Desfazer todos os ajustes antes (Reverter tudo)? Recomendado.",
+  "legacy.7867727a032fd96e": "A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups.",
+  "legacy.8438e28821ab2a5f": "Executável não encontrado.",
+  "legacy.8d2f26841f972881": "O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC.",
+  "legacy.a75c4dcf1a1633ae": "NOVAIS boost · Proteção",
+  "legacy.b6e644bbdb169b2b": "O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado.",
+  "legacy.da5b4839b8bdb1f6": "O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado."
 }

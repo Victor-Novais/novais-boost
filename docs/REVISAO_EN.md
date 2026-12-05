@@ -411,6 +411,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.0a9e79c44a986b0d` | Erros de leitura não corrigidos: {0} ({1}) | Uncorrected read errors: {0} ({1}) |
 | `legacy.0d36062f13c5fe91` | Interrupções por segundo | Interruptions per second |
 | `legacy.0d956d794f2af5fa` | Será trocado pelo plano NOVAIS boost na otimização. | It will be replaced by the NOVAIS boost plan in optimization. |
+| `legacy.0ec1fef0c106a0ef` | A assinatura digital (Authenticode) do arquivo baixado não é válida. Nada foi trocado. | The downloaded file's Authenticode signature is invalid. No files were changed. |
 | `legacy.0fdb85f576cf86e3` | Reverta primeiro o ajuste mais recente ou escolha Reverter tudo. | Revert the most recent setting first or choose Revert All. |
 | `legacy.10cdf8c45fd88909` | padrão do Windows | Windows default |
 | `legacy.11c333d3315f5164` | Qual jogo? | Which game? |
@@ -422,12 +423,14 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1394bfb19202a841` | Abrir o último relatório | Open the latest report |
 | `legacy.13fd1e56a441e01d` | Diagnóstico completo, somente leitura, sem administrador. | Full read-only diagnostic. Does not require administrator privileges. |
 | `legacy.1461f201f197faa0` | [green]Versão anterior restaurada. Abra o NOVAIS boost de novo.[/] | [green]Previous version restored. Open NOVAIS boost again.[/] |
+| `legacy.149f6125e8a63923` | Apagar também os backups, relatórios e logs em {0}? (sem eles, não dá para reverter depois) | Also delete the backups, reports, and logs in {0}? (You will not be able to roll back without them.) |
 | `legacy.14d48c522a951d09` | Ao confirmar, mexa o mouse em círculos rápidos por 5 segundos. Começar? | When prompted, move the mouse in quick circles for 5 seconds. Start? |
 | `legacy.1789f04e25a98d9a` | Outros ajustes foram aplicados depois deste grupo. Reverta-os primeiro ou escolha Reverter tudo. | Other settings were applied after this group. Revert them first or choose Revert All. |
 | `legacy.1804f76f1701aefd` | Nenhum perfil do Firewall do Windows está habilitado. | No Windows Firewall profile is enabled. |
 | `legacy.182923546df36791` | Relatórios de erro (arquivo) | Error reports (file) |
 | `legacy.187ae0a5c2023bb5` | [bold #C084FC]Simulação[/] | [bold #C084FC]Simulation[/] |
 | `legacy.18c5f98858a8341d` | TRIM desligado com SSD instalado | TRIM off with SSD installed |
+| `legacy.18eed32fc77357d9` | [green]Pronto. Agora é só apagar a pasta do NOVAIS boost.exe.[/] | [green]Done. You can now delete the NOVAIS boost.exe folder.[/] |
 | `legacy.1935f2b2b811d650` | Plano de energia personalizado: {0} | Custom energy plan: {0} |
 | `legacy.19580313a5afb5d0` | Polling medido: [bold]{0:0} Hz[/] (configuração provável: {1} Hz) ·  | Polling measured: [bold]{0:0} Hz[/] (probable configuration: {1} Hz) ·  |
 | `legacy.1ab5bcb96aac1c90` | {0} a {1}% de uso está no limite de energia. É comum em GPUs modernas, mas fontes fracas ou cabos adaptados pioram. | {0} at {1}% usage is power-limited. This is common on modern GPUs, but an undersized power supply or adapter cables can make it worse. |
@@ -475,6 +478,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.312708b52d0b1b34` | latência do PC {0:0.0} ms | PC latency {0:0.0} ms |
 | `legacy.31e238f7af763ee9` | Prioridade do jogo: [bold]{0}[/]  | Game priority: [bold]{0}[/]  |
 | `legacy.320c4cb967b2e7db` | [bold]Maiores consumidores de RAM[/] | [bold]Most RAM consumers[/] |
+| `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
 | `legacy.35e33e4cabde6486` | Cache do Battle.net | Battle.net cache |
 | `legacy.35eb87b694e9d8b6` | O Windows reiniciou o driver da GPU (TDR). Isso aparece como tela preta ou travada de alguns segundos, ou o jogo fechando. | Windows restarted the graphics driver (TDR). This can cause a black screen, a brief freeze, or the game to close. |
@@ -485,6 +489,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.38e69e7cb64b3a81` | Teste de rede semanal | Weekly network test |
 | `legacy.39022639effb7d5b` | Alerta acima de {0:0} µs, crítico acima de {1:0} µs.[/] | Alert above {0:0} μs, critical above {1:0} μs.[/] |
 | `legacy.3be18175e952ef5c` | Nenhum. Roteadores sem QoS ignoram a marcação. | None. Routers without QoS ignore this marking. |
+| `legacy.3c2def5fa1c317d7` | A atualização automática só funciona na versão publicada (NOVAIS boost.exe). | Automatic updates work only in the published build (NOVAIS boost.exe). |
 | `legacy.3c886f39204cdaf0` | Fechar {0} programa(s)? Trabalho não salvo neles será perdido. | Close {0} program(s)? Unsaved work in them will be lost. |
 | `legacy.3cc21982df542139` | PCIe da GPU | GPU PCIe |
 | `legacy.3d54d628c692c165` | Cache de gravação desligado: {0} | Recording cache off: {0} |
@@ -550,6 +555,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.592b04a21bea6c77` | não instalado | not installed |
 | `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
 | `legacy.5c9feea728631a2b` | Intervalos irregulares entre os relatórios do mouse viram mira "pulando". | Irregular intervals between mouse reports can make the aim feel jumpy. |
+| `legacy.5cb08942b6011228` | Desfazer todos os ajustes antes (Reverter tudo)? Recomendado. | Undo all settings first (Revert All)? Recommended. |
 | `legacy.5cc3a71e5c975239` | Jogo em SSD SATA com um NVMe disponível: {0} | SATA SSD game with an NVMe available: {0} |
 | `legacy.5ce7359c03338019` | O Process Guardian já está rodando. | Process Guardian is already running. |
 | `legacy.5d0c6b2b876355f0` | Programas que abrem com o Windows | Programs that open with Windows |
@@ -617,6 +623,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7670b97204b5ab0c` | Só é desligada no nível Extremo, com aviso de segurança. | It is disabled only at the Extreme level, with a safety warning. |
 | `legacy.7748114baa90ad93` | Atualize drivers de rede e chipset. Se esse valor crescer a cada dia, há um driver vazando memória. | Update network drivers and chipset. If that value grows every day, there's a driver leaking memory. |
 | `legacy.776ce3e2975accdd` | --aplicar <1\|2\|3> --confirmar | --apply <1\|2\|3> --confirm |
+| `legacy.7867727a032fd96e` | A reversão automática ficou incompleta. Abra o NOVAIS boost e use Reverter / Backups. | Automatic rollback was incomplete. Open NOVAIS boost and use Revert / Backups. |
 | `legacy.789e47ff7cd7d92c` | Mova o jogo pelo próprio launcher (Steam: Armazenamento → Mover) para o NVMe. | Move the game by the launcher itself (Steam: Storage → Move) to NVMe. |
 | `legacy.78a809e89abb6494` | evita o Windows ou o jogo trocarem a saída sozinhos e remove um driver a mais. | prevents Windows or the game from switching audio outputs automatically and removes an extra driver. |
 | `legacy.7910f5c153fc49c2` | Veredito: {0} [grey](FPS médio e {1}; IC por bootstrap com {2:N0} reamostragens)[/] | Verdict: {0} [grey](average FPS and {1}; bootstrap confidence interval from {2:N0} resamples)[/] |
@@ -641,6 +648,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.839641207dc18414` | padrão do Windows (não definido) | Windows default (undefined) |
 | `legacy.83a8ec78980f4be1` | Cache de shader NVIDIA (DX) | NVIDIA Shader Cache (DX) |
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
+| `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
 | `legacy.85baccd78c133bdf` | {0}: transmissão nos núcleos de segundo plano, separada do jogo. | {0}: streaming assigned to background CPU cores, separate from the game. |
 | `legacy.86be355504e2e0ac` | [green]{0} ajuste(s) já estavam aplicados.[/] | [green]{0} adjustment(s) were already applied.[/] |
 | `legacy.86dfa96738056275` | automático (atrasado) | automatic (delayed) |
@@ -659,6 +667,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
 | `legacy.8c81d0d75724307b` | Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo. | Applying the setting and rolling it back both failed. The active backup was preserved so you can use Revert All. |
 | `legacy.8d1eb15b0631527d` | Nada a fazer se o modelo do notebook é assim de fábrica. | There is nothing to change if this is how the laptop was designed. |
+| `legacy.8d2f26841f972881` | O Windows não iniciou bem depois dos ajustes, então tudo foi desfeito. Reinicie o PC. | Windows failed to start properly after the settings changed, so they were all reverted. Restart your PC. |
 | `legacy.8e201a211f672a5b` | durante o jogo, separado dos núcleos do jogo.[/] | during the game, separated from the cores of the game. [/] |
 | `legacy.8e5d05e99f0216b0` | Zona térmica do notebook em {0:0} °C | Thermal zone of notebook in {0:0} °C |
 | `legacy.903a6105f2ce2f1c` | Para jogar competitivo, use cabo de rede. | For competitive gaming, use a wired network connection. |
@@ -714,6 +723,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a6c96f93e209bd38` | Controlador: {0}. Webcam e placa de captura usam muita banda e podem atrasar os relatórios do mouse. | Controller: {0}. A webcam and capture card use substantial bandwidth and can delay mouse reports. |
 | `legacy.a70809d06c5e28b5` | HD mecânico causa travadas e carregamentos lentos. | A mechanical hard drive can cause stuttering and slow load times. |
 | `legacy.a714c7f66c02f306` | Desempenho médio: [bold]{0:0}%[/] do clock base ·  | Average performance: [bold]{0:0}%[/] base clock ·  |
+| `legacy.a75c4dcf1a1633ae` | NOVAIS boost · Proteção | NOVAIS boost · Protection |
 | `legacy.a823d4a157e25128` | Cache de shader AMD | Shader Cache AMD |
 | `legacy.a98d06630817866a` | Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem "Y"). | Check that the power supply meets the recommended wattage, and use separate power cables (no splitters). |
 | `legacy.aa3321f2f25385bb` | Desliga as melhorias de áudio (equalizador, som espacial do driver, realce de graves) nos dispositivos de reprodução.  | Turns off audio enhancements (equalizer, driver spatial audio, bass boost) on playback devices.  |
@@ -739,6 +749,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.b5f6c4d35de1cecd` | Nível 2 · Competitivo — inclui o nível 1 | Level 2 · Competitive — includes level 1 |
 | `legacy.b6a8a58fa43723bb` | {0} · {1} núcleos / {2} threads | {0} · {1} cores / {2} threads |
 | `legacy.b6b6a3e7d5b00334` | a verificação de hardware não está disponível | hardware check is unavailable |
+| `legacy.b6e644bbdb169b2b` | O arquivo baixado não foi assinado pelo mesmo autor desta versão. Nada foi trocado. | The downloaded file was not signed by the same publisher as this version. No files were changed. |
 | `legacy.b70df43208bb917d` | Use só um otimizador. Desinstale os outros e use o NOVAIS boost para revisar o que eles deixaram alterado. | Use only one optimizer. Uninstall the others and use NOVAIS boost to review what they left altered. |
 | `legacy.b7287cdeb0917889` | Revisar os ajustes recomendados para este hardware? | Review the recommended settings for this hardware? |
 | `legacy.b729c0ec44e496e0` | Procurando jogos instalados... | Looking for installed games... |
@@ -827,6 +838,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.d9fc019bcdf3e1f9` | Placa de vídeo limitada por temperatura ({0} °C) | Temperature limited video card ({0} °C) |
 | `legacy.da0cc560991ceb13` | Na bateria o processador e a GPU são limitados. | On the battery the processor and the GPU are limited. |
 | `legacy.da2629bdf8d78dc5` | Nível 3 · Extremo — PC dedicado a jogos, inclui 1 e 2 | Level 3 · Extreme — PC dedicated to games, includes 1 and 2 |
+| `legacy.da5b4839b8bdb1f6` | O SHA256 do arquivo baixado não confere com o latest.json. Nada foi trocado. | The downloaded file's SHA-256 does not match latest.json. No files were changed. |
 | `legacy.dac772aa3068aa13` | [grey](para mudar: "guardian": {{{{ "gamePriority": "high" }}}} em {0})[/] | [grey](to change: "guardian": {{ "gamePriority": "high" }} in {0})[/] |
 | `legacy.db7e8052b39128b9` | [yellow]Não há versão anterior guardada.[/] | [yellow]No previous version is available.[/] |
 | `legacy.dbabe32c006e9bbe` | Faça backup agora e troque o disco. | Back up your data now and replace the drive. |

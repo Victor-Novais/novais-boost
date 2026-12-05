@@ -1189,5 +1189,17 @@
   "legacy.bd2313aa601dc250": "{0}: x{1}/Gen {2} of x{3}/Gen {4}",
   "legacy.e1ee03b1529e10ec": "Windows is waiting to restart to complete a change.",
   "legacy.ed75bc90c49aa0b4": "{0:0} device(s) with error in Device Manager.",
-  "legacy.fe1310c556ab02d9": "Boot time: {0:0}s."
+  "legacy.fe1310c556ab02d9": "Boot time: {0:0}s.",
+  "legacy.0ec1fef0c106a0ef": "The downloaded file's Authenticode signature is invalid. No files were changed.",
+  "legacy.149f6125e8a63923": "Also delete the backups, reports, and logs in {0}? (You will not be able to roll back without them.)",
+  "legacy.18eed32fc77357d9": "[green]Done. You can now delete the NOVAIS boost.exe folder.[/]",
+  "legacy.33752064e7c4504c": "[grey]The folder will be deleted when the app closes.[/]",
+  "legacy.3c2def5fa1c317d7": "Automatic updates work only in the published build (NOVAIS boost.exe).",
+  "legacy.5cb08942b6011228": "Undo all settings first (Revert All)? Recommended.",
+  "legacy.7867727a032fd96e": "Automatic rollback was incomplete. Open NOVAIS boost and use Revert / Backups.",
+  "legacy.8438e28821ab2a5f": "Executable not found.",
+  "legacy.8d2f26841f972881": "Windows failed to start properly after the settings changed, so they were all reverted. Restart your PC.",
+  "legacy.a75c4dcf1a1633ae": "NOVAIS boost · Protection",
+  "legacy.b6e644bbdb169b2b": "The downloaded file was not signed by the same publisher as this version. No files were changed.",
+  "legacy.da5b4839b8bdb1f6": "The downloaded file's SHA-256 does not match latest.json. No files were changed."
 }
