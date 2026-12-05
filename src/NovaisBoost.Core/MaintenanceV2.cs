@@ -35,13 +35,13 @@ public static class DriverCheck
 
     public static IReadOnlyList<string> Outdated(HardwareSnapshot pc, DateOnly today) => pc.Gpus
         .Where(gpu => gpu.IsDiscrete && gpu.DriverDate is { } date && today.DayNumber - date.DayNumber > MaxAgeDays)
-        .Select(gpu => $"{gpu.Name}: driver {gpu.DriverVersion ?? "?"} de {gpu.DriverDate!.Value:dd/MM/yyyy} ({today.DayNumber - gpu.DriverDate!.Value.DayNumber} dias). " +
+        .Select(gpu => global::NovaisBoost.Core.Strings.T("legacy.70554e36bef6e165", ((object?)(gpu.Name) ?? string.Empty), ((object?)(gpu.DriverVersion ?? "?") ?? string.Empty), ((object?)(gpu.DriverDate!.Value) ?? string.Empty), ((object?)(today.DayNumber - gpu.DriverDate!.Value.DayNumber) ?? string.Empty)) +
             (gpu.Vendor switch
             {
-                GpuVendor.Nvidia => "Atualize pelo app da NVIDIA ou em nvidia.com/drivers.",
-                GpuVendor.Amd => "Atualize pelo AMD Software ou em amd.com/support.",
+                GpuVendor.Nvidia => global::NovaisBoost.Core.Strings.T("legacy.e913b2cb59d69619"),
+                GpuVendor.Amd => global::NovaisBoost.Core.Strings.T("legacy.5864d19c129a0e83"),
                 GpuVendor.Intel => "Atualize pelo Intel Driver & Support Assistant.",
-                _ => "Atualize pelo site do fabricante."
+                _ => global::NovaisBoost.Core.Strings.T("legacy.ec55f6da8f169751")
             }))
         .ToArray();
 }
@@ -92,10 +92,10 @@ public static partial class PowerSupply
             .Where(item => item.Watts is not null).DefaultIfEmpty().MaxBy(item => item.Watts);
         if (gpu.Watts is not { } needed || watts >= needed)
             return null;
-        return new Finding("psu-undersized", Severity.Warning, $"Fonte de {watts} W abaixo do recomendado para a {gpu.Name} ({needed} W)",
-            "Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo.",
-            "Não faça overclock nem ligue PBO até trocar a fonte. Se o PC desliga sozinho em jogos, a fonte é a primeira suspeita.",
-            "Informado pelo usuário (settings.json: pc.psuWatts)");
+        return new Finding("psu-undersized", Severity.Warning, global::NovaisBoost.Core.Strings.T("legacy.75ea8db32cdc38c5", ((object?)(watts) ?? string.Empty), ((object?)(gpu.Name) ?? string.Empty), ((object?)(needed) ?? string.Empty)),
+            global::NovaisBoost.Core.Strings.T("legacy.a949419f9fb68e77"),
+            global::NovaisBoost.Core.Strings.T("legacy.7c4ee59c85c97eaa"),
+            global::NovaisBoost.Core.Strings.T("legacy.32820dcf03c9d87e"));
     }
 }
 
@@ -147,10 +147,10 @@ public static class QuickBench
                 return;
             if (measured < baseline.ExpectedMbps * FlagBelow)
                 findings.Add(new Finding(id, Severity.Warning, $"{title}: {measured / 1000:0.0} GB/s (esperado ~{baseline.ExpectedMbps / 1000:0.0} GB/s)",
-                    $"Rendeu menos da metade do esperado para {klass}.", baseline.Hint, "Teste rápido de gargalo (NOVAIS boost)"));
+                    global::NovaisBoost.Core.Strings.T("legacy.c6cee26ced399337", ((object?)(klass) ?? string.Empty)), baseline.Hint, global::NovaisBoost.Core.Strings.T("legacy.28848e4144731a67")));
         }
-        Check(BenchComponent.Memory, MemoryClass(pc), result.MemoryMbps, "memory-slow", "Memória lenta");
-        Check(BenchComponent.Disk, DiskClass(pc), result.DiskMbps, "disk-slow", "Disco do Windows lento");
+        Check(BenchComponent.Memory, MemoryClass(pc), result.MemoryMbps, "memory-slow", global::NovaisBoost.Core.Strings.T("legacy.cde90d78d5e0e459"));
+        Check(BenchComponent.Disk, DiskClass(pc), result.DiskMbps, "disk-slow", global::NovaisBoost.Core.Strings.T("legacy.d66666e534451f81"));
         return findings;
     }
 }

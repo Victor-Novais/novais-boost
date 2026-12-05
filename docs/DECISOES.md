@@ -40,6 +40,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Debloat.cs` extraiu 12 mensagens de remoção e serviços. Corrigi Fast Startup, hibernação, a localização do menu Power e as instruções de reversão pela Store. Baseline 195 em 38 arquivos; 573 chaves novas na F42. Próximo: `MaintenanceV2.cs` (12 textos).
 
+`MaintenanceV2.cs` extraiu 12 mensagens de fonte, memória, armazenamento e drivers. Corrigi nomes de fabricantes, placeholders de potência/data e instruções de segurança da fonte. O build Release passou com `-warnaserror`, e a suíte completa aprovou 922 testes Core + 502 App. Baseline 183 em 37 arquivos; 585 chaves novas na F42 e 1.251 no catálogo. Próximo: `TweakDefinition.cs` (11 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

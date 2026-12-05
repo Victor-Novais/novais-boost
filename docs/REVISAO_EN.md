@@ -462,6 +462,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.259cabb3e377e8b0` | [bold] Carga de DPC/ISR (%) [/] | [bold] DPC/ISR load (%) [/] |
 | `legacy.259db485cf3d0eb1` | Configurações > Sistema > Sobre > Configurações avançadas > Desempenho > Memória virtual: "Gerenciar automaticamente". | Settings > System > About > Advanced Settings > Performance > Virtual Memory: "Auto-Manage". |
 | `legacy.2675563ea1a785ad` | {0} [grey]({1} ajuste(s))[/] | {0} [grey]({1} adjustment(s))[/] |
+| `legacy.28848e4144731a67` | Teste rápido de gargalo (NOVAIS boost) | Quick bottleneck test (NOVAIS boost) |
 | `legacy.288ede0988fad61c` | [grey]Acima de 1.000 Hz a medição por mensagens do Windows pode ficar abaixo do real; compare com o software do mouse.[/] | [grey]Above 1,000 Hz, Windows message-based measurements may read lower than the actual rate. Compare with the mouse software.[/] |
 | `legacy.298dbc74ad33ec62` | C-states profundos coincidem com latência DPC elevada. | Deep C-states coincide with high DPC latency. |
 | `legacy.29a8d9b67c670cef` | Simulando os ajustes... | Simulating the adjustments... |
@@ -482,6 +483,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.312708b52d0b1b34` | latência do PC {0:0.0} ms | PC latency {0:0.0} ms |
 | `legacy.31e238f7af763ee9` | Prioridade do jogo: [bold]{0}[/]  | Game priority: [bold]{0}[/]  |
 | `legacy.320c4cb967b2e7db` | [bold]Maiores consumidores de RAM[/] | [bold]Most RAM consumers[/] |
+| `legacy.32820dcf03c9d87e` | Informado pelo usuário (settings.json: pc.psuWatts) | User-provided value (settings.json: pc.psuWatts) |
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
 | `legacy.35e33e4cabde6486` | Cache do Battle.net | Battle.net cache |
@@ -562,6 +564,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.57d3491904cdab89` | Dentro do ruído | Within measurement noise |
 | `legacy.584dfa0e55ab809c` | Ative o modo MSI (nível Competitivo) e atualize os drivers. | Enable MSI mode (Competitive level) and update the drivers. |
 | `legacy.585e5e0d69fd5ae9` | Também limitar o FPS pelo driver para o G-Sync ({0} Hz)? Só para jogos sem limite próprio | Also cap FPS in the driver for G-Sync ({0} Hz)? Only for games without their own limit |
+| `legacy.5864d19c129a0e83` | Atualize pelo AMD Software ou em amd.com/support. | Update using AMD Software or download drivers from amd.com/support. |
 | `legacy.588beca14fc029cc` | {0} (tamanho do sistema) | {0} (system-managed size) |
 | `legacy.592b04a21bea6c77` | não instalado | not installed |
 | `legacy.5b2d11de3bc2045f` | [green]Nenhum processo desnecessário conhecido está rodando.[/] | [green]No known unnecessary processes are running.[/] |
@@ -625,6 +628,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6ef303720d4cf740` | Reiniciar limpa memória presa e aplica atualizações pendentes. | Restarting clears stuck memory and applies pending updates. |
 | `legacy.6f1cd798bc704ea9` | Começar a captura agora? | Start the capture now? |
 | `legacy.6fa952c1923b1ed3` | Libere espaço se houver jogos instalados nesse disco. | Clear space if there are games installed on this disk. |
+| `legacy.70554e36bef6e165` | {0}: driver {1} de {2:dd/MM/yyyy} ({3} dias).  | {0}: driver {1} dated {2:dd/MM/yyyy} ({3} days old).  |
 | `legacy.7141768ea074361e` | só chegam a 144 Hz ou mais por DisplayPort ou HDMI 2.1. | They only reach 144 Hz or more by DisplayPort or HDMI 2.1. |
 | `legacy.718ff579efea4106` | Ligar o início automático | Enable automatic startup |
 | `legacy.7220cf320295d738` | Relatórios de erro (fila) | Error reports (queue) |
@@ -634,6 +638,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.73728eb781f13d69` | Todos os usuários | All users |
 | `legacy.74087a7eac9b2a0d` | [grey]Faça uma captura 'antes' e outra 'depois' do mesmo jogo para comparar.[/] | [grey]Capture the same game once before and once after to compare.[/] |
 | `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
+| `legacy.75ea8db32cdc38c5` | Fonte de {0} W abaixo do recomendado para a {1} ({2} W) | The {0} W power supply is below the recommended {2} W for {1}. |
 | `legacy.7664d6e986a39096` |  [yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/] |  [yellow]Unproven effect (experimental; within noise on this PC)[/] |
 | `legacy.7670b97204b5ab0c` | Só é desligada no nível Extremo, com aviso de segurança. | It is disabled only at the Extreme level, with a safety warning. |
 | `legacy.76d9a65caf79f7a7` | sincronizam normalmente quando você os abre. | sync normally when you open them. |
@@ -652,6 +657,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.7b3942dcc43ccaf1` | [bold yellow]Dentro do ruído[/] | [bold yellow]Within measurement noise[/] |
 | `legacy.7b41288898714030` | todo dia às {0:HH\:mm} | Every day at {0:HH\:mm} |
 | `legacy.7baa03968937c47a` | {0} {1}, versão {2}. BIOS novas melhoram estabilidade de RAM e CPU. | {0} {1}, version {2}. New BIOS improve RAM and CPU stability. |
+| `legacy.7c4ee59c85c97eaa` | Não faça overclock nem ligue PBO até trocar a fonte. Se o PC desliga sozinho em jogos, a fonte é a primeira suspeita. | Do not overclock or enable PBO until you replace the power supply. If the PC shuts down during games, the power supply is the first thing to check. |
 | `legacy.7dd358b822f2647a` | O Windows não confirmou o estado esperado em {0}. | Windows did not confirm the expected state in {0}. |
 | `legacy.7e3adf3c69bf530d` | Pelo manual da placa-mãe, mova um pente para o outro canal (geralmente A2 e B2). | Check the motherboard manual and move one memory stick to the other channel (usually A2 and B2). |
 | `legacy.7fd9d00d86518b84` | Ajustes registrados: {0} · Ponto de restauração: {1} | Recorded adjustments: {0} · Restore point: {1} |
@@ -750,6 +756,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a714c7f66c02f306` | Desempenho médio: [bold]{0:0}%[/] do clock base ·  | Average performance: [bold]{0:0}%[/] base clock ·  |
 | `legacy.a75c4dcf1a1633ae` | NOVAIS boost · Proteção | NOVAIS boost · Protection |
 | `legacy.a823d4a157e25128` | Cache de shader AMD | Shader Cache AMD |
+| `legacy.a949419f9fb68e77` | Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo. | A power supply at its limit can cause shutdowns under load (Kernel-Power 41 without a blue screen) and stutters during power spikes. |
 | `legacy.a98d06630817866a` | Confira se a fonte tem a potência recomendada e use cabos de energia separados (sem "Y"). | Check that the power supply meets the recommended wattage, and use separate power cables (no splitters). |
 | `legacy.aa3321f2f25385bb` | Desliga as melhorias de áudio (equalizador, som espacial do driver, realce de graves) nos dispositivos de reprodução.  | Turns off audio enhancements (equalizer, driver spatial audio, bass boost) on playback devices.  |
 | `legacy.aab9eeed52bb5bc5` | Relatório: [bold]{0}[/] | Report: [bold]{0}[/] |
@@ -817,6 +824,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c50bfe51757c9632` | não encontrado | not found |
 | `legacy.c5da09b6cfe02007` | [#C084FC]Perfis de hardware detectados:[/] {0}  | [#C084FC]Hardware profiles detected:[/] {0}  |
 | `legacy.c6bc546eeeb5b709` | Mostra a versão. | Show the version. |
+| `legacy.c6cee26ced399337` | Rendeu menos da metade do esperado para {0}. | Scored less than half the expected performance for {0}. |
 | `legacy.c6e64cd4c09286bd` | BIOS de {0} | {0} BIOS |
 | `legacy.c7464c989d4c2a80` | O Windows não reinicia de verdade ao desligar, o que acumula problemas de driver. | Fast startup can prevent a full shutdown and carry driver state into the next session. |
 | `legacy.c7a7c54c83b9dc17` | Aplica um nível sem perguntas (para testes em VM; sempre com backup). | Apply a level without questions (for VM tests; always with backup). |
@@ -842,6 +850,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.cc6f814f3891f251` | Placas de rede (RSS/buffers) | Network adapters (RSS/buffers) |
 | `legacy.cdc2378b576bfa87` | Baixo. O app some do menu Iniciar; a reinstalação no Reverter precisa de internet e da Microsoft Store. | Low impact. The app is removed from the Start menu. Restoring it with Revert requires an internet connection and Microsoft Store. |
 | `legacy.cdc2ab4afe17e606` | Baixar e instalar agora? (confere SHA256 e assinatura digital antes de trocar) | Download and install now? (The SHA-256 hash and digital signature are checked before replacing the app.) |
+| `legacy.cde90d78d5e0e459` | Memória lenta | Slow memory speed |
 | `legacy.ce25d4a4586f2549` | Polling de 4.000/8.000 Hz gera milhares de interrupções por segundo e pode custar FPS em CPUs com poucos núcleos. | Polling at 4,000/8,000 Hz generates thousands of interrupts per second and can reduce FPS on CPUs with few cores. |
 | `legacy.ce7111554fa4fd36` | Saúde dos discos | Drive health |
 | `legacy.ce9ba19380d89b4e` | Afinidade de interrupções | Interrupt affinity |
@@ -856,6 +865,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.d44f036060770f45` | Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC. | Multiple optimizer apps can change the same settings and undo one another's work. Some leave changes that can make the PC perform worse. |
 | `legacy.d49926818b30931b` | [green]Polling estável.[/] | [green] Polling steady. [/] |
 | `legacy.d62671bffb710e79` | Disco {0} com {1:0}% livre | Disk {0} has {1:0}% free |
+| `legacy.d66666e534451f81` | Disco do Windows lento | Slow Windows Disk |
 | `legacy.d724f8f886946776` | Controlador de armazenamento | Storage controller |
 | `legacy.d74a8a9765f57ac4` | [bold]Dois PCs ou placa de captura:[/] [grey]PC do jogo sem OBS; placa de captura em porta USB de outro controlador  | [bold]Two PCs or capture card:[/] [grey]PC game without OBS; capture card on USB port of other controller  |
 | `legacy.d807333209aac6a0` | Cache do Edge | Edge Cache |
@@ -909,6 +919,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e6dadedcbdae4806` | Os pentes estão nos slots do mesmo canal, então a memória pode estar rodando em single channel mesmo com 2 pentes. | Both memory sticks are installed in slots on the same channel, so RAM may be running in single-channel mode. |
 | `legacy.e7847889e7262054` | Plano de energia NOVAIS boost ativado durante o jogo. | NOVAIS boost power plan activated while gaming. |
 | `legacy.e7e55274dd309541` | . A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço. | . Fast startup is also disabled. This does not affect FPS; it frees disk space. |
+| `legacy.e913b2cb59d69619` | Atualize pelo app da NVIDIA ou em nvidia.com/drivers. | Update using the NVIDIA app or download drivers from nvidia.com/drivers. |
 | `legacy.e960aff8264cae0f` | Poucos buffers de recepção na placa {0} ({1}) | Too few receive buffers on network adapter {0} ({1}) |
 | `legacy.e96dc67866b4e24d` | PC ligado há {0} dias sem reiniciar | PC has been running for {0} days without a restart |
 | `legacy.e984b869e31d690b` | Driver de vídeo antigo ({0}) | Old Video Driver ({0}) |
@@ -916,6 +927,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e9e8bcd008fb0717` | Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima. | If the link speed stays low while the game is running, check in the BIOS that the slot is set to Auto or the highest supported generation. |
 | `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
 | `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
+| `legacy.ec55f6da8f169751` | Atualize pelo site do fabricante. | Update on the manufacturer's website. |
 | `legacy.ed27336a67730d98` | Nome de serviço inválido. | Invalid service name. |
 | `legacy.ed75bc90c49aa0b4` | {0:0} dispositivo(s) com erro no Gerenciador de Dispositivos. | {0:0} device(s) with error in Device Manager. |
 | `legacy.edc6b863715b3958` | RAM {0} na velocidade padrão: {1} MT/s | {0} RAM at standard speed: {1} MT/s |

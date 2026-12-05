@@ -1237,5 +1237,17 @@
   "legacy.dcbc6d5d34f68cc9": "Baixo em desktop. Hibernar deixa de aparecer no menu Ligar/Desligar.",
   "legacy.e15157ca0f271b11": " e libera {0:0.#} GB no disco do Windows",
   "legacy.e7e55274dd309541": ". A Inicialização rápida também deixa de existir. Não muda o FPS: serve para liberar espaço.",
-  "legacy.fb0a9904e7405725": "Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups."
+  "legacy.fb0a9904e7405725": "Médio. Se o RGB, as ventoinhas ou o app do fabricante pararem de funcionar, reverta este ajuste em Reverter / Backups.",
+  "legacy.28848e4144731a67": "Teste rápido de gargalo (NOVAIS boost)",
+  "legacy.32820dcf03c9d87e": "Informado pelo usuário (settings.json: pc.psuWatts)",
+  "legacy.5864d19c129a0e83": "Atualize pelo AMD Software ou em amd.com/support.",
+  "legacy.70554e36bef6e165": "{0}: driver {1} de {2:dd/MM/yyyy} ({3} dias). ",
+  "legacy.75ea8db32cdc38c5": "Fonte de {0} W abaixo do recomendado para a {1} ({2} W)",
+  "legacy.7c4ee59c85c97eaa": "Não faça overclock nem ligue PBO até trocar a fonte. Se o PC desliga sozinho em jogos, a fonte é a primeira suspeita.",
+  "legacy.a949419f9fb68e77": "Fonte no limite causa desligamentos sob carga (Kernel-Power 41 sem tela azul) e travadas em picos de consumo.",
+  "legacy.c6cee26ced399337": "Rendeu menos da metade do esperado para {0}.",
+  "legacy.cde90d78d5e0e459": "Memória lenta",
+  "legacy.d66666e534451f81": "Disco do Windows lento",
+  "legacy.e913b2cb59d69619": "Atualize pelo app da NVIDIA ou em nvidia.com/drivers.",
+  "legacy.ec55f6da8f169751": "Atualize pelo site do fabricante."
 }

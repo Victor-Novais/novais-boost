@@ -1237,5 +1237,17 @@
   "legacy.dcbc6d5d34f68cc9": "Low impact on desktops. Hibernate is removed from the Power menu.",
   "legacy.e15157ca0f271b11": " and frees up {0:0.#} GB on the Windows drive",
   "legacy.e7e55274dd309541": ". Fast startup is also disabled. This does not affect FPS; it frees disk space.",
-  "legacy.fb0a9904e7405725": "Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups."
+  "legacy.fb0a9904e7405725": "Medium impact. If RGB, fans, or the manufacturer's app stop working, revert this setting from Revert / Backups.",
+  "legacy.28848e4144731a67": "Quick bottleneck test (NOVAIS boost)",
+  "legacy.32820dcf03c9d87e": "User-provided value (settings.json: pc.psuWatts)",
+  "legacy.5864d19c129a0e83": "Update using AMD Software or download drivers from amd.com/support.",
+  "legacy.70554e36bef6e165": "{0}: driver {1} dated {2:dd/MM/yyyy} ({3} days old). ",
+  "legacy.75ea8db32cdc38c5": "The {0} W power supply is below the recommended {2} W for {1}.",
+  "legacy.7c4ee59c85c97eaa": "Do not overclock or enable PBO until you replace the power supply. If the PC shuts down during games, the power supply is the first thing to check.",
+  "legacy.a949419f9fb68e77": "A power supply at its limit can cause shutdowns under load (Kernel-Power 41 without a blue screen) and stutters during power spikes.",
+  "legacy.c6cee26ced399337": "Scored less than half the expected performance for {0}.",
+  "legacy.cde90d78d5e0e459": "Slow memory speed",
+  "legacy.d66666e534451f81": "Slow Windows Disk",
+  "legacy.e913b2cb59d69619": "Update using the NVIDIA app or download drivers from nvidia.com/drivers.",
+  "legacy.ec55f6da8f169751": "Update on the manufacturer's website."
 }
