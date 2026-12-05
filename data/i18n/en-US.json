@@ -1390,5 +1390,9 @@
   "legacy.1cf61598d1425b4e": "Medium risk. A malicious file in these folders would not be scanned when opened. Use only with games from official stores.",
   "legacy.9269fa86ef25ced1": "updating the game. Defender remains enabled for everything else on the PC.",
   "legacy.97a840f864fd54e4": "Defender exclusions for game folders",
-  "legacy.a8dc1dc035a035ef": "Microsoft Defender stops scanning these locations in real time: {0}. Reduces stutters when loading maps and "
+  "legacy.a8dc1dc035a035ef": "Microsoft Defender stops scanning these locations in real time: {0}. Reduces stutters when loading maps and ",
+  "legacy.33ae31fdb76f0ab0": "Real gain in {0} class(es); at least 2 are required.",
+  "legacy.751f5abb68a991a1": "At least one class has a proven regression; do not promote.",
+  "legacy.ab7d1a84514b4ab3": "No lab runs have been recorded.",
+  "legacy.eaa154eac32c620b": "Within the noise across all classes; remove from automatic levels."
 }

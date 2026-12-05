@@ -82,6 +82,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `DefenderExclusions.cs` extraiu quatro avisos sobre exclusões do Defender, incluindo o risco de arquivos maliciosos não serem verificados e a proteção contínua no restante do PC. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 37 em 17 arquivos; 726 chaves novas, 1.392 no catálogo. Próximo: `Laboratory.cs` (4 textos).
 
+`Laboratory.cs` extraiu quatro estados do gate de evidências por classe. Ganho em uma única classe não promove ajustes, ruído os retira dos níveis automáticos e uma piora comprovada impede promoção. Build sem avisos; suíte 922 Core + 502 App. Baseline 33 em 16 arquivos; 730 chaves novas e 1.396 no catálogo. Próximo: `AppStorage.cs` (3 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

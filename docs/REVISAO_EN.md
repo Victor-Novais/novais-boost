@@ -514,6 +514,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.32820dcf03c9d87e` | Informado pelo usuário (settings.json: pc.psuWatts) | User-provided value (settings.json: pc.psuWatts) |
 | `legacy.32cdce886b3567a1` | Recurso de catálogo ausente: {0}. | Missing catalog resource: {0}. |
 | `legacy.33752064e7c4504c` | [grey]A pasta será apagada quando o programa fechar.[/] | [grey]The folder will be deleted when the app closes.[/] |
+| `legacy.33ae31fdb76f0ab0` | Ganho real em {0} classe(s); são necessárias pelo menos 2. | Real gain in {0} class(es); at least 2 are required. |
 | `legacy.3405f058de9d1006` | [bold yellow]Encontramos {0} alteração(ões) de outros otimizadores ou pacotes de FPS:[/] | [bold yellow]Found {0} change(s) from other optimizers or FPS packs:[/] |
 | `legacy.3439641f91c5dd31` | Função NVAPI 0x{0:X8} indisponível neste driver. | NVAPI function 0x{0:X8} is unavailable in this driver. |
 | `legacy.345c89710ca91e0d` | Testar o processador sob carga por 20 s? (usa 100% da CPU; feche jogos e programas pesados antes) | Test the processor under full load for 20 seconds? (uses 100% CPU; close games and other demanding apps first) |
@@ -699,6 +700,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.74087a7eac9b2a0d` | [grey]Faça uma captura 'antes' e outra 'depois' do mesmo jogo para comparar.[/] | [grey]Capture the same game once before and once after to compare.[/] |
 | `legacy.744833f568b515de` | Ler a configuração de inicialização (BCD) precisa de administrador. | Reading boot configuration data (BCD) requires administrator privileges. |
 | `legacy.7518c9d2d4faed9b` | Jogue com o carregador conectado. | Play with the connected charger. |
+| `legacy.751f5abb68a991a1` | Há pelo menos uma classe com piora comprovada; não promover. | At least one class has a proven regression; do not promote. |
 | `legacy.75ea8db32cdc38c5` | Fonte de {0} W abaixo do recomendado para a {1} ({2} W) | The {0} W power supply is below the recommended {2} W for {1}. |
 | `legacy.7664d6e986a39096` |  [yellow]Efeito não comprovado (experimental; dentro do ruído neste PC)[/] |  [yellow]Unproven effect (experimental; within noise on this PC)[/] |
 | `legacy.7670b97204b5ab0c` | Só é desligada no nível Extremo, com aviso de segurança. | It is disabled only at the Extreme level, with a safety warning. |
@@ -853,6 +855,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.aab9eeed52bb5bc5` | Relatório: [bold]{0}[/] | Report: [bold]{0}[/] |
 | `legacy.ab0398ff37f424a1` | {0} livres de {1}. | {0} free {1}. |
 | `legacy.ab04dd51a5973d01` | O perfil XMP/EXPO está desligado ou não aplicado. | The XMP/EXPO profile is either off or not applied. |
+| `legacy.ab7d1a84514b4ab3` | Nenhuma rodada de laboratório foi registrada. | No lab runs have been recorded. |
 | `legacy.abae902cc1294669` | Win32_PnPEntity + CM_Get_Parent até o controlador PCI | Win32_PnPEntity + CM_Get_Parent through the PCI controller |
 | `legacy.abba140a6db7f156` | [yellow]Há uma operação pendente neste backup.[/] | [yellow]This backup has a pending operation.[/] |
 | `legacy.abd5c43eb4f0ae67` | Volte a BIOS para os padrões (ou desligue o overclock/undervolt), atualize a BIOS e teste a RAM (MemTest86) e a CPU. | Go back to BIOS to standards (or turn off overclock/undervolt), update BIOS and test RAM (MemTest86) and CPU. |
@@ -1055,6 +1058,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.e98b4794670f9608` | DPC, % da CPU (média / pico) | DPC, CPU % (average/peak) |
 | `legacy.e9e8bcd008fb0717` | Se continuar baixa com o jogo aberto, confira na BIOS se o slot está em Auto ou na geração máxima. | If the link speed stays low while the game is running, check in the BIOS that the slot is set to Auto or the highest supported generation. |
 | `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
+| `legacy.eaa154eac32c620b` | Dentro do ruído em todas as classes; retirar dos níveis automáticos. | Within the noise across all classes; remove from automatic levels. |
 | `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
 | `legacy.ec55f6da8f169751` | Atualize pelo site do fabricante. | Update on the manufacturer's website. |
 | `legacy.ed27336a67730d98` | Nome de serviço inválido. | Invalid service name. |

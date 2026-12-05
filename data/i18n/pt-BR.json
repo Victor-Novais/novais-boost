@@ -1390,5 +1390,9 @@
   "legacy.1cf61598d1425b4e": "Médio. Um arquivo malicioso colocado nessas pastas não seria verificado ao abrir. Só use com jogos de lojas oficiais.",
   "legacy.9269fa86ef25ced1": "atualizar o jogo. O Defender continua ligado para todo o resto do PC.",
   "legacy.97a840f864fd54e4": "Exclusões do Defender para as pastas dos jogos",
-  "legacy.a8dc1dc035a035ef": "O Microsoft Defender deixa de verificar em tempo real: {0}. Reduz travadas ao carregar mapas e "
+  "legacy.a8dc1dc035a035ef": "O Microsoft Defender deixa de verificar em tempo real: {0}. Reduz travadas ao carregar mapas e ",
+  "legacy.33ae31fdb76f0ab0": "Ganho real em {0} classe(s); são necessárias pelo menos 2.",
+  "legacy.751f5abb68a991a1": "Há pelo menos uma classe com piora comprovada; não promover.",
+  "legacy.ab7d1a84514b4ab3": "Nenhuma rodada de laboratório foi registrada.",
+  "legacy.eaa154eac32c620b": "Dentro do ruído em todas as classes; retirar dos níveis automáticos."
 }
