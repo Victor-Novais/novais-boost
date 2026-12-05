@@ -7,6 +7,7 @@ Otimizador de PC para Windows 11, executado no terminal, para jogadores competit
 O plano completo está em `PLANO_DE_ACAO.md`. Leia-o antes de qualquer tarefa e siga o roadmap fase por fase.
 A Parte 4 (fases F33 a F40 e F26 a F32 ampliadas) é especificada em `PLANO_9_5.md`: leia a fase inteira, a seção 3
 (regras de execução) e a seção 5 (bugs) antes de implementar qualquer fase dela.
+A Parte 5 (fases F41 a F50, produto final 9,5) é especificada em `PLANO_PARTE5.md` e executada por `PROMPT_PARTE5.md`.
 
 ## Stack
 - C# / .NET 10 (LTS), app de console, `win-x64`, publicado como exe único e auto-contido.
