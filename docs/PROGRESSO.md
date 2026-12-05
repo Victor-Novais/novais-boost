@@ -7,7 +7,7 @@ Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s
 O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — F43 fechamento:** conferir o diff final, commitar F43.2–F43.5 e os registros, fazer push de `parte5-f43` e abrir o PR; aguardar a CI verde antes de marcar `✅C`.
+**Próxima ação — F44.1:** depois do merge do PR #22, partir da `main` atualizada, confirmar a fonte ETW para criação de pipeline e só então classificar SH-01. Até haver fonte confiável, deixar a métrica `declared`.
 
 ### F41 — tarefas e baseline
 
@@ -43,7 +43,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | Plano | ✅C | `parte5-plano-doc` | [PR #18](https://github.com/Victor-Novais/novais-boost/pull/18) | Plano e prompt adicionados; CI verde, merge em `c141cc3`. |
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
-| F43 | 🛠 em andamento | `parte5-f43` | — | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. CI/PR pendentes. P-01: memória do Guardian/menu em VM; P-03: display real. Nenhuma escrita de display no PC de desenvolvimento. |
+| F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
 | F44 | ⏳ pendente | — | — | — |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
