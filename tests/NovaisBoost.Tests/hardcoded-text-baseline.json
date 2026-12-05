@@ -43,6 +43,5 @@
   "src/NovaisBoost.Core/Settings.cs": 6,
   "src/NovaisBoost.Core/SnapshotManager.cs": 5,
   "src/NovaisBoost.Core/TweakCatalog.cs": 8,
-  "src/NovaisBoost.Core/TweakDefinition.cs": 11,
-  "src/NovaisBoost.Core/TweakEngine.cs": 17
+  "src/NovaisBoost.Core/TweakDefinition.cs": 11
 }

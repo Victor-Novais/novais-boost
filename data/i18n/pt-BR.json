@@ -1131,5 +1131,21 @@
   "legacy.b9ad14a294d4a3eb": "desligado (sem arquivo de paginação)",
   "legacy.bfac082e10e7d336": "não definido",
   "legacy.c25be07e3b379897": "automático (DHCP)",
-  "legacy.c50bfe51757c9632": "não encontrado"
+  "legacy.c50bfe51757c9632": "não encontrado",
+  "legacy.0fdb85f576cf86e3": "Reverta primeiro o ajuste mais recente ou escolha Reverter tudo.",
+  "legacy.1789f04e25a98d9a": "Outros ajustes foram aplicados depois deste grupo. Reverta-os primeiro ou escolha Reverter tudo.",
+  "legacy.2e0908fa8ec7c293": "Feche o jogo antes ({0} está aberto): ele regrava a configuração ao fechar.",
+  "legacy.503ffbd4c08fba1b": "{0} não foi configurado.",
+  "legacy.7a5b3a2ccb05ae6a": "Ajuste incompatível com este PC: {0}.",
+  "legacy.7dd358b822f2647a": "O Windows não confirmou o estado esperado em {0}.",
+  "legacy.8c81d0d75724307b": "Falha de aplicação e de recuperação. O backup ativo foi preservado para Reverter tudo.",
+  "legacy.ae9e0d8628b79fd9": "{0} não existe. Abra o jogo uma vez e feche para ele criar o arquivo.",
+  "legacy.b6b6a3e7d5b00334": "a verificação de hardware não está disponível",
+  "legacy.baf4cdea8390c6dc": "O estado do backup não corresponde à operação.",
+  "legacy.c1986c0cb197f84b": "A chave {0} não existe em {1}; o formato do jogo pode ter mudado.",
+  "legacy.c85cf55b67df3210": "Há um ajuste incompleto. Use Reverter tudo antes de aplicar outro ajuste.",
+  "legacy.cbaa54f941238060": "O estado mudou após a simulação. Revise a nova simulação antes de confirmar.",
+  "legacy.dd4ceb05a52e75b2": "Operação de ajuste inválida.",
+  "legacy.e244797226222ae1": "Ajuste não revisado.",
+  "legacy.f533cb1df83307e7": "Tipo de ajuste desconhecido."
 }

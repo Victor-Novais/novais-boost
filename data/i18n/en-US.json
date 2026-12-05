@@ -1131,5 +1131,21 @@
   "legacy.b9ad14a294d4a3eb": "disabled (no paging file)",
   "legacy.bfac082e10e7d336": "not set",
   "legacy.c25be07e3b379897": "automatic (DHCP)",
-  "legacy.c50bfe51757c9632": "not found"
+  "legacy.c50bfe51757c9632": "not found",
+  "legacy.0fdb85f576cf86e3": "Revert the most recent setting first or choose Revert All.",
+  "legacy.1789f04e25a98d9a": "Other settings were applied after this group. Revert them first or choose Revert All.",
+  "legacy.2e0908fa8ec7c293": "Close the game first ({0} is running); it rewrites its configuration when it exits.",
+  "legacy.503ffbd4c08fba1b": "{0} was not configured.",
+  "legacy.7a5b3a2ccb05ae6a": "Setting is incompatible with this PC: {0}.",
+  "legacy.7dd358b822f2647a": "Windows did not confirm the expected state in {0}.",
+  "legacy.8c81d0d75724307b": "Applying the setting and rolling it back both failed. The active backup was preserved so you can use Revert All.",
+  "legacy.ae9e0d8628b79fd9": "{0} does not exist. Open and close the game once to create the file.",
+  "legacy.b6b6a3e7d5b00334": "hardware check is unavailable",
+  "legacy.baf4cdea8390c6dc": "The backup state does not match the operation.",
+  "legacy.c1986c0cb197f84b": "The {0} key does not exist in {1}; the game format may have changed.",
+  "legacy.c85cf55b67df3210": "A setting is only partially applied. Use Revert All before applying another setting.",
+  "legacy.cbaa54f941238060": "The state changed after the simulation. Review the new simulation before confirming.",
+  "legacy.dd4ceb05a52e75b2": "Invalid adjustment operation.",
+  "legacy.e244797226222ae1": "Setting has not been reviewed.",
+  "legacy.f533cb1df83307e7": "Unknown setting type."
 }
