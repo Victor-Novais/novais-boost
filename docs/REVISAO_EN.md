@@ -595,6 +595,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.538cb1e81bd9d9b1` | [green]Nada a fazer: tudo já está aplicado.[/] | [green]Nothing to do: everything is already applied.[/] |
 | `legacy.53a6a19e409c997a` | Placa de rede sem economia de energia | Network adapter with power saving disabled |
 | `legacy.53f746fc697e3749` | [bold]antes[/], aplicar [bold]um grupo[/] de ajustes, reiniciar se precisar e repetir as rodadas [bold]depois[/].  | [bold]before[/], apply [bold]one group[/] of settings, restart if needed, and repeat the rounds [bold]after[/].  |
+| `legacy.5404f126cd9520be` | O serviço {0} está desativado. Ele é necessário para o Windows funcionar direito  | Service {0} is disabled. It is required for Windows to work properly  |
 | `legacy.5412f29f5dbfda59` | Desfaz tudo sem perguntas (para testes em VM). | Undo everything without questions (for VM tests). |
 | `legacy.548d62a1c0c7a85f` | Protege o sistema, mas custa alguns % de FPS. | Protects the system but costs some % of FPS. |
 | `legacy.54fb28ca7d5403ad` | {0} espera um número. | {0} expects a number. |
@@ -667,11 +668,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.6afd8efbfc13ea44` | processador ou sistema (ajustes de CPU, energia e latência podem ajudar) | processor or system (CPU, power, and latency tweaks may help) |
 | `legacy.6b0a24fa24024b1b` | Use cabo, troque o cabo/porta e fale com o provedor se continuar. | Use Ethernet, try another cable or port, and contact your ISP if the issue continues. |
 | `legacy.6bbb139982be93c9` | quanto ganhou em PCs parecidos com o seu. Vai: modelo de CPU/GPU, RAM (GB e MT/s), build do Windows, ajustes testados e o resultado  | how much performance changed on PCs similar to yours. Shared data: CPU/GPU model, RAM (GB and MT/s), Windows build, tested settings, and the  |
+| `legacy.6c12fdb03863bc08` | Baixo. Volta ao padrão do Windows; reinicie o PC. | Low risk. Restores the Windows default; restart the PC. |
 | `legacy.6c3e98cecac229fe` | Cache web da Steam | Steam web cache |
 | `legacy.6c72a8658158a070` | Proteção depois do reinício | Protection after restart |
 | `legacy.6cb35bdcbe995dee` | OneDrive e Teams deixam de abrir junto com o Windows (igual ao Gerenciador de Tarefas). Eles continuam instalados e  | OneDrive and Teams will no longer launch with Windows, just as in Task Manager. They remain installed and  |
 | `legacy.6d5cf23f2b37e4bc` | Saúde dos discos (SMART) | Drive health (SMART) |
 | `legacy.6dc63910568261d8` | Desliga Energy Efficient Ethernet, Green Ethernet e economias de energia da placa de rede, que adicionam atraso ao acordar o link. | Disables Energy Efficient Ethernet, Green Ethernet, and network adapter power-saving features that can delay link wake-up. |
+| `legacy.6e097756430a52f8` | Origem comum: "debloaters" e listas de serviços para desligar. | Common source: debloat tools and lists of services to disable. |
 | `legacy.6e3f8177bb62a39b` | A GPU está limitada por potência sem estar quente. | The GPU is power-limited without being thermally constrained. |
 | `legacy.6e5a78b2f66b41f5` | Fila do disco: {0:0.##} requisições. | Disk queue: {0:0.##} requests. |
 | `legacy.6eece6f98e93df2d` | e desligam serviços úteis. Use só em PC dedicado a jogos. | and disable useful services. Use only on a PC dedicated to gaming. |
@@ -733,6 +736,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.83a8ec78980f4be1` | Cache de shader NVIDIA (DX) | NVIDIA Shader Cache (DX) |
 | `legacy.83b9df9c9143a706` | Tipo de valor de registro desconhecido. | Unknown registry value type. |
 | `legacy.83beca51a7c58285` | Memória de vídeo em {0:0}%: baixe a qualidade de texturas para evitar travadas. | Video memory at {0:0}%: lower texture quality to prevent stutters. |
+| `legacy.840bf27a25e23a3c` | Serviço essencial desativado: {0} | Essential service disabled: {0} |
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
 | `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
 | `legacy.84aae5073d0c9f31` | [grey]– {0}: não verificado ({1})[/] | [grey]– {0}: not checked ({1})[/] |
@@ -755,6 +759,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.89d84934b87ca681` | Atualize drivers de rede, áudio, chipset e GPU. Desconecte dispositivos USB um a um para achar o culpado. | Update the network, audio, chipset, and graphics drivers. Disconnect USB devices one at a time to find the cause. |
 | `legacy.8a4bb4e7b17c7ef8` | Teste de polling do mouse — mexa o mouse por 5 segundos | Mouse Polling Test — Move your mouse for 5 seconds |
 | `legacy.8a599a55fd92e281` | Windows instalado em HD mecânico | Windows is installed on a mechanical hard drive |
+| `legacy.8a984051f1eb3a6b` | (atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão.  | (updates, audio, network, WMI, or scheduler, depending on the service). Restores the default startup type.  |
 | `legacy.8b0b35bb9f5f505d` | Cada pacote gera interrupção na hora, sem agrupar. Menos latência de rede, mais uso de CPU. | Each packet triggers an interrupt immediately instead of being batched. This can reduce network latency but increase CPU usage. |
 | `legacy.8bda36c647652aa7` | [grey]Mostra a parte da CPU gasta em DPC/ISR. O tempo de cada driver em µs está na opção 2.[/] | [grey]Shows the share of CPU time spent in DPC/ISR. Per-driver time in μs is available under option 2.[/] |
 | `legacy.8c7c95b22c218a14` | requer 32 GB de RAM ou mais | requires 32 GB of RAM or more |

@@ -76,6 +76,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `RepairSystems.cs` extraiu cinco estados de restauração TCP e leitura de BCD. O idioma mantém os nomes técnicos Receive Side Scaling e Receive Window Auto-Tuning. Build Release sem avisos e suíte 922 Core + 502 App. Baseline 51 em 20 arquivos; 712 chaves novas e 1.378 no catálogo. Próximo: `Repairs.cs` (5 textos).
 
+`Repairs.cs` extraiu cinco avisos do reparo de serviços essenciais. Mantive o tipo de início padrão, a origem provável em ferramentas de debloat e a instrução de reiniciar quando aplicável. O compilador exigiu a anotação não nula do nome do serviço; o record já o declara obrigatório. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 46 em 19 arquivos; 717 chaves novas, 1.383 no catálogo. Próximo: `SnapshotManager.cs` (5 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

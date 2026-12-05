@@ -1376,5 +1376,10 @@
   "legacy.744833f568b515de": "Reading boot configuration data (BCD) requires administrator privileges.",
   "legacy.cbd53ba246d58f1a": "Receive Window Auto-Tuning Level",
   "legacy.ef7417ea0c6e3b8d": "Unknown TCP configuration: {0}.",
-  "legacy.fc6ebe0750fe34fc": "Receive Side Scaling State"
+  "legacy.fc6ebe0750fe34fc": "Receive Side Scaling State",
+  "legacy.5404f126cd9520be": "Service {0} is disabled. It is required for Windows to work properly ",
+  "legacy.6c12fdb03863bc08": "Low risk. Restores the Windows default; restart the PC.",
+  "legacy.6e097756430a52f8": "Common source: debloat tools and lists of services to disable.",
+  "legacy.840bf27a25e23a3c": "Essential service disabled: {0}",
+  "legacy.8a984051f1eb3a6b": "(updates, audio, network, WMI, or scheduler, depending on the service). Restores the default startup type. "
 }

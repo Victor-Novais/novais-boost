@@ -23,12 +23,13 @@ public static class Repairs
         var build = int.TryParse(osBuild, out var number) ? number : int.MaxValue;
         var enabled = Enum.GetValues<ServiceStartup>().Where(startup => startup != ServiceStartup.Disabled).ToArray();
         return services.Where(service => build >= service.MinBuild).Select(service => new TweakDefinition(
-                $"repair-service-{service.Name.ToLowerInvariant()}", $"Serviço essencial desativado: {service.Label}",
-                $"O serviço {service.Name} está desativado. Ele é necessário para o Windows funcionar direito " +
-                "(atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão. " +
-                "Origem comum: \"debloaters\" e listas de serviços para desligar.",
-                Category, TweakLevel.Safe, TweakEvidence.Documented, "Baixo. Volta ao padrão do Windows; reinicie o PC.", true,
-                new TweakCompatibility([], []), [new ServiceAction(service.Name, service.Startup, enabled)]))
+                $"repair-service-{service.Name.ToLowerInvariant()}", global::NovaisBoost.Core.Strings.T("legacy.840bf27a25e23a3c", ((object?)(service.Label) ?? string.Empty)),
+                global::NovaisBoost.Core.Strings.T("legacy.5404f126cd9520be", ((object?)(service.Name) ?? string.Empty)) +
+                global::NovaisBoost.Core.Strings.T("legacy.8a984051f1eb3a6b") +
+                global::NovaisBoost.Core.Strings.T("legacy.6e097756430a52f8"),
+                Category, TweakLevel.Safe, TweakEvidence.Documented, global::NovaisBoost.Core.Strings.T("legacy.6c12fdb03863bc08"), true,
+                new TweakCompatibility([], []), [new ServiceAction(service.Name!, service.Startup, enabled)]))
             .ToArray();
     }
 }
+

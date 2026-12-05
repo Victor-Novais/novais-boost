@@ -1376,5 +1376,10 @@
   "legacy.744833f568b515de": "Ler a configuração de inicialização (BCD) precisa de administrador.",
   "legacy.cbd53ba246d58f1a": "Nível de Ajuste Automático da Janela de Recebimento",
   "legacy.ef7417ea0c6e3b8d": "Configuração TCP desconhecida: {0}.",
-  "legacy.fc6ebe0750fe34fc": "Estado de Dimensionamento no Lado de Recepção"
+  "legacy.fc6ebe0750fe34fc": "Estado de Dimensionamento no Lado de Recepção",
+  "legacy.5404f126cd9520be": "O serviço {0} está desativado. Ele é necessário para o Windows funcionar direito ",
+  "legacy.6c12fdb03863bc08": "Baixo. Volta ao padrão do Windows; reinicie o PC.",
+  "legacy.6e097756430a52f8": "Origem comum: \"debloaters\" e listas de serviços para desligar.",
+  "legacy.840bf27a25e23a3c": "Serviço essencial desativado: {0}",
+  "legacy.8a984051f1eb3a6b": "(atualizações, áudio, rede, WMI ou agendador, conforme o serviço). Volta ao tipo de início padrão. "
 }
