@@ -48,6 +48,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `HardwareProbe.cs` extraiu nove rótulos de diagnóstico. A suíte completa passou com 922 Core + 502 App e o build Release não gerou avisos. Baseline 153 em 34 arquivos; 614 chaves novas na F42 e 1.278 no catálogo. Próximo: `BenchmarkReport.cs` (9 textos).
 
+`BenchmarkReport.cs` moveu dez expressões (oito trechos de relatório HTML e dois rótulos) para o catálogo. O inglês altera o texto e `lang`, preservando CSS, tags e placeholders; no pt-BR, a estrutura e o conteúdo do relatório permanecem iguais. A primeira compilação mostrou que `StringBuilder.Append` não aceita o provedor ao receber uma string já formatada; removi o argumento `PtBr` nesses dois pontos. Build sem avisos e 922 Core + 502 App passaram. Baseline 143 em 33 arquivos; 624 chaves novas na F42 e 1.288 no catálogo. Próximo: `GameConfig.cs` (9 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

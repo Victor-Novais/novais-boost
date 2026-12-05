@@ -50,58 +50,7 @@ public static class BenchmarkReport
         var verdictClass = verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
 
         var html = new StringBuilder();
-        html.Append(PtBr, $$"""
-            <!doctype html>
-            <html lang="pt-BR">
-            <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>NOVAIS boost · {{E(input.Game)}}</title>
-            <style>
-            :root { --bg: #0f0a1a; --card: #1a1229; --text: #f5f3ff; --muted: #a39cb8; --purple: #a855f7;
-                    --gain: #22c55e; --worse: #ef4444; --noise: #eab308; --line: #2e2345; }
-            * { box-sizing: border-box; }
-            body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
-            main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
-            .brand { font-size: 34px; font-weight: 900; letter-spacing: 2px; }
-            .brand .n { background: linear-gradient(90deg, #7c3aed, #a855f7, #c084fc); -webkit-background-clip: text;
-                        background-clip: text; color: transparent; }
-            .brand .b { color: #fff; }
-            .muted { color: var(--muted); }
-            .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
-            .verdict { font-size: 26px; font-weight: 800; }
-            .gain { color: var(--gain); } .worse { color: var(--worse); } .noise { color: var(--noise); }
-            table { width: 100%; border-collapse: collapse; }
-            th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-            th:first-child, td:first-child { text-align: left; }
-            .table { overflow-x: auto; }
-            ul { margin: 6px 0 0; padding-left: 20px; }
-            svg { width: 100%; height: auto; display: block; }
-            .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-            .tile { flex: 1 1 200px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-            .tile .big { font-size: 30px; font-weight: 800; }
-            .share a { color: var(--purple); }
-            .legend span { display: inline-block; width: 12px; height: 3px; margin: 0 6px 3px 12px; vertical-align: middle; }
-            </style>
-            </head>
-            <body>
-            <main>
-            <div class="brand"><span class="n">NOVAIS</span> <span class="b">boost</span></div>
-            <div class="muted">Relatório de benchmark · {{E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr))}} · v{{E(input.AppVersion)}}</div>
-
-            <section class="card">
-            <div class="muted">{{E(input.Game)}} · grupo de ajustes: {{E(input.Group)}}</div>
-            <div class="verdict {{verdictClass}}">{{E(BenchmarkSession.Describe(verdict))}}</div>
-            <div class="muted">{{input.Before.Count}} rodada(s) antes e {{input.After.Count}} depois, primeiros {{N(BenchmarkSession.WarmupSeconds, "0")}} s
-            de cada rodada descartados. Intervalo de confiança de 95% por bootstrap ({{N(BenchmarkSession.Resamples, "N0")}} reamostragens).</div>
-            </section>
-
-            {{SummaryCard(input)}}
-            <section class="card table">
-            <table>
-            <tr><th>Métrica</th><th>Antes</th><th>Depois</th><th>Diferença</th><th>IC 95%</th><th>Veredito</th></tr>
-
-            """);
+        html.Append(global::NovaisBoost.Core.Strings.T("legacy.a23e6dc005d7770c", ((object?)(E(input.Game)) ?? string.Empty), ((object?)(E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr))) ?? string.Empty), ((object?)(E(input.AppVersion)) ?? string.Empty), ((object?)(E(input.Game)) ?? string.Empty), ((object?)(E(input.Group)) ?? string.Empty), ((object?)(verdictClass) ?? string.Empty), ((object?)(E(BenchmarkSession.Describe(verdict))) ?? string.Empty), ((object?)(input.Before.Count) ?? string.Empty), ((object?)(input.After.Count) ?? string.Empty), ((object?)(N(BenchmarkSession.WarmupSeconds, "0")) ?? string.Empty), ((object?)(N(BenchmarkSession.Resamples, "N0")) ?? string.Empty), ((object?)(SummaryCard(input)) ?? string.Empty)));
         foreach (var metric in input.Result.Metrics)
         {
             var format = metric.Metric == BenchmarkMetric.P99FrameTimeMs ? "0.0" : "0";
@@ -125,7 +74,7 @@ public static class BenchmarkReport
         }
 
         if (Chart(input.TimelineBefore, input.TimelineAfter) is { } chart)
-            html.Append("<section class=\"card\">\n<div>Tempo de quadro (ms), quanto mais baixo e mais reto, melhor" +
+            html.Append(global::NovaisBoost.Core.Strings.T("legacy.641ad0356758f4b2") +
                 "<span class=\"legend\"><span style=\"background:#a39cb8\"></span>antes<span style=\"background:#a855f7\"></span>depois</span></div>\n")
                 .Append(chart).Append("</section>\n");
 
@@ -137,12 +86,12 @@ public static class BenchmarkReport
         foreach (var line in input.Hardware)
             html.Append(PtBr, $"<li>{E(line)}</li>\n");
         if (bottleneck != Bottleneck.Unknown)
-            html.Append(PtBr, $"<li>Gargalo no jogo: {E(Describe(bottleneck))}</li>\n");
-        html.Append("</ul>\n<div style=\"margin-top:12px\"><b>Ajustes aplicados entre as medições</b></div>\n<ul>\n");
+            html.Append(global::NovaisBoost.Core.Strings.T("legacy.390e89220c3954b1", ((object?)(E(Describe(bottleneck))) ?? string.Empty)));
+        html.Append(global::NovaisBoost.Core.Strings.T("legacy.b8e7f30a5a36d288"));
         foreach (var tweak in input.Tweaks)
             html.Append(PtBr, $"<li>{E(tweak)}</li>\n");
         if (input.Tweaks.Count == 0)
-            html.Append("<li class=\"muted\">nenhum</li>\n");
+            html.Append(global::NovaisBoost.Core.Strings.T("legacy.f99a489f9628379e"));
         html.Append("</ul>\n</section>\n").Append(ShareCard()).Append("</main>\n</body>\n</html>\n");
         return html.ToString();
     }
@@ -285,10 +234,10 @@ public static class BenchmarkReport
 
     public static string Describe(Bottleneck bottleneck) => bottleneck switch
     {
-        Bottleneck.Gpu => "placa de vídeo (ajustes de CPU e de sistema ajudam pouco)",
-        Bottleneck.CpuOrSystem => "processador ou sistema (ajustes de CPU, energia e latência podem ajudar)",
-        Bottleneck.FrameLimit => "limite de FPS ou V-Sync (a GPU e a CPU estão sobrando)",
-        _ => "não identificado"
+        Bottleneck.Gpu => global::NovaisBoost.Core.Strings.T("legacy.066e08a463e44792"),
+        Bottleneck.CpuOrSystem => global::NovaisBoost.Core.Strings.T("legacy.6afd8efbfc13ea44"),
+        Bottleneck.FrameLimit => global::NovaisBoost.Core.Strings.T("legacy.8fca63604ef0f4c7"),
+        _ => global::NovaisBoost.Core.Strings.T("legacy.f7908086ae436e5e")
     };
 
     /// <summary>Inline SVG with the before and after frame time lines on the same scale.</summary>
@@ -305,7 +254,7 @@ public static class BenchmarkReport
             return null;
         var top = Math.Max(1, FrameAnalysis.Percentile(all, 0.99) * 1.2);
 
-        var svg = new StringBuilder($"<svg viewBox=\"0 0 {width} {height}\" role=\"img\" aria-label=\"Tempo de quadro antes e depois\">\n");
+        var svg = new StringBuilder(global::NovaisBoost.Core.Strings.T("legacy.dcdb46ca6381759a", ((object?)(width) ?? string.Empty), ((object?)(height) ?? string.Empty)));
         for (var step = 0; step <= 4; step++)
         {
             var y = pad + (height - 2 * pad) * step / 4;
