@@ -1,5 +1,9 @@
 # Decisões de engenharia
 
+## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
+
+O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
+
 ## 05/12/2026 · BUG-30 · Prazo da leitura de atualizações
 
 Um dos cinco diagnósticos locais levou 31,98 s. A consulta síncrona de atualizações podia acessar o servidor e ficar sem limite de espera no diagnóstico. A consulta agora lê o cache local, desabilita a atualização automática do agente para essa busca e limita a espera do diagnóstico a 2 s. As chamadas que chegam enquanto a busca ainda roda compartilham a mesma operação. `SY-22` preserva o estado desconhecido. [Opções do agente de atualização](https://learn.microsoft.com/en-us/windows/win32/wua_sdk/iupdatesearcher-properties) · [Busca síncrona](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/nf-wuapi-iupdatesearcher-search).

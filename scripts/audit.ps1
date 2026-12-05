@@ -95,6 +95,17 @@ try {
                 if ($value -is [array]) { $count = $value.Count }
                 return Result $(if ($count -ge $criterion.min) { "ok" } else { "failed" }) "$count (mínimo $($criterion.min))"
             }
+            "hardwareCatalog" {
+                $cpus = Get-Content -LiteralPath (Join-Path $root "data/cpus.json") -Raw -Encoding utf8 | ConvertFrom-Json
+                $gpus = Get-Content -LiteralPath (Join-Path $root "data/gpus.json") -Raw -Encoding utf8 | ConvertFrom-Json
+                $cpuCount = @($cpus.models | Sort-Object -Unique).Count
+                $gpuCount = @($gpus | ForEach-Object {
+                    $vendor = $_.vendorId
+                    $_.deviceIds | ForEach-Object { "$vendor/$_" }
+                } | Sort-Object -Unique).Count
+                $good = $cpuCount -ge $criterion.minCpu -and $gpuCount -ge $criterion.minGpu
+                return Result $(if ($good) { "ok" } else { "failed" }) "$cpuCount nomes de CPU e $gpuCount IDs PCI de GPU; classificação coberta por CpuCatalogTests e GpuCatalogTests"
+            }
             "measuredShare" {
                 $scope = @($tweaks | Where-Object { $_.level -in "safe", "competitive" -and -not $_.individualOnly })
                 $done = @($scope | Where-Object { $_.evidence -eq "measured" }).Count

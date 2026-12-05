@@ -71,7 +71,7 @@
       { "text": "Portão V ok em todas as fases, em VM e 3 PCs reais", "pending": "P-01", "why": "nenhuma linha de docs/VALIDACAO.md está ok em hardware real" }
     ] },
     { "id": "A14", "name": "Cobertura desktop", "today": 6, "criteria": [
-      { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "grep", "path": "tests", "pattern": "633" },
+      { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "hardwareCatalog", "minCpu": 300, "minGpu": 200 },
       { "text": "Topologia real de CPU", "check": "exists", "paths": ["src/NovaisBoost.App/CpuTopologyReader.cs"] },
       { "text": "Caminho de hardware desconhecido", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "HardwareCoverage" }
     ] },

@@ -25,7 +25,7 @@ function Invoke-ReadOnly([string[]] $Arguments) {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     & $exePath @Arguments 1> $stdout 2> $stderr
     $watch.Stop()
-    if ($LASTEXITCODE -ne 0) { throw "'$($Arguments -join ' ')' retornou $LASTEXITCODE: $(Get-Content -LiteralPath $stderr -Raw)" }
+    if ($LASTEXITCODE -ne 0) { throw "'$($Arguments -join ' ')' retornou ${LASTEXITCODE}: $(Get-Content -LiteralPath $stderr -Raw)" }
     [pscustomobject] @{ Seconds = $watch.Elapsed.TotalSeconds; Json = (Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json) }
 }
 
@@ -56,5 +56,8 @@ try {
     Write-Host 'F38 budgets de leitura aprovados.' -ForegroundColor Green
 }
 finally {
-    if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+    if (Test-Path -LiteralPath $temp) {
+        Get-ChildItem -LiteralPath $temp -File | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+        Remove-Item -LiteralPath $temp
+    }
 }
