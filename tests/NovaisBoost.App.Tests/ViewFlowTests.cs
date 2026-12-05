@@ -119,7 +119,7 @@ public sealed class ViewFlowTests
         var output = ConsoleReviewTests.Draw(_ => new Views(app, new ConsoleUi(app)).Games(), app, "N\nS\n", width: 260);
 
         Assert.Contains("cs2.exe", output);
-        Assert.Contains("Radeon: confira Anti-Lag", output);
+        Assert.Contains(Strings.T("vendorGpu.adlxManual"), output);
         Assert.Contains("NVENC AV1", output);
         Assert.Contains($"Upload: {50d:0.0} Mbps", output);
         Assert.Contains("E-cores", output);
