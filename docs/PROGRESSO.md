@@ -7,7 +7,7 @@ Atualizado em 05/12/2026 · Branch `parte5-f41` · Plano e prompt mesclados em `
 2 `declared`), 68 regras, 15 reparos, 73 ajustes (57 com fonte, 0 `measured`), 778 textos fixos e média 7,8 nas 26 áreas.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação: F41.6 — validar o workflow semanal, atualizar a evidência de mutação e abrir/atualizar o PR automático.**
+**Próxima ação — fechar a cobertura Windows do [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20) e acompanhar o novo disparo manual de mutação (F41.6).**
 
 ### F41 — tarefas e baseline
 
@@ -22,7 +22,7 @@ Partida na `main` `1314996`: build com 0 avisos; 1.361 testes (902 Core + 459 Ap
 | F41.3 | ✅C | BUG-24: `Program.Run` recebe idioma injetável, aplica durante o comando e restaura o estado do chamador. As suítes completas passaram forçando pt-BR (902 Core + 466 App) e en-US (902 + 466); inicializador temporário removido. |
 | F41.4 | ✅C | BUG-25: cinco alvos F30–F32 incluídos no Stryker; testes de fronteira elevaram a mutação para 84,28% (1.295 mortos, 221 sobreviventes, 2 timeouts). Configuração quebra abaixo de 83%. |
 | F41.5 | ✅C | A22: 11 dos 16 ajustes receberam fonte oficial; os cinco sem confirmação do valor são experimentais e `individualOnly`. `game-mode` escreve só `AutoGameModeEnabled`; `RemoteRegistry` saiu; serviços Xbox desativados voltam a `Manual`. Auditoria: 30/30 ajustes selecionáveis por nível com fonte. |
-| F41.6 | 🛠 em andamento | Workflow semanal/manual com mínimo 83%, script PowerShell testável e PR automático na branch `automation/mutation-evidence`; script passou. Build sem avisos, 916 Core + 466 App; cobertura Core 92,28%, App 77,06%. Falta validar a execução no GitHub. |
+| F41.6 | 🛠 em andamento | GitHub mediu 83,17% no Stryker. A publicação falhou porque o arquivo já modificado bloqueou a troca de branch. A correção aplica a pontuação à evidência depois de trocar de branch. Pendem a nova execução e 75% de cobertura nos Windows hospedados. |
 
 ## Parte 5 — fases
 
