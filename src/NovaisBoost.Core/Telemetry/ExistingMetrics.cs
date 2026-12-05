@@ -100,6 +100,25 @@ public static class ExistingMetrics
         };
         yield return Number("SY-22", timestamp, Flag(pending), "Windows Update local cache + reboot-required registry keys");
         yield return Number("SY-23", timestamp, system?.DevicesWithErrors, "Win32_PnPEntity.ConfigManagerErrorCode");
+        yield return Number("SY-25", timestamp, system?.TimerResolutionMs, "ntdll NtQueryTimerResolution (read-only; current interval)");
+        foreach (var device in system?.MsiDevices ?? [])
+            yield return Number("SY-26", timestamp, Flag(device.Supported),
+                @"HKLM\SYSTEM\CurrentControlSet\Enum\<device>\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties\MSISupported (support flag, not active mode)", device.Name);
+        if (system is not null && (system.CoreParkingMinCoresAc is not null || system.CoreParkingMinCoresDc is not null))
+        {
+            var parking = string.Join("; ", new[]
+            {
+                system.CoreParkingMinCoresAc is { } acValue ? global::NovaisBoost.Core.Strings.T("metrics.coreParkingAc", acValue) : null,
+                system.CoreParkingMinCoresDc is { } dcValue ? global::NovaisBoost.Core.Strings.T("metrics.coreParkingDc", dcValue) : null
+            }.OfType<string>());
+            yield return Text("SY-27", timestamp, parking, "powercfg active scheme / processor CPMinCores", "core-parking");
+        }
+        if (system?.EcoQosProcesses is { } ecoQos)
+        {
+            yield return Text("SY-27", timestamp, global::NovaisBoost.Core.Strings.T("metrics.ecoQosProcesses", ecoQos,
+                    system.EcoQosProcessesReadable?.ToString(CultureInfo.GetCultureInfo(global::NovaisBoost.Core.Strings.Language)) ?? "—"),
+                "GetProcessInformation(ProcessPowerThrottling), Windows 11", "ecoqos");
+        }
 
         yield return Text("SY-01", timestamp, pc.Os.DisplayVersion is { Length: > 0 } version ? $"{version} ({pc.Os.Build})" : pc.Os.Build,
             "DisplayVersion + Environment.OSVersion");
@@ -226,6 +245,23 @@ public static class ExistingMetrics
         yield return Number("NW-01", timestamp, capture.Probes > capture.LossPercent ? capture.AveragePingMs : null, source, "capture");
         yield return Number("NW-02", timestamp, capture.JitterMs, source, "capture");
         yield return Number("NW-03", timestamp, capture.LossPercent, source, "capture");
+    }
+
+    public static IEnumerable<MetricSample> CaptureAttributions(IReadOnlyList<FrameSpikeAttribution> attributions, DateTimeOffset timestamp)
+    {
+        foreach (var spike in attributions)
+        {
+            var text = spike.Process is { } process
+                ? global::NovaisBoost.Core.Strings.T("metrics.captureSpikeProcess", process,
+                    spike.CpuPercent?.ToString("0.0", CultureInfo.GetCultureInfo(global::NovaisBoost.Core.Strings.Language)) ?? "—",
+                    spike.IoBytesPerSecond is { } io
+                        ? (io / 1_048_576d).ToString("0.00", CultureInfo.GetCultureInfo(global::NovaisBoost.Core.Strings.Language)) + " MiB/s" : "—",
+                    spike.FrameTimeMs.ToString("0.0", CultureInfo.GetCultureInfo(global::NovaisBoost.Core.Strings.Language)))
+                : global::NovaisBoost.Core.Strings.T("metrics.captureSpikeUnavailable",
+                    spike.FrameTimeMs.ToString("0.0", CultureInfo.GetCultureInfo(global::NovaisBoost.Core.Strings.Language)));
+            yield return Text("SY-28", timestamp, text, "Sampled process CPU + GetProcessIoCounters; temporal correlation only",
+                $"spike-{spike.FrameIndex + 1}");
+        }
     }
 
     /// <summary>F37.2: the NW-10 text of a traceroute (hops, destination latency and persistent loss), or unavailable.</summary>

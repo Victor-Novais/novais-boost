@@ -74,8 +74,23 @@ internal static class LatencyProbe
                 samples.Add((dpc, isr, dpcRate, isrRate));
         }
         cancel.ThrowIfCancellationRequested();
-        return Summarize(samples, () => NtQueryTimerResolution(out _, out _, out var current) < 0 ? 0 : current);
+        return Summarize(samples, ReadTimerResolution100Ns);
     }
+
+    internal static double? ReadTimerResolutionMs()
+    {
+        try
+        {
+            var interval = ReadTimerResolution100Ns();
+            return interval == 0 ? null : interval / 10_000d;
+        }
+        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    private static uint ReadTimerResolution100Ns() => NtQueryTimerResolution(out _, out _, out var current) < 0 ? 0 : current;
 
     internal static LatencySample Summarize(IReadOnlyList<(double Dpc, double Isr, double DpcRate, double IsrRate)> samples, Func<uint> timerResolution)
     {

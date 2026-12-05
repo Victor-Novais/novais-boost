@@ -32,7 +32,7 @@ public sealed class MetricCatalog
     private static readonly (string Prefix, string Area, int Count)[] Groups =
     [
         ("FR", "frames", 13), ("LT", "latency", 12), ("CP", "cpu", 20), ("GP", "gpu", 20),
-        ("RM", "memory", 21), ("DK", "storage", 16), ("SY", "system", 24), ("NW", "network", 10),
+        ("RM", "memory", 21), ("DK", "storage", 16), ("SY", "system", 28), ("NW", "network", 10),
         ("DS", "display", 5), ("SH", "frames", 2)
     ];
 

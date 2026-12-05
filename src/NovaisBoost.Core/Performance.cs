@@ -50,7 +50,14 @@ public sealed record FrameStats(int Frames, double DurationSeconds, double Avera
 /// <param name="Timeline">Frame times downsampled for charts (slowest frame of each bucket, so spikes stay visible).</param>
 public sealed record BenchmarkRun(string Label, string Game, DateTimeOffset CapturedAt, FrameStats Stats, LatencySample? Latency,
     double[]? Timeline = null, IReadOnlyList<Telemetry.MetricSample>? Telemetry = null, FrameInsights? Insights = null,
-    NetworkDuringCapture? Network = null);
+    NetworkDuringCapture? Network = null, IReadOnlyList<FrameSpikeAttribution>? SpikeAttributions = null);
+
+/// <summary>Per-process CPU and I/O sampled during capture. It is temporal correlation, not causal proof.</summary>
+public sealed record ProcessActivitySample(double OffsetSeconds, string Process, double CpuPercent, double? IoBytesPerSecond);
+
+/// <summary>Most likely process observed near one frame-time spike, based on sampled CPU and I/O activity.</summary>
+public sealed record FrameSpikeAttribution(int FrameIndex, double OffsetSeconds, double FrameTimeMs, string? Process,
+    double? CpuPercent, double? IoBytesPerSecond);
 
 public static class FrameAnalysis
 {

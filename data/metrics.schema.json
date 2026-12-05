@@ -29,8 +29,8 @@
     }
   },
   "type": "array",
-  "minItems": 146,
-  "maxItems": 146,
+  "minItems": 150,
+  "maxItems": 150,
   "items": {
     "type": "object",
     "additionalProperties": false,

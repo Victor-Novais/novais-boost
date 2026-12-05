@@ -11,7 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-2025]
+        language: [pt-BR, en-US]
     runs-on: ${{ matrix.os }}
+    env:
+      NOVAIS_TEST_LANGUAGE: ${{ matrix.language }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -37,7 +40,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-${{ matrix.os }}-${{ matrix.language }}
           path: |
             **/TestResults/*.trx
             **/TestResults/coverage.cobertura.xml
@@ -147,3 +150,18 @@ jobs:
         shell: pwsh
         working-directory: Área de Trabalho/NOVAIS boost
         run: ./scripts/f28-smoke.ps1 -Exe './artifacts/diagnostic-publish/NOVAIS boost.exe'
+  mutation-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Instalar Stryker.NET
+        run: dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "${{ runner.temp }}/stryker"
+      - name: Mutação do Core (mínimo de 83%)
+        working-directory: tests/NovaisBoost.Tests
+        shell: bash
+        run: '"${{ runner.temp }}/stryker/dotnet-stryker"'

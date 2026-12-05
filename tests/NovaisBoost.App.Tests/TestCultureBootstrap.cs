@@ -9,9 +9,12 @@ internal static class TestCultureBootstrap
     [ModuleInitializer]
     internal static void Initialize()
     {
-        var reference = CultureInfo.GetCultureInfo(Strings.Portuguese);
+        var language = Environment.GetEnvironmentVariable("NOVAIS_TEST_LANGUAGE");
+        if (language is not (Strings.Portuguese or Strings.English))
+            language = Strings.Portuguese;
+        var reference = CultureInfo.GetCultureInfo(language);
         CultureInfo.DefaultThreadCurrentCulture = reference;
         CultureInfo.DefaultThreadCurrentUICulture = reference;
-        Strings.Use(Strings.Portuguese);
+        Strings.Use(language);
     }
 }

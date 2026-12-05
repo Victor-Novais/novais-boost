@@ -73,7 +73,16 @@ public sealed record SystemDiagnostics(
     bool? UpdatesPending = null,
     bool? RestartPending = null,
     int? DevicesWithErrors = null,
-    IReadOnlyList<DeviceHealth>? DeviceHealth = null);
+    IReadOnlyList<DeviceHealth>? DeviceHealth = null,
+    double? TimerResolutionMs = null,
+    IReadOnlyList<MsiDeviceSupport>? MsiDevices = null,
+    uint? CoreParkingMinCoresAc = null,
+    uint? CoreParkingMinCoresDc = null,
+    int? EcoQosProcesses = null,
+    int? EcoQosProcessesReadable = null);
+
+/// <summary>MSI support bit from the device's PnP registry key; it does not prove the active interrupt mode.</summary>
+public sealed record MsiDeviceSupport(string Name, bool? Supported);
 
 public sealed record DeviceHealth(string Name, string? DeviceId, uint ErrorCode, string? ErrorDescription);
 

@@ -153,20 +153,113 @@ internal sealed partial class WindowsHardwareProbe
 
     private sealed record StrongBoxed<T>(T Value) where T : struct;
 
-    private static SystemDiagnostics ReadSystemDiagnostics() => new(
-        ReadBootDuration(),
-        ReadServices(out var serviceMismatches, out var serviceCount) ? serviceCount : null,
-        serviceMismatches,
-        ReadThirdPartyTasks(out var enabledTasks),
-        enabledTasks,
-        ReadVbsRunning(),
-        ReadHypervisorPresent(),
-        ReadFirewall(out var firewallProfiles),
-        firewallProfiles,
-        ReadUpdatesPending(),
-        ReadRestartPending(),
-        ReadDeviceErrors(out var deviceHealth),
-        deviceHealth);
+    private static SystemDiagnostics ReadSystemDiagnostics()
+    {
+        var parking = ReadCoreParking();
+        var ecoQos = ReadEcoQos();
+        return new SystemDiagnostics(
+            ReadBootDuration(),
+            ReadServices(out var serviceMismatches, out var serviceCount) ? serviceCount : null,
+            serviceMismatches,
+            ReadThirdPartyTasks(out var enabledTasks),
+            enabledTasks,
+            ReadVbsRunning(),
+            ReadHypervisorPresent(),
+            ReadFirewall(out var firewallProfiles),
+            firewallProfiles,
+            ReadUpdatesPending(),
+            ReadRestartPending(),
+            ReadDeviceErrors(out var deviceHealth),
+            deviceHealth,
+            TimerResolutionMs: LatencyProbe.ReadTimerResolutionMs(),
+            MsiDevices: ReadMsiDevicesSafe(),
+            CoreParkingMinCoresAc: parking.Ac,
+            CoreParkingMinCoresDc: parking.Dc,
+            EcoQosProcesses: ecoQos.Enabled,
+            EcoQosProcessesReadable: ecoQos.Readable);
+    }
+
+    private static IReadOnlyList<MsiDeviceSupport>? ReadMsiDevicesSafe()
+    {
+        try { return ReadMsiDevices(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { return null; }
+    }
+
+    private static (uint? Ac, uint? Dc) ReadCoreParking()
+    {
+        try
+        {
+            var power = new WindowsPowerSystem();
+            var scheme = power.Active();
+            var subgroup = new Guid("54533251-82be-4824-96c1-47b60b740d00");
+            var setting = new Guid("0cc5b647-c1df-4637-891a-dec35c318583");
+            var ac = power.Read(scheme, subgroup, setting, pluggedIn: true);
+            var dc = power.Read(scheme, subgroup, setting, pluggedIn: false);
+            return (ac.Error == 0 ? ac.Value : null, dc.Error == 0 ? dc.Value : null);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return (null, null);
+        }
+    }
+
+    private static (int? Enabled, int? Readable) ReadEcoQos()
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+            return (null, null);
+
+        Process[] processes;
+        try
+        {
+            var all = Process.GetProcesses();
+            processes = all.Take(1000).ToArray();
+            foreach (var skipped in all.Skip(1000))
+                skipped.Dispose();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return (null, null); }
+
+        var enabled = 0;
+        var readable = 0;
+        try
+        {
+            foreach (var process in processes)
+            {
+                try
+                {
+                    var state = new ProcessPowerThrottlingState { Version = 1 };
+                    if (!GetProcessInformation(process.Handle, 4, ref state, (uint)Marshal.SizeOf<ProcessPowerThrottlingState>()))
+                        continue;
+                    readable++;
+                    if ((state.ControlMask & 1) != 0 && (state.StateMask & 1) != 0)
+                        enabled++;
+                }
+                catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    // Protected processes may deny a read-only query.
+                }
+            }
+        }
+        finally
+        {
+            foreach (var process in processes)
+                process.Dispose();
+        }
+        return readable == 0 ? (null, 0) : (enabled, readable);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessPowerThrottlingState
+    {
+        public uint Version;
+        public uint ControlMask;
+        public uint StateMask;
+    }
+
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetProcessInformation(IntPtr process, int processInformationClass,
+        ref ProcessPowerThrottlingState processInformation, uint processInformationSize);
 
     /// <summary>Event 100's BootDuration is an event-data field, not a registry value.</summary>
     internal static double? ParseBootDuration(string xml)

@@ -64,7 +64,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 | `--assistente` | Repete o assistente do primeiro uso. |
 | `--diagnostico [--json]` | Diagnóstico somente leitura. |
 | `--doctor [--json]` | Verifica a instalação e o ambiente. |
-| `--metricas [--json]` | Lista as 146 métricas, o estado de cada uma e a cobertura. |
+| `--metricas [--json]` | Lista as 150 métricas, o estado de cada uma e a cobertura. |
 | `--monitor [--segundos N] [--csv arquivo.csv]` | Painel ao vivo; o tamanho e a idade do cache de shaders são relidos a cada minuto. |
 | `--entrada [--json]` | Polling de mouse e teclado, controladores USB compartilhados, aceleração do mouse. |
 | `--explicar [id] [--json]` | Explica um ajuste, reparo, métrica ou guia. `display.vrr` mostra fontes oficiais para G-SYNC, FreeSync e Adaptive Sync. Sem id, lista todos. |

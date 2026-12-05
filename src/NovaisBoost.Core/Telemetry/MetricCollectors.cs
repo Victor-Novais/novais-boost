@@ -9,7 +9,7 @@ public static class MetricCollectors
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Published { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         ["hardware"] = Ids("GP-01 GP-02 GP-03 GP-04 GP-05 GP-08 GP-09 GP-11 GP-12 GP-13 GP-15 GP-16 GP-19 GP-20 RM-01 RM-02 RM-05 RM-06 RM-08 RM-13 RM-14 DK-10 DK-11 DK-12 DK-15 " +
-            "SY-01 SY-02 SY-03 SY-13 SY-14 SY-15 SY-17 SY-19 SY-20 SY-24 NW-07 NW-08 DS-01 DS-04"),
+            "SY-01 SY-02 SY-03 SY-13 SY-14 SY-15 SY-17 SY-19 SY-20 SY-24 SY-25 SY-26 SY-27 NW-07 NW-08 DS-01 DS-04"),
         ["presentmon"] = Ids("FR-01 FR-02 FR-03 FR-04 FR-05 FR-06 FR-07 FR-08 FR-09 FR-10 FR-11 FR-12 FR-13 " +
             "LT-01 LT-02 LT-03 LT-04 LT-05 LT-06 GP-17 DS-03 DS-05"),
         ["etw-kernel"] = Ids("LT-09 LT-10 LT-11 LT-12 CP-17 CP-18"),
@@ -31,7 +31,8 @@ public static class MetricCollectors
         ["dxgi"] = Ids("GP-14"),
         ["game-threads"] = Ids("CP-03"),
         ["shader-cache"] = Ids("SH-02"),
-        ["event-log"] = Ids("HW-01 HW-02 HW-03")
+        ["event-log"] = Ids("HW-01 HW-02 HW-03"),
+        ["process-activity"] = Ids("SY-28")
     };
 
     /// <summary>Bridge metrics are tracked separately because they improve coverage but are not native measurements.</summary>

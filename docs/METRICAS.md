@@ -25,11 +25,22 @@
 | HW-02 | Display 4101 e WER LiveKernelReports | Lê reinícios registrados, dumps recentes e WATCHDOG em dimensões separadas; arquivos genéricos de outros componentes não viram TDR e evidências possivelmente duplicadas não são somadas. Caminho padrão ou local redirecionado local no registro. |
 | HW-03 | Application Error 1000 / Application Hang 1002 | Conta falhas por executável de jogo detectado nos últimos 30 dias. Caminho exato é preferido; nome é aceito só se único. Uma falha depois de um ajuste não prova causalidade. |
 
+## F44 — timer, interrupções, energia e processos
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| SY-25 | `NtQueryTimerResolution` | Consulta somente leitura, em milissegundos, do intervalo atual reportado pelo Windows. A função `ntdll` usada não tem contrato Win32 público; a métrica é best-effort, não define um alvo recomendado e não altera resolução. |
+| SY-26 | Registro PnP `MSISupported` | Mostra por dispositivo o bit de suporte MSI declarado pelo driver. Isso não comprova qual modo de interrupção o Windows alocou em execução. Valor ausente fica indisponível. |
+| SY-27 | Esquema ativo e `GetProcessInformation(ProcessPowerThrottling)` | Informa `CPMinCores` AC/DC configurado e quantos processos consultáveis declaram EcoQoS. Core parking é uma política mínima de núcleos disponíveis, não o número de núcleos estacionados naquele instante; processos protegidos ou inacessíveis podem não entrar na contagem. |
+| SY-28 | `Process.TotalProcessorTime` + `GetProcessIoCounters` durante PresentMon | Para cada quadro acima do limiar de travada, registra o processo com maior atividade observada numa janela de ±0,5 s. A coleta por polling ocorre a cada 250 ms e exclui o jogo capturado. É uma pista temporal, não prova causal; se não houver amostra legível, o processo fica indisponível. |
+
+Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 usa contadores de processo somente leitura com polling limitado, sem ETW de Process/Disk. Os offsets do CSV são alinhados pela soma dos frametimes; o teste cobre janelas sintéticas, enquanto a validação com jogos e hardware distintos permanece em P-03.
+
 O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 146 métricas em 9 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 150 métricas em 9 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
