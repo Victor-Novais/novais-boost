@@ -466,6 +466,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.1e0e6be9e194d5e4` | Inicialização rápida ligada | Fast startup is enabled |
 | `legacy.1e5d35a485f9e76f` | Mouse no mesmo controlador USB que {0} | Mouse on the same USB controller as {0} |
 | `legacy.1ec93640eeb1ae84` | [bold]Drivers com a DPC/ISR mais longa[/] | [bold]Drivers with the longest DPC/ISR[/] |
+| `legacy.202560562bc39631` | {0} não existe mais. | {0} no longer exists. |
 | `legacy.2062e8000815504b` | {0} está usando menos linhas PCIe do que suporta. Causas comuns: slot errado, riser, sujeira no contato ou M.2 dividindo as linhas. | {0} is using fewer PCIe lines than it supports. Common causes: wrong slot, riser, contact dirt or M.2 dividing the lines. |
 | `legacy.208657a66c68beca` | Prioridade de rede (QoS) para os jogos | Network priority (QoS) for games |
 | `legacy.20c16edad0be020f` | [grey]Nenhum relatório ainda. Rode "Provar ajustes" para gerar um.[/] | [grey]No report yet. Run "Prove tweaks" to generate one.[/] |
@@ -841,6 +842,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.a530a5f9177f54d1` |  · tela interna |  · internal display |
 | `legacy.a5e6e3af4d0b1c1d` | O estado já corresponde ao esperado. | The current state already matches the expected state. |
 | `legacy.a6035ccb11686302` | {0} às {1:HH\:mm} | {0} to {1:HH\:mm} |
+| `legacy.a63cbece48cb16cb` | {0} está como somente leitura (o jogo ou você travou o arquivo).  | {0} is read-only (the game or you locked the file).  |
 | `legacy.a642ca42c3387f88` | Log do Sistema (WHEA-Logger, WER-SystemErrorReporting, Kernel-Power, Display, nvlddmkm), %SystemRoot%\Minidump | System log (WHEA-Logger, WER-SystemErrorReporting, Kernel-Power, Display, nvlddmkm), %SystemRoot%\Minidump |
 | `legacy.a66014dde6946b70` | Instale um SSD NVMe e mova os jogos competitivos para ele. | Install an NVMe SSD and move the competitive games to it. |
 | `legacy.a6c96f93e209bd38` | Controlador: {0}. Webcam e placa de captura usam muita banda e podem atrasar os relatórios do mouse. | Controller: {0}. A webcam and capture card use substantial bandwidth and can delay mouse reports. |
@@ -1062,6 +1064,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.ea7b4abf2cc9f5da` | Interrupções (ISR), % da CPU (média / pico) | Interruptions (ISR), CPU % (average/peak) |
 | `legacy.eaa154eac32c620b` | Dentro do ruído em todas as classes; retirar dos níveis automáticos. | Within the noise across all classes; remove from automatic levels. |
 | `legacy.eb042f9daeeffb31` | [grey]Ajustes experimentais não entram nos níveis: só são aplicados se você escolher aqui.[/] | [grey]Experimental settings are excluded from levels and are applied only when you select them here.[/] |
+| `legacy.ec478e1329a2208b` | Nada foi alterado. Tire o "Somente leitura" nas propriedades do arquivo se quiser aplicar. | Nothing was changed. Clear the "Read-only" attribute in the file properties if you want to apply. |
 | `legacy.ec55f6da8f169751` | Atualize pelo site do fabricante. | Update on the manufacturer's website. |
 | `legacy.ed27336a67730d98` | Nome de serviço inválido. | Invalid service name. |
 | `legacy.ed75bc90c49aa0b4` | {0:0} dispositivo(s) com erro no Gerenciador de Dispositivos. | {0:0} device(s) with error in Device Manager. |

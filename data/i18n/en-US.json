@@ -1397,5 +1397,8 @@
   "legacy.eaa154eac32c620b": "Within the noise across all classes; remove from automatic levels.",
   "legacy.0a9cc52ae8d22e22": "Windows did not provide the ProgramData directory.",
   "legacy.59e1a39bcec87627": "Data folder {0} must be restricted to Administrators and SYSTEM.",
-  "legacy.faa867f5ce538603": "Data folder {0} is a reparse point."
+  "legacy.faa867f5ce538603": "Data folder {0} is a reparse point.",
+  "legacy.202560562bc39631": "{0} no longer exists.",
+  "legacy.a63cbece48cb16cb": "{0} is read-only (the game or you locked the file). ",
+  "legacy.ec478e1329a2208b": "Nothing was changed. Clear the \"Read-only\" attribute in the file properties if you want to apply."
 }

@@ -86,6 +86,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `AppStorage.cs` extraiu três erros de diretório de dados: permissões amplas, redirecionamento/reparse point e ausência de `ProgramData`. O texto indica o requisito de Administradores e SYSTEM sem permitir contornar a verificação. Build Release sem avisos; 922 Core + 502 App passaram. Baseline 30 em 15 arquivos; 733 chaves novas e 1.399 no catálogo. Próximo: `GameConfigFiles.cs` (3 textos).
 
+`GameConfigFiles.cs` extraiu três motivos que impedem a alteração do arquivo do jogo: somente leitura, ausência do arquivo e nenhuma gravação realizada. O en-US mantém o nome da propriedade do Windows e a mensagem não sugere contornar o bloqueio do processo. Build sem avisos; suíte 922 Core + 502 App. Baseline 27 em 14 arquivos; 736 chaves novas e 1.402 no catálogo. Próximo: `NetworkTools.cs` (3 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.
