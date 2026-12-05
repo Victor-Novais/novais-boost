@@ -18,6 +18,20 @@ public sealed class AccessibilityTests
                 Assert.NotEqual(key, Strings.In(language, key));
     }
 
+    [Fact]
+    public void EveryWindowScreenHasALocalizedAccessibleName()
+    {
+        foreach (var screen in GuiScreens.All)
+        {
+            foreach (var language in Strings.Languages)
+            {
+                var name = Strings.In(language, screen.MenuKey);
+                Assert.False(string.IsNullOrWhiteSpace(name), screen.Id);
+                Assert.NotEqual(screen.MenuKey, name);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(100, null)]
     [InlineData(80, null)]

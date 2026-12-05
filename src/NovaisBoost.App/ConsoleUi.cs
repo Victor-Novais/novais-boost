@@ -436,7 +436,7 @@ internal sealed class ConsoleUi
             ReviewAndApply(chosen);
     }
 
-    private void ShowBackups()
+    internal void ShowBackups()
     {
         var active = _app.Snapshots.GetActive();
         if (active is null)

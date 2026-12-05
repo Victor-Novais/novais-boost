@@ -354,6 +354,11 @@ Faça um snapshot da VM antes. Para cada item, confira o log em `C:\ProgramData\
       ser recusados, `WhatIf` não pode gravar e propriedades não relacionadas precisam ser preservadas.
 - [ ] Rode `mutation.yml` manualmente; confira o artefato Stryker, `docs/audit-evidence.json` no PR do bot e a CI.
 - [ ] Rode `scripts/perf-budget.ps1` com os executáveis `win-x64` da fase e da `main` de partida. Confirme os limites de doctor, p95 do diagnóstico e crescimento do pacote.
+
+### Portão C da F42.3/F42.4
+
+- [ ] Abra cada tela de menu na janela. Jogos, Guardian, Cronogramas, Benchmark, Backups, Rede e Configurações devem mostrar os dados sem abrir o terminal.
+- [ ] Navegue por teclado entre todas as telas e confirme nome de automação e textos de estado com palavra e glifo.
 - [ ] Se o GitHub recusar `createPullRequest` ao token do workflow, confira a opção **Allow GitHub Actions to create and approve pull requests** em **Settings → Actions → General → Workflow permissions**. A medição e o branch de evidência podem ter sido publicados antes da recusa. [Permissões de workflow](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
 - [ ] Rode `--monitor --segundos 2 --csv monitor.csv` e confira `GP-14` quando o adaptador oferecer o orçamento DXGI. Rode `--diagnostico --json` e confira `SY-22` com fonte no cache local ou nos marcadores de reinício.
 
