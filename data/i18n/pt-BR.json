@@ -1340,5 +1340,12 @@
   "legacy.e6c5051f03d07ed4": "requer uma GPU dedicada",
   "legacy.f1380ce5d87646fb": "requer uma GPU NVIDIA",
   "legacy.fc28bd248cdebb3a": "Jogo instalado com anti-cheat que pode recusar este ajuste: {0}. ",
-  "legacy.fcabe04ec982ca45": "requer um desktop (em notebook afeta bateria e temperatura)"
+  "legacy.fcabe04ec982ca45": "requer um desktop (em notebook afeta bateria e temperatura)",
+  "legacy.240e8af869925742": "jogo em execução",
+  "legacy.2fa261d907c47804": "A prioridade do jogo deve ser AboveNormal ou High.",
+  "legacy.83beca51a7c58285": "Memória de vídeo em {0:0}%: baixe a qualidade de texturas para evitar travadas.",
+  "legacy.9cbfdffe0e4a0457": "usando {0:0}% da CPU durante o jogo",
+  "legacy.c38aab0a59eb4544": "RAM em {0:0}%: feche programas abertos atrás do jogo para evitar travadas.",
+  "legacy.cff2a4d620e395b4": "transmissão durante o jogo",
+  "legacy.d3098f3ac59a5a8f": "na lista do usuário para baixar durante o jogo"
 }

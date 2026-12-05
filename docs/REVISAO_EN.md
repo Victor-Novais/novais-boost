@@ -468,6 +468,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.22bcab30323f2d8c` | Não foi possível criar a chave {0}. | Could not create registry key {0}. |
 | `legacy.22f06326c10180c9` | Compressão de memória | Memory compression |
 | `legacy.236aae8deedcc256` | Log do Sistema: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump | System log: WHEA-Logger 17/18/19/47, WER-SystemErrorReporting 1001, Kernel-Power 41, Display 4101, nvlddmkm 13/14/153, %SystemRoot%\Minidump |
+| `legacy.240e8af869925742` | jogo em execução | game running |
 | `legacy.240e91ea30342208` | GPU integrada ativa junto com a {0} | Integrated GPU is active alongside {0} |
 | `legacy.2429a6859ef9f881` | clique até a tela {0:0.0} ms | click-to-display latency {0:0.0} ms |
 | `legacy.249a65946b682587` | padrão do driver | driver default |
@@ -495,6 +496,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.2ed70bff2e7e209f` | Conectado só por Wi-Fi | Connected over Wi-Fi only |
 | `legacy.2f0c8921193aa4f1` | Antivírus: {0} | Antivirus: {0} |
 | `legacy.2f440945525e0105` | adicionar o jogo ao perfil nas | add the game to the profile in |
+| `legacy.2fa261d907c47804` | A prioridade do jogo deve ser AboveNormal ou High. | Game priority must be AboveNormal or High. |
 | `legacy.2ff5e17c272cbd5f` | [green]Atualizado. Feche e abra o NOVAIS boost de novo. Para voltar: --voltar-versao.[/] | [green]Update complete. Close and reopen NOVAIS boost. To roll back, run --voltar-versao.[/] |
 | `legacy.301a4b0e6d41f1ea` | {0} não negociou 1 Gbps. | {0} did not negotiate 1 Gbps. |
 | `legacy.30b20ebae0b10263` | Sem Receive Side Scaling, todo o tráfego de rede é processado num único núcleo, que também atende o jogo. | Without Receive Side Scaling, one CPU core processes all network traffic while also handling the game. |
@@ -716,6 +718,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.839641207dc18414` | padrão do Windows (não definido) | Windows default (undefined) |
 | `legacy.83a8ec78980f4be1` | Cache de shader NVIDIA (DX) | NVIDIA Shader Cache (DX) |
 | `legacy.83b9df9c9143a706` | Tipo de valor de registro desconhecido. | Unknown registry value type. |
+| `legacy.83beca51a7c58285` | Memória de vídeo em {0:0}%: baixe a qualidade de texturas para evitar travadas. | Video memory at {0:0}%: lower texture quality to prevent stutters. |
 | `legacy.843887acea9fec17` | Jogo detectado: {0} (anti-cheat protegido: o processo do jogo não é alterado). | Game detected: {0} (anti-cheat protected; the game process is not modified). |
 | `legacy.8438e28821ab2a5f` | Executável não encontrado. | Executable not found. |
 | `legacy.84aae5073d0c9f31` | [grey]– {0}: não verificado ({1})[/] | [grey]– {0}: not checked ({1})[/] |
@@ -786,6 +789,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.9b6e4f7e361cd372` | Disco com problema de saúde: {0} | Disco with health problem: {0} |
 | `legacy.9bb8c931f8ed0f69` | NVMe acima de ~70 °C reduz a velocidade para se proteger (thermal throttling), o que vira travada ao carregar mapas. | Above about 70 °C, an NVMe drive may slow down to protect itself (thermal throttling), which can cause stutters while loading maps. |
 | `legacy.9c5f6961f3532954` | Executa uma tarefa agendada: reaplicar, limpeza, ssd, saude, drivers, rede, protecao-boot, protecao-logon. | Run a scheduled task: reapply, cleanup, SSD, health, drivers, network, boot-protection, or logon-protection. |
+| `legacy.9cbfdffe0e4a0457` | usando {0:0}% da CPU durante o jogo | using {0:0}% of CPU while gaming |
 | `legacy.9d03ed357c29b6f2` | Faça backup agora e planeje a troca do SSD. | Back up your data now and plan to replace the SSD. |
 | `legacy.9d6b99cc168b0a1c` | Tipo de PC | PC type |
 | `legacy.9ddb6d844b6f25a1` | Mostra o que a otimização mudaria neste PC, sem alterar nada. | Shows what optimization would change on this PC without changing anything. |
@@ -882,6 +886,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.c25be07e3b379897` | automático (DHCP) | automatic (DHCP) |
 | `legacy.c2f2fed3baddf659` | Aviso de driver antigo | Old Driver Warning |
 | `legacy.c32a5c043f6ffee0` | Essa é a velocidade de fábrica (JEDEC). A maioria dos kits gamer suporta mais. | This is the factory speed (JEDEC). Most gamer kits support more. |
+| `legacy.c38aab0a59eb4544` | RAM em {0:0}%: feche programas abertos atrás do jogo para evitar travadas. | RAM at {0:0}%: close programs running in the background to prevent stutters. |
 | `legacy.c3a1574b76cf70d6` | Rótulo [[antes/depois]] (padrão: antes):  | Label [[before/after]] (default: before):  |
 | `legacy.c3ac6b284120b203` | [yellow]A solicitação de administrador foi cancelada.[/] | [yellow]The administrator request was canceled.[/] |
 | `legacy.c3e5ad2ed0dbe517` | Será ligado na otimização universal. | It will be enabled during universal optimization. |
@@ -931,10 +936,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.ce9ba19380d89b4e` | Afinidade de interrupções | Interrupt affinity |
 | `legacy.cec266098ed5e719` | Não foi possível limpar a lista standby. | Could not clear standby list. |
 | `legacy.cf949faf91e85552` | [grey]Fonte informada: {0} W ({1}). Para mudar, use Configurações.[/] | [grey] Source informed: {0} W ({1}). To change, use Settings. [/] |
+| `legacy.cff2a4d620e395b4` | transmissão durante o jogo | streaming while gaming |
 | `legacy.d059ffb36c4945ba` | Libere espaço até ter pelo menos 15% livre (a limpeza agendada da F6 ajuda a manter). | Free up space until at least 15% is available. The scheduled F6 cleanup can help maintain that margin. |
 | `legacy.d0d898acbe0b9594` | Certificação 80 Plus: | 80 Plus Certification: |
 | `legacy.d1095de4e5e27af4` | Criando ponto de restauração... | Creating a restore point... |
 | `legacy.d20e1f94d8e90e61` | Máx. ISR (µs) | Max. ISR (μs) |
+| `legacy.d3098f3ac59a5a8f` | na lista do usuário para baixar durante o jogo | on the user list to lower priority during gameplay |
 | `legacy.d3106bc8273d884d` | É memória usada por drivers. Valores altos podem indicar vazamento de driver (rede, RGB, antivírus, captura). | It's memory used by drivers. High values may indicate driver leak (network, RGB, antivirus, capture). |
 | `legacy.d39d3a18b9065fba` | Ligue a webcam/placa de captura numa porta de outro controlador (ex.: portas traseiras da placa-mãe × frontais do gabinete). | Connect the webcam or capture card to a port on another controller (for example, a rear motherboard port instead of a front-panel port). |
 | `legacy.d44f036060770f45` | Vários otimizadores mexem nos mesmos ajustes e desfazem o trabalho um do outro. Alguns deixam alterações que pioram o PC. | Multiple optimizer apps can change the same settings and undo one another's work. Some leave changes that can make the PC perform worse. |

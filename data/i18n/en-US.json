@@ -1340,5 +1340,12 @@
   "legacy.e6c5051f03d07ed4": "requires a dedicated GPU",
   "legacy.f1380ce5d87646fb": "requires an NVIDIA GPU",
   "legacy.fc28bd248cdebb3a": "Installed game has an anti-cheat that may reject this tweak: {0}. ",
-  "legacy.fcabe04ec982ca45": "requires a desktop PC (on laptops, it affects battery life and temperature)"
+  "legacy.fcabe04ec982ca45": "requires a desktop PC (on laptops, it affects battery life and temperature)",
+  "legacy.240e8af869925742": "game running",
+  "legacy.2fa261d907c47804": "Game priority must be AboveNormal or High.",
+  "legacy.83beca51a7c58285": "Video memory at {0:0}%: lower texture quality to prevent stutters.",
+  "legacy.9cbfdffe0e4a0457": "using {0:0}% of CPU while gaming",
+  "legacy.c38aab0a59eb4544": "RAM at {0:0}%: close programs running in the background to prevent stutters.",
+  "legacy.cff2a4d620e395b4": "streaming while gaming",
+  "legacy.d3098f3ac59a5a8f": "on the user list to lower priority during gameplay"
 }
