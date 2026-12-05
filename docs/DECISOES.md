@@ -96,6 +96,8 @@ O lote de `ConsoleUi.cs` extraiu 35 textos em 35 chaves, incluindo avisos ANSI e
 
 `Knowledge.cs` extraiu três erros de integridade de fontes/arquivos de conhecimento. O diagnóstico mantém o caminho, a linha e o campo em placeholders separados. Build Release sem avisos; suíte 922 Core + 502 App. Baseline 15 em 10 arquivos; 748 chaves novas na F42, 1.414 no catálogo. Próximo: `Benchmark.cs` (2 textos).
 
+`Benchmark.cs` extraiu dois erros da captura PresentMon, incluindo a falta de dados e o prazo esgotado. O en-US mantém o nome da ferramenta e os placeholders do processo e do detalhe retornado. Build sem avisos; 922 Core + 502 App passaram. Baseline 13 em 9 arquivos; 750 chaves novas, 1.416 no catálogo. Próximo: `GuardianSystem.cs` (2 textos).
+
 ## 05/12/2026 · BUG-31 · Auditoria de hardware e limites de leitura
 
 O check de cobertura desktop conta os nomes de CPU distintos e os pares fornecedor/ID de dispositivo no catálogo publicado. `CpuCatalogTests` e `GpuCatalogTests` verificam a classificação de cada entrada. O script de desempenho usa a `main` de partida como referência de tamanho, com o mesmo alvo `win-x64` e a mesma compressão nos dois builds.

@@ -49,7 +49,7 @@ internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
         if (!process.WaitForExit(timeout))
         {
             process.Kill();
-            throw new TimeoutException("O PresentMon não terminou no tempo esperado.");
+            throw new TimeoutException(global::NovaisBoost.Core.Strings.T("legacy.421550717afb9338"));
         }
         return File.Exists(csv) ? "" : error.Result + output.Result;
     }
@@ -108,7 +108,7 @@ internal static class Benchmark
         {
             var detail = system.Record(info, TimeSpan.FromSeconds(seconds + 30), csv);
             if (!File.Exists(csv))
-                throw new InvalidOperationException($"O PresentMon não gerou dados. O jogo ({processName}) estava aberto? {detail}".Trim());
+                throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.dca436d9bf89b834", ((object?)(processName) ?? string.Empty), ((object?)(detail) ?? string.Empty)).Trim());
 
             IReadOnlyList<FrameSample> frames;
             using (var reader = new StreamReader(csv))

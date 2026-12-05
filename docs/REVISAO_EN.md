@@ -552,6 +552,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.41253288953d1012` | Despejos da Steam | Steam crash dumps |
 | `legacy.41abfed1fa7ed995` | Verifique no site da fabricante se há uma versão mais nova. | Check the manufacturer's website for a newer version. |
 | `legacy.41ecee1da585c98f` | O ping dispara quando alguém usa a internet (download, stream, atualização). | Ping spikes when someone uses the internet (downloads, streaming, or updates). |
+| `legacy.421550717afb9338` | O PresentMon não terminou no tempo esperado. | PresentMon did not finish within the expected time. |
 | `legacy.428031bc71597e02` | Analisando hardware, dispositivos e jogos... | Analyzing hardware, devices and games... |
 | `legacy.42addd3223c2a075` | dia {0} às {1:HH\:mm} | day {0} at {1:HH\:mm} |
 | `legacy.432635e6211d5b6c` | [yellow]Nenhum ajuste foi aplicado; não há o que comparar.[/] O "antes" continua salvo. | [yellow]No settings were applied, so there is nothing to compare.[/] The "before" results are still saved. |
@@ -1024,6 +1025,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `legacy.db7e8052b39128b9` | [yellow]Não há versão anterior guardada.[/] | [yellow]No previous version is available.[/] |
 | `legacy.dbabe32c006e9bbe` | Faça backup agora e troque o disco. | Back up your data now and replace the drive. |
 | `legacy.dc48991d3361cac9` | Parada, a GPU reduz a geração do PCIe para economizar energia; isso é normal. Só importa se continuar baixa durante o jogo. | At idle, the GPU lowers its PCIe link speed to save power. This is normal unless it stays low during a game. |
+| `legacy.dca436d9bf89b834` | O PresentMon não gerou dados. O jogo ({0}) estava aberto? {1} | PresentMon produced no data. Was the game ({0}) running? {1} |
 | `legacy.dcbc6d5d34f68cc9` | Baixo em desktop. Hibernar deixa de aparecer no menu Ligar/Desligar. | Low impact on desktops. Hibernate is removed from the Power menu. |
 | `legacy.dcdb46ca6381759a` | <svg viewBox="0 0 {0} {1}" role="img" aria-label="Tempo de quadro antes e depois">  | <svg viewBox="0 0 {0} {1}" role="img" aria-label="Frame time before and after">  |
 | `legacy.dd4ceb05a52e75b2` | Operação de ajuste inválida. | Invalid adjustment operation. |

@@ -1412,5 +1412,7 @@
   "legacy.cfd82242552bc43f": "Atualize os drivers do chipset, da GPU, de rede e de áudio, e desconecte dispositivos USB um a um.",
   "legacy.9b07b807c48297b1": "Base de dados inválida em {0} (linha {1}, campo {2}).",
   "legacy.cf1712306983b1f4": "Base de dados ausente: {0}.",
-  "legacy.e4d36ed63ef977e5": "{0} está vazio."
+  "legacy.e4d36ed63ef977e5": "{0} está vazio.",
+  "legacy.421550717afb9338": "O PresentMon não terminou no tempo esperado.",
+  "legacy.dca436d9bf89b834": "O PresentMon não gerou dados. O jogo ({0}) estava aberto? {1}"
 }
