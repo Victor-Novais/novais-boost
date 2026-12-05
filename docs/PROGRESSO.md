@@ -1,13 +1,13 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f43` · F42 mesclada em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
+Atualizado em 05/12/2026 · Branch `parte5-f44` · F43 mesclada em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
-**Retomada:** F43.1–F43.5 estão implementadas e as suítes completas passaram em pt-BR e en-US: 936 Core + 506 App em cada idioma. Build Release: 0 avisos; cobertura local 92,67% Core / 79,43% App; Stryker 83,50% (1.555 mutantes executados, Windows local). Auditoria gerada no commit `4592821`: 1.442 testes, 141 métricas (123 `native`, 15 `bridge`, 3 `declared`), 70 regras, 15 reparos, 74 ajustes (69 com fonte oficial, 0 `measured`), 1.543 chaves iguais e baseline de textos fixos vazio. `--explicar display.vrr` mostra fontes oficiais NVIDIA/AMD/Intel em terminal e JSON; DS-02 permanece declarada. `refresh-rate` lidera quando há perda observada. Nenhuma API de escrita de display foi chamada nesta máquina.
+**Baseline F44 na main `d0e4a1e`:** build Release sem avisos; 1.442 testes (936 Core + 506 App), aprovados em pt-BR e en-US; cobertura local 92,67% Core / 79,43% App; mutação CI 84,09% (run 47541029398; F43 também mediu 83,50% local em 1.555 mutantes); 141 métricas (123 `native`, 15 `bridge`, 3 `declared`); 70 regras; 15 reparos; 74 ajustes (69 com fonte oficial, 0 `measured`); baseline de textos fixos vazio e 1.543 chaves iguais. A auditoria F43 marca 7,8.
 Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
 O Stryker da F42 mediu 84,09% no run 47541029398. O workflow atualizou a evidência, mas o GitHub bloqueou a criação automática do PR; `docs/audit-evidence.json` está incluído no PR da fase.
 As pendências externas P-01 a P-11 estão em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — F44.1:** depois do merge do PR #22, partir da `main` atualizada, confirmar a fonte ETW para criação de pipeline e só então classificar SH-01. Até haver fonte confiável, deixar a métrica `declared`.
+**Próxima ação — F44.2:** conferir as localizações de cache com fonte oficial, modelar leitura de tamanho/idade e definir backup/reversão sem apagar dados da máquina de desenvolvimento.
 
 ### F41 — tarefas e baseline
 
@@ -44,7 +44,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F41 | ✅C (evidência pendente) | `parte5-f41` | [PR #20](https://github.com/Victor-Novais/novais-boost/pull/20), merge `3ee2866` | CI verde. 921 Core + 502 App aprovados em pt-BR e en-US. Stryker 84,28%. A política do repositório bloqueia o PR automático da evidência. |
 | F42 | ✅C | `parte5-f42` | [PR #21](https://github.com/Victor-Novais/novais-boost/pull/21), merge `6763e40` | CI verde. 1.426 testes; 0 textos fixos; 1.499 chaves; mutação 84,09%. P-10 continua com revisão humana; política de Actions ainda bloqueia o PR automático da evidência. |
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
-| F44 | ⏳ pendente | — | — | — |
+| F44 | 🛠 em andamento | `parte5-f44` | — | Baseline acima. F44.1 concluída: SH-01 foi adicionada como `declared` e fixtures de picos não publicam atribuição sem ETW confiável; catálogo agora tem 142 métricas (123/15/4). F44.2–F44.5 pendentes. |
 | F45 | ⏳ pendente | — | — | — |
 | F46 | ⏳ pendente | — | — | — |
 | F47 | ⏳ pendente | — | — | — |
@@ -61,6 +61,16 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F43.3 | ✅C | `display.refresh_max` individual; backup antes da alteração, confirmação após mudar a tela e rollback automático em 15 s. Testes com fake, inclusive recusa, confirmação e reversão interrompida. |
 | F43.4 | ✅C | `--explicar display.vrr` documenta passos e fontes oficiais NVIDIA/AMD/Intel em terminal e JSON; guia validado em pt-BR e en-US, sem alegar estado ativo no jogo. |
 | F43.5 | ✅C | `refresh-rate` no topo quando a taxa atual fica abaixo do máximo reportado; restante ordenado por `Finding.Penalty`. Testes cobrem prioridade e ordem decrescente. A App aceita rótulos `netsh` no idioma do Windows e localiza o estado do Guardian. |
+
+### F44 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F44.1 | ✅C | Fonte oficial verificada e registrada; SH-01 `declared`; teste com picos PresentMon impede atribuição causal sem ETW confiável. |
+| F44.2 | ⏳ | Estado do cache de shader e reparo com cópia de segurança, aviso e reversão testada. |
+| F44.3 | ⏳ | WHEA, TDR e travamentos de jogos em janela de 30 dias, com regras e fixtures. |
+| F44.4 | ⏳ | Timer, MSI, core parking/EcoQoS e processos de fundo correlacionados à captura. |
+| F44.5 | ⏳ | Modo Reparar sugere reverter o último grupo aplicado quando o histórico coincide com travamento. |
 
 ## Parte 4 — fases concluídas em código
 

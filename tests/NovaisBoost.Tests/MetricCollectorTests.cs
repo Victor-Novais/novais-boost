@@ -12,11 +12,11 @@ public sealed class MetricCollectorTests
     {
         var catalog = MetricCatalog.LoadEmbedded();
         Assert.Empty(MetricCollectors.Problems(catalog));
-        Assert.Equal(141, catalog.Coverage.Total);
+        Assert.Equal(142, catalog.Coverage.Total);
         Assert.Equal(MetricCollectors.Published.Values.Sum(ids => ids.Count), catalog.Coverage.Native);
         Assert.Equal(123, catalog.Coverage.Native);
         Assert.Equal(15, catalog.Coverage.Bridge);
-        Assert.Equal(3, catalog.Coverage.Declared);
+        Assert.Equal(4, catalog.Coverage.Declared);
         Assert.True(catalog.Coverage.Native >= 68);
     }
 
@@ -179,6 +179,7 @@ public sealed class MetricCollectorTests
         var stats = FrameAnalysis.Compute(frames);
         var samples = ExistingMetrics.Frames(stats, frames, At).ToArray();
         AssertOwned("presentmon", samples);
+        Assert.DoesNotContain(samples, sample => sample.MetricId == "SH-01");
         var perMinute = samples.Single(sample => sample.MetricId == "FR-11").Value!.Value;
         Assert.Equal(60 * stats.Stutters / stats.DurationSeconds, perMinute, 6);
         Assert.Equal(2, samples.Count(sample => sample.MetricId == "FR-02"));

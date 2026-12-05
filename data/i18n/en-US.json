@@ -270,7 +270,7 @@
   "cli.jsonUsage": "Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv.",
   "cli.readOnlyConflict": "Choose a single read-only mode.",
   "cli.doctorHelp": "Checks the installation and the PC environment without administrator rights.",
-  "cli.metricsHelp": "Lists the 141 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights.",
+  "cli.metricsHelp": "Lists the 142 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights.",
   "metrics.title": "NOVAIS boost metrics",
   "metrics.area": "Area",
   "metrics.coverage": "Coverage",

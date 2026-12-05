@@ -270,7 +270,7 @@
   "cli.jsonUsage": "Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv.",
   "cli.readOnlyConflict": "Escolha um único modo somente leitura.",
   "cli.doctorHelp": "Verifica a instalação e o ambiente do PC sem precisar de administrador.",
-  "cli.metricsHelp": "Lista as 141 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador.",
+  "cli.metricsHelp": "Lista as 142 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador.",
   "metrics.title": "Métricas do NOVAIS boost",
   "metrics.area": "Área",
   "metrics.coverage": "Cobertura",

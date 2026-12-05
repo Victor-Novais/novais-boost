@@ -74,7 +74,7 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 141 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 142 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.

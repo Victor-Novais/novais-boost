@@ -102,3 +102,4 @@
 - F2 otimização universal (níveis 1 e 2)
 - F0 fundação e F1 diagnóstico
 
+- F44.1: `SH-01` entra como `declared`; a documentação pública de ETW/DxgKrnl consultada não define um evento estável que associe criação/compilação de pipeline a um frame. Picos de frametime sem essa evidência não recebem causa.

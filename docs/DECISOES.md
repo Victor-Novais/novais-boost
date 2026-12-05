@@ -1,5 +1,13 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F44.1 · Atribuição de compilação de shaders por ETW
+
+**Decisão:** `SH-01` permanece `declared`; não atribuir picos de frametime a compilação de shader por mera coincidência temporal com atividade de GPU.
+
+**Evidência:** a documentação oficial de [ETW](https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing) explica o modelo geral de provedores e eventos; a documentação de [GPUView](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-gpuview) descreve eventos do DxgKrnl como submissão de command buffers e criação/destruição/uso de recursos; a API pública de [criação de PSO do Direct3D 12](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12device-creategraphicspipelinestate) é chamada pelo processo do jogo.
+
+**Motivo:** essas fontes não documentam um evento público estável que exponha a compilação/criação de PSO junto do frame correspondente. A inferência segura é que os eventos genéricos do GPUView não bastam para identificar causa; fica necessário um contrato de evento mais específico antes de promover SH-01 a `native` ou de classificar a travada.
+
 ## 05/12/2026 · F43.1/F43.2 · Fontes do monitor, VRR e apresentação
 
 QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS) fornece caminhos ativos e `outputTechnology`, usado para identificar HDMI/DisplayPort. A taxa máxima DS-01 vem da lista `EnumDisplaySettings` do driver para a resolução ativa; não afirmamos que seja o limite do cabo nem que a lista corresponda ao EDID bruto. A largura de banda de enlace permanece indisponível. [QueryDisplayConfig](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-querydisplayconfig) · [DISPLAYCONFIG_TARGET_DEVICE_NAME](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-displayconfig_target_device_name).
