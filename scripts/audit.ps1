@@ -14,16 +14,21 @@ param(
     [string] $Output,
     [string] $Exe,
     # Sem compilar nem rodar testes/exe: usado nos testes do próprio script.
-    [switch] $Quick
+    [switch] $Quick,
+    [string] $LabRoot,
+    [string] $EvidencePath
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 if (-not $Output) { $Output = Join-Path $root "docs/AUDITORIA.md" }
+if (-not $LabRoot) { $LabRoot = Join-Path $root 'lab' }
+if (-not $EvidencePath) { $EvidencePath = Join-Path $root 'docs/audit-evidence.json' }
+Import-Module -Name (Join-Path $PSScriptRoot 'LabEvidence.psm1') -Force
 Push-Location $root
 try {
     $audit = Get-Content -LiteralPath (Join-Path $root "data/audit.json") -Raw -Encoding utf8 | ConvertFrom-Json
-    $evidencePath = Join-Path $root "docs/audit-evidence.json"
-    $evidence = if (Test-Path -LiteralPath $evidencePath) { Get-Content -LiteralPath $evidencePath -Raw -Encoding utf8 | ConvertFrom-Json } else { $null }
+    $evidence = if (Test-Path -LiteralPath $EvidencePath) { Get-Content -LiteralPath $EvidencePath -Raw -Encoding utf8 | ConvertFrom-Json } else { $null }
+    $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char]'\')
 
     if (-not $Exe) {
         $Exe = Get-ChildItem (Join-Path $root "src/NovaisBoost.App/bin/Release") -Recurse -Filter "NovaisBoost.App.exe" -ErrorAction SilentlyContinue |
@@ -140,6 +145,25 @@ try {
                 $score = [double] $evidence.mutation.score
                 return Result $(if ($score -ge $criterion.min) { "ok" } else { "failed" }) "$score% ($($evidence.mutation.source), $($evidence.mutation.date))"
             }
+            "labEvidence" {
+                $record = if ($evidence -and $evidence.labEvidence) { $evidence.labEvidence.PSObject.Properties[$criterion.evidenceId].Value } else { $null }
+                if (-not $record -or $record.status -ne 'validated' -or -not $record.path -or -not $record.sha256) {
+                    return Result "pending" "$($criterion.evidenceId): falta resultado de laboratório validado"
+                }
+                $resultPath = [IO.Path]::GetFullPath((Join-Path $labRootFull $record.path))
+                if (-not $resultPath.StartsWith($labRootFull + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+                    return Result "pending" "$($criterion.evidenceId): caminho de evidência fora de lab/"
+                }
+                if (-not (Test-Path -LiteralPath $resultPath -PathType Leaf)) { return Result "pending" "$($criterion.evidenceId): arquivo não encontrado em lab/" }
+                if ((Get-FileHash -LiteralPath $resultPath -Algorithm SHA256).Hash -ne $record.sha256) { return Result "pending" "$($criterion.evidenceId): hash do resultado mudou após o ingest" }
+                try { $labResult = Get-Content -LiteralPath $resultPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop }
+                catch { return Result "pending" "$($criterion.evidenceId): JSON inválido" }
+                $validated = Test-LabResult $labResult
+                if (-not $validated.Valid -or $validated.EvidenceId -ne $criterion.evidenceId) {
+                    return Result "pending" "$($criterion.evidenceId): $($validated.Reason)"
+                }
+                return Result "ok" "$($criterion.evidenceId): resultado validado em lab/$($record.path)"
+            }
             "warnings" {
                 if ($null -eq $measured.Warnings) { return Result "unmeasured" "build não rodou" }
                 return Result $(if ($measured.Warnings -le $criterion.max) { "ok" } else { "failed" }) "$($measured.Warnings) aviso(s)"
@@ -178,7 +202,7 @@ try {
     # ------------------------------------------------------------------ notas
     $areas = foreach ($area in $audit.areas) {
         $rows = foreach ($criterion in $area.criteria) {
-            $outcome = if ($criterion.pending) { Result "pending" "$($criterion.pending): $($criterion.why)" } else { Test-Criterion $criterion }
+            $outcome = if ($criterion.pending -and $criterion.check -ne 'labEvidence') { Result "pending" "$($criterion.pending): $($criterion.why)" } else { Test-Criterion $criterion }
             [pscustomobject]@{ Text = $criterion.text; Status = $outcome.Status; Value = $outcome.Value; Pending = $criterion.pending; Why = $criterion.why }
         }
         $ok = @($rows | Where-Object Status -eq "ok").Count
