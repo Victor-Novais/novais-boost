@@ -1,21 +1,21 @@
 # Progresso da Parte 6
 
-Atualizado em 06/12/2026 · P6.0 iniciado no branch `parte6-p60`, a partir da `main` `fc96e4a` (PRs #31 e #32 já mesclados).
+Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 em andamento no branch `parte6-f51`.
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
 
-P6.0 registra as fases F51–F57 na P6.2, inclui P-12/P-13 e inicia a trilha. Implantar o Apps Script, autorizar o Google,
-gerar código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
+P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
+código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 em andamento · Próxima ação: F51.1.
+**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: F51.1.
 
 ## F51–F57 — tarefas
 
 | Fase | Estado | Próxima ação |
 |---|---|---|
-| P6.0 | 🛠 em andamento | Abrir PR da configuração da Parte 6 e mesclar com CI verde. |
-| F51 | Pendente | F51.1 — modelo `TweakOutcome`. |
+| P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
+| F51 | 🛠 em andamento | F51.2 — capturar valores antes, esperado e lido depois. |
 | F52 | Pendente | Aguardando F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
@@ -23,7 +23,17 @@ gerar código real do beta e enviar convites são ações do usuário; o código
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
 
-**Próxima ação: F51.1.**
+### F51 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F51.1 | ✅C | `TweakOutcomeStatus` (6 estados) e `TweakOutcomeReason` (7 motivos) em `NovaisBoost.Core`; 13 testes focados passaram. |
+| F51.2 | 🛠 em andamento | Capturar antes, esperado e depois; verificar divergências. |
+| F51.3 | Pendente | Guardar ajustes excluídos e o motivo no plano. |
+| F51.4 | Pendente | Integrar `--otimizar`/menu com compatibilidade `schemaVersion`. |
+| F51.5 | Pendente | Marcar execução incompleta se faltar resultado. |
+
+**Próxima ação: F51.2.**
 
 ---
 
