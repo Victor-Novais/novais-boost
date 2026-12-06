@@ -16,6 +16,9 @@ public sealed record GainIndexResult(double Index, double ChangePercent, double 
 /// <summary>Combines paired, same-PC captures. The bootstrap resamples whole rounds, never individual frames.</summary>
 public static class GainIndexAnalysis
 {
+    public static bool CanPresentNumericGain(MetricComparison metric, GainIndexResult? gainIndex) =>
+        gainIndex?.IsUnstable != true && gainIndex?.Verdict != Verdict.WithinNoise && metric.Verdict != Verdict.WithinNoise;
+
     public static GainIndexResult Evaluate(IReadOnlyList<GainIndexRound> rounds, int? seed = null)
     {
         if (rounds.Count is < BenchmarkSession.MinRounds or > BenchmarkSession.MaxRounds)
@@ -52,6 +55,17 @@ public static class GainIndexAnalysis
         new("GN-02", timestamp, result.CoefficientOfVariationPercent,
             "Sample coefficient of variation of per-round GN-01 indices",
             MetricQuality.Measured, "benchmark-gain-index");
+
+    public static string Describe(GainIndexResult result)
+    {
+        if (result.IsUnstable || result.CoefficientOfVariationPercent > 3.0 + 1e-9)
+            return Strings.T("gain.unstable", result.CoefficientOfVariationPercent);
+        if (result.CiLowPercent > 0 && result.ChangePercent > 0)
+            return Strings.T("problems.measuredGain", result.ChangePercent, result.CiLowPercent, result.CiHighPercent);
+        if (result.CiHighPercent < 0 && result.ChangePercent < 0)
+            return Strings.T("problems.measuredLoss", result.ChangePercent, result.CiLowPercent, result.CiHighPercent);
+        return Strings.T("problems.noProvenGain");
+    }
 
     public static string DescribeStability(GainIndexResult result) =>
         Strings.T(result.IsUnstable ? "gain.unstable" : "gain.stable", result.CoefficientOfVariationPercent);

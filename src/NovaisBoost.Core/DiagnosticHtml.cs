@@ -9,9 +9,11 @@ public static class DiagnosticHtml
 {
     public static string FileName(DateTimeOffset createdAt) => $"diagnostico-{createdAt.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.html";
 
-    public static string Html(DiagnosticReport report, IReadOnlyList<string> hardware, string appVersion, DateTimeOffset createdAt)
+    public static string Html(DiagnosticReport report, IReadOnlyList<string> hardware, string appVersion,
+        DateTimeOffset createdAt, ProblemsFoundReport? problemsFound = null)
     {
         static string E(string text) => WebUtility.HtmlEncode(text);
+        var problems = problemsFound ?? ProblemsFound.Build(report);
         var culture = CultureInfo.GetCultureInfo(Strings.Language);
         var band = Accessibility.ScoreBand(report.Score);
         var css = band switch { null => "gain", Severity.Warning => "noise", _ => "worse" };
@@ -50,15 +52,23 @@ public static class DiagnosticHtml
             </section>
 
             """);
-        html.Append("<section class=\"card\">\n<div><b>").Append(E(Strings.T("diagnosticHtml.findings", report.Findings.Count))).Append("</b></div>\n");
-        if (report.Findings.Count == 0)
-            html.Append("<p>").Append(E(Strings.T("diagnosticHtml.none"))).Append("</p>\n");
-        foreach (var finding in report.Findings)
+        html.Append("<section class=\"card\">\n<div><b>").Append(E(problems.Title)).Append(" · ")
+            .Append(E(Strings.T("diagnosticHtml.findings", problems.Items.Count))).Append("</b></div>\n");
+        if (problems.Items.Count == 0)
+            html.Append("<p>").Append(E(problems.EmptyText)).Append("</p>\n");
+        foreach (var item in problems.Items)
         {
-            var tone = finding.Severity switch { Severity.Critical => "worse", Severity.Warning => "noise", _ => "muted" };
-            html.Append("<p><span class=\"tag ").Append(tone).Append("\">").Append(E(Accessibility.Mark(finding.Severity))).Append("</span> <b>")
-                .Append(E(finding.Title)).Append("</b><br><span class=\"muted\">").Append(E(finding.Detail)).Append("</span><br>→ ")
-                .Append(E(finding.Recommendation)).Append("</p>\n");
+            var tone = item.Severity switch { Severity.Critical => "worse", Severity.Warning => "noise", _ => "muted" };
+            html.Append("<p><span class=\"tag ").Append(tone).Append("\">").Append(E(Accessibility.Mark(item.Severity))).Append("</span> <b>")
+                .Append(E(item.Title)).Append("</b><br><span class=\"muted\">").Append(E(item.Detail)).Append("</span><br>→ ")
+                .Append(E(item.Action)).Append("</p>\n<p class=\"muted\">").Append(E(item.EstimatedImpactText)).Append("<br>")
+                .Append(E(item.GainText)).Append("</p>\n");
+        }
+        if (problems.CommunityEstimates.Count > 0)
+        {
+            html.Append("<h2>").Append(E(problems.CommunityTitle)).Append("</h2>\n");
+            foreach (var estimate in problems.CommunityEstimates)
+                html.Append("<p>").Append(E(ProblemsFound.CollectiveLabel(estimate))).Append("</p>\n");
         }
         html.Append("</section>\n<section class=\"card\">\n<div><b>Hardware</b></div>\n<ul>\n");
         foreach (var line in hardware)

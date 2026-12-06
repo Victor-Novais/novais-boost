@@ -132,4 +132,29 @@ public sealed class GainIndexTests
         Assert.Equal(4, result.CoefficientOfVariationPercent, 8);
         Assert.True(result.IsUnstable);
     }
+
+    [Fact]
+    public void PairedBenchmarkPublishesGn01AndGn02OnlyWhenLatencyExistsForEveryRound()
+    {
+        FrameStats[] before =
+        [
+            Stats(100, 50, 20), Stats(102, 51, 19), Stats(98, 49, 21)
+        ];
+        FrameStats[] after =
+        [
+            Stats(110, 55, 18), Stats(112, 56, 17), Stats(108, 54, 19)
+        ];
+
+        var result = BenchmarkSession.Evaluate(before, after, seed: 17);
+
+        Assert.NotNull(result.GainIndex);
+        Assert.Equal(Verdict.RealGain, result.GainIndex.Verdict);
+        Assert.Equal(MetricQuality.Measured, GainIndexAnalysis.Sample(result.GainIndex, DateTimeOffset.UnixEpoch).Quality);
+        Assert.Equal(MetricQuality.Measured, GainIndexAnalysis.StabilitySample(result.GainIndex, DateTimeOffset.UnixEpoch).Quality);
+        LocalizedAssert.Contains("Ganho medido neste PC", "Measured gain on this PC", GainIndexAnalysis.Describe(result.GainIndex));
+
+        var missingLatency = before.Select((stats, index) => index == 1 ? stats with { AveragePcLatencyMs = null } : stats).ToArray();
+        Assert.Null(BenchmarkSession.Evaluate(missingLatency, after, seed: 17).GainIndex);
+        Assert.Null(BenchmarkSession.Evaluate(before, [.. after, after[0]], seed: 17).GainIndex);
+    }
 }

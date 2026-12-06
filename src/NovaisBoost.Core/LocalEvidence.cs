@@ -5,7 +5,9 @@ namespace NovaisBoost.Core;
 /// <summary>Result of an A/B test ("Provar ajustes") for one tweak of the tested group, on this PC.</summary>
 /// <param name="OnePercentLowChange">Change of the 1% low, in %, with its 95% interval.</param>
 public sealed record LocalEvidenceEntry(string TweakId, string Group, string Game, Verdict Verdict,
-    double AverageFpsChange, double OnePercentLowChange, double CiLowPercent, double CiHighPercent, DateTimeOffset MeasuredAt);
+    double AverageFpsChange, double OnePercentLowChange, double CiLowPercent, double CiHighPercent, DateTimeOffset MeasuredAt,
+    double? GainIndexChangePercent = null, double? GainIndexCiLowPercent = null, double? GainIndexCiHighPercent = null,
+    double? GainIndexCoefficientOfVariationPercent = null);
 
 /// <summary>
 /// Evidence measured on this PC, kept in %ProgramData%\NOVAIS boost\evidence.json. The latest test of a tweak wins:

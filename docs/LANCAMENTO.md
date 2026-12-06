@@ -94,6 +94,16 @@
 - [ ] Com frame generation ligado (DLSS-FG, FSR-FG ou AFMF), confira a contagem de quadros gerados.
 - [ ] Abra o mesmo CSV no CapFrameX e rode `scripts\compare-capframex.ps1` com os valores "Average" e "P1".
       Meta: diferença ≤ 0,5%.
+
+### Portão V da F47
+
+- [ ] Em um PC Windows 11 de validação, faça uma prova A/B com três a cinco pares e PresentMon registrando latência PC em
+      todas as rodadas. Confira GN-01, GN-02 e o IC no terminal e no HTML. Repita sem latência PC e confirme que GN-01/02
+      aparecem indisponíveis.
+- [ ] Repita com rodadas estáveis cujo IC cruza zero e com rodadas que ultrapassam 3% de variação. O relatório deve dizer
+      “sem ganho comprovado” ou pedir repetição e ocultar percentuais/IC como ganho.
+- [ ] No diagnóstico, compare a ordem, impacto, ação e estado de medição em terminal, GUI, HTML e JSON. Confirme que a
+      evidência coletiva só aparece com opt-in, N ≥ 30, IC válido e aviso “não medido neste PC”.
 - [ ] No teste de mouse, confira o `bInterval` do teclado e do mouse contra o USBView (Windows SDK).
 - [ ] No teste de DPC/ISR (administrador), confira a linha de agendamento e a do controlador USB.
 

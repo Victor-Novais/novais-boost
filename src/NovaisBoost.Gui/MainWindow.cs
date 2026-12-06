@@ -154,18 +154,33 @@ internal sealed class MainWindow : Window
     {
         _status.Text = T("gui.analyzing");
         _app.Refresh();
-        _report = await Task.Run(() => Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault));
+        var result = await Task.Run(() =>
+        {
+            var report = Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault);
+            var community = DiagnosticView.CommunityGains(_app);
+            var measurements = ProblemsFound.LocalMeasurements(_app.LocalEvidence);
+            return (Report: report, Problems: ProblemsFound.Build(report, measurements, community));
+        });
+        _report = result.Report;
+        var problems = result.Problems;
         _content.Children.Clear();
         _content.Children.Add(new TextBlock { Text = T("gui.score", _report.Score), FontSize = 28, FontWeight = FontWeight.Bold, Foreground = ScoreBrush(_report.Score) });
-        _content.Children.Add(new TextBlock { Text = T("gui.findings", _report.Findings.Count), Foreground = Grey });
+        _content.Children.Add(new TextBlock { Text = T("gui.findings", problems.Items.Count), Foreground = Grey });
         if (_app.HardwareCoverage.SafeOnly)
             _content.Children.Add(new TextBlock { Text = T("hardware.safeOnly"), TextWrapping = TextWrapping.Wrap });
-        if (_report.Findings.Count == 0)
-            _content.Children.Add(new TextBlock { Text = T("gui.noFindings") });
-        foreach (var finding in _report.Findings)
-            _content.Children.Add(Card(finding.Title, $"{finding.Detail}\n→ {finding.Recommendation}", SeverityBrush(finding.Severity)));
+        _content.Children.Add(new TextBlock { Text = problems.Title, FontWeight = FontWeight.Bold });
+        if (problems.Items.Count == 0)
+            _content.Children.Add(new TextBlock { Text = problems.EmptyText });
+        foreach (var item in problems.Items)
+            _content.Children.Add(Card(item.Title, FormatProblem(item), SeverityBrush(item.Severity)));
+        if (problems.CommunityEstimates.Count > 0)
+            _content.Children.Add(Card(problems.CommunityTitle,
+                string.Join(Environment.NewLine, problems.CommunityEstimates.Select(ProblemsFound.CollectiveLabel)), Lilac));
         _status.Text = "";
     }
+
+    internal static string FormatProblem(ProblemFoundItem item) =>
+        $"{item.Detail}\n{item.EstimatedImpactText}\n{ProblemsFound.ActionLabel(item)}\n{T("problems.gainColumn")}: {ProblemsFound.GainLabel(item)}";
 
     private async Task RecommendAsync()
     {

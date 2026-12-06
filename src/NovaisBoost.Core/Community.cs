@@ -95,6 +95,19 @@ public static partial class Community
             evidence.CiLowPercent, evidence.CiHighPercent);
     }
 
+    public static IReadOnlyList<CommunityGainEstimate> ExpectedGains(IEnumerable<CommunityClassSummary> summaries,
+        string? cpu, string? gpu)
+    {
+        var materialized = summaries.ToArray();
+        var expectedClass = HardwareClass(cpu, gpu);
+        var matchingClasses = materialized.Where(summary => string.Equals(summary.HardwareClass, expectedClass,
+            StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (matchingClasses.Length != 1 || matchingClasses[0].Tweaks is null)
+            return [];
+        return matchingClasses[0].Tweaks.Select(item => ExpectedGain(materialized, cpu, gpu, item.Tweak))
+            .OfType<CommunityGainEstimate>().ToArray();
+    }
+
     public static MetricSample? ExpectedGainSample(CommunityGainEstimate? estimate, DateTimeOffset timestamp) => estimate is null
         ? null
         : new("GN-03", timestamp, estimate.OnePercentLowChange,

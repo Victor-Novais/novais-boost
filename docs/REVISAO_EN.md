@@ -287,7 +287,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `explain.kind.repair` | Reparo | Repair |
 | `explain.kind.tweak` | Ajuste | Tweak |
 | `explain.listTitle` | Use --explicar <id> com um destes ids: | Use --explicar <id> with one of these ids: |
-| `explain.localResult` | {0}: FPS médio {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% em {3} ({4}) | {0}: average FPS {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% in {3} ({4}) |
+| `explain.localResult` | Resultado medido neste PC — {0}: FPS médio {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% em {3} ({4}) | Measured on this PC — {0}: average FPS {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% in {3} ({4}) |
 | `explain.metricWhat` | Métrica de {0}: {1}, em {2}. | {0} metric: {1}, in {2}. |
 | `explain.no` | não | no |
 | `explain.noSource` | Este ajuste ainda não tem fonte oficial registrada no catálogo. | This tweak has no official source registered in the catalog yet. |
@@ -341,8 +341,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `gain.badRounds` | O índice de ganho exige de {0} a {1} pares de rodadas; foram informados {2}. | The gain index requires {0} to {1} paired rounds; {2} were provided. |
 | `gain.invalidRange` | Os valores da rodada excedem o intervalo numérico aceito para o índice. | The round values exceed the numeric range supported by the gain index. |
 | `gain.invalidRound` | A rodada {0} não contém FPS médio, 1% low e latência de PC positivos e finitos nos dois lados. | Round {0} must contain positive, finite average FPS, 1% low, and PC latency on both sides. |
+| `gain.reportPath` | Relatório: {0} | Report: {0} |
 | `gain.stable` | Variação entre rodadas de {0:F2}% (limite de 3%). | Between-round variation is {0:F2}% (3% limit). |
+| `gain.summaryTitle` | Índice de ganho composto deste PC | This PC's composite gain index |
+| `gain.unavailable` | GN-01 e GN-02 indisponíveis: latência do PC faltando em pelo menos uma rodada. | GN-01 and GN-02 unavailable: PC latency is missing in at least one round. |
 | `gain.unstable` | Resultado instável (variação de {0:F2}%). Repita a medição antes de tirar uma conclusão. | Unstable result ({0:F2}% variation). Repeat the measurement before drawing a conclusion. |
+| `gain.unstableShort` | Instável; repita a medição | Unstable; repeat the measurement |
 | `guardian.disabled` | desligado | off |
 | `guardian.enabled` | ligado | on |
 | `guardian.powerAc` | Tomada conectada: perfil de jogo retomado. | AC connected: game profile resumed. |
@@ -1483,6 +1487,21 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `privacy.policy.risk` | Apps que precisam da permissão podem perder funções. Políticas específicas por pacote podem ter prioridade. | Apps that need this permission may lose functionality. Package-specific policies can take precedence. |
 | `privacy.setting.description` | Define a política documentada para o recurso indicado. Feche e reabra o aplicativo afetado para conferir o resultado. | Sets the documented policy for the named feature. Close and reopen the affected app to check the result. |
 | `privacy.setting.risk` | O recurso fica restrito enquanto a política estiver aplicada. Restaure o backup para voltar à preferência anterior. | The feature stays restricted while the policy is applied. Restore the backup to return to the earlier preference. |
+| `problems.action` | Ação sugerida: {0} | Suggested action: {0} |
+| `problems.actionColumn` | Ação | Action |
+| `problems.communityTitle` | Evidência coletiva por classe (não medida neste PC) | Community evidence by class (not measured on this PC) |
+| `problems.cost.high` | Impacto estimado no diagnóstico: alto ({0} pontos) | Estimated diagnostic impact: high ({0} points) |
+| `problems.cost.low` | Impacto estimado no diagnóstico: baixo ({0} pontos) | Estimated diagnostic impact: low ({0} points) |
+| `problems.cost.medium` | Impacto estimado no diagnóstico: médio ({0} pontos) | Estimated diagnostic impact: medium ({0} points) |
+| `problems.empty` | Nenhum problema encontrado. | No problems found. |
+| `problems.gainColumn` | Ganho medido neste PC | Gain measured on this PC |
+| `problems.impactColumn` | Impacto | Impact |
+| `problems.measuredGain` | Ganho medido neste PC: {0:F2}% (IC 95%: {1:F2}% a {2:F2}%). | Measured gain on this PC: {0:F2}% (95% CI: {1:F2}% to {2:F2}%). |
+| `problems.measuredLoss` | Piora medida neste PC: {0:F2}% (IC 95%: {1:F2}% a {2:F2}%). | Measured loss on this PC: {0:F2}% (95% CI: {1:F2}% to {2:F2}%). |
+| `problems.noProvenGain` | Sem ganho comprovado: o IC de 95% cruza zero. | No proven gain: the 95% CI crosses zero. |
+| `problems.notMeasured` | Ganho não medido neste PC. | Gain not measured on this PC. |
+| `problems.problemColumn` | Problema | Problem |
+| `problems.title` | Problemas encontrados | Problems found |
 | `profile.cpu.amd_ai300.advice.detail` | O modelo exato define a combinação de núcleos. Mantenha BIOS e drivers do fabricante e não force afinidade por nome de CPU. | The exact model determines the core mix. Keep firmware and drivers from the system manufacturer and do not force affinity based on the CPU name. |
 | `profile.cpu.amd_ai300.advice.title` | Núcleos Zen 5 e Zen 5c | Zen 5 and Zen 5c cores |
 | `profile.cpu.amd_ai300.name` | AMD Ryzen AI 300 | AMD Ryzen AI 300 |

@@ -59,8 +59,8 @@ Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 us
 
 | ID | Fonte | Leitura e limite |
 |---|---|---|
-| GN-01 | Rodadas PresentMon pareadas no mesmo PC | Para cada rodada, calcula a média geométrica das razões depois/antes de FPS médio, 1% low e latência PC invertida. Reamostra rodadas pareadas 10.000 vezes para o IC de 95%. Índice 1 significa sem mudança; somente a captura local medida gera a métrica. |
-| GN-02 | Índices GN-01 por rodada | Coeficiente de variação amostral entre rodadas; acima de 3% o resultado é instável e deve ser repetido. |
+| GN-01 | Rodadas PresentMon pareadas no mesmo PC | Para cada rodada, calcula a média geométrica das razões depois/antes de FPS médio, 1% low e latência PC invertida. Reamostra rodadas pareadas 10.000 vezes para o IC de 95%. Índice 1 significa sem mudança; exige FPS, 1% low e latência PC válidos em todas as rodadas. Capturas sem latência PC não publicam GN-01. O histórico local salva índice e IC para relatórios do achado com ID do ajuste testado. |
+| GN-02 | Índices GN-01 por rodada | Coeficiente de variação amostral entre rodadas; acima de 3% o resultado é instável e deve ser repetido. O histórico local salva o CV; o produto oculta percentual e IC do A/B até a repetição. |
 | GN-03 | Base coletiva `/v1/summary` (somente após opt-in) | Mostra a variação média do 1% low de um ajuste somente para a classe ampla de fabricante CPU/GPU correspondente, com pelo menos 30 amostras daquele ajuste e limite inferior do IC de 95% acima de zero. O dado é `Estimated`, identificado como coletivo e nunca representa uma medição deste PC. |
 
 O PresentMon do monitor abre uma sessão nomeada separada, filtra o executável de jogo ativo e não interrompe sessões de terceiros. O CSV é temporário e é removido quando o monitor termina. `SYSTEM_BATTERY_STATE.Rate` é assinado: só valor negativo com o sinal `Discharging` ativo representa descarga. A confirmação de leitura em notebooks reais permanece em P-03.

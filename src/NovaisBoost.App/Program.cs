@@ -164,20 +164,33 @@ internal static class Program
                 var directory = isAdmin ? host.OpenDirectory() : null;
                 log = directory is null ? new NullLog() : new DailyLog(directory);
                 var settings = AppSettings.Load(directory ?? host.DefaultDirectory, log).PcOrDefault;
-                var probe = host.CreateServices(directory ?? host.PreviewDirectory, log, owner, host.DefaultDirectory).Probe;
+                var services = host.CreateServices(directory ?? host.PreviewDirectory, log, owner, host.DefaultDirectory);
+                var probe = services.Probe;
                 var reports = directory is null ? null : Path.Combine(directory, "reports");
                 var history = reports ?? host.UserReportsDirectory;
                 if (readOnly.Json)
                 {
                     var pc = probe.Capture();
-                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report = DiagnosticView.Evaluate(pc, log, settings, history),
-                        telemetry = DiagnosticView.Telemetry(pc) });
+                    var report = DiagnosticView.Evaluate(pc, log, settings, history);
+                    var problemsFound = ProblemsFound.Build(report, ProblemsFound.LocalMeasurements(services.LocalEvidence),
+                        DiagnosticView.CommunityGains(services, pc));
+                    ReadOnlyCommand.WriteJson(Console.Out, new { pc, report, problemsFound, telemetry = DiagnosticView.Telemetry(pc) });
                 }
                 else
                 {
-                    var diagnostic = DiagnosticView.Run(probe.Capture, log, reports, settings, history);
-                    if (Has("--html"))
-                        DiagnosticView.SaveHtml(diagnostic, probe.Capture(), history);
+                    HardwareSnapshot? capturedPc = null;
+                    var diagnostic = DiagnosticView.Run(() =>
+                    {
+                        var pc = probe.Capture();
+                        capturedPc = pc;
+                        return pc;
+                    }, log, reports, settings, history,
+                        communityEstimateProvider: pc => DiagnosticView.CommunityGains(services, pc),
+                        localMeasurementProvider: _ => ProblemsFound.LocalMeasurements(services.LocalEvidence));
+                    if (Has("--html") && capturedPc is { } pc)
+                        DiagnosticView.SaveHtml(diagnostic, pc, history,
+                            communityEstimates: DiagnosticView.CommunityGains(services, pc),
+                            localMeasurements: ProblemsFound.LocalMeasurements(services.LocalEvidence));
                 }
                 return 0;
             }

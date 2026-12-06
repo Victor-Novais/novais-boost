@@ -57,17 +57,26 @@ public static class BenchmarkReport
         var verdictClass = verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
 
         var html = new StringBuilder();
-        html.Append(global::NovaisBoost.Core.Strings.T("legacy.a23e6dc005d7770c", E(input.Game), E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr)), E(input.AppVersion), E(input.Game), E(input.Group), verdictClass, E(BenchmarkSession.Describe(verdict)), input.Before.Count, input.After.Count, N(BenchmarkSession.WarmupSeconds, "0"), N(BenchmarkSession.Resamples, "N0"), SummaryCard(input)));
+        html.Append(global::NovaisBoost.Core.Strings.T("legacy.a23e6dc005d7770c", E(input.Game), E(input.CreatedAt.ToString("dd/MM/yyyy HH:mm", PtBr)), E(input.AppVersion), E(input.Game), E(input.Group), verdictClass, E(BenchmarkSession.Describe(verdict)), input.Before.Count, input.After.Count, N(BenchmarkSession.WarmupSeconds, "0"), N(BenchmarkSession.Resamples, "N0"), SummaryCard(input) + GainIndexCard(input)));
         foreach (var metric in input.Result.Metrics)
         {
             var format = metric.Metric == BenchmarkMetric.P99FrameTimeMs ? "0.0" : "0";
-            var css = metric.Verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
+            var canPresent = GainIndexAnalysis.CanPresentNumericGain(metric, input.Result.GainIndex);
+            var css = !canPresent ? "noise" : metric.Verdict switch { Verdict.RealGain => "gain", Verdict.Worse => "worse", _ => "noise" };
+            var change = canPresent ? N(metric.ChangePercent, "+0.0;-0.0;0.0") + "%"
+                : input.Result.GainIndex?.IsUnstable == true ? E(Strings.T("gain.unstableShort")) : E(Strings.T("problems.noProvenGain"));
+            var interval = canPresent
+                ? N(metric.CiLowPercent, "+0.0;-0.0;0.0") + "% a " + N(metric.CiHighPercent, "+0.0;-0.0;0.0") + "%"
+                : "—";
+            var verdictText = input.Result.GainIndex is { IsUnstable: true } unstable ? GainIndexAnalysis.Describe(unstable)
+                : input.Result.GainIndex is { Verdict: Verdict.WithinNoise } noProven ? GainIndexAnalysis.Describe(noProven)
+                : BenchmarkSession.Describe(metric.Verdict);
             html.Append(PtBr, $"<tr><td>{E(BenchmarkSession.Name(metric.Metric))}</td>" +
                 $"<td>{N(metric.Before.Mean, format)} ± {N(metric.Before.StdDev, format)}</td>" +
                 $"<td>{N(metric.After.Mean, format)} ± {N(metric.After.StdDev, format)}</td>" +
-                $"<td>{N(metric.ChangePercent, "+0.0;-0.0;0.0")}%</td>" +
-                $"<td>{N(metric.CiLowPercent, "+0.0;-0.0;0.0")}% a {N(metric.CiHighPercent, "+0.0;-0.0;0.0")}%</td>" +
-                $"<td class=\"{css}\">{E(BenchmarkSession.Describe(metric.Verdict))}</td></tr>\n");
+                $"<td>{change}</td>" +
+                $"<td>{interval}</td>" +
+                $"<td class=\"{css}\">{E(verdictText)}</td></tr>\n");
         }
         html.Append("</table>\n</section>\n");
 
@@ -115,13 +124,31 @@ public static class BenchmarkReport
         {
             if (input.Result.Metrics.FirstOrDefault(item => item.Metric == metric) is not { } result)
                 continue;
-            var (css, glyph) = result.Verdict switch { Verdict.RealGain => ("gain", "▲"), Verdict.Worse => ("worse", "▼"), _ => ("noise", "≈") };
+            var canPresent = GainIndexAnalysis.CanPresentNumericGain(result, input.Result.GainIndex);
+            var (css, glyph) = !canPresent ? ("noise", "≈") : result.Verdict switch { Verdict.RealGain => ("gain", "▲"), Verdict.Worse => ("worse", "▼"), _ => ("noise", "≈") };
+            var change = canPresent ? result.ChangePercent.ToString("+0.0;-0.0;0.0", PtBr) + "%"
+                : input.Result.GainIndex?.IsUnstable == true ? E(Strings.T("gain.unstableShort")) : E(Strings.T("problems.noProvenGain"));
+            var description = canPresent ? BenchmarkSession.Describe(result.Verdict)
+                : input.Result.GainIndex?.IsUnstable == true ? Strings.T("gain.unstableShort") : Strings.T("problems.noProvenGain");
             html.Append(PtBr, $"<div class=\"tile\"><div class=\"muted\">{E(BenchmarkSession.Name(metric))}</div>" +
-                $"<div class=\"big {css}\">{glyph} {result.ChangePercent.ToString("+0.0;-0.0;0.0", PtBr)}%</div>" +
-                $"<div class=\"{css}\">{E(BenchmarkSession.Describe(result.Verdict))}</div>" +
+                $"<div class=\"big {css}\">{glyph} {change}</div>" +
+                $"<div class=\"{css}\">{E(description)}</div>" +
                 $"<div class=\"muted\">{result.Before.Mean.ToString("0", PtBr)} → {result.After.Mean.ToString("0", PtBr)}</div></div>\n");
         }
         return html.Append("</div>\n</section>\n").ToString();
+    }
+
+    internal static string GainIndexCard(BenchmarkReportInput input)
+    {
+        static string E(string text) => WebUtility.HtmlEncode(text);
+        var html = new StringBuilder("<section class=\"card gain-index\">\n<div><b>");
+        html.Append(E(Strings.T("gain.summaryTitle"))).Append("</b></div>\n");
+        if (input.Result.GainIndex is not { } result)
+            html.Append("<p>").Append(E(Strings.T("gain.unavailable"))).Append("</p>\n");
+        else
+            html.Append("<p><b>GN-01:</b> ").Append(E(GainIndexAnalysis.Describe(result))).Append("</p>\n")
+                .Append("<p><b>GN-02:</b> ").Append(E(GainIndexAnalysis.DescribeStability(result))).Append("</p>\n");
+        return html.Append("</section>\n").ToString();
     }
 
     /// <summary>F39.6: how to share the file safely and where to compare with public results.</summary>
