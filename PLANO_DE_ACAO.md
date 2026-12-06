@@ -954,7 +954,7 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F51 | Resultado por ajuste completo | 🛠 em andamento | Branch `parte6-f51`, a partir da `main` `dc98099`; F51.1/F51.2 adicionam o modelo tipado e a leitura antes/esperado/depois, com 15 testes focados. |
+| F51 | Resultado por ajuste completo | 🛠 em andamento | Branch `parte6-f51`, a partir da `main` `dc98099`; F51.1–F51.3 adicionam modelo tipado, leitura antes/esperado/depois e exclusões com motivo no plano. Suíte completa: 1.056 Core + 679 App passou; Release sem avisos. Próxima ação: F51.4. |
 | F52 | Relatório da execução (JSON, Markdown e HTML) | Pendente | — |
 | F53 | Nome do PC, ID da instalação e consentimento beta | Pendente | — |
 | F54 | Teste de aplicação completa em VM | Pendente | Aplicação real somente em VM descartável; cobertura de código com fakes. |

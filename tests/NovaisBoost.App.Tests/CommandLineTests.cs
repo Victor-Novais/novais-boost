@@ -145,7 +145,10 @@ public sealed class CommandLineTests
     public void SimulationJsonIncludesLevelSkippedChangesAndAntiCheatWarnings()
     {
         var tweak = Sample("pending-id");
-        var scan = new SimulationScan([(tweak, [new SettingChange("valor", "0", "1")])], [(Sample("skipped-id"), "incompatível")], 2);
+        var excluded = Sample("excluded-id");
+        var scan = new SimulationScan([(tweak, [new SettingChange("valor", "0", "1")])],
+            [(Sample("skipped-id"), "incompatível")], 2,
+            [new TweakPlanExclusion(excluded, new TweakOutcome(excluded.Id, TweakOutcomeStatus.Skipped, TweakOutcomeReason.Hardware))]);
         using var json = Serialize(ReadOnlyCommand.SimulationReport(TweakLevel.Extreme, scan, new Dictionary<string, string> { [tweak.Id] = "Vanguard" }));
         var root = json.RootElement;
         Assert.Equal("extreme", root.GetProperty("level").GetString());
@@ -153,6 +156,9 @@ public sealed class CommandLineTests
         Assert.Equal("documented", root.GetProperty("pending")[0].GetProperty("evidence").GetString());
         Assert.Equal("Vanguard", root.GetProperty("pending")[0].GetProperty("warning").GetString());
         Assert.Equal("incompatível", root.GetProperty("skipped")[0].GetProperty("reason").GetString());
+        Assert.Equal("excluded-id", root.GetProperty("excluded")[0].GetProperty("id").GetString());
+        Assert.Equal("skipped", root.GetProperty("excluded")[0].GetProperty("status").GetString());
+        Assert.Equal("hardware", root.GetProperty("excluded")[0].GetProperty("reason").GetString());
     }
 
     internal static JsonDocument Serialize(object payload)

@@ -6,11 +6,25 @@ namespace NovaisBoost.App;
 
 internal static class OptimizationView
 {
-    internal static IReadOnlyList<TweakDefinition> Recommended(AppServices app)
+    internal static TweakPlan RecommendedPlan(AppServices app)
     {
         var recommended = app.Profiles.SelectMany(profile => profile.Tweaks).Append("game-mode").ToHashSet(StringComparer.Ordinal);
-        return TweakLevels.Select(app.StaticTweaks.Where(tweak => recommended.Contains(tweak.Id)),
-            app.HardwareCoverage.Limit(TweakLevel.Competitive), app.LocalEvidence, app.CommunityEvidence);
+        return TweakPlanSelector.Select(
+            app.StaticTweaks.Where(tweak => recommended.Contains(tweak.Id)),
+            TweakLevel.Competitive,
+            blockingReason: tweak =>
+            {
+                if (AntiCheatCatalog.Embedded.TweakWarning(tweak, app.Games) is not null)
+                    return TweakOutcomeReason.AntiCheat;
+                if (app.HardwareCoverage.SafeOnly && tweak.Level > TweakLevel.Safe)
+                    return TweakOutcomeReason.Hardware;
+                if (tweak.Compat.Os is { } os &&
+                    Compatibility.CheckOs(os, app.Pc.Os.Build, app.Pc.Os.Caption) is not null)
+                    return TweakOutcomeReason.WindowsVersion;
+                return app.Engine.CheckCompatibility(tweak) is not null ? TweakOutcomeReason.Hardware : null;
+            },
+            isProven: tweak => TweakLevels.IsProven(tweak, app.LocalEvidence, app.CommunityEvidence),
+            deselected: app.AvoidedTweaks);
     }
 
     internal static int Run(AppServices app, string? gameId, bool vrr, bool confirm, bool json)
@@ -27,9 +41,11 @@ internal static class OptimizationView
             return 2;
         }
 
-        var tweaks = game is null ? Recommended(app) : GameTweaks(app, game, vrr);
+        var selection = game is null
+            ? RecommendedPlan(app)
+            : new TweakPlan(GameTweaks(app, game, vrr), []);
         var ui = new ConsoleUi(app);
-        var scan = ui.CollectSimulation(tweaks);
+        var scan = ui.CollectSimulation(selection.Included, selection.Excluded);
         var warnings = ui.AntiCheatWarnings(scan.Pending);
         var plan = ReadOnlyCommand.SimulationReport(TweakLevel.Competitive, scan, warnings, app.HardwareCoverage);
         var guide = game?.Guide is { } reference ? new { text = Strings.T(reference.Text), source = reference.Source } : null;
@@ -41,11 +57,11 @@ internal static class OptimizationView
             {
                 if (game?.Guide is { } manual)
                     Views.DrawGameGuide(manual);
-                if (game is not null && tweaks.Count == 0)
+                if (game is not null && selection.Included.Count == 0)
                     AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
                 DrawPlan(before, scan, warnings);
             }
-            return confirm && game is not null && tweaks.Count == 0 ? 2 : 0;
+            return confirm && game is not null && selection.Included.Count == 0 ? 2 : 0;
         }
 
         var reviewed = scan.Pending.ToDictionary(item => item.Tweak.Id, item => item.Changes, StringComparer.Ordinal);
@@ -101,8 +117,9 @@ internal static class OptimizationView
                 AnsiConsole.WriteLine(warning);
             ConsoleUi.DrawPreview(changes);
         }
-        foreach (var (tweak, reason) in scan.Skipped)
-            AnsiConsole.WriteLine($"{tweak.DisplayName} · {reason}");
+        foreach (var exclusion in scan.Excluded)
+            AnsiConsole.WriteLine(Strings.T("optimization.excluded", exclusion.Tweak.DisplayName,
+                TweakOutcomeText.Reason(exclusion.Outcome.Reason!.Value)));
     }
 
     private static void ArmBootProtection(AppServices app)

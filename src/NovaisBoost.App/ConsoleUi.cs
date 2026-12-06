@@ -8,7 +8,20 @@ namespace NovaisBoost.App;
 internal sealed record SimulationScan(
     List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> Pending,
     List<(TweakDefinition Tweak, string Reason)> Skipped,
-    int AlreadyApplied);
+    int AlreadyApplied,
+    List<TweakPlanExclusion> Excluded)
+{
+    // Preserve the original three-value deconstruction used by existing screens and tests.
+    public void Deconstruct(
+        out List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending,
+        out List<(TweakDefinition Tweak, string Reason)> skipped,
+        out int alreadyApplied)
+    {
+        pending = Pending;
+        skipped = Skipped;
+        alreadyApplied = AlreadyApplied;
+    }
+}
 
 internal sealed class ConsoleUi
 {
@@ -279,12 +292,14 @@ internal sealed class ConsoleUi
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start(global::NovaisBoost.Core.Strings.T("legacy.29a8d9b67c670cef"), _ => CollectSimulation(candidates));
 
-    internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
+    internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates,
+        IEnumerable<TweakPlanExclusion>? plannedExclusions = null)
     {
         var ordered = candidates.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture)
             .ThenBy(tweak => tweak.DisplayName, StringComparer.CurrentCulture).ToArray();
         var pending = new List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)>();
         var skipped = new List<(TweakDefinition Tweak, string Reason)>();
+        var excluded = plannedExclusions?.ToList() ?? [];
         var alreadyApplied = 0;
         var avoided = _app.AvoidedTweaks;
 
@@ -292,12 +307,19 @@ internal sealed class ConsoleUi
         {
             if (avoided.Contains(tweak.Id))
             {
-                skipped.Add((tweak, global::NovaisBoost.Core.Strings.T("legacy.09aeeb32cc207e43")));
+                var skippedReason = global::NovaisBoost.Core.Strings.T("legacy.09aeeb32cc207e43");
+                skipped.Add((tweak, skippedReason));
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped,
+                    TweakOutcomeReason.UserDeselected)));
                 continue;
             }
             if (Engine.CheckCompatibility(tweak) is { } reason)
             {
                 skipped.Add((tweak, reason));
+                var reasonType = tweak.Compat.Os is { } os && Compatibility.CheckOs(os, _app.Pc.Os.Build, _app.Pc.Os.Caption) is not null
+                    ? TweakOutcomeReason.WindowsVersion
+                    : TweakOutcomeReason.Hardware;
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped, reasonType)));
                 continue;
             }
             try
@@ -312,9 +334,11 @@ internal sealed class ConsoleUi
             {
                 Log.Warning($"Simulação de {tweak.Id} falhou: {error.Message}");
                 skipped.Add((tweak, error.Message));
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped,
+                    TweakOutcomeReason.Unreadable, Error: error.Message)));
             }
         }
-        return new SimulationScan(pending, skipped, alreadyApplied);
+        return new SimulationScan(pending, skipped, alreadyApplied, excluded);
     }
 
     private IReadOnlyList<BatchResult> RunBatch(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)

@@ -78,6 +78,14 @@ internal static class ReadOnlyCommand
             item.Tweak.Id, name = item.Tweak.DisplayName, item.Tweak.Evidence, item.Tweak.RequiresReboot, item.Changes,
             warning = warnings.GetValueOrDefault(item.Tweak.Id)
         }),
+        excluded = scan.Excluded.Select(item => new
+        {
+            item.Tweak.Id,
+            name = item.Tweak.DisplayName,
+            status = item.Outcome.Status,
+            reason = item.Outcome.Reason,
+            error = item.Outcome.Error
+        }),
         skipped = scan.Skipped.Select(item => new { item.Tweak.Id, name = item.Tweak.DisplayName, item.Reason })
     };
 

@@ -105,7 +105,7 @@ public sealed class ProgramFlowTests
         var screen = Invoke(new Host(app), "--otimizar").Screen;
 
         Assert.Contains("Game Mode", screen);
-        Assert.Contains("Power plan · fixture policy", screen);
+        Assert.Contains(Strings.T("optimization.excluded", "Power plan", Strings.T("tweakOutcome.reason.hardware")), screen);
         Assert.Empty(fixture.Events);
     }
 
