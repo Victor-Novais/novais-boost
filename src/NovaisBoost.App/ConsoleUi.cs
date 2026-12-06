@@ -8,7 +8,21 @@ namespace NovaisBoost.App;
 internal sealed record SimulationScan(
     List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> Pending,
     List<(TweakDefinition Tweak, string Reason)> Skipped,
-    int AlreadyApplied);
+    int AlreadyApplied,
+    List<TweakPlanExclusion> Excluded,
+    List<TweakOutcome> AlreadySet)
+{
+    // Preserve the original three-value deconstruction used by existing screens and tests.
+    public void Deconstruct(
+        out List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending,
+        out List<(TweakDefinition Tweak, string Reason)> skipped,
+        out int alreadyApplied)
+    {
+        pending = Pending;
+        skipped = Skipped;
+        alreadyApplied = AlreadyApplied;
+    }
+}
 
 internal sealed class ConsoleUi
 {
@@ -175,8 +189,10 @@ internal sealed class ConsoleUi
     /// <summary>F39.1: simulates and shows the recommended level, then asks once (instead of the A/P/D review) before applying it.</summary>
     internal IReadOnlyList<BatchResult> ApplyRecommended(Func<string, bool> confirm)
     {
-        var (pending, skipped, alreadyApplied) = Simulate(LevelTweaks(GuidedSetup.RecommendedLevel));
-        DrawSkipped(skipped);
+        var scan = Simulate(LevelTweaks(GuidedSetup.RecommendedLevel));
+        var pending = scan.Pending;
+        DrawExclusions(scan);
+        var alreadyApplied = scan.AlreadyApplied;
         if (alreadyApplied > 0)
             AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("guided.alreadyApplied", alreadyApplied))}[/]");
         if (pending.Count == 0)
@@ -205,8 +221,10 @@ internal sealed class ConsoleUi
     {
         if (_app.HardwareCoverage.BlockReason(level) is { } reason)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(reason)}[/]");
-        var (pending, skipped, alreadyApplied) = Simulate(LevelTweaks(level));
-        DrawSkipped(skipped);
+        var scan = Simulate(LevelTweaks(level));
+        var pending = scan.Pending;
+        DrawExclusions(scan);
+        var alreadyApplied = scan.AlreadyApplied;
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.acb716416a6822d1", ((object?)(alreadyApplied) ?? string.Empty)));
         if (pending.Count > 0)
             DrawPending(pending, AntiCheatWarnings(pending), _app.LocalEvidence, _app.CommunityEvidence);
@@ -228,8 +246,10 @@ internal sealed class ConsoleUi
     /// <returns>The batch results (empty when the user cancels or nothing is pending).</returns>
     public IReadOnlyList<BatchResult> ReviewAndApply(IEnumerable<TweakDefinition> candidates)
     {
-        var (pending, skipped, alreadyApplied) = Simulate(candidates);
-        DrawSkipped(skipped);
+        var scan = Simulate(candidates);
+        var pending = scan.Pending;
+        DrawExclusions(scan);
+        var alreadyApplied = scan.AlreadyApplied;
         if (alreadyApplied > 0)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.86be355504e2e0ac", ((object?)(alreadyApplied) ?? string.Empty)));
         if (pending.Count == 0)
@@ -279,12 +299,15 @@ internal sealed class ConsoleUi
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start(global::NovaisBoost.Core.Strings.T("legacy.29a8d9b67c670cef"), _ => CollectSimulation(candidates));
 
-    internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates)
+    internal SimulationScan CollectSimulation(IEnumerable<TweakDefinition> candidates,
+        IEnumerable<TweakPlanExclusion>? plannedExclusions = null)
     {
         var ordered = candidates.OrderBy(tweak => tweak.Level).ThenBy(tweak => tweak.Category, StringComparer.CurrentCulture)
             .ThenBy(tweak => tweak.DisplayName, StringComparer.CurrentCulture).ToArray();
         var pending = new List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)>();
         var skipped = new List<(TweakDefinition Tweak, string Reason)>();
+        var excluded = plannedExclusions?.ToList() ?? [];
+        var alreadySet = new List<TweakOutcome>();
         var alreadyApplied = 0;
         var avoided = _app.AvoidedTweaks;
 
@@ -292,19 +315,29 @@ internal sealed class ConsoleUi
         {
             if (avoided.Contains(tweak.Id))
             {
-                skipped.Add((tweak, global::NovaisBoost.Core.Strings.T("legacy.09aeeb32cc207e43")));
+                var skippedReason = global::NovaisBoost.Core.Strings.T("legacy.09aeeb32cc207e43");
+                skipped.Add((tweak, skippedReason));
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped,
+                    TweakOutcomeReason.UserDeselected, Error: skippedReason)));
                 continue;
             }
             if (Engine.CheckCompatibility(tweak) is { } reason)
             {
                 skipped.Add((tweak, reason));
+                var reasonType = tweak.Compat.Os is { } os && Compatibility.CheckOs(os, _app.Pc.Os.Build, _app.Pc.Os.Caption) is not null
+                    ? TweakOutcomeReason.WindowsVersion
+                    : TweakOutcomeReason.Hardware;
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped, reasonType, Error: reason)));
                 continue;
             }
             try
             {
                 var changes = Engine.Detect(tweak);
                 if (changes.Count == 0)
+                {
                     alreadyApplied++;
+                    alreadySet.Add(new(tweak.Id, TweakOutcomeStatus.AlreadySet));
+                }
                 else
                     pending.Add((tweak, changes));
             }
@@ -312,9 +345,11 @@ internal sealed class ConsoleUi
             {
                 Log.Warning($"Simulação de {tweak.Id} falhou: {error.Message}");
                 skipped.Add((tweak, error.Message));
+                excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped,
+                    TweakOutcomeReason.Unreadable, Error: error.Message)));
             }
         }
-        return new SimulationScan(pending, skipped, alreadyApplied);
+        return new SimulationScan(pending, skipped, alreadyApplied, excluded, alreadySet);
     }
 
     private IReadOnlyList<BatchResult> RunBatch(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)
@@ -340,6 +375,9 @@ internal sealed class ConsoleUi
         var ok = results.Where(result => result.Error is null).ToArray();
         var failed = results.Where(result => result.Error is not null).ToArray();
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.f8dc226e560bbb21", ((object?)(ok.Length) ?? string.Empty), ((object?)((failed.Length > 0 ? $" · [bold red]{failed.Length} falharam (e foram desfeitos)[/]" : "")) ?? string.Empty)));
+        foreach (var result in results)
+            if (result.Outcome is { } outcome)
+                AnsiConsole.MarkupLine($"  {Markup.Escape(result.Tweak.DisplayName)}: {TweakOutcomeText.Status(outcome.Status)}");
         foreach (var failure in failed)
             AnsiConsole.MarkupLine($"  [red]✗[/] {Markup.Escape(failure.Tweak.DisplayName)}: [grey]{Markup.Escape(failure.Error!)}[/]");
         if (ok.Any(result => result.Tweak.RequiresReboot))
@@ -412,10 +450,18 @@ internal sealed class ConsoleUi
         _ => ""
     };
 
-    private static void DrawSkipped(List<(TweakDefinition Tweak, string Reason)> skipped)
+    private static void DrawExclusions(SimulationScan scan)
     {
-        foreach (var (tweak, reason) in skipped)
-            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c8680347e828e0ee", ((object?)(Markup.Escape(tweak.DisplayName)) ?? string.Empty), ((object?)(Markup.Escape(reason)) ?? string.Empty)));
+        var details = scan.Skipped.ToDictionary(item => item.Tweak.Id, item => item.Reason, StringComparer.Ordinal);
+        foreach (var exclusion in scan.Excluded)
+        {
+            var reason = TweakOutcomeText.Reason(exclusion.Outcome.Reason ?? TweakOutcomeReason.Unreadable);
+            var detail = exclusion.Outcome.Error ?? details.GetValueOrDefault(exclusion.Tweak.Id);
+            if (!string.IsNullOrWhiteSpace(detail))
+                reason += $": {detail}";
+            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("optimization.excluded",
+                Markup.Escape(exclusion.Tweak.DisplayName), Markup.Escape(reason)));
+        }
     }
 
     private void ShowIndividual()

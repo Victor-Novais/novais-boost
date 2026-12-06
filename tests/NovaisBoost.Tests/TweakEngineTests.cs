@@ -184,6 +184,37 @@ public sealed partial class TweakEngineTests : IDisposable
     }
 
     [Fact]
+    public void ApplyWithOutcomeCapturesBeforeExpectedAndVerifiedReadback()
+    {
+        var action = RegistrySet("Outcome");
+        _windows.Seed(action, RegistryValue.From(RegistryValueType.Dword, 2));
+        var result = Engine.ApplyWithOutcome(Tweak("outcome", action));
+
+        var value = Assert.Single(result.Outcome.Values!);
+        Assert.Equal(TweakOutcomeStatus.AppliedVerified, result.Outcome.Status);
+        Assert.Contains("2", value.ValueBefore, StringComparison.Ordinal);
+        Assert.Contains("0", value.ValueExpected, StringComparison.Ordinal);
+        Assert.Contains("0", value.ValueAfter, StringComparison.Ordinal);
+        Assert.True(value.Verified);
+        Assert.Null(result.Failure);
+    }
+
+    [Fact]
+    public void ApplyWithOutcomeMarksDivergentReadbackAndRestoresTheFakeState()
+    {
+        var action = RegistrySet("OutcomeMismatch");
+        _windows.IgnoreRegistryWrites = true;
+        var result = Engine.ApplyWithOutcome(Tweak("outcome-mismatch", action));
+
+        var value = Assert.Single(result.Outcome.Values!);
+        Assert.Equal(TweakOutcomeStatus.Failed, result.Outcome.Status);
+        Assert.False(value.Verified);
+        Assert.Equal(value.ValueBefore, value.ValueAfter);
+        Assert.NotNull(result.Failure);
+        Assert.Null(Snapshots.GetActive());
+    }
+
+    [Fact]
     public void EmbeddedExamplesRestoreACombinationOfMissingKeysMissingValuesAndExistingValues()
     {
         string[] ids = ["game-dvr-background", "mouse-acceleration", "visual-transparency"];
@@ -577,6 +608,8 @@ public sealed partial class TweakEngineTests : IDisposable
         var results = engine.ApplyBatch([first, broken, third], reviewed);
 
         Assert.Equal([null, "Simulated failure.", null], results.Select(result => result.Error));
+        Assert.Equal([TweakOutcomeStatus.AppliedVerified, TweakOutcomeStatus.Failed, TweakOutcomeStatus.AppliedVerified],
+            results.Select(result => result.Outcome!.Status));
         Assert.Equal(1, _points.Requests);
         Assert.Null(_windows.Read(RegistrySet("Broken")).Value);
         Assert.Equal(2, Snapshots.GetActive()!.TweakCount);

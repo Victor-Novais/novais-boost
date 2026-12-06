@@ -1,5 +1,30 @@
 # Decisões de engenharia
 
+## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
+
+**Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não
+sucessos. Ajustes pendentes sem resultado reduzem `resultsKnownPercent`, deixam `executionComplete: false` e aparecem em
+`missingResults`. Plano vazio tem cobertura de 100%.
+
+## 06/12/2026 · F51.4 · Compatibilidade dos relatórios de otimização
+
+**Decisão:** relatórios novos do `--otimizar` usam `schemaVersion: 2` e guardam um `TweakOutcome` para cada ajuste aplicado.
+Relatórios da Parte 5 sem `schemaVersion` são lidos como versão 1; versões desconhecidas são rejeitadas explicitamente.
+O menu mostra o estado confirmado pelo motor após a aplicação.
+
+**Compatibilidade:** os campos `applied`, `game`, `before`, `after`, `requiresReboot`, `plan`, `results`, `verified`,
+`pendingVerification`, `unreadableVerification`, `performance` e `backup` continuam disponíveis no relatório.
+
+## 06/12/2026 · F51.3 · Exclusões do plano automático
+
+**Decisão:** `--otimizar` grava cada ajuste recomendado que ficou fora do plano com um motivo tipado. Se um jogo instalado
+coincidir com a lista de anti-cheat de um ajuste, o fluxo automático o marca `Skipped/AntiCheat`; a confirmação do lote não
+substitui essa proteção. Compatibilidade de Windows e hardware, nível, evidência experimental e escolha do usuário também
+mantêm motivos próprios.
+
+**Limite:** a lista de jogos e anti-cheats continua sendo a fonte do catálogo; não se infere presença de um jogo desconhecido.
+O fluxo de revisão manual continua mostrando o aviso existente e não é alterado por esta decisão.
+
 ## 05/12/2026 · F46.1 · Uso do encoder de vídeo
 
 **Decisão:** ST-01 publica apenas utilização específica do encoder: NVML `nvmlDeviceGetEncoderUtilization` ou PDH `\\GPU Engine(*)\\Utilization Percentage` filtrado para instâncias `engtype_VideoEncode`. O PDH soma as instâncias por processo para cada engine físico e preserva uma dimensão por engine; 3D e VideoDecode são ignorados. Cada amostra mantém a fonte e o identificador do adaptador/engine.

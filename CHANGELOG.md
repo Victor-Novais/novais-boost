@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F51.1–F51.5: resultados tipados por ajuste, com leitura antes/esperado/depois, exclusões com motivo, relatório `--otimizar` schema 2 e compatibilidade de leitura com JSON da Parte 5. O menu mostra o estado verificado; relatórios informam percentual e IDs sem resultado, sem contar falha como sucesso.
 - Métricas: 23 fontes escritas como frases em inglês (SY-07 a GN-03) ganham `sourceText` em pt-BR e en-US no `data/metrics.json`. `--metricas`, o JSON (`sourceText`) e `--explicar` mostram a fonte no idioma do usuário; o campo `source` técnico não muda. Um teste exige tradução para toda fonte em forma de frase.
 - F50.2: a ingestão de evidência retira um ajuste dos níveis se qualquer classe tiver rodadas piores, mesmo que outras classes mostrem ganho. O catálogo recebe `individualOnly`; a decisão grava o SHA-256 e o ID do ajuste com backup e escrita atômica. A validação do schema agora exige tipos e valores exatos. Não há dados reais em `lab/`; nenhuma alteração foi feita nos catálogos do produto.
 - F49: a auditoria agora conta 105 regras de diagnóstico, valida 162 métricas com estado/fonte, paridade de chaves/placeholders e as 14 telas embutidas. Foram acrescentadas fixtures executáveis de atribuição de picos a processo e rede; SH-01 permanece `declared` até validar a fonte ETW em P-03. O checklist v3.0 e a ordem dos P-xx foram atualizados sem publicar.

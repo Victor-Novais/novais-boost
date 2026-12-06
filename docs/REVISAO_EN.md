@@ -1440,6 +1440,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `obsCost.stopped` | OBS parado | OBS stopped |
 | `obsCost.summary` | Custo de {0:0.00}% no 1% low (IC 95%: {1:0.00}% a {2:0.00}%). {3}. Bootstrap: {4} reamostragens. | Measured 1% low cost: {0:0.00}% (95% CI: {1:0.00}% to {2:0.00}%). {3}. Bootstrap: {4} resamples. |
 | `obsCost.title` | Custo da gravação OBS: {0} | OBS recording cost: {0} |
+| `optimization.excluded` | Excluído do plano: {0} — {1} | Excluded from the plan: {0} — {1} |
 | `optimization.gameHelp` | Abre o guia e revisa um preset compatível. --vrr confirma VRR no monitor. | Open the guide and preview a compatible preset. --vrr confirms VRR on the display. |
 | `optimization.help` | Diagnostica e simula recomendações. --confirmar aplica com backup e grava o relatório. | Diagnose and preview recommendations. --confirmar applies them with a backup and saves the report. |
 | `optimization.missingGame` | Informe um ID depois de --jogo. | Specify a game ID after --jogo. |
@@ -1695,6 +1696,19 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `terms.declined` | Sem o aceite, só os modos somente leitura funcionam: --diagnostico, --simular e --reparar. | Without accepting, only the read-only modes work: --diagnostico, --simular and --reparar. |
 | `terms.interactive` | Abra o NOVAIS boost uma vez de forma interativa para aceitar o termo de uso. | Open NOVAIS boost once interactively to accept the terms of use. |
 | `terms.title` | Termo de uso | Terms of use |
+| `tweakOutcome.reason.antiCheat` | proteção de anti-cheat | anti-cheat protection |
+| `tweakOutcome.reason.experimental` | ajuste experimental ou sem evidência suficiente | experimental tweak or insufficient evidence |
+| `tweakOutcome.reason.hardware` | hardware incompatível | incompatible hardware |
+| `tweakOutcome.reason.level` | fora do nível escolhido | outside the selected level |
+| `tweakOutcome.reason.unreadable` | não foi possível ler o estado | could not read the current state |
+| `tweakOutcome.reason.userDeselected` | desmarcado pelo usuário | deselected by the user |
+| `tweakOutcome.reason.windowsVersion` | versão do Windows incompatível | incompatible Windows version |
+| `tweakOutcome.status.alreadySet` | já estava aplicado | already applied |
+| `tweakOutcome.status.appliedUnverified` | aplicado, sem confirmação | applied, not verified |
+| `tweakOutcome.status.appliedVerified` | aplicado e confirmado | applied and verified |
+| `tweakOutcome.status.failed` | falhou e foi desfeito | failed and reverted |
+| `tweakOutcome.status.reverted` | revertido | reverted |
+| `tweakOutcome.status.skipped` | ignorado | skipped |
 | `uninstall.removedNvidiaProfiles` | {0} perfil(is) NVIDIA próprios removido(s). | {0} NOVAIS boost NVIDIA profile(s) removed. |
 | `vendorGpu.adlxDescription` | Desliga Chill, Boost e Enhanced Sync e liga Radeon Anti-Lag nas placas compatíveis. | Disables Chill, Boost, and Enhanced Sync and enables Radeon Anti-Lag on supported cards. |
 | `vendorGpu.adlxFeature` | Não foi possível ler ou alterar o recurso ADLX {0}. | Could not read or change the ADLX feature {0}. |
