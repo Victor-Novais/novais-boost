@@ -1369,8 +1369,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `monitor.no` | não | no |
 | `monitor.noJson` | O --monitor não tem saída JSON. Use --csv para gravar as leituras. | --monitor has no JSON output. Use --csv to record the readings. |
 | `monitor.noSources` | Nenhuma fonte de leitura ficou disponível neste PC. | No reading source is available on this PC. |
+| `monitor.noStreamingFindings` | Nenhum alerta de streaming com evidência suficiente nesta captura. | No streaming alert has enough evidence in this capture. |
 | `monitor.now` | Agora | Now |
 | `monitor.obsOptIn` | OBS habilitado por solicitação; somente leitura e conexão limitada a 127.0.0.1. | OBS was enabled by request; read-only and restricted to 127.0.0.1. |
+| `monitor.streamingFindings` | Alertas de streaming | Streaming alerts |
 | `monitor.yes` | sim | yes |
 | `network.natMenu` | Consultar NAT/UPnP (somente leitura) | Read NAT/UPnP (read-only) |
 | `network.stunEndpoint` | Endpoint reflexivo observado: {0}:{1}. Isso não determina o tipo de NAT. | Observed reflexive endpoint: {0}:{1}. This does not determine NAT type. |
@@ -1642,6 +1644,22 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `stability.gpuTdr.unknown` | indisponível | unavailable |
 | `stability.wheaCorrected.detail` | O Windows registrou erros corrigidos. Eles podem estar ligados a CPU, RAM, PCIe, placa-mãe ou firmware; o evento não identifica sozinho uma peça defeituosa. | Windows recorded corrected errors. They may involve the CPU, memory, PCIe, motherboard, or firmware; the event alone does not identify a defective part. |
 | `stability.wheaCorrected.recommendation` | Confira o componente e os dados do evento no Visualizador de Eventos. Se os registros se repetirem, reverta ajustes recentes de CPU, memória ou PCIe e valide a estabilidade em configurações padrão. | Inspect the component and event details in Event Viewer. If entries recur, revert recent CPU, memory, or PCIe adjustments and validate stability at default settings. |
+| `streaming.encoderSaturated.advice` | Reduza a carga do encoder ou use um preset menos exigente. O NOVAIS não altera o encoder nem o OBS. | Reduce encoder load or choose a less demanding preset. NOVAIS does not change the encoder or OBS. |
+| `streaming.encoderSaturated.detail` | O uso do mesmo engine VideoEncode ficou em 95% ou mais por três amostras consecutivas. | The same VideoEncode engine reported 95% or higher utilization for three consecutive samples. |
+| `streaming.encoderSaturated.title` | Encoder de vídeo próximo da saturação | Video encoder near saturation |
+| `streaming.outputCongestion.advice` | Confira as estatísticas de rede e de codificação no OBS; este indicador não diagnostica a causa do congestionamento. | Check OBS network and encoding statistics; this indicator does not diagnose the cause of the congestion. |
+| `streaming.outputCongestion.detail` | A saída acumulou {0} quadro(s) pulado(s) enquanto o OBS reportava {1:P0} de congestionamento de rede. Isso identifica a saída com congestionamento, não o motivo que o provocou. | The output accumulated {0} skipped frame(s) while OBS reported {1:P0} network congestion. This identifies congestion on the output, not what caused it. |
+| `streaming.outputCongestion.title` | OBS registra congestionamento na saída de rede | OBS reports congestion on the network output |
+| `streaming.priority.belowNormal` | abaixo do normal | below normal |
+| `streaming.priority.idle` | ociosa | idle |
+| `streaming.priority.normal` | normal | normal |
+| `streaming.profileMetric.cost` | ST-03: custo medido no 1% low durante gravação local, via --obs-custo <game-id>; não inicia transmissão. | ST-03: measured 1% low cost during local recording via --obs-custo <game-id>; it does not start a stream. |
+| `streaming.profileMetric.encoder` | ST-01: uso específico do encoder de vídeo, quando a fonte compatível estiver disponível. | ST-01: video encoder specific usage when a supported source is available. |
+| `streaming.profileMetric.obs` | ST-02: estatísticas locais do OBS somente com --monitor --obs; saída e congestionamento não identificam sozinhos a causa. | ST-02: local OBS statistics only with --monitor --obs; output congestion alone does not identify the cause. |
+| `streaming.profileMetricsTitle` | Métricas do perfil streamer | Streamer profile metrics |
+| `streaming.sharedGpu.advice` | Revise a configuração de captura e de prioridade por conta própria. O NOVAIS apenas informa a leitura e não altera prioridades. | Review capture and priority settings yourself. NOVAIS only reports the reading and does not change priorities. |
+| `streaming.sharedGpu.detail` | {0} e OBS têm atividade na mesma GPU ({1}); a prioridade do processo do jogo é {2}. | {0} and OBS have activity on the same GPU ({1}); the game process priority is {2}. |
+| `streaming.sharedGpu.title` | OBS e jogo compartilham GPU com prioridade normal | OBS and game share a GPU at normal game priority |
 | `terms.1` | O NOVAIS boost altera configurações do Windows, de drivers e de jogos para ganhar desempenho. | NOVAIS boost changes Windows, driver and game settings to gain performance. |
 | `terms.2` | Antes de qualquer alteração ele cria um ponto de restauração e um backup, e tudo pode ser desfeito em Reverter / Backups. | Before any change it creates a restore point and a backup, and everything can be undone in Revert / Backups. |
 | `terms.3` | Ele nunca desliga Secure Boot, TPM, a assinatura de drivers nem o Defender, não injeta nada em jogos e não faz overclock. | It never turns off Secure Boot, TPM, driver signing or Defender, never injects anything into games and never overclocks. |

@@ -3,8 +3,9 @@
 ## Não lançado
 
 - F46.1 / ST-01: inclui uso específico do encoder NVML e PDH VideoEncode no monitor, preserva a fonte por adaptador/engine e deixa o valor indisponível quando não há contador compatível. Uso geral da GPU via ADLX não é usado como substituto.
-- F46.2 / ST-02: integração opcional e local com obs-websocket v5, senha protegida por DPAPI CurrentUser, apenas `GetStats`; render e saída agregada são mostrados sem alegar atribuição de rede versus encoder.
+- F46.2 / ST-02: integração opcional e local com obs-websocket v5, senha protegida por DPAPI CurrentUser, somente `GetStats`/`GetStreamStatus`; mantém os contadores agregados separados do sinal de congestionamento da saída de transmissão.
 - F46.3 / ST-03: adiciona `--obs-custo` para comparar gravação OBS local × parado em 3–5 rodadas alternadas, aquecimento descartado e IC 95% pelo mesmo bootstrap da prova A/B.
+- F46.4/F46.5: adiciona regras de saturação do encoder, congestionamento da saída de rede e GPU compartilhada com prioridade normal; o perfil streamer passa a listar ST-01 a ST-03 sem exibir ganho não medido.
 - F45.5 / EN-01: calcula FPS/W somente com taxa de quadros do PresentMon para um jogo catalogado e descarga positiva observada na bateria; no A/B usa a média das amostras válidas após o aquecimento. Rede elétrica, leituras ausentes ou inconsistentes deixam o valor indisponível.
 - F45.4 / AU-01: consulta o formato compartilhado e os períodos padrão/exclusivo dos endpoints WASAPI de saída e captura; taxas diferentes só geram aviso informativo com software de streaming ativo e não são apresentadas como latência.
 - F45.3 / NW-11 e NW-12: consulta a contagem de mapeamentos UPnP visíveis ao Windows; STUN público só após consentimento explícito e endpoint não é gravado na telemetria. Captura WLAN local filtra evento 14041 durante processo de jogo conhecido; não inicia varreduras, salva ETL ou atribui causalidade.

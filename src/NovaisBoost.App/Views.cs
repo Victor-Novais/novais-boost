@@ -255,6 +255,10 @@ internal sealed class Views(AppServices app, ConsoleUi ui)
                 global::NovaisBoost.Core.Strings.T("legacy.8e201a211f672a5b"));
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.d74a8a9765f57ac4") +
             global::NovaisBoost.Core.Strings.T("legacy.6950101a5c9ad2b2"));
+        AnsiConsole.MarkupLine($"[purple]{Markup.Escape(global::NovaisBoost.Core.Strings.T("streaming.profileMetricsTitle"))}[/]");
+        AnsiConsole.MarkupLine(Markup.Escape(global::NovaisBoost.Core.Strings.T("streaming.profileMetric.encoder")));
+        AnsiConsole.MarkupLine(Markup.Escape(global::NovaisBoost.Core.Strings.T("streaming.profileMetric.obs")));
+        AnsiConsole.MarkupLine(Markup.Escape(global::NovaisBoost.Core.Strings.T("streaming.profileMetric.cost")));
     }
 
     internal static string EncoderAdvice(GpuInfo gpu) => gpu.Vendor switch
