@@ -70,14 +70,15 @@ public static class Diagnostics
     {
         "whea-fatal" or "whea-corrected" or "crashes" or "game-crash" or "psu-undersized" or "gpu-tdr" or "microcode-outdated" or "microcode-update" => FindingCategory.Stability,
         "memory-unreadable" or "memory-pressure" or "memory-slow" or "wsl-vm" or "nonpaged-pool" or "single-channel" or "ram-same-channel" or "xmp-expo" or "xmp-expo-likely" => FindingCategory.Memory,
-        "hybrid-gpu" or "mux-integrated" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget" => FindingCategory.Graphics,
+        "hybrid-gpu" or "mux-integrated" or "resizable-bar" or "hags" or "gpu-thermal" or "gpu-power-limit" or "gpu-power-headroom" or "vram-over-budget"
+            or "encoder-saturated" or "stream-shared-gpu-priority" => FindingCategory.Graphics,
         "ram-rank-mixed" or "page-faults-high" or "hard-faults-high" => FindingCategory.Memory,
         "nvme-link-reduced" or "storage-driver-missing" or "disk-queue-high" => FindingCategory.Storage,
         "e-core-bound" or "cstate-latency" or "game-placement-vcache" or "game-placement-e-core" or "game-thread-limit" => FindingCategory.Power,
         _ when id.StartsWith("gpu-", StringComparison.Ordinal) => FindingCategory.Graphics,
         "refresh-rate" or "display-hdmi" or "vrr-off" or "composed-flip" or "mpo-frame-stutter" => FindingCategory.Display,
         "on-battery" or "battery-wear" or "thermal-throttling" or "power-plan" or "custom-power-plan" or "cpu-throttling" or "cpu-below-base" => FindingCategory.Power,
-        "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" => FindingCategory.Network,
+        "wifi" or "link-speed" or "nic-rss-off" or "nic-buffers" or "stream-output-congestion" => FindingCategory.Network,
         "audio-format-mismatch" => FindingCategory.Audio,
         "overlays" or "other-optimizers" or "third-party-antivirus" => FindingCategory.Software,
         _ when id.StartsWith("disk-", StringComparison.Ordinal) || id is "system-disk-space" or "system-hdd" or "game-on-hdd" or "trim-off"

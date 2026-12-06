@@ -65,7 +65,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 | `--diagnostico [--json]` | Diagnóstico somente leitura. |
 | `--doctor [--json]` | Verifica a instalação e o ambiente. |
 | `--metricas [--json]` | Lista as 159 métricas, o estado de cada uma e a cobertura. |
-| `--monitor [--segundos N] [--csv arquivo.csv] [--obs]` | Painel ao vivo; cache de shaders relido a cada minuto. Com jogo catalogado ativo, mostra FPS/W somente com descarga medida na bateria. `--obs` conecta em modo de leitura ao OBS local, somente após opt-in. |
+| `--monitor [--segundos N] [--csv arquivo.csv] [--obs]` | Painel ao vivo; cache de shaders relido a cada minuto. Com jogo catalogado ativo, mostra FPS/W somente com descarga medida na bateria. `--obs` conecta em modo de leitura ao OBS local, somente após opt-in; mostra regras de encoder e congestionamento com amostras suficientes. |
 | `--obs-configurar` | Protege a senha local do obs-websocket com DPAPI CurrentUser, sem exibir a digitação. Enter vazio remove a senha. |
 | `--obs-custo <game-id> [--rodadas N]` | Compara o jogo com OBS parado e gravando local, alterna 3 a 5 rodadas e salva relatório com IC 95%; não transmite para plataforma. |
 | `--entrada [--json]` | Polling de mouse e teclado, controladores USB compartilhados, aceleração do mouse. |

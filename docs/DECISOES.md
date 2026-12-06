@@ -12,13 +12,23 @@
 
 ## 05/12/2026 · F46.2 · OBS local e somente leitura
 
-**Decisão:** ST-02 só é lido após o usuário chamar `--monitor --obs`. A conexão é `ws://127.0.0.1:4455`, sem endereço remoto configurável, usa apenas `GetStats` e não assina eventos. `--obs-configurar` lê a senha sem eco e protege os bytes com DPAPI CurrentUser em `%LOCALAPPDATA%`; o segredo não é serializado em settings, logs ou CSV. Repetir o comando troca a senha; pressionar Enter sem senha remove a credencial protegida.
+**Decisão:** ST-02 só é lido após o usuário chamar `--monitor --obs`. A conexão é `ws://127.0.0.1:4455`, sem endereço remoto configurável, consulta somente `GetStats` e `GetStreamStatus` e não assina eventos. `--obs-configurar` lê a senha sem eco e protege os bytes com DPAPI CurrentUser em `%LOCALAPPDATA%`; o segredo não é serializado em settings, logs ou CSV. Repetir o comando troca a senha; pressionar Enter sem senha remove a credencial protegida.
 
-**Limite:** OBS publica `renderSkippedFrames` e `outputSkippedFrames`. A saída é mantida como `output-aggregate`: a API não atribui separadamente perda de rede e atraso de encoder. Não se infere causa de rede ou saturação a partir do contador agregado. Sem opt-in, o coletor não abre socket.
+**Limite:** ST-02 publica `renderSkippedFrames` e `outputSkippedFrames` de `GetStats` como contadores agregados; eles não atribuem separadamente perda de rede e atraso de encoder. A regra F46.4 usa o `GetStreamStatus` da saída de transmissão e só alerta quando os quadros pulados aumentam e `outputCongestion` chega a 5%; isso indica congestionamento na saída de rede, mas não identifica o que o provocou. Sem opt-in, o coletor não abre socket.
 
-**Evidência:** o protocolo v5 define Hello/Identify, autenticação por challenge e o pedido somente leitura `GetStats`; DPAPI sem `CRYPTPROTECT_LOCAL_MACHINE` protege os dados ao usuário atual. [Protocolo obs-websocket](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [Microsoft CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+**Evidência:** o protocolo v5 define Hello/Identify, autenticação por challenge e os pedidos somente leitura `GetStats`/`GetStreamStatus`; DPAPI sem `CRYPTPROTECT_LOCAL_MACHINE` protege os dados ao usuário atual. [Protocolo obs-websocket](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [Microsoft CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
 
 **Validação pendente:** um servidor OBS falso exercita challenge, pedido `GetStats`, limite loopback e ausência de senha na mensagem. P-03 deve conferir gravação local e contadores; P-01 mede o custo com OBS conectado.
+
+## 05/12/2026 · F46.4 · Regras de diagnóstico de streaming
+
+**Decisão:** o encoder só é chamado de saturado após três amostras consecutivas ≥95% no mesmo engine VideoEncode. A perda de saída só gera aviso quando a captura recebe dois estados recentes de stream ativo, há aumento em `outputSkippedFrames` e `outputCongestion` é ≥5%. OBS e jogo só são marcados como compartilhando GPU quando PDH associa seus PIDs ao mesmo LUID e ambos têm atividade; o aviso também exige prioridade de jogo `Normal` ou inferior. O processo é apenas consultado e nunca ajustado.
+
+**Limite:** `GetStats.outputSkippedFrames` continua agregado e não é rotulado como rede. `GetStreamStatus` se refere à saída de transmissão; a documentação do OBS define `outputCongestion` como congestionamento da saída de rede e os quadros descartados da saída como perdas por congestionamento de rede. O sinal não explica a causa do congestionamento. A prioridade de processo não é prioridade de GPU; o aviso descreve somente a classe de prioridade do jogo. A leitura de processo/GPU só ocorre com `--monitor --obs`.
+
+**Evidência:** [protocolo oficial obs-websocket v5](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.json) · [API oficial OBS: congestionamento e quadros descartados do output](https://docs.obsproject.com/reference-outputs#obs_output_get_congestion) · [caminhos de contadores PDH](https://learn.microsoft.com/en-us/windows/desktop/PerfCtrs/specifying-a-counter-path).
+
+**Validação pendente:** testes positivos/negativos e servidor OBS falso exercitam as regras sem iniciar OBS, jogos, PresentMon ou alterações locais. P-03 compara ST-01 e os estados do OBS em bancada; congestionamento exige saída de transmissão autorizada e não é inferido a partir de gravação local.
 
 ## 05/12/2026 · F46.3 · Custo de gravação OBS
 

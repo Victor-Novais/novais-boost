@@ -318,7 +318,7 @@ internal static class Program
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]] [[--obs]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow("--obs-configurar", Markup.Escape(Strings.T("obs.configureHelp")));
-        table.AddRow("--obs-custo <game-id> [--rodadas N]", Markup.Escape(Strings.T("obsCost.commandHelp")));
+        table.AddRow(Markup.Escape("--obs-custo <game-id> [--rodadas N]"), Markup.Escape(Strings.T("obsCost.commandHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", global::NovaisBoost.Core.Strings.T("legacy.9ddb6d844b6f25a1"));
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));

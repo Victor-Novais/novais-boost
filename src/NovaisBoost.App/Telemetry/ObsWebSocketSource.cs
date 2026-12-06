@@ -2,6 +2,7 @@ using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using NovaisBoost.Core;
 using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.App.Telemetry;
@@ -106,6 +107,31 @@ internal static class ObsWebSocketProtocol
         return new(ReadCounter(stats, "renderSkippedFrames"), ReadCounter(stats, "outputSkippedFrames"));
     }
 
+    public static async Task<ObsStreamStatus> GetStreamStatusAsync(IObsWebSocket socket,
+        CancellationToken cancellationToken)
+    {
+        var requestId = Guid.NewGuid().ToString("N");
+        await socket.SendAsync(JsonSerializer.Serialize(new
+        {
+            op = 6,
+            d = new { requestType = "GetStreamStatus", requestId, requestData = new { } }
+        }), cancellationToken).ConfigureAwait(false);
+
+        using var response = await ReceiveUntil(socket, item => Number(item.RootElement, "op") == 7 &&
+            item.RootElement.TryGetProperty("d", out var responseData) && responseData.TryGetProperty("requestId", out var id) &&
+            string.Equals(id.GetString(), requestId, StringComparison.Ordinal), cancellationToken).ConfigureAwait(false);
+        var result = response.RootElement.GetProperty("d");
+        if (!result.GetProperty("requestStatus").GetProperty("result").GetBoolean())
+            throw new InvalidDataException("OBS rejected the read-only GetStreamStatus request.");
+        var status = result.GetProperty("responseData");
+        var congestion = ReadCounter(status, "outputCongestion");
+        if (congestion > 1)
+            throw new InvalidDataException("OBS GetStreamStatus returned congestion outside the documented range.");
+        return new(DateTimeOffset.UtcNow, ReadBoolean(status, "outputActive"), ReadBoolean(status, "outputReconnecting"),
+            congestion, ReadCounter(status, "outputSkippedFrames"),
+            ReadCounter(status, "outputTotalFrames"));
+    }
+
     private static async Task<JsonDocument> ReceiveObject(IObsWebSocket socket, CancellationToken cancellationToken)
     {
         var payload = await socket.ReceiveAsync(cancellationToken).ConfigureAwait(false)
@@ -128,6 +154,11 @@ internal static class ObsWebSocketProtocol
 
     private static int Number(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) && value.TryGetInt32(out var number) ? number : -1;
+
+    private static bool ReadBoolean(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : throw new InvalidDataException($"OBS GetStreamStatus did not return a valid {property} value.");
 
     private static double ReadCounter(JsonElement element, string property)
     {
@@ -170,6 +201,7 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
     private Task? _poller;
     private byte[]? _password;
     private ObsWebSocketStats? _latest;
+    private ObsStreamStatus? _latestStreamStatus;
 
     public TelemetrySourceDescriptor Descriptor => Description;
 
@@ -191,6 +223,8 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
     public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp) => ObsWebSocketMetrics.Samples(
         Volatile.Read(ref _latest), timestamp);
 
+    internal ObsStreamStatus? LatestStreamStatus => Volatile.Read(ref _latestStreamStatus);
+
     public void Stop()
     {
         if (_cancellation is null)
@@ -205,6 +239,7 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
             CryptographicOperations.ZeroMemory(_password);
         _password = null;
         Volatile.Write(ref _latest, null);
+        Volatile.Write(ref _latestStreamStatus, null);
     }
 
     public void Dispose() => Stop();
@@ -228,6 +263,8 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
                     timeout.CancelAfter(TimeSpan.FromSeconds(3));
                     var stats = await ObsWebSocketProtocol.GetStatsAsync(socket, timeout.Token).ConfigureAwait(false);
                     Volatile.Write(ref _latest, stats);
+                    var streamStatus = await ObsWebSocketProtocol.GetStreamStatusAsync(socket, timeout.Token).ConfigureAwait(false);
+                    Volatile.Write(ref _latestStreamStatus, streamStatus);
                     await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
                 }
             }
@@ -235,6 +272,7 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 Volatile.Write(ref _latest, null);
+                Volatile.Write(ref _latestStreamStatus, null);
                 try { await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { return; }
             }

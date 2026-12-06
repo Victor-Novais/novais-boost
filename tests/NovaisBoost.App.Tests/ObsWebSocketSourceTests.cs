@@ -17,11 +17,15 @@ public sealed class ObsWebSocketSourceTests
         await server.ConnectAsync(ObsWebSocketAddress.Local(4455), CancellationToken.None);
         await ObsWebSocketProtocol.AuthenticateAsync(server, passwordBytes, CancellationToken.None);
         var stats = await ObsWebSocketProtocol.GetStatsAsync(server, CancellationToken.None);
+        var streamStatus = await ObsWebSocketProtocol.GetStreamStatusAsync(server, CancellationToken.None);
 
         Assert.Equal(expectedResponse, server.Authentication);
         Assert.Equal(new(2, 5), stats);
-        Assert.Contains(server.RequestTypes, type => type == "GetStats");
-        Assert.DoesNotContain(server.RequestTypes, type => type is not "GetStats");
+        Assert.Equal(new[] { "GetStats", "GetStreamStatus" }, server.RequestTypes);
+        Assert.True(streamStatus.Active);
+        Assert.False(streamStatus.Reconnecting);
+        Assert.Equal(0.2, streamStatus.Congestion);
+        Assert.Equal(5, streamStatus.SkippedFrames);
         Assert.DoesNotContain(server.ClientMessages, message => message.Contains(password, StringComparison.Ordinal));
     }
 
@@ -112,6 +116,9 @@ public sealed class ObsWebSocketSourceTests
                 var requestId = data.GetProperty("requestId").GetString();
                 var requestType = data.GetProperty("requestType").GetString()!;
                 RequestTypes.Add(requestType);
+                object responseData = requestType == "GetStats"
+                    ? new { renderSkippedFrames = 2, outputSkippedFrames = 5 }
+                    : new { outputActive = true, outputReconnecting = false, outputCongestion = 0.2, outputSkippedFrames = 5, outputTotalFrames = 500 };
                 _toClient.Writer.TryWrite(JsonSerializer.Serialize(new
                 {
                     op = 7,
@@ -119,7 +126,7 @@ public sealed class ObsWebSocketSourceTests
                     {
                         requestId,
                         requestStatus = new { result = true, code = 100 },
-                        responseData = new { renderSkippedFrames = 2, outputSkippedFrames = 5 }
+                        responseData
                     }
                 }));
             }

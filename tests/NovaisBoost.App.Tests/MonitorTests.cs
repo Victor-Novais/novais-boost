@@ -40,6 +40,29 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void MonitorDisplaysStreamingRuleFindingsAndEmptyState()
+    {
+        var terminal = new TestConsole();
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var start = DateTimeOffset.UnixEpoch;
+            var samples = Enumerable.Range(0, 3).Select(second => new MetricSample("ST-01", start.AddSeconds(second),
+                97, "fixture encoder", MetricQuality.Measured, "adapter")).ToArray();
+            var findings = StreamingDiagnostics.Evaluate(samples, [], [], ["game.exe"]);
+            MonitorView.DrawStreamingFindings(findings);
+            Assert.Contains(Strings.T("streaming.encoderSaturated.title"), terminal.Output);
+
+            var emptyTerminal = new TestConsole();
+            AnsiConsole.Console = emptyTerminal;
+            MonitorView.DrawStreamingFindings([]);
+            Assert.Contains(Strings.T("monitor.noStreamingFindings"), emptyTerminal.Output);
+        }
+        finally { AnsiConsole.Console = previous; }
+    }
+
+    [Fact]
     public void MonitorRunsForTheDurationWritesEveryReadingAndShowsTheTable()
     {
         var directory = Directory.CreateTempSubdirectory();

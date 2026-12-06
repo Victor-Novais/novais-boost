@@ -52,16 +52,26 @@ internal static class MonitorView
 
     internal static int Run(MonitorOptions options, MetricCatalog catalog, IEnumerable<ITelemetrySource> sources, IActionLog log,
         TimeProvider clock, Func<bool> stopRequested, Action<TimeSpan> wait, bool live, IBatteryTelemetryReader? batteryReader = null,
-        ILiveFrameRateSampler? frameRateSampler = null)
+        ILiveFrameRateSampler? frameRateSampler = null, Func<IStreamingGpuProcessReader>? streamingGpuProcessReaderFactory = null)
     {
-        using var host = new TelemetryHost(catalog, sources, TelemetryHost.MonitorBudget, log, clock, capacity: 600);
+        var sourceList = sources.ToArray();
+        var obsSource = sourceList.OfType<ObsWebSocketSource>().SingleOrDefault();
+        using var host = new TelemetryHost(catalog, sourceList, TelemetryHost.MonitorBudget, log, clock, capacity: 600);
         using var battery = new BatteryTelemetryMonitor(batteryReader ?? new WindowsBatteryTelemetryReader());
         using var frameRate = frameRateSampler ?? new UnavailableFrameRateSampler();
+        using var gpuProcessReader = options.ObsWebSocketEnabled
+            ? (streamingGpuProcessReaderFactory?.Invoke() ?? new StreamingGpuProcessReader(
+                DataCatalog.Games().SelectMany(game => game.Executables).ToArray())) : null;
         using var csv = options.CsvPath is null ? null : OpenCsv(options.CsvPath);
         var written = new Dictionary<(string, string?), DateTimeOffset>();
+        var encoderHistory = new Dictionary<string, Queue<MetricSample>>(StringComparer.OrdinalIgnoreCase);
+        var streamStatuses = new List<ObsStreamStatus>();
+        IReadOnlyList<StreamingGpuProcessReading> gpuProcessReadings = [];
+        var sampledObsStatus = DateTimeOffset.MinValue;
         var started = clock.GetTimestamp();
         var ticks = 0;
         host.Start();
+        gpuProcessReader?.Start();
         var batteryActive = battery.Start();
         if (options.ObsWebSocketEnabled)
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("monitor.obsOptIn"))}[/]");
@@ -76,6 +86,25 @@ internal static class MonitorView
         void Tick()
         {
             host.Sample();
+            foreach (var series in host.Session.Report(includeStatistics: false).Where(series => series.MetricId == "ST-01"))
+                if (series.Latest is { Quality: MetricQuality.Unavailable, Dimension: null })
+                    encoderHistory.Clear();
+                else if (series.Latest is { Dimension: { } dimension } sample &&
+                    (!encoderHistory.TryGetValue(dimension, out var history) || history.Last().Timestamp < sample.Timestamp))
+                {
+                    if (!encoderHistory.TryGetValue(dimension, out history))
+                        encoderHistory.Add(dimension, history = new Queue<MetricSample>(3));
+                    if (history.Count == 3)
+                        history.Dequeue();
+                    history.Enqueue(sample);
+                }
+            if (obsSource?.LatestStreamStatus is { } streamStatus && streamStatus.Timestamp > sampledObsStatus)
+            {
+                streamStatuses.Add(streamStatus);
+                sampledObsStatus = streamStatus.Timestamp;
+            }
+            if (gpuProcessReader is not null)
+                gpuProcessReadings = gpuProcessReader.Read();
             if (batteryActive)
                 battery.Sample();
             LiveFrameRateReading frame;
@@ -119,9 +148,29 @@ internal static class MonitorView
         }
 
         log.Info($"Monitor: {ticks} leitura(s), fontes {string.Join(", ", host.States.Select(item => $"{item.Key}={item.Value}"))}.");
+        var encoderSamples = encoderHistory.Values.SelectMany(history => history).ToArray();
+        if (encoderSamples.Length > 0 || streamStatuses.Count > 0 || gpuProcessReadings.Count > 0)
+            DrawStreamingFindings(StreamingDiagnostics.Evaluate(encoderSamples, streamStatuses,
+                gpuProcessReadings, DataCatalog.Games().SelectMany(game => game.Executables).ToArray()));
         if (options.CsvPath is not null)
             AnsiConsole.MarkupLine(Markup.Escape(Strings.T("monitor.csvSaved", options.CsvPath)));
         return 0;
+    }
+
+    internal static void DrawStreamingFindings(IReadOnlyList<Finding> findings)
+    {
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(Strings.T("monitor.streamingFindings"))}[/]");
+        if (findings.Count == 0)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("monitor.noStreamingFindings"))}[/]");
+            return;
+        }
+        foreach (var finding in findings)
+        {
+            AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(finding.Title)}[/]");
+            AnsiConsole.MarkupLine(Markup.Escape(finding.Detail));
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(finding.Recommendation)}[/]");
+        }
     }
 
     /// <summary>Console.KeyAvailable throws when input is redirected; then only --segundos or Ctrl+C ends the monitor.</summary>
