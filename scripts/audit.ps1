@@ -131,7 +131,7 @@ try {
                 $m = $measured.Metrics
                 if ($criterion.total) {
                     $all = ($m.native + $m.bridge + $m.declared) -eq $m.total -and $m.total -eq $criterion.total
-                    return Result $(if ($all) { "ok" } else { "failed" }) "$($m.native) native, $($m.bridge) bridge, $($m.declared) declared de $($m.total)"
+                    return Result $(if ($all) { "ok" } else { "failed" }) "$($m.total) de $($criterion.total) métricas com estado ($($m.native) native, $($m.bridge) bridge, $($m.declared) declared)"
                 }
                 return Result $(if ($m.native -ge $criterion.minNative) { "ok" } else { "failed" }) "$($m.native) native (mínimo $($criterion.minNative))"
             }
@@ -156,7 +156,7 @@ try {
                 return Result $(if ($age -le $criterion.maxDays) { "ok" } else { "failed" }) "entrada mais antiga conferida há $age dia(s) (limite $($criterion.maxDays))"
             }
             "explain" {
-                $expected = $tweakFiles.Count + $repairCount + 136
+                $expected = $tweakFiles.Count + $repairCount + 156
                 if ($null -eq $measured.Explain) { return Result "unmeasured" "exe indisponível" }
                 return Result $(if ($measured.Explain -ge $expected) { "ok" } else { "failed" }) "$($measured.Explain) ids explicáveis (esperado $expected)"
             }

@@ -74,6 +74,7 @@ public static class ExistingMetrics
                     "Application Error 1000 / Application Hang 1002, Application log / " + eventSource, game.Name);
             }
         }
+        yield return Audio(pc.Deep?.Audio, pc.CapturedAt);
         foreach (var device in pc.Deep?.Storage?.Devices ?? [])
         {
             if (device.Pcie is { } pcie)
@@ -208,6 +209,15 @@ public static class ExistingMetrics
         yield return Number("LT-02", timestamp, latency?.AllInputToPhotonMs, "PresentMon MsAllInputToPhotonLatency", "all-input");
     }
 
+    public static MetricSample EnergyEfficiency(double? fps, IReadOnlyList<BatteryPowerSample> samples, double warmupSeconds,
+        DateTimeOffset timestamp) => Number("EN-01", timestamp,
+        EnergyEfficiencyAnalysis.FpsPerWatt(fps, samples, warmupSeconds),
+        "PresentMon + CallNtPowerInformation(SystemBatteryState), battery discharge only");
+
+    public static MetricSample EnergyEfficiency(double? fps, BatteryTelemetryReading? battery, DateTimeOffset timestamp,
+        string? game = null) => Number("EN-01", timestamp, EnergyEfficiencyAnalysis.FpsPerWatt(fps, battery),
+        "PresentMon + CallNtPowerInformation(SystemBatteryState), battery discharge only", game);
+
     public static IEnumerable<MetricSample> DriverLatency(KernelLatencyReport report, DateTimeOffset timestamp)
     {
         foreach (var driver in report.ByMax.Concat(report.ByTotal).DistinctBy(driver => driver.Module, StringComparer.OrdinalIgnoreCase))
@@ -224,6 +234,24 @@ public static class ExistingMetrics
         yield return Number("LT-12", timestamp, scheduling?.ReadyToRunP50Microseconds, "Windows ETW ReadyThread to CSwitch", "p50");
         yield return Number("CP-18", timestamp, scheduling?.ReadyToRunMeanMicroseconds, "Windows ETW ReadyThread to CSwitch");
         yield return Number("CP-17", timestamp, scheduling?.MigrationsPerSecond, "Windows ETW CSwitch (processor change)");
+        var placement = report.GamePlacement;
+        if (placement?.Games.Count > 0)
+            foreach (var game in placement.Games)
+                yield return Number("CP-21", timestamp, game.ContextSwitches > 0 ? game.OutsidePreferredPercent : null,
+                    "Windows ETW CSwitch + CPU Sets + processor topology; outside preferred set is a switch-count ratio",
+                    game.Game);
+        else
+            yield return Number("CP-21", timestamp, null,
+                "Windows ETW CSwitch + CPU Sets + processor topology; unavailable without classified topology and known game events");
+        var saturation = report.GameSaturation;
+        if (saturation?.Games.Count > 0)
+            foreach (var game in saturation.Games)
+                yield return Number("CP-22", timestamp, game.CpuPercent,
+                    "Windows ETW CSwitch-in/out elapsed runtime divided by the explicit capture duration; partial boundary slices omitted",
+                    game.Game);
+        else
+            yield return Number("CP-22", timestamp, null,
+                "Windows ETW CSwitch-in/out; unavailable without completed intervals for known game threads");
     }
 
     public static IEnumerable<MetricSample> Ping(PingStats stats, string target, DateTimeOffset timestamp)
@@ -267,6 +295,28 @@ public static class ExistingMetrics
     /// <summary>F37.2: the NW-10 text of a traceroute (hops, destination latency and persistent loss), or unavailable.</summary>
     public static MetricSample Route(TracerouteReport? report, DateTimeOffset timestamp) =>
         Text("NW-10", timestamp, report is { Hops.Count: > 0 } ? TracerouteAnalysis.Summary(report) : null, "ICMP traceroute", report?.Target);
+
+    /// <summary>F45.3: stores only whether STUN replied; the mapped public endpoint is displayed but never written to telemetry.</summary>
+    public static MetricSample NatUpnp(NatUpnpReport report, DateTimeOffset timestamp)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        var hasReading = report.Upnp is { Available: true, StaticPortMappingCount: >= 0 } || report.StunQueried;
+        return Text("NW-11", timestamp, hasReading ? NatUpnpAnalysis.Summary(report) : null,
+            "IUPnPNAT mapping count + optional STUN Binding Response (endpoint omitted)");
+    }
+
+    /// <summary>F45.4: default WASAPI endpoint mix formats and periods; unavailable endpoints stay explicit.</summary>
+    public static MetricSample Audio(AudioFormatReport? report, DateTimeOffset timestamp) =>
+        Text("AU-01", timestamp, report is { Render: not null } or { Capture: not null } ? AudioFormatAnalysis.Summary(report) : null,
+            "WASAPI IAudioClient::GetMixFormat + GetDevicePeriod (default eConsole render/capture endpoints)");
+
+    /// <summary>F45.3: counts exact WLAN AutoConfig scan-request events only while a catalogued game process is active.</summary>
+    public static MetricSample WlanScans(WlanScanReport report, DateTimeOffset timestamp)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return Number("NW-12", timestamp, report.GameProcessObserved ? report.ScansDuringGame : null,
+            "Microsoft-Windows-WLAN-AutoConfig ETW event 14041 during a known game process", "capture");
+    }
 
     /// <summary>NW-04: the larger latency increase of the download and (when measured) upload loads.</summary>
     public static MetricSample Bufferbloat(PingStats idle, PingStats loaded, DateTimeOffset timestamp, PingStats? uploadLoaded = null)

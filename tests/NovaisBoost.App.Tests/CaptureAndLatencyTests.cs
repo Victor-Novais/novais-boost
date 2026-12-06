@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using NovaisBoost.App;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.App.Tests;
 
@@ -28,6 +29,28 @@ public sealed class CaptureAndLatencyTests
         Assert.Contains("--no_console_stats", recorder.Arguments);
         Assert.Equal("antes", Assert.Single(Benchmark.History(fixture.Directory)).Label);
         Assert.Single(Directory.GetFiles(Path.Combine(fixture.Directory, "benchmarks"), "*.csv"));
+        Assert.Null(run.Telemetry!.Single(sample => sample.MetricId == "EN-01").Value);
+    }
+
+    [Fact]
+    public void CaptureReportsFpsPerWattOnlyFromBatteryDischargeSamples()
+    {
+        using var fixture = new MenuFixture();
+        var readings = new BatteryPowerSample[]
+        {
+            new(10, new(PowerSource.Battery, 70, 40, 90, "fixture")),
+            new(20, new(PowerSource.Battery, 69, 50, 89, "fixture"))
+        };
+        var app = fixture.Create([], configure: runtime => runtime with
+        {
+            BenchmarkCapture = new CaptureDouble { BatteryReadings = readings }
+        });
+
+        var run = Benchmark.Capture("fixture-tool.exe", "game.exe", "Jogo", "antes", 60, app);
+
+        var sample = run.Telemetry!.Single(item => item.MetricId == "EN-01");
+        Assert.Equal(EnergyEfficiencyAnalysis.FpsPerWatt(run.Stats.AverageFps, readings), sample.Value);
+        Assert.Equal(MetricQuality.Measured, sample.Quality);
     }
 
     [Theory]
@@ -131,6 +154,7 @@ public sealed class CaptureAndLatencyTests
         public bool FailLatency { get; init; }
         public bool NoCsv { get; init; }
         public bool TimedOut { get; init; }
+        public IReadOnlyList<BatteryPowerSample> BatteryReadings { get; init; } = [];
         public string[] Arguments { get; private set; } = [];
         public TimeSpan Deadline { get; private set; }
         public TimeSpan LatencyDuration { get; private set; }
@@ -154,5 +178,7 @@ public sealed class CaptureAndLatencyTests
                 throw new InvalidOperationException("fixture has no latency counters");
             return new LatencySample(1, 2, 3, 4, 5, 6, 0.5);
         }
+
+        public IReadOnlyList<BatteryPowerSample> MeasureBattery(TimeSpan duration, CancellationToken cancel) => BatteryReadings;
     }
 }

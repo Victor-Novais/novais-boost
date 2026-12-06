@@ -211,6 +211,7 @@ internal static class DiagnosticView
         FindingCategory.Power => "energia",
         FindingCategory.Network => "rede",
         FindingCategory.Software => "programas",
+        FindingCategory.Audio => Strings.T("diagnostic.category.audio"),
         _ => "Windows"
     };
 

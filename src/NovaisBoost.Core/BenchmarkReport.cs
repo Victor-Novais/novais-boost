@@ -24,6 +24,13 @@ public static class PresentMonTool
         "--process_name", processName, "--output_file", csvPath, "--timed", seconds.ToString(CultureInfo.InvariantCulture),
         "--terminate_after_timed", "--stop_existing_session", "--no_console_stats", "--track_pc_latency", "--track_frame_type"
     ];
+
+    /// <summary>Starts an isolated monitor session without stopping any other PresentMon session.</summary>
+    public static IReadOnlyList<string> MonitorArguments(string processName, string csvPath, string sessionName) =>
+    [
+        "--process_name", processName, "--output_file", csvPath, "--session_name", sessionName,
+        "--terminate_on_proc_exit", "--no_console_stats", "--no_track_gpu", "--no_track_input", "--no_track_display"
+    ];
 }
 
 /// <param name="Hardware">Short lines such as "CPU: AMD Ryzen 5 7600X".</param>

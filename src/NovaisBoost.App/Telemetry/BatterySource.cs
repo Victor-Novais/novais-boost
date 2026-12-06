@@ -16,7 +16,7 @@ internal readonly record struct NativeBatteryState(
     byte Discharging,
     uint MaxCapacity,
     uint RemainingCapacity,
-    uint Rate,
+    int Rate,
     uint EstimatedTime);
 
 /// <summary>Reads Windows battery state and one WMI health snapshot without changing any power setting.</summary>
@@ -67,7 +67,7 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
         int? charge = value.MaxCapacity > 0
             ? (int)Math.Clamp(Math.Round(100d * value.RemainingCapacity / value.MaxCapacity), 0, 100)
             : null;
-        double? discharge = value.Discharging != 0 && value.Rate > 0 ? value.Rate / 1000d : null;
+        double? discharge = value.Discharging != 0 && value.Rate < 0 ? -(double)value.Rate / 1000d : null;
         int? runtime = value.EstimatedTime is > 0 and < uint.MaxValue
             ? (int)Math.Max(1, Math.Round(value.EstimatedTime / 60d)) : null;
         return new BatteryTelemetryReading(powerSource, charge, discharge, runtime, source)
@@ -89,7 +89,7 @@ internal sealed class WindowsBatteryTelemetryReader : IBatteryTelemetryReader
             if (result != 0 || state.BatteryPresent == 0)
                 return null;
             return new NativeBatteryState(state.AcOnLine, state.BatteryPresent, state.Discharging, state.MaxCapacity,
-                state.RemainingCapacity, state.Rate, state.EstimatedTime);
+                state.RemainingCapacity, unchecked((int)state.Rate), state.EstimatedTime);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

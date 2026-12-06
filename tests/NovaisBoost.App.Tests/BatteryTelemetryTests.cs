@@ -58,7 +58,7 @@ public sealed class BatteryTelemetryTests
     [Fact]
     public void BatteryReaderConvertsNativeAndHealthReadings()
     {
-        var state = new NativeBatteryState(0, 1, 1, 50_000, 17_500, 38_500, 5_640);
+        var state = new NativeBatteryState(0, 1, 1, 50_000, 17_500, -38_500, 5_640);
         var health = new BatteryHealth(1, 35, 94, 60_000, 52_500, 321, 12.5);
         var reader = new WindowsBatteryTelemetryReader(() => state, () => health);
 
@@ -76,6 +76,16 @@ public sealed class BatteryTelemetryTests
 
         reader.Stop();
         Assert.Equal("CallNtPowerInformation(SystemBatteryState)", reader.Read()!.Source);
+    }
+
+    [Fact]
+    public void BatteryReaderDoesNotTreatAChargeRateAsDischargePower()
+    {
+        var reader = new WindowsBatteryTelemetryReader(
+            () => new NativeBatteryState(0, 1, 1, 50_000, 17_500, 38_500, 5_640), () => null);
+
+        Assert.True(reader.Start());
+        Assert.Null(Assert.IsType<BatteryTelemetryReading>(reader.Read()).DischargeWatts);
     }
 
     [Fact]

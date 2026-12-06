@@ -16,7 +16,8 @@ internal interface IViewTools
     IReadOnlyList<double> MouseTimestamps(TimeSpan duration);
     IReadOnlyList<UsbPollingResult> UsbPolling();
     QuickBenchResult QuickBench(string temporaryFolder);
-    KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log);
+    KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log, CpuModelMatch? model, CpuTopology? topology,
+        IReadOnlyList<GameDefinition> games);
     LatencySample Latency(TimeSpan duration);
     BenchmarkRun Capture(string tool, string exe, string game, string label, int seconds, AppServices app, double warmup = 0);
 }
@@ -61,9 +62,12 @@ internal sealed class WindowsViewTools : IViewTools
     public IReadOnlyList<double> MouseTimestamps(TimeSpan duration) => MousePolling.Record(duration);
     public IReadOnlyList<UsbPollingResult> UsbPolling() => UsbPollingProbe.Read();
     public QuickBenchResult QuickBench(string temporaryFolder) => QuickBenchRunner.Run(temporaryFolder);
-    public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log)
+    public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log, CpuModelMatch? model, CpuTopology? topology,
+        IReadOnlyList<GameDefinition> games)
     {
-        var accumulator = new KernelLatencyAccumulator();
+        var placement = new GameThreadPlacementAccumulator(model, topology, games);
+        var saturation = new GameThreadSaturationAccumulator(games);
+        var accumulator = new KernelLatencyAccumulator(placement, saturation);
         new EtwKernelTrace(log).Record(duration, accumulator.Add);
         return accumulator.Build(duration);
     }

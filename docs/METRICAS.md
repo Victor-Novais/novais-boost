@@ -36,11 +36,30 @@
 
 Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 usa contadores de processo somente leitura com polling limitado, sem ETW de Process/Disk. Os offsets do CSV são alinhados pela soma dos frametimes; o teste cobre janelas sintéticas, enquanto a validação com jogos e hardware distintos permanece em P-03.
 
+## F45 — CPU X3D e híbrida
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| CP-21 | ETW `CSwitch`, nome/PID de processo do parser TraceEvent, CPU Sets e topologia L3 | Proporção de entradas de contexto de executáveis conhecidos de jogos que ocorreram fora do conjunto preferido durante a captura explícita. Só habilitada para modelos X3D catalogados com CCDs assimétricos ou CPU híbrida catalogada; processador/topologia ambíguos ficam indisponíveis. Não mede tempo de CPU nem prova perda de desempenho. O alerta exige pelo menos 100 entradas e mais de 5% fora do conjunto. |
+| CP-22 | ETW `CSwitch` entrada/saída por thread de processo de jogo conhecido | Soma os intervalos completos entre entrada e saída da thread, dividida pela duração da captura; fatias abertas nos limites da captura não são estimadas. Mostra a thread mais ocupada e avisa acima de 90% de um processador lógico. O evento não identifica a thread principal lógica do jogo, então o texto deixa essa incerteza explícita. |
+| NW-11 | `IUPnPNAT.StaticPortMappingCollection.Count` e resposta STUN opcional | UPnP mostra somente a contagem visível à coleção do Windows neste PC, não um inventário completo do roteador. STUN só é consultado após confirmação; a interface exibe o endpoint reflexivo, mas a telemetria registra apenas se houve resposta. Isso não classifica o tipo de NAT. |
+| NW-12 | Microsoft-Windows-WLAN-AutoConfig ETW, evento 14041 | Conta somente solicitações de varredura do provedor/evento exatos observadas durante processo de jogo catalogado numa captura explícita de 20 s. A observação não chama `WlanScan`, não salva ETL/SSID e não prova que a varredura causou uma travada. Sem jogo conhecido ativo, fica indisponível. O evento e as palavras-chave foram conferidos no manifesto desta instalação; P-03 valida variações de Windows e drivers. |
+| AU-01 | WASAPI `IAudioClient::GetMixFormat` e `GetDevicePeriod` nos endpoints padrão `eConsole` de saída e captura | Mostra frequência, canais, bits por amostra e períodos reportados. O formato é o mix compartilhado da engine; período padrão é o intervalo da engine compartilhada e o mínimo é o período exclusivo. Não inicializa fluxo e não mede latência de áudio. Uma diferença de taxa só vira achado informativo quando um app catalogado de streaming está ativo; o engine compartilhado pode converter os formatos. |
+| EN-01 | PresentMon + `CallNtPowerInformation(SystemBatteryState)` | FPS por watt = FPS médio ÷ média da potência positiva de descarga de todo o sistema. No A/B, exclui o aquecimento descartado; no monitor, usa o jogo catalogado ativo. Exige ao menos duas leituras positivas, todas em descarga confirmada. AC, taxa de carga, falhas ou lacunas ficam indisponíveis. Não usa watts da GPU nem estima a potência total. |
+
+O PresentMon do monitor abre uma sessão nomeada separada, filtra o executável de jogo ativo e não interrompe sessões de terceiros. O CSV é temporário e é removido quando o monitor termina. `SYSTEM_BATTERY_STATE.Rate` é assinado: só valor negativo com o sinal `Discharging` ativo representa descarga. A confirmação de leitura em notebooks reais permanece em P-03.
+
+NW-11 segue o contrato STUN Binding: o endereço reflexivo é o mapeamento observado para o servidor, não um diagnóstico de NAT. O método experimental de descoberta de comportamento NAT do RFC 5780 requer servidor compatível, então o produto não anuncia “NAT aberto/estrito”. O STUN público padrão é contatado apenas após consentimento. [RFC 8489](https://www.rfc-editor.org/rfc/rfc8489) · [RFC 5780](https://www.rfc-editor.org/rfc/rfc5780) · [exemplo oficial WebRTC de servidor STUN](https://webrtc.org/getting-started/peer-connections).
+
+NW-12 usa o evento de solicitação publicado pelo provedor WLAN local. O aplicativo não chama `WlanScan`, porque essa API inicia uma nova varredura e pode afetar a latência. Os eventos de WLAN e os campos podem variar conforme Windows e driver; a implementação filtra o ID 14041 e a máscara observada no manifesto local, sem ler payload de SSID. [WlanScan](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan) · [solução de problemas de WLAN](https://learn.microsoft.com/en-us/windows/win32/ndf/troubleshooting-wireless-lan-connections).
+
+AU-01 consulta os dois endpoints padrão sem chamar `IAudioClient::Initialize`, `Start` ou `Stop`. `GetMixFormat` devolve o formato usado internamente pelo engine para fluxos compartilhados, não necessariamente o formato físico do dispositivo; `GetDevicePeriod` separa o intervalo padrão compartilhado do mínimo exclusivo. O achado de taxas diferentes é informativo para processos classificados como streaming e não atribui atraso ou perda. [Endpoint padrão](https://learn.microsoft.com/en-us/windows/desktop/api/Mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdefaultaudioendpoint) · [GetMixFormat](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-getmixformat) · [GetDevicePeriod](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-getdeviceperiod) · [WAVEFORMATEX](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex).
+
 O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa que o driver anuncia na mesma resolução. Ao aplicar, o backup local preserva o modo anterior, o usuário confirma a imagem em até 15 s e um timer independente restaura a taxa anterior quando não há confirmação. Não entra nos níveis nem roda nas suítes com API nativa: os testes usam `IDisplayModeSettings` fake.
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 150 métricas em 9 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 156 métricas em 11 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
@@ -72,9 +91,11 @@ verificam os IDs, o instante e a fonte da leitura, inclusive quando somente a se
 |---|---|---|
 | `hardware` | GPU (NVML, cfgmgr32), RAM (GetPerformanceInfo, SMBIOS), disco (MSFT_StorageReliabilityCounter, fsutil), sistema, rede | A cada diagnóstico |
 | `presentmon` | FR-01 a FR-06, FR-08, FR-11, LT-01, LT-02, GP-17 | A cada rodada de benchmark |
-| `etw-kernel` | LT-10, LT-11 | No teste de DPC/ISR por driver |
+| `etw-kernel` | LT-10, LT-11, CP-21, CP-22 | Na captura ETW explícita de 20 s no teste de DPC/ISR por driver |
 | `guardian` | SY-05, SY-06, SY-10, SY-11, RM-21 | A cada amostra do Guardian |
 | `network` | NW-01 a NW-06 | Nos testes de ping, DNS e servidores |
+| `wifi-scan` | NW-12 | Na captura local WLAN de 20 s, após confirmação explícita |
+| `wasapi-audio` | AU-01 | No diagnóstico somente leitura dos endpoints de áudio |
 | `input` | LT-07 | No teste do mouse |
 | `quick-bench` | DK-05 | No teste rápido |
 | `startup` | SY-08 | Na tela de inicialização |
@@ -94,10 +115,11 @@ que o Windows atribui ao processo que faz a consulta. [Documentação da DXGI](h
 
 ## Leituras auxiliares do notebook no F27
 
-As leituras de bateria do painel `--monitor` não entram nas métricas do catálogo: são linhas auxiliares no CSV, com IDs
+As informações de carga, saúde e autonomia do painel `--monitor` seguem como linhas auxiliares no CSV, com IDs
 `battery.power-source`, `battery.charge-percent`, `battery.discharge-watts`, `battery.estimated-runtime-minutes`,
 `battery.status`, `battery.wear-percent` e `battery.cycle-count`. A fonte nativa é `CallNtPowerInformation(SystemBatteryState)`;
-status, desgaste e ciclos usam `Win32_Battery` quando expostos. Ausência vira `Unavailable`, sem estimar valores.
+status, desgaste e ciclos usam `Win32_Battery` quando expostos. EN-01 usa somente as leituras válidas de descarga de todo o
+sistema. Ausência vira `Unavailable`, sem estimar valores.
 
 ## Métricas acrescentadas na F36
 

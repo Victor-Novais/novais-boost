@@ -57,7 +57,9 @@ public sealed record DeepInfo(
     IReadOnlyList<OptimizerTrace>? OptimizerTraces = null,
     SystemDiagnostics? System = null,
     StorageDiagnostics? Storage = null,
-    NotebookDiagnostics? Notebook = null);
+    NotebookDiagnostics? Notebook = null,
+    AudioFormatReport? Audio = null,
+    bool StreamingSoftwareRunning = false);
 
 /// <summary>Read-only system health facts collected from documented Windows providers.</summary>
 public sealed record SystemDiagnostics(

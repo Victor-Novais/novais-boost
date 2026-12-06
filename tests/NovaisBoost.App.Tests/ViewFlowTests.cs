@@ -427,7 +427,8 @@ public sealed class ViewFlowTests
         public IReadOnlyList<UsbPollingResult> UsbPolling() =>
             [new("Teclado fixture (1234:0001)", UsbDeviceKind.Keyboard, UsbSpeed.Full, 1000), new("Mouse fixture (1234:0002)", UsbDeviceKind.Mouse, UsbSpeed.High, 8000)];
         public QuickBenchResult QuickBench(string temporaryFolder) => new(100, 500, 20_000, 900);
-        public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log)
+        public KernelLatencyReport KernelLatency(TimeSpan duration, IActionLog log, CpuModelMatch? model, CpuTopology? topology,
+            IReadOnlyList<GameDefinition> games)
         {
             var accumulator = new KernelLatencyAccumulator();
             accumulator.Add(new KernelEvent(KernelEventKind.ImageLoad, 1000, Size: 500, FileName: "fixture.sys"));

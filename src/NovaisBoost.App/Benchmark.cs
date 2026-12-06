@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json;
 using NovaisBoost.Core;
 using NovaisBoost.Core.Telemetry;
+using NovaisBoost.App.Telemetry;
 
 namespace NovaisBoost.App;
 
@@ -37,6 +38,9 @@ internal interface IBenchmarkCaptureSystem
 
     /// <summary>Read-only per-process CPU and I/O polling during capture; empty for fakes that do not sample.</summary>
     IReadOnlyList<ProcessActivitySample> MeasureProcessActivity(TimeSpan duration, string excludedProcessName, CancellationToken cancel) => [];
+
+    /// <summary>Read-only whole-system battery discharge samples; empty for captures that cannot measure battery power.</summary>
+    IReadOnlyList<BatteryPowerSample> MeasureBattery(TimeSpan duration, CancellationToken cancel) => [];
 }
 
 internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
@@ -63,6 +67,26 @@ internal sealed class WindowsBenchmarkCapture : IBenchmarkCaptureSystem
 
     public IReadOnlyList<ProcessActivitySample> MeasureProcessActivity(TimeSpan duration, string excludedProcessName, CancellationToken cancel) =>
         ProcessActivitySampler.Measure(duration, excludedProcessName, cancel);
+
+    public IReadOnlyList<BatteryPowerSample> MeasureBattery(TimeSpan duration, CancellationToken cancel)
+    {
+        var reader = new WindowsBatteryTelemetryReader();
+        if (!reader.Start())
+            return [];
+        var readings = new List<BatteryPowerSample>();
+        try
+        {
+            var started = Stopwatch.GetTimestamp();
+            while (!cancel.IsCancellationRequested && Stopwatch.GetElapsedTime(started) < duration)
+            {
+                readings.Add(new(Stopwatch.GetElapsedTime(started).TotalSeconds, reader.Read()));
+                if (cancel.WaitHandle.WaitOne(TimeSpan.FromSeconds(1)))
+                    break;
+            }
+            return readings;
+        }
+        finally { reader.Stop(); }
+    }
 }
 
 /// <summary>Frame time capture through Intel PresentMon (2.x command line) plus a parallel DPC/ISR load sample.</summary>
@@ -104,6 +128,8 @@ internal static class Benchmark
         var latency = Task.Run(() => system.MeasureLatency(TimeSpan.FromSeconds(Math.Min(seconds, 30)), token));
         var network = Task.Run(() => system.MeasureNetwork(TimeSpan.FromSeconds(seconds), token));
         var processActivity = Task.Run(() => system.MeasureProcessActivity(TimeSpan.FromSeconds(seconds), processName, token));
+        using var energyCancel = new CancellationTokenSource();
+        var batteryPower = Task.Run(() => system.MeasureBattery(TimeSpan.FromSeconds(seconds), energyCancel.Token));
         var info = new ProcessStartInfo(presentMon)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -121,6 +147,10 @@ internal static class Benchmark
             using (var reader = new StreamReader(csv))
                 frames = FrameAnalysis.SkipWarmup(FrameAnalysis.ReadPresentMonFrames(reader), warmupSeconds);
             var stats = FrameAnalysis.Compute(frames, app.Settings.BenchmarkOrDefault.StutterMinimumMs);
+            energyCancel.Cancel();
+            IReadOnlyList<BatteryPowerSample> batteryReadings = [];
+            try { batteryReadings = batteryPower.Wait(TimeSpan.FromSeconds(5)) ? batteryPower.Result : []; }
+            catch (AggregateException) { }
             LatencySample? sample = null;
             try
             {
@@ -159,6 +189,7 @@ internal static class Benchmark
             var run = new BenchmarkRun(label, game, timestamp, stats, sample,
                 FrameAnalysis.Downsample(frames.Select(frame => frame.FrameTimeMs).ToArray(), 600),
                 [.. ExistingMetrics.Frames(stats, frames, timestamp, insights),
+                    ExistingMetrics.EnergyEfficiency(stats.AverageFps, batteryReadings, warmupSeconds, timestamp),
                     ExistingMetrics.Number("SY-25", timestamp, sample?.TimerResolutionMs, "ntdll NtQueryTimerResolution during capture"),
                     .. duringCapture is null ? [] : ExistingMetrics.CaptureNetwork(duringCapture, timestamp),
                     .. ExistingMetrics.CaptureAttributions(attributions, timestamp)],
@@ -167,7 +198,11 @@ internal static class Benchmark
             app.Log.Info($"Benchmark {label} de {game}: {stats.AverageFps:0} FPS, {BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps)} {stats.OnePercentLowFps:0}.");
             return run;
         }
-        finally { cancel.Cancel(); }
+        finally
+        {
+            cancel.Cancel();
+            energyCancel.Cancel();
+        }
     }
 
     public static IReadOnlyList<BenchmarkRun> History(string dataDirectory)

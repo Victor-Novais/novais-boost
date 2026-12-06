@@ -74,10 +74,14 @@
 
 ### Portão V da F34
 
-- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 150 métricas, nenhuma sem estado, e a mesma
+- [ ] Em um Windows limpo, rode `--metricas` e `--metricas --json`. Confira 156 métricas, nenhuma sem estado, e a mesma
       cobertura nas duas saídas.
 - [ ] Rode `--monitor --segundos 600 --csv monitor.csv` com o Gerenciador de Tarefas aberto. A memória do processo deve
       ficar estável depois do primeiro minuto. Sem GPU NVIDIA, a linha `nvml` aparece como `Unavailable`.
+- [ ] Em notebook desconectado da tomada, rode `--monitor --segundos 60 --csv monitor-bateria.csv` durante um jogo catalogado;
+      confirme FPS/W só quando houver descarga medida. Repita na tomada, com taxa ausente e sem jogo; EN-01 deve aparecer como `—`.
+- [ ] Faça o A/B na mesma cena de notebook em bateria e confira EN-01 nos dois lados. Uma taxa positiva de carga, lacuna de
+      amostras, AC ou fonte desconhecida deve deixar o lado correspondente indisponível.
 - [ ] Abra `monitor.csv` numa planilha: uma linha por leitura, com fonte e qualidade, sem fórmulas ativas.
 - [ ] Rode `--diagnostico --json` e confira a seção `telemetry`, com a fonte de cada valor e `SY-20` listando o antivírus.
 - [ ] Faça uma prova de ajustes curta e confira a tabela "Telemetria" no HTML do benchmark.

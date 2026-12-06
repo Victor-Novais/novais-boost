@@ -56,11 +56,13 @@ public sealed class TelemetryReportTests
         Assert.DoesNotContain("FR-01", BenchmarkReport.Html(input));
 
         var before = TelemetryReport.Rows([new MetricSample("FR-01", At, 140, "PresentMon CSV"), new MetricSample("SY-20", At, null, "Center", Text: "<b>AV</b>")]);
-        var after = TelemetryReport.Rows([new MetricSample("FR-01", At, 150.4, "PresentMon CSV"), new MetricSample("LT-01", At, null, "PresentMon MsPCLatency",
+        var after = TelemetryReport.Rows([new MetricSample("FR-01", At, 150.4, "PresentMon CSV"), new MetricSample("EN-01", At, 2.5, "PresentMon + battery discharge"), new MetricSample("LT-01", At, null, "PresentMon MsPCLatency",
             MetricQuality.Unavailable)]);
         var html = BenchmarkReport.Html(input with { TelemetryBefore = before, TelemetryAfter = after });
         Assert.Contains($"<td>FR-01 {System.Net.WebUtility.HtmlEncode(before[0].Name)}</td><td>140 fps</td><td>150 fps</td><td>PresentMon CSV</td>", html);
         Assert.Contains("&lt;b&gt;AV&lt;/b&gt;", html);
+        Assert.Contains("EN-01 " + Strings.T(MetricCatalog.LoadEmbedded().Find("EN-01")!.Name), html);
+        Assert.Contains("2,5 FPS/W", html);
         Assert.DoesNotContain("<b>AV</b>", html);
         Assert.Contains("<td>—</td><td>—</td><td>PresentMon MsPCLatency</td>", html);
     }
