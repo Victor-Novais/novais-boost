@@ -30,6 +30,7 @@ internal static class MetricsView
             metric.State,
             metric.Collector,
             metric.Source,
+            sourceText = metric.DisplaySource,
             metric.Phase,
             reason = metric.State == MetricState.Declared && metric.DeclaredReason is { } reason ? Strings.T(reason) : null
         })
@@ -66,7 +67,7 @@ internal static class MetricsView
             };
             var detail = metric.State == MetricState.Declared && metric.DeclaredReason is { } reason
                 ? Strings.T(reason)
-                : $"{metric.Collector} · {metric.Source}";
+                : $"{metric.Collector} · {metric.DisplaySource}";
             table.AddRow(metric.Id, Markup.Escape(Strings.T(metric.Name)), state, Markup.Escape(detail));
         }
         AnsiConsole.Write(table);

@@ -13,7 +13,11 @@ public sealed record LocalizedMetricText(
 
 public sealed record MetricDefinition(string Id, string Area, LocalizedMetricText Name, string Unit,
     bool? HigherIsBetter, MetricState State, IReadOnlyList<MetricState> TargetStates, string Source, string Phase,
-    LocalizedMetricText? DeclaredReason = null, string? Collector = null);
+    LocalizedMetricText? DeclaredReason = null, string? Collector = null, LocalizedMetricText? SourceText = null)
+{
+    /// <summary>The source as shown to the user: the translated description when the catalog has one, otherwise the technical source.</summary>
+    public string DisplaySource => SourceText is { } text ? Strings.T(text) : Source;
+}
 
 public sealed record MetricCoverage(int Native, int Bridge, int Declared)
 {
