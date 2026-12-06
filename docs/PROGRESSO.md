@@ -21,7 +21,9 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 
 **Baseline F47 na `main` `6350146`:** build Release `-warnaserror` sem avisos; 1.004 Core + 578 App = 1.582 testes aprovados em pt-BR e en-US; cobertura local 92,58% / 78,24%; Stryker 83,64% no gate final do PR #25; 159 métricas (140 `native`, 15 `bridge`, 4 `declared`), 79 regras, 16 reparos, 74 ajustes (69 com fonte oficial), zero textos fixos e 1.688 chaves. Auditoria média 7,8. ⛔ P-01, P-03 e demais pendências físicas continuam em `docs/PENDENCIAS_USUARIO.md`.
 
-**Próxima ação — F47.1:** implementar GN-01 na `parte5-f47`: média geométrica das razões FPS médio, 1% low e latência invertida por rodada, IC 95% bootstrap e fixtures sintéticas; depois GN-02, GN-03, quatro formatos do relatório de problemas e teste de textos sem promessa de ganho não medido.
+**Atualização F47.1:** GN-01 implementada como média geométrica por rodada das razões de FPS médio, 1% low e latência PC invertida; o bootstrap pareado de 10.000 reamostragens calcula IC 95% e só amostras derivadas das capturas locais recebem qualidade `Measured`. Sete testes Core focados e 34 testes App de catálogo/fluxo passaram; Release `-warnaserror` sem avisos. Catálogo: 160 métricas (141 `native`, 15 `bridge`, 4 `declared`), 1.011 Core + 578 App no estado local.
+
+**Próxima ação — F47.2:** implementar GN-02 com coeficiente de variação entre índices das rodadas, considerar instável quando >3% e localizar a orientação para repetir.
 
 ### F41 — tarefas e baseline
 
@@ -112,8 +114,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F47.1 | 🛠 | GN-01: média geométrica por rodada de FPS médio, 1% low e latência recíproca; bootstrap 95% com entradas pareadas e dados sintéticos conhecidos. |
-| F47.2 | ⏳ | GN-02: CV entre rodadas; >3% marca instabilidade e orienta repetir. |
+| F47.1 | ✅ | GN-01: média geométrica por rodada de FPS médio, 1% low e latência recíproca; bootstrap 95% pareado com 10.000 reamostragens. Sete testes Core focados, 34 testes App relacionados e build Release sem avisos. 160 métricas (141/15/4). |
+| F47.2 | 🛠 | GN-02: CV entre rodadas; >3% marca instabilidade e orienta repetir. |
 | F47.3 | ⏳ | GN-03: estimativa coletiva exige classe correspondente, N≥30 e IC acima de zero. |
 | F47.4 | ⏳ | Relatório ordenado pelo custo estimado nos formatos terminal, GUI, HTML e JSON. |
 | F47.5 | ⏳ | Teste de texto bloqueia percentuais de ganho sem medição no PC do usuário. |

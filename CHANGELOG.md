@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F47.1 / GN-01: calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida; o IC de 95% reamostra rodadas pareadas. O índice é medido apenas a partir de capturas locais PresentMon e não estima ganho em outros PCs.
 - F46.1 / ST-01: inclui uso específico do encoder NVML e PDH VideoEncode no monitor, preserva a fonte por adaptador/engine e deixa o valor indisponível quando não há contador compatível. Uso geral da GPU via ADLX não é usado como substituto.
 - F46.2 / ST-02: integração opcional e local com obs-websocket v5, senha protegida por DPAPI CurrentUser, somente `GetStats`/`GetStreamStatus`; mantém os contadores agregados separados do sinal de congestionamento da saída de transmissão.
 - F46.3 / ST-03: adiciona `--obs-custo` para comparar gravação OBS local × parado em 3–5 rodadas alternadas, aquecimento descartado e IC 95% pelo mesmo bootstrap da prova A/B.

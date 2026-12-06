@@ -82,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 159 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 159 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 160 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 160 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -337,6 +337,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `frames.queueAdvice` | Ative o Reflex ou o Anti-Lag no jogo, ou limite o FPS um pouco abaixo do máximo para a GPU não ficar 100% ocupada. | Turn on Reflex or Anti-Lag in the game, or cap FPS slightly below the maximum so the GPU is not 100% busy. |
 | `frames.queueDetail` | Cada quadro espera em média {0:0.0} ms entre o início na CPU e o início na GPU. Fila funda soma latência de entrada. | Each frame waits {0:0.0} ms on average between starting on the CPU and starting on the GPU. A deep queue adds input latency. |
 | `frames.queueTitle` | Fila de render alta: {0:0.0} quadros esperando a GPU | Deep render queue: {0:0.0} frames waiting for the GPU |
+| `gain.badRounds` | O índice de ganho exige de {0} a {1} pares de rodadas; foram informados {2}. | The gain index requires {0} to {1} paired rounds; {2} were provided. |
+| `gain.invalidRange` | Os valores da rodada excedem o intervalo numérico aceito para o índice. | The round values exceed the numeric range supported by the gain index. |
+| `gain.invalidRound` | A rodada {0} não contém FPS médio, 1% low e latência de PC positivos e finitos nos dois lados. | Round {0} must contain positive, finite average FPS, 1% low, and PC latency on both sides. |
 | `guardian.disabled` | desligado | off |
 | `guardian.enabled` | ligado | on |
 | `guardian.powerAc` | Tomada conectada: perfil de jogo retomado. | AC connected: game profile resumed. |
