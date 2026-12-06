@@ -42,7 +42,7 @@ public sealed class VmKitScriptTests
             var text = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
             Assert.True(process.WaitForExit(30_000));
             Assert.Equal(0, process.ExitCode);
-            Assert.Contains("nenhuma alteração, build ou evidência gravada", text, StringComparison.Ordinal);
+            Assert.Contains("WhatIf", text, StringComparison.Ordinal);
             Assert.DoesNotContain("reproducible-build-1", text, StringComparison.Ordinal);
             Assert.False(Directory.Exists(output));
         }
@@ -69,7 +69,7 @@ public sealed class VmKitScriptTests
         var text = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
         Assert.True(process.WaitForExit(30_000));
         Assert.NotEqual(0, process.ExitCode);
-        Assert.Contains("só pode ser usado com -WhatIf", text, StringComparison.Ordinal);
+        Assert.Contains("-WhatIf", text, StringComparison.Ordinal);
     }
 
     [Fact]

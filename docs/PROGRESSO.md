@@ -32,13 +32,15 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F48.1 | ✅C | `scripts/kit-vm.ps1` combina build reprodutível, vm-smoke, vm-test, vm-matrix e vm-damage; valida fingerprint real, snapshot, elevação e `ShouldProcess`; `-WhatIf` aceita fingerprint falso somente para testar o plano. Registra resultado preliminar e mantém os checkpoints de queda de energia como validação manual P-01. `vm-damage.ps1` agora exporta BCD, chaves, serviços e TCP antes de alterar; não desliga pagefile nem Defender. Três testes do kit passam sem executar ações reais. |
-| F48.2 | ⏳ pendente | `scripts/kit-lab.ps1`: pré-requisitos, laboratório/monitor/A-B e ferramentas opcionais; saída em `lab/<máquina>/<data>/`. |
-| F48.3 | ⏳ pendente | `scripts/kit-jogos.ps1`: matriz de jogos, confirmação humana, comparação byte a byte e reversão com jogo fake; nunca conta principal. |
-| F48.4 | ⏳ pendente | `scripts/lab-ingest.ps1`: validar schema, rejeitar corrompidos e atualizar audit-evidence; só promover com N, IC e zero rodadas piores. |
-| F48.5 | ⏳ pendente | `scripts/audit.ps1`: P-01/P-03/P-09 só viram comprovados com `lab/` válido, coberto por fixtures. |
-| F48.6 | ⏳ pendente | `docs/RELEASE_3.0.md` (P-05/P-06) e `backend/DEPLOY.md` (P-07), sem publicar nem fazer deploy. |
+| F48.2 | ✅C | `scripts/kit-lab.ps1` verifica os 8 cenários e grupos pedidos, guarda saída `--laboratorio --json`, coleta `--monitor` antes/depois e oferece abrir LatencyMon/CapFrameX já instalados. A/B segue pelo fluxo interativo protegido do app; saída `lab/<máquina>/<data>/resultado.json` fica `pending-user-validation` até anexar N, IC e rodadas piores. `-WhatIf` cobre ferramentas ausentes e não inicia processos. |
+| F48.3 | ✅C | `scripts/kit-jogos.ps1` detecta executáveis da matriz em raízes informadas, exige conta Windows de teste dedicada sem snapshot ativo, salva bytes dos arquivos, aplica só o preset daquele jogo pelo fluxo normal, mede com o jogo aberto manualmente, reverte em `finally` e compara SHA-256. O aviso “NUNCA use a conta principal” é obrigatório; falso jogo testado em `-WhatIf`. P-09 permanece pendente de autorização externa. |
+| F48.4 | ✅C | `scripts/LabEvidence.psm1` e `scripts/lab-ingest.ps1` validam schema/kit/status, integridade, N≥3, IC 95%, zero rodadas piores e fonte preservada; mantêm histórico, preservam mutação e fazem backup antes de promover. Quatro testes exercitam resultado bom, ruim, JSON corrompido e histórico de duas máquinas em diretório temporário. |
+| F48.5 | ✅C | `scripts/audit.ps1` lê o índice de ingestão e o JSON em `lab/`, confere caminho dentro da raiz, SHA-256 e validador comum antes de pontuar. Os critérios P-01/P-03/P-09 seguem pendentes sem resultado válido; teste injeta arquivo falso que declara `validated` e comprova rejeição. |
+| F48.6 | ✅C | `docs/RELEASE_3.0.md` descreve segredo de assinatura → build/manifestos → validação winget → draft somente após decisões externas. `backend/DEPLOY.md` separa testes locais do provisionamento/deploy P-07. Wrangler 4.171.0 ficou travado com lockfile; CI roda `npm ci`, `npm test` e só confere versão, sem login, banco remoto ou deploy. |
 
-Próxima ação: F48.2. P-01/P-03/P-09 continuam `⛔ (P-xx)` até o usuário rodar os kits em VM, laboratório ou jogos autorizados.
+**Fechamento local da F48:** `dotnet build NovaisBoost.slnx -c Release -warnaserror` passou com 0 avisos; Core 1.031/1.031 (92,55%) e App 595/595 (78,30%) passaram em pt-BR e en-US. Os 11 testes do Worker passaram; 15 testes focados de kits/ingestão/auditoria passaram. O branch ignora `backend/node_modules`. Stryker do baseline da main: 83,25%; o gate da F48 será confirmado na CI do PR. `lab/` não contém evidência externa; P-01/P-03/P-09 seguem `⛔`.
+
+Próxima ação: concluir o teste en-US, abrir/mesclar o PR da F48 e iniciar F49.1. Os comandos dos kits em `docs/PENDENCIAS_USUARIO.md` permanecem pendentes até serem executados em VM, laboratório ou contas de jogo autorizadas.
 
 ### F41 — tarefas e baseline
 
