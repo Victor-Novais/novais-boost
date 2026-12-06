@@ -33,6 +33,13 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void ObsConnectionRequiresExplicitMonitorOptIn()
+    {
+        Assert.False(MonitorOptions.Parse(["--monitor"]).ObsWebSocketEnabled);
+        Assert.True(MonitorOptions.Parse(["--monitor", "--obs"]).ObsWebSocketEnabled);
+    }
+
+    [Fact]
     public void MonitorRunsForTheDurationWritesEveryReadingAndShowsTheTable()
     {
         var directory = Directory.CreateTempSubdirectory();

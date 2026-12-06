@@ -19,7 +19,7 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 
 **Baseline F46 na `main` `4885bff`:** Release `-warnaserror` sem avisos; 991 Core + 544 App aprovados localmente em pt-BR e en-US; cobertura Core 92,95% / App 78,08%; Stryker CI 83,76%; 156 métricas (137/15/4), 76 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.637 chaves e zero textos fixos. Auditoria 7,7. Budgets F38: doctor 1,48 s / 3 s, diagnóstico p95 6,83 s / 15 s e pacote comprimido 45,18 MiB / 49,61 MiB. P-01 e P-03 seguem sem validação física.
 
-**Próxima ação — F46.1:** adicionar ST-01 ao catálogo e implementar coletores com fakes para NVML, ADLX e PDH Video Encode.
+**Próxima ação — F46.3:** implementar A/B do custo de OBS gravando × parado com o motor estatístico comum e intervalo de confiança.
 
 ### F41 — tarefas e baseline
 
@@ -58,7 +58,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
 | F44 | ✅C | `parte5-f44` | [PR #23](https://github.com/Victor-Novais/novais-boost/pull/23), merge `4b3c504` | F44.1–F44.5 implementadas; catálogo 150 métricas, 71 regras, 16 reparos; 956 Core + 522 App nos dois idiomas, Release sem avisos, cobertura 92,69%/78,90%. Stryker local e CI 83,72% (1.654 mutantes). ⛔ P-01: budgets Guardian/menu; P-03: validar fontes e associações em bancada. Nenhum tweak real foi executado. |
 | F45 | ✅C | `parte5-f45` | [PR #24](https://github.com/Victor-Novais/novais-boost/pull/24), merge `4885bff`, [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47586107438) | F45.1–F45.5 implementadas; 156 métricas (137/15/4), 991 Core + 544 App nos dois idiomas; build 0 avisos; cobertura 92,95%/78,08%; Stryker 83,76%; auditoria 7,7. ⛔ P-03: validar CPU, WLAN, áudio, bateria e FPS/W; P-09: validar jogos autorizados. |
-| F46 | 🛠 em andamento | `parte5-f46` | — | Baseline `4885bff`: mesmos 1.535 testes, build 0 avisos, cobertura 92,95%/78,08%, Stryker 83,76%; 156 métricas, 76 regras, 16 reparos, 74 ajustes, zero textos fixos. Próxima: ST-01. ⛔ P-01: budgets com OBS; P-03: fontes de encoder e streaming real. |
+| F46 | 🛠 em andamento | `parte5-f46` | — | Baseline `4885bff`: 1.535 testes, build 0 avisos, cobertura 92,95%/78,08%, Stryker 83,76%; 158 métricas (139/15/4), 76 regras, 16 reparos, 74 ajustes, 1.645 chaves e zero textos fixos. F46.1/ST-01 e F46.2/ST-02 adicionam NVML/PDH VideoEncode e opt-in obs-websocket local: DPAPI CurrentUser, GetStats somente leitura e saída agregada sem inferir causa de rede/encoder. Build sem avisos; 6 Core + 9 App focados passaram. ⏭ F46.3. ⛔ P-01: budgets com OBS; P-03: encoder e contadores OBS em gravação real. |
 | F47 | ⏳ pendente | — | — | — |
 | F48 | ⏳ pendente | — | — | — |
 | F49 | ⏳ pendente | — | — | — |
@@ -100,8 +100,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | Baseline | ✅ | `main` `4885bff`: Release sem avisos; 991 Core + 544 App passaram em pt-BR e en-US; cobertura 92,95%/78,08%; mutação CI 83,76%; 156 métricas (137/15/4), 76 regras, 16 reparos, 74 ajustes, 1.637 chaves e zero textos fixos. |
-| F46.1 | 🛠 | ST-01: adicionar métrica de uso do encoder com fonte priorizada NVML/ADLX/PDH e testes com fakes. |
-| F46.2 | ⏳ | ST-02: conectar a obs-websocket local só após opt-in; DPAPI por usuário; leitura de estatísticas, sem senha em log. Servidor websocket falso obrigatório. |
+| F46.1 | ✅ | ST-01 no catálogo e monitor: NVML específico, PDH VideoEncode e fakes dos adaptadores NVML/ADLX/PDH. ADLX `GPUUsage` genérico não vira uso de encoder. 157 métricas (138/15/4); build `-warnaserror` sem avisos; 3 Core + 3 App focados passaram. ⛔ P-03: validar nomes/valores dos engines em hardware. |
+| F46.2 | ✅ | ST-02 usa obs-websocket v5 somente após `--monitor --obs`, conecta exclusivamente a `127.0.0.1`, solicita somente `GetStats` e guarda senha com DPAPI CurrentUser via `--obs-configurar`. O servidor falso cobre challenge, resposta, contadores e saída sem segredo; a saída OBS permanece agregada entre encoder/rede. 158 métricas (139/15/4); 3 Core + 6 App focados passaram; Release sem avisos. ⛔ P-01: medir custo OBS; P-03: confirmar contadores em gravação local. |
 | F46.3 | ⏳ | ST-03: comparar OBS gravando × parado com o motor A/B e intervalo de confiança. |
 | F46.4 | ⏳ | Regras de encoder saturado, perda de rede e OBS/jogo na mesma GPU; testes de disparo e não disparo. |
 | F46.5 | ⏳ | Revisar perfil `streamer` e incluir as métricas no relatório. ⛔ P-01/P-03: budgets com OBS e validação física. |

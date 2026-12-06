@@ -82,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 156 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 156 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 158 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 158 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1333,6 +1333,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `metrics.area.memory` | Memória | Memory |
 | `metrics.area.network` | Rede | Network |
 | `metrics.area.storage` | Armazenamento | Storage |
+| `metrics.area.streaming` | Streaming | Streaming |
 | `metrics.area.system` | Sistema | System |
 | `metrics.captureSpikeProcess` | {0}; CPU {1}%; I/O {2}; quadro {3} ms — correlação temporal, não causa comprovada | {0}; CPU {1}%; I/O {2}; frame {3} ms — temporal correlation, not confirmed cause |
 | `metrics.captureSpikeUnavailable` | Quadro {0} ms; processo provável indisponível perto deste pico | Frame {0} ms; likely process unavailable near this peak |
@@ -1369,6 +1370,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `monitor.noJson` | O --monitor não tem saída JSON. Use --csv para gravar as leituras. | --monitor has no JSON output. Use --csv to record the readings. |
 | `monitor.noSources` | Nenhuma fonte de leitura ficou disponível neste PC. | No reading source is available on this PC. |
 | `monitor.now` | Agora | Now |
+| `monitor.obsOptIn` | OBS habilitado por solicitação; somente leitura e conexão limitada a 127.0.0.1. | OBS was enabled by request; read-only and restricted to 127.0.0.1. |
 | `monitor.yes` | sim | yes |
 | `network.natMenu` | Consultar NAT/UPnP (somente leitura) | Read NAT/UPnP (read-only) |
 | `network.stunEndpoint` | Endpoint reflexivo observado: {0}:{1}. Isso não determina o tipo de NAT. | Observed reflexive endpoint: {0}:{1}. This does not determine NAT type. |
@@ -1395,6 +1397,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `notebook.power.battery` | bateria | battery |
 | `notebook.power.label` | Fonte de energia | Power source |
 | `notebook.power.unknown` | indisponível | unavailable |
+| `obs.configureCleared` | Senha protegida removida; conexões sem autenticação podem usar --monitor --obs. | Protected password removed; unauthenticated OBS can use --monitor --obs. |
+| `obs.configureFailed` | Não foi possível proteger a senha OBS ({0}). | Could not protect the OBS password ({0}). |
+| `obs.configureHelp` | Guarda a senha local do obs-websocket com DPAPI CurrentUser; a integração continua desligada até usar --monitor --obs. | Stores the local obs-websocket password with DPAPI CurrentUser; integration stays off until --monitor --obs is used. |
+| `obs.configureInteractive` | A configuração da senha OBS exige um terminal interativo. | OBS password setup requires an interactive terminal. |
+| `obs.configurePrompt` | Digite a senha do obs-websocket local (a entrada não será exibida; Enter vazio remove a senha salva): | Enter the local obs-websocket password (input is hidden; empty Enter removes the saved password): |
+| `obs.configureSaved` | Senha protegida para este usuário do Windows. Para conectar, use --monitor --obs. | Password protected for this Windows user. Use --monitor --obs to connect. |
 | `optimization.gameHelp` | Abre o guia e revisa um preset compatível. --vrr confirma VRR no monitor. | Open the guide and preview a compatible preset. --vrr confirms VRR on the display. |
 | `optimization.help` | Diagnostica e simula recomendações. --confirmar aplica com backup e grava o relatório. | Diagnose and preview recommendations. --confirmar applies them with a backup and saves the report. |
 | `optimization.missingGame` | Informe um ID depois de --jogo. | Specify a game ID after --jogo. |

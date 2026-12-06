@@ -17,14 +17,14 @@ public sealed class MetricCatalogTests
         var result = JsonSchema.Build(schema.RootElement).Evaluate(catalog.RootElement);
 
         Assert.True(result.IsValid);
-        Assert.Equal(156, catalog.RootElement.GetArrayLength());
+        Assert.Equal(158, catalog.RootElement.GetArrayLength());
     }
 
     [Fact]
     public void CatalogLoadsTheExactIdsAndCountsEveryState()
     {
         var catalog = MetricCatalog.LoadEmbedded();
-        Assert.Equal(156, catalog.Coverage.Total);
+        Assert.Equal(158, catalog.Coverage.Total);
         Assert.Equal("FPS médio", catalog.Find("FR-01")?.Name.Portuguese);
         Assert.Equal("ms", catalog.Find("NW-01")?.Unit);
         Assert.Null(catalog.Find("FR-14"));
@@ -41,6 +41,10 @@ public sealed class MetricCatalogTests
         Assert.Equal("wasapi-audio", catalog.Find("AU-01")?.Collector);
         Assert.Equal(MetricState.Native, catalog.Find("EN-01")?.State);
         Assert.Equal("energy-efficiency", catalog.Find("EN-01")?.Collector);
+        Assert.Equal(MetricState.Native, catalog.Find("ST-01")?.State);
+        Assert.Equal("encoder-usage", catalog.Find("ST-01")?.Collector);
+        Assert.Equal(MetricState.Native, catalog.Find("ST-02")?.State);
+        Assert.Equal("obs-websocket", catalog.Find("ST-02")?.Collector);
         Assert.Equal(new MetricCoverage(1, 2, 1), MetricCoverage.Count(
             [MetricState.Bridge, MetricState.Native, MetricState.Bridge, MetricState.Declared]));
     }

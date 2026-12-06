@@ -47,6 +47,13 @@ Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 us
 | AU-01 | WASAPI `IAudioClient::GetMixFormat` e `GetDevicePeriod` nos endpoints padrão `eConsole` de saída e captura | Mostra frequência, canais, bits por amostra e períodos reportados. O formato é o mix compartilhado da engine; período padrão é o intervalo da engine compartilhada e o mínimo é o período exclusivo. Não inicializa fluxo e não mede latência de áudio. Uma diferença de taxa só vira achado informativo quando um app catalogado de streaming está ativo; o engine compartilhado pode converter os formatos. |
 | EN-01 | PresentMon + `CallNtPowerInformation(SystemBatteryState)` | FPS por watt = FPS médio ÷ média da potência positiva de descarga de todo o sistema. No A/B, exclui o aquecimento descartado; no monitor, usa o jogo catalogado ativo. Exige ao menos duas leituras positivas, todas em descarga confirmada. AC, taxa de carga, falhas ou lacunas ficam indisponíveis. Não usa watts da GPU nem estima a potência total. |
 
+## F46 — streaming
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| ST-01 | NVML `nvmlDeviceGetEncoderUtilization`; PDH `GPU Engine(*)\Utilization Percentage` | Lê utilização do engine VideoEncode. NVML retorna o percentual e a janela de amostragem. PDH filtra instâncias cujo nome termina em `engtype_VideoEncode` e soma processos por engine físico; não mistura esse valor com uso 3D. ADLX 2.0 publica uso total da GPU, sem métrica documentada específica do encoder, então não é usado como aproximação. [NVML API](https://docs.nvidia.com/deploy/nvml-api/620/pdf/NVML_API_Reference_Guide.pdf#page=138) · [PDH wildcard e consultas](https://learn.microsoft.com/en-us/windows/win32/perfctrs/creating-a-query) · [ADLX IADLXGPUMetrics](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/performance-monitoring/iadlxgpumetrics/) |
+| ST-02 | OBS obs-websocket v5 `GetStats` | Lê contadores cumulativos `renderSkippedFrames` e `outputSkippedFrames` após opt-in com `--monitor --obs`. A conexão usa `ws://127.0.0.1:4455`, somente leitura; a senha é protegida com DPAPI CurrentUser e nunca vai ao log. O OBS não separa a perda de saída entre rede e encoder, então o contador aparece como agregado. [Protocolo oficial](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [DPAPI CurrentUser](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) |
+
 O PresentMon do monitor abre uma sessão nomeada separada, filtra o executável de jogo ativo e não interrompe sessões de terceiros. O CSV é temporário e é removido quando o monitor termina. `SYSTEM_BATTERY_STATE.Rate` é assinado: só valor negativo com o sinal `Discharging` ativo representa descarga. A confirmação de leitura em notebooks reais permanece em P-03.
 
 NW-11 segue o contrato STUN Binding: o endereço reflexivo é o mapeamento observado para o servidor, não um diagnóstico de NAT. O método experimental de descoberta de comportamento NAT do RFC 5780 requer servidor compatível, então o produto não anuncia “NAT aberto/estrito”. O STUN público padrão é contatado apenas após consentimento. [RFC 8489](https://www.rfc-editor.org/rfc/rfc8489) · [RFC 5780](https://www.rfc-editor.org/rfc/rfc5780) · [exemplo oficial WebRTC de servidor STUN](https://webrtc.org/getting-started/peer-connections).
@@ -59,7 +66,7 @@ O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa 
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 156 métricas em 11 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 158 métricas em 13 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.

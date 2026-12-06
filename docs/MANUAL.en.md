@@ -64,8 +64,9 @@ All commands run in the terminal: `NOVAIS boost.exe <command>`. `--ajuda` lists 
 | `--assistente` | Repeats the first-run assistant. |
 | `--diagnostico [--json]` | Read-only diagnostic. |
 | `--doctor [--json]` | Checks the installation and the environment. |
-| `--metricas [--json]` | Lists the 156 metrics, the state of each and the coverage. |
-| `--monitor [--segundos N] [--csv file.csv]` | Live panel; shader-cache size and age are refreshed once per minute. With a catalogued game active, FPS/W appears only with measured battery discharge. |
+| `--metricas [--json]` | Lists the 158 metrics, the state of each and the coverage. |
+| `--monitor [--segundos N] [--csv file.csv] [--obs]` | Live panel; shader-cache size and age are refreshed once per minute. With a catalogued game active, FPS/W appears only with measured battery discharge. `--obs` connects read-only to local OBS after explicit opt-in. |
+| `--obs-configurar` | Protects the local obs-websocket password with DPAPI CurrentUser without echoing it. Empty Enter removes the password. |
 | `--entrada [--json]` | Mouse and keyboard polling, shared USB controllers, mouse acceleration. |
 | `--explicar [id] [--json]` | Explains a tweak, repair or metric. Without an id, lists them all. |
 | `--analisar-csv file.csv [--json]` | FPS, lows, pacing and latency from a PresentMon CSV. |

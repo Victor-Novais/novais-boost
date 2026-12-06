@@ -7,12 +7,13 @@ using Spectre.Console.Rendering;
 
 namespace NovaisBoost.App;
 
-internal sealed record MonitorOptions(TimeSpan? Duration, string? CsvPath, string? ErrorKey)
+internal sealed record MonitorOptions(TimeSpan? Duration, string? CsvPath, string? ErrorKey, bool ObsWebSocketEnabled = false)
 {
     internal static MonitorOptions Parse(string[] args)
     {
         TimeSpan? duration = null;
         string? csv = null;
+        var obs = args.Contains("--obs", StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < args.Length; index++)
         {
             if (args[index].Equals("--segundos", StringComparison.OrdinalIgnoreCase))
@@ -29,7 +30,7 @@ internal sealed record MonitorOptions(TimeSpan? Duration, string? CsvPath, strin
                 csv = args[++index];
             }
         }
-        return new(duration, csv, null);
+        return new(duration, csv, null, obs);
     }
 }
 
@@ -38,14 +39,14 @@ internal static class MonitorView
 {
     internal static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-    internal static IReadOnlyList<ITelemetrySource> DefaultSources() =>
+    internal static IReadOnlyList<ITelemetrySource> DefaultSources(bool obsWebSocketEnabled = false) =>
         [new PerfCounterSource(), new MemorySource(), new CpuCoresSource(), new DiskCountersSource(), new GpuEngineSource(),
             new ShaderCacheSource(new WindowsShaderCaches(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))),
-            new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new AdlxSource(), new IgclSource(),
-            new SensorBridgeSource(), new WifiSource()];
+            new NvmlSource(), new DxgiSource(), new GameThreadSource(), new EnergyMeterSource(), new EncoderUsageSource(), new AdlxSource(), new IgclSource(),
+            new SensorBridgeSource(), new WifiSource(), new ObsWebSocketSource(obsWebSocketEnabled)];
 
     internal static int Run(MonitorOptions options, IActionLog log, string? dataDirectory = null) =>
-        Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(), log, TimeProvider.System, KeyPressed, Thread.Sleep,
+        Run(options, MetricCatalog.LoadEmbedded(), DefaultSources(options.ObsWebSocketEnabled), log, TimeProvider.System, KeyPressed, Thread.Sleep,
             AnsiConsole.Profile.Capabilities.Interactive && !Console.IsOutputRedirected, new WindowsBatteryTelemetryReader(),
             new PresentMonLiveFrameRateSampler(Benchmark.FindPresentMon(dataDirectory ?? AppContext.BaseDirectory, log), DataCatalog.Games(), log));
 
@@ -62,6 +63,8 @@ internal static class MonitorView
         var ticks = 0;
         host.Start();
         var batteryActive = battery.Start();
+        if (options.ObsWebSocketEnabled)
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("monitor.obsOptIn"))}[/]");
         if (host.States.Values.All(state => state != TelemetrySourceState.Active))
         {
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("monitor.noSources"))}[/]");

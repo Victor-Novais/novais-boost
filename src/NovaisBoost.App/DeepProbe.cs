@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using Microsoft.Win32;
 using NovaisBoost.App.Telemetry;
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.App;
 
@@ -961,6 +962,8 @@ internal static class Nvml
 
     private delegate int GetMemory(IntPtr device, out MemoryInfo memory);
 
+    private delegate int GetEncoderUtilization(IntPtr device, out uint utilization, out uint samplingPeriodUs);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct MemoryInfo
     {
@@ -1075,6 +1078,66 @@ internal static class Nvml
             {
                 Function<Shutdown>("nvmlShutdown")();
             }
+        }
+        finally
+        {
+            NativeLibrary.Free(library);
+        }
+        return result;
+    }
+
+    /// <summary>Checks whether the installed driver exports the encoder-specific NVML query.</summary>
+    public static bool HasEncoderUtilization()
+    {
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 ||
+            !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+            return false;
+        try { return NativeLibrary.TryGetExport(library, "nvmlDeviceGetEncoderUtilization", out _); }
+        finally { NativeLibrary.Free(library); }
+    }
+
+    /// <summary>GPU name → NVML encoder utilization in percent. Unsupported or invalid readings are omitted.</summary>
+    public static IReadOnlyList<EncoderUsageReading> ReadEncoderUtilization()
+    {
+        var result = new List<EncoderUsageReading>();
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 ||
+            !NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var library))
+            return result;
+        try
+        {
+            T Function<T>(string name) where T : Delegate => NativeLibrary.TryGetExport(library, name, out var address)
+                ? Marshal.GetDelegateForFunctionPointer<T>(address) : throw new EntryPointNotFoundException(name);
+            if (Function<Init>("nvmlInit_v2")() != 0)
+                return result;
+            try
+            {
+                var getHandle = Function<GetHandle>("nvmlDeviceGetHandleByIndex_v2");
+                var getName = Function<GetName>("nvmlDeviceGetName");
+                var getUtilization = Function<GetEncoderUtilization>("nvmlDeviceGetEncoderUtilization");
+                if (Function<GetCount>("nvmlDeviceGetCount_v2")(out var count) != 0)
+                    return result;
+                for (uint index = 0; index < count; index++)
+                {
+                    if (getHandle(index, out var device) != 0)
+                        continue;
+                    var buffer = new byte[96];
+                    if (getName(device, buffer, (uint)buffer.Length) != 0 ||
+                        getUtilization(device, out var percent, out var samplingPeriodUs) != 0 || percent > 100 || samplingPeriodUs == 0)
+                        continue;
+                    var name = System.Text.Encoding.UTF8.GetString(buffer).TrimEnd('\0').Trim();
+                    if (name.Length > 0)
+                        result.Add(new(name, percent,
+                            $"NVML nvmlDeviceGetEncoderUtilization (sample window {samplingPeriodUs.ToString(CultureInfo.InvariantCulture)} µs)"));
+                }
+            }
+            finally
+            {
+                Function<Shutdown>("nvmlShutdown")();
+            }
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // A driver can provide NVML sensors without the encoder query; PDH remains available as fallback.
         }
         finally
         {

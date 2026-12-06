@@ -23,6 +23,8 @@ public static class MetricCollectors
         ["wifi-scan"] = Ids("NW-12"),
         ["wasapi-audio"] = Ids("AU-01"),
         ["energy-efficiency"] = Ids("EN-01"),
+        ["encoder-usage"] = Ids("ST-01"),
+        ["obs-websocket"] = Ids("ST-02"),
         ["pdh"] = Ids("CP-01 CP-15 CP-16 RM-17 RM-18 RM-20"),
         ["pdh-cpu"] = Ids("CP-02 CP-04 CP-05 CP-06 CP-07 CP-11 CP-14"),
         ["pdh-disk"] = Ids("DK-07 DK-08 DK-09 SY-12"),

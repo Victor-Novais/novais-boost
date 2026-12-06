@@ -288,7 +288,7 @@ public sealed class ProgramFlowTests
         var metrics = Invoke(host, "--metricas", "--json");
         Assert.Equal(0, metrics.Code);
         using (var json = JsonDocument.Parse(metrics.Json))
-            Assert.Equal(156, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+            Assert.Equal(158, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
         Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
 
         var monitorJson = Invoke(host, "--monitor", "--json");

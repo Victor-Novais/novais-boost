@@ -1,5 +1,25 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F46.1 · Uso do encoder de vídeo
+
+**Decisão:** ST-01 publica apenas utilização específica do encoder: NVML `nvmlDeviceGetEncoderUtilization` ou PDH `\\GPU Engine(*)\\Utilization Percentage` filtrado para instâncias `engtype_VideoEncode`. O PDH soma as instâncias por processo para cada engine físico e preserva uma dimensão por engine; 3D e VideoDecode são ignorados. Cada amostra mantém a fonte e o identificador do adaptador/engine.
+
+**Limite:** a documentação consultada de `IADLXGPUMetrics` lista `GPUUsage` geral, sem uma consulta de utilização específica do encoder. Por isso, ADLX não substitui essa métrica por atividade total da GPU; sem NVML/VideoEncode PDH, ST-01 fica indisponível. Os nomes de instância do contador e a cobertura por driver precisam de validação em hardware P-03.
+
+**Evidência:** a API NVML documenta a utilização do encoder e a janela de amostragem; o PDH suporta consultas a caminhos de contador e instâncias wildcard; a referência de ADLX enumera as amostras disponíveis. [NVML `nvmlDeviceGetEncoderUtilization`](https://docs.nvidia.com/deploy/nvml-api/620/pdf/NVML_API_Reference_Guide.pdf#page=138) · [PDH criando consultas](https://learn.microsoft.com/en-us/windows/win32/perfctrs/creating-a-query) · [PDH `PdhAddEnglishCounterW`](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhaddenglishcounterw) · [ADLX `IADLXGPUMetrics`](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/performance-monitoring/iadlxgpumetrics/).
+
+**Validação pendente:** fakes cobrem leitura NVML, fallback PDH e caminho ADLX sem encoder específico. Comparar monitor com engines apresentados pelo Windows e encoder em uso na bancada P-03.
+
+## 05/12/2026 · F46.2 · OBS local e somente leitura
+
+**Decisão:** ST-02 só é lido após o usuário chamar `--monitor --obs`. A conexão é `ws://127.0.0.1:4455`, sem endereço remoto configurável, usa apenas `GetStats` e não assina eventos. `--obs-configurar` lê a senha sem eco e protege os bytes com DPAPI CurrentUser em `%LOCALAPPDATA%`; o segredo não é serializado em settings, logs ou CSV. Repetir o comando troca a senha; pressionar Enter sem senha remove a credencial protegida.
+
+**Limite:** OBS publica `renderSkippedFrames` e `outputSkippedFrames`. A saída é mantida como `output-aggregate`: a API não atribui separadamente perda de rede e atraso de encoder. Não se infere causa de rede ou saturação a partir do contador agregado. Sem opt-in, o coletor não abre socket.
+
+**Evidência:** o protocolo v5 define Hello/Identify, autenticação por challenge e o pedido somente leitura `GetStats`; DPAPI sem `CRYPTPROTECT_LOCAL_MACHINE` protege os dados ao usuário atual. [Protocolo obs-websocket](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [Microsoft CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+**Validação pendente:** um servidor OBS falso exercita challenge, pedido `GetStats`, limite loopback e ausência de senha na mensagem. P-03 deve conferir gravação local e contadores; P-01 mede o custo com OBS conectado.
+
 ## 05/12/2026 · F45.5 · FPS por watt em notebook
 
 **Decisão:** EN-01 divide o FPS médio do PresentMon pela média das leituras positivas de descarga do sistema, em watts. No monitor, FPS vem de uma sessão PresentMon isolada para um executável de jogo catalogado ativo; a sessão recebe nome próprio, não interrompe outra sessão e apaga seu CSV temporário ao encerrar. No A/B, as leituras de bateria são coletadas durante a captura e as que pertencem ao aquecimento descartado são excluídas.
