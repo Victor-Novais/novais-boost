@@ -1,6 +1,6 @@
 # Progresso da Parte 5
 
-Atualizado em 06/12/2026 · Branch `parte5-f47` · F46 mesclada em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
+Atualizado em 06/12/2026 · Branch `parte5-f48` · F47 mesclada em `122618e` (PR #26), F46 em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
 **Baseline F43 na main `d0e4a1e`:** build Release sem avisos; 1.442 testes (936 Core + 506 App), aprovados em pt-BR e en-US; cobertura local 92,67% Core / 79,43% App; mutação CI 84,09% (run 47541029398; F43 também mediu 83,50% local em 1.555 mutantes); 141 métricas (123 `native`, 15 `bridge`, 3 `declared`); 70 regras; 15 reparos; 74 ajustes (69 com fonte oficial, 0 `measured`); baseline de textos fixos vazio e 1.543 chaves iguais. A auditoria F43 marca 7,8.
 Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
@@ -24,6 +24,21 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 **Atualização F47.1–F47.3:** GN-01 calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida, com bootstrap pareado de 10.000 reamostragens e IC 95%. GN-02 calcula o CV amostral dos índices; acima de 3%, orienta repetir. GN-03 consulta o resumo coletivo só após opt-in, compara a classe ampla de fabricantes e publica 1% low como `Estimated` apenas com N≥30 e limite inferior do IC positivo; não se apresenta como resultado deste PC. Testes sintéticos e de cliente falso passaram; build Release `-warnaserror` sem avisos. Catálogo: 162 métricas (143 `native`, 15 `bridge`, 4 `declared`), 1.016 Core + 580 App no estado local.
 
 **Fechamento F47:** relatório “Problemas encontrados” compartilhado em terminal, GUI, HTML e JSON, ordenado pela penalidade diagnóstica e com ação e situação de medição. GN-01/GN-02 integram o A/B e o histórico local; percentuais e IC somem quando o índice cruza zero ou está instável. O guardião textual cobre README, manuais, GUI e as mensagens pt-BR/en-US; a alegação fixa de resultados comunitários foi substituída por regra condicionada a N≥30 e IC. Nenhuma medição real foi inventada. Release `-warnaserror` sem avisos; 1.025 Core + 581 App passaram em pt-BR e en-US; cobertura local 92,46% / 78,30%; 162 métricas (143/15/4). Auditoria 7,8; P-03 para validação GN-01 em hardware. Próxima ação: F48.1.
+
+**Baseline F48 na `main` `122618e`:** Release `-warnaserror` sem avisos; 1.031 Core + 581 App = 1.612 testes aprovados em pt-BR e en-US; cobertura local 92,55% / 78,30%; Stryker CI 83,25% (run 47610374920); 162 métricas (143 `native`, 15 `bridge`, 4 `declared`), 79 regras, 16 reparos, 74 ajustes (69 com fonte oficial, 0 `measured`), 1.713 chaves iguais e baseline de textos fixos vazio; auditoria 7,8. Não há diretório `lab/` nem evidência P-xx no workspace.
+
+### F48 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F48.1 | ✅C | `scripts/kit-vm.ps1` combina build reprodutível, vm-smoke, vm-test, vm-matrix e vm-damage; valida fingerprint real, snapshot, elevação e `ShouldProcess`; `-WhatIf` aceita fingerprint falso somente para testar o plano. Registra resultado preliminar e mantém os checkpoints de queda de energia como validação manual P-01. `vm-damage.ps1` agora exporta BCD, chaves, serviços e TCP antes de alterar; não desliga pagefile nem Defender. Três testes do kit passam sem executar ações reais. |
+| F48.2 | ⏳ pendente | `scripts/kit-lab.ps1`: pré-requisitos, laboratório/monitor/A-B e ferramentas opcionais; saída em `lab/<máquina>/<data>/`. |
+| F48.3 | ⏳ pendente | `scripts/kit-jogos.ps1`: matriz de jogos, confirmação humana, comparação byte a byte e reversão com jogo fake; nunca conta principal. |
+| F48.4 | ⏳ pendente | `scripts/lab-ingest.ps1`: validar schema, rejeitar corrompidos e atualizar audit-evidence; só promover com N, IC e zero rodadas piores. |
+| F48.5 | ⏳ pendente | `scripts/audit.ps1`: P-01/P-03/P-09 só viram comprovados com `lab/` válido, coberto por fixtures. |
+| F48.6 | ⏳ pendente | `docs/RELEASE_3.0.md` (P-05/P-06) e `backend/DEPLOY.md` (P-07), sem publicar nem fazer deploy. |
+
+Próxima ação: F48.2. P-01/P-03/P-09 continuam `⛔ (P-xx)` até o usuário rodar os kits em VM, laboratório ou jogos autorizados.
 
 ### F41 — tarefas e baseline
 
@@ -64,7 +79,7 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F45 | ✅C | `parte5-f45` | [PR #24](https://github.com/Victor-Novais/novais-boost/pull/24), merge `4885bff`, [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47586107438) | F45.1–F45.5 implementadas; 156 métricas (137/15/4), 991 Core + 544 App nos dois idiomas; build 0 avisos; cobertura 92,95%/78,08%; Stryker 83,76%; auditoria 7,7. ⛔ P-03: validar CPU, WLAN, áudio, bateria e FPS/W; P-09: validar jogos autorizados. |
 | F46 | ✅C (evidência P-xx pendente) | `parte5-f46` | [PR #25, merge `6350146`](https://github.com/Victor-Novais/novais-boost/pull/25) · [CI verde, mutação 83,64%](https://github.com/Victor-Novais/novais-boost/actions/runs/47598327932) | 1.004 Core + 578 App passaram nos dois idiomas (1.582 por idioma); Release sem avisos; cobertura 92,58%/78,24%; 159 métricas (140/15/4); 79 regras; auditoria 7,8. ST-01–03, três regras específicas com testes positivos/negativos, A/B local com relatório JSON e opt-in OBS só leitura. ⛔ P-01: Guardian/menu e monitor com OBS em sessão Windows; P-03: validar encoder/OBS/A-B em bancada; congestionamento exige saída controlada/autorizada. Nenhuma transmissão foi iniciada.
 | F47 | ✅C (P-03 para comprovação em hardware) | `parte5-f47` | [PR #26](https://github.com/Victor-Novais/novais-boost/pull/26), [CI verde, Stryker 83,25%](https://github.com/Victor-Novais/novais-boost/actions/runs/47610374920) | GN-01–03, relatório unificado e guardião textual concluídos. Testes adicionais cobrem fallback de classes desconhecidas, `null`, IC positivo degenerado e proveniência do GN-03. 1.031 Core + 581 App passaram nos dois idiomas; Release sem avisos; cobertura local 92,55%/78,30%; 162 métricas (143/15/4); auditoria 7,8. Próxima ação: F48.1 após merge. ⛔ P-03: validar GN-01 em hardware com latência PresentMon disponível.
-| F48 | ⏳ pendente | — | — | — |
+| F48 | 🛠 em andamento | `parte5-f48` | Base `main` `122618e` | Baseline: 1.031 Core + 581 App; Release sem avisos; cobertura 92,55%/78,30%; Stryker 83,25%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes, 1.713 chaves, zero textos fixos, auditoria 7,8. `lab/` ausente. F48.1–F48.6 em andamento conforme a lista abaixo. |
 | F49 | ⏳ pendente | — | — | — |
 | F50 | ⏳ pendente | — | — | — |
 
