@@ -442,3 +442,30 @@ Um otimizador que mexe no registro e roda como administrador **precisa** ser ass
   usados por guias antigos, e o padrão atual (cache de 16 GB) já é bom. Use NVIDIA Reflex no jogo.
 - Instalação limpa de driver (estilo DDU/NVCleanstall) não é automatizada: exige Modo de Segurança e
   baixar drivers de terceiros. O NOVAIS boost avisa quando o driver está antigo.
+
+## 6. Checklist da v3.0 (F49, preparação sem publicação)
+
+Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhum resultado em `lab/` será presumido.
+
+### Código e evidência
+
+- [ ] F41–F49 estão mescladas em `main`; F50 contém o código de ingestão/auditoria/demissão e P-xx externos seguem explicitamente pendentes quando não há dados.
+- [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina com 0 avisos; CI passa em Windows 2022/2025, pt-BR/en-US, Core Linux, instalador e ARM64.
+- [ ] Suítes Core/App, cobertura mínima (Core ≥ 90%, App ≥ 75%), Stryker ≥ 83% e budgets da F38 passam na CI.
+- [ ] `scripts/audit.ps1` regenera `docs/AUDITORIA.md`; confira os 26 resultados, critérios da Parte 5, P-xx e valores por estado/fontes de `--metricas`.
+- [ ] Baseline de textos fixos permanece vazio; `pt-BR` e `en-US` têm as mesmas chaves e placeholders; GUI mantém ≥13 telas embutidas.
+- [ ] `CHANGELOG.md`, `README.md`, `docs/METRICAS.md`, `docs/DECISOES.md`, `docs/PENDENCIAS_USUARIO.md` e P5.2 refletem os artefatos e pendências atuais.
+
+### Gates externos (não executados por este checklist)
+
+- [ ] P-01: validar em VM descartável com snapshot por `scripts/kit-vm.ps1`; conferir restauração, builds reproduzíveis e checkpoints.
+- [ ] P-03: validar em hardware representativo com `scripts/kit-lab.ps1`; incluir monitor/OBS somente leitura e A/B repetível, sem transmitir.
+- [ ] P-09: testar presets em conta dedicada com `scripts/kit-jogos.ps1`; confirmar reversão byte a byte e nunca usar conta principal.
+- [ ] P-04, P-05, P-06/P-11, P-07, P-08 e P-10 foram resolvidos por seus responsáveis; conferir `docs/PENDENCIAS_USUARIO.md`.
+- [ ] Cada evidência externa foi revisada e processada por `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly`; só então executar a ingestão com confirmação e regenerar a auditoria.
+
+### Preparação de artefatos
+
+- [ ] Depois dos gates aplicáveis, gerar versão `3.0.0` pela pipeline de release documentada em `docs/RELEASE_3.0.md`; verificar Authenticode, SHA256, SBOM, manifestos e instalação/rollback numa VM.
+- [ ] Conferir URLs públicas, política de privacidade, suporte e licença antes de preparar qualquer draft.
+- [ ] Não criar tag, publicar release, enviar pacote ao winget/Scoop, publicar Worker ou fazer deploy como parte desta revisão. A publicação permanece com o responsável pelo produto.

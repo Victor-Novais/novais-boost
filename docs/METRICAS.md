@@ -75,7 +75,7 @@ O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa 
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 162 métricas em 13 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 162 métricas em 13 áreas (143 `native`, 15 `bridge` e 4 `declared` no fechamento F49). Cada entrada tem uma fonte, um estado e, quando a leitura pode faltar, a razão de indisponibilidade. Os estados são:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.
