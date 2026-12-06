@@ -31,6 +31,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _supportNotice = new() { Foreground = Brushes.Gold, Margin = new Thickness(24, 0, 24, 8), TextWrapping = TextWrapping.Wrap };
     private readonly List<(CheckBox Box, TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> _recommended = [];
     private DiagnosticReport? _report;
+    private string? _pcName;
 
     public MainWindow()
     {
@@ -50,6 +51,8 @@ internal sealed class MainWindow : Window
         var directory = _isAdmin ? AppStorage.Open() : Path.Combine(Path.GetTempPath(), "NOVAIS boost preview");
         IActionLog log = _isAdmin ? new DailyLog(directory) : new NullLog();
         _app = AppServices.Create(directory, log, owner);
+        _pcName = _app.Settings.BetaOrDefault.PcName;
+        Opened += async (_, _) => await EnsurePcNameAsync();
 
         var steps = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
         steps.Children.Add(Step(T("gui.guided"), GuidedAsync));
@@ -94,6 +97,56 @@ internal sealed class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = T("gui.subtitle"), Foreground = Grey });
         return panel;
     }
+
+    private async Task EnsurePcNameAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_pcName))
+            return;
+
+        var dialog = new Window
+        {
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            Title = T("beta.pcNameTitle"),
+            Background = Night,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            Padding = new Thickness(20)
+        };
+        var input = new TextBox { Text = T("beta.pcNameSuggested"), MaxLength = PcNamePolicy.MaximumLength };
+        var error = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
+        var save = new Button { Content = T("beta.pcNameSave"), HorizontalAlignment = HorizontalAlignment.Right };
+        save.Click += (_, _) =>
+        {
+            var name = PcNamePolicy.Normalize(input.Text);
+            if (!PcNamePolicy.IsValid(name))
+            {
+                error.Text = T("beta.pcNameInvalid");
+                return;
+            }
+
+            _pcName = name;
+            if (_isAdmin)
+            {
+                var settings = _app.Settings;
+                (settings with { Beta = settings.BetaOrDefault with { PcName = name } }).Save(_app.DataDirectory);
+                _app.Log.Info(T("beta.pcNameSaved"));
+            }
+            dialog.Close();
+        };
+        var content = new StackPanel { Spacing = 10 };
+        content.Children.Add(new TextBlock { Text = T("beta.pcNamePrompt"), TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(input);
+        content.Children.Add(error);
+        content.Children.Add(save);
+        dialog.Content = content;
+        await dialog.ShowDialog(this);
+
+        if (_pcName is not null && !_isAdmin)
+            _status.Text = T("beta.pcNameSessionOnly");
+    }
+
+    internal static bool IsValidPcName(string? value) => PcNamePolicy.IsValid(PcNamePolicy.Normalize(value));
 
     private Button Step(string text, Func<Task> action)
     {

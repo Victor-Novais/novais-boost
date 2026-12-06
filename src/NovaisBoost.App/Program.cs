@@ -275,6 +275,7 @@ internal static class Program
             log.Info($"NOVAIS boost {Version} iniciado.");
             if (!FirstRun.EnsureTermsAccepted(app))
                 return 0;
+            FirstRun.EnsurePcName(app);
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
             HardwareCard.Draw(app.HardwareSummary());

@@ -80,6 +80,13 @@ public sealed class GuiScreensTests : IDisposable
         Assert.Equal("fixture-report.html", openedPath);
     }
 
+    [Theory]
+    [InlineData("Meu PC", true)]
+    [InlineData("Máquina 2", true)]
+    [InlineData("AB", false)]
+    [InlineData("PC_name", false)]
+    public void GuiUsesTheSharedPcNameValidation(string value, bool expected) => Assert.Equal(expected, MainWindow.IsValidPcName(value));
+
     [Fact]
     public void CaptureRestoresTheConsoleEvenWhenTheViewThrows()
     {

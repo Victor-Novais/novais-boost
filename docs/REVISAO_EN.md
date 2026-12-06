@@ -54,6 +54,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
+| `beta.pcNameInvalid` | Use de 3 a 40 letras, números, espaços ou hífens. | Use 3 to 40 letters, numbers, spaces, or hyphens. |
+| `beta.pcNamePrompt` | Nome do PC (3 a 40 caracteres) | PC name (3 to 40 characters) |
+| `beta.pcNameSave` | Salvar nome | Save name |
+| `beta.pcNameSaved` | O testador definiu o nome deste PC. | The tester set this PC's name. |
+| `beta.pcNameSessionOnly` | Nome válido nesta sessão. Execute o aplicativo de terminal como administrador para salvá-lo. | Name is available for this session. Run the terminal app as administrator to save it. |
+| `beta.pcNameSuggested` | Meu PC | My PC |
+| `beta.pcNameTitle` | Dê um nome a este PC | Name this PC |
 | `bios.guide.above4g` | Above 4G Decoding | Above 4G Decoding |
 | `bios.guide.cstates` | Estados de repouso da CPU | CPU idle states |
 | `bios.guide.example` | Os caminhos são exemplos por família. Confirme no manual do modelo e da versão de BIOS. Registre o estado atual antes de qualquer mudança manual. | These are example paths for the board family. Check the manual for your model and BIOS version. Record the current setting before making manual changes. |

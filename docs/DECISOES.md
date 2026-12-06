@@ -556,3 +556,7 @@ Os relatórios tentam primeiro `%ProgramData%\\NOVAIS boost\\relatorios`. Essa p
 ## Decisão F52.5 · opinião sem bloquear saída JSON (06/12/2026)
 
 A avaliação aparece após uma aplicação com resultado ou após a prova A/B; qualquer pessoa pode pular a nota e o comentário. A nota só aceita 1–5 e o comentário é limitado a 500 caracteres Unicode antes de ser redigido e salvo no relatório. Prévia/cancelamento não perguntam, e `--json` não abre prompts interativos: a seção de opinião fica vazia para manter stdout como JSON válido. A GUI usa campos equivalentes e botão de pular.
+
+## Decisão F53.1 · nome de PC escolhido pelo testador (06/12/2026)
+
+O nome é informado pelo testador no assistente de terminal ou na primeira abertura da GUI; a sugestão é localizada (“Meu PC”/“My PC”). A validação aceita de 3 a 40 caracteres Unicode formados por letras, números, espaços e hífens. O app nunca lê `Environment.MachineName` para preencher esse campo. O CLI salva em `settings.json`; a GUI sem elevação permanece somente leitura, conserva o nome apenas durante a sessão e explica como salvá-lo pelo app de terminal elevado.

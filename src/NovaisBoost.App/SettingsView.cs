@@ -32,6 +32,29 @@ internal static class FirstRun
         return true;
     }
 
+    /// <summary>F53.1: asks for a tester-chosen PC label once; it never reads the Windows machine name.</summary>
+    public static bool EnsurePcName(AppServices app) => EnsurePcName(app, Console.IsInputRedirected, AskPcName);
+
+    internal static bool EnsurePcName(AppServices app, bool redirected, Func<string> askPcName)
+    {
+        if (redirected || !string.IsNullOrWhiteSpace(app.Settings.BetaOrDefault.PcName))
+            return false;
+
+        var pcName = PcNamePolicy.Normalize(askPcName());
+        if (!PcNamePolicy.IsValid(pcName))
+            throw new InvalidOperationException(Strings.T("beta.pcNameInvalid"));
+        var settings = app.Settings;
+        (settings with { Beta = settings.BetaOrDefault with { PcName = pcName } }).Save(app.DataDirectory);
+        app.Log.Info(Strings.T("beta.pcNameSaved"));
+        return true;
+    }
+
+    private static string AskPcName() => AnsiConsole.Prompt(new TextPrompt<string>(Markup.Escape(Strings.T("beta.pcNamePrompt")))
+        .DefaultValue(Strings.T("beta.pcNameSuggested"))
+        .Validate(name => PcNamePolicy.IsValid(PcNamePolicy.Normalize(name))
+            ? ValidationResult.Success()
+            : ValidationResult.Error(Strings.T("beta.pcNameInvalid"))));
+
     /// <summary>F21: asked once, off by default, with the exact payload shown before any decision.</summary>
     public static void OfferCommunity(AppServices app) => OfferCommunity(app, Console.IsInputRedirected);
 

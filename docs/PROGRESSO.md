@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: F53.1 — solicitar e validar o nome escolhido para o PC na primeira execução.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: F53.2 — criar e persistir um GUID aleatório por instalação.
 
 ## F51–F57 — tarefas
 
@@ -17,7 +17,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`. Baseline: 1.068 Core + 689 App; cobertura Core/App 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. Próxima ação: F53.1. |
+| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`. Baseline: 1.068 Core + 689 App; cobertura Core/App 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. F53.1 concluída; próxima: F53.2. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
@@ -50,14 +50,16 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F53.1 | 🛠 em andamento | Solicitar nome escolhido pelo testador na primeira execução do assistente e da GUI; validar 3–40 caracteres permitidos, sugerir “Meu PC” e nunca usar `MachineName`. |
-| F53.2 | Pendente | Gerar GUID aleatório de instalação e persistir em `settings.json`. |
+| F53.1 | ✅C | Nome digitado no primeiro uso interativo do terminal e na primeira abertura da GUI; validação Unicode de 3–40 letras/números/espaços/hífens, sugestão localizada, persistência no `settings.json` quando a GUI está elevada. 1.082 Core + 696 App passaram em pt-BR; Core passou em en-US; `docs/REVISAO_EN.md` regenerado. |
+| F53.2 | 🛠 em andamento | Gerar GUID aleatório de instalação e persistir em `settings.json`. |
 | F53.3 | Pendente | Consentimento beta, opções em Configurações e importação de convite. |
 | F53.4 | Pendente | Renomeação e pedido de exclusão ao receptor, testados com fake. |
 
 **Baseline F53:** 1.068 Core + 689 App; cobertura 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F53.1 — validar o modelo e os testes do nome escolhido para o PC.**
+**F53.1 concluída:** `PcNamePolicy` valida letras Unicode, números, espaços e hífens entre 3 e 40 caracteres; o CLI pergunta no primeiro uso interativo e grava o nome escolhido, sem consultar `MachineName`. A GUI mostra o mesmo pedido na primeira abertura; sem elevação mantém o valor na sessão de leitura e informa como persistir.
+
+**Próxima ação: F53.2 — criar e persistir um GUID aleatório por instalação.**
 
 ---
 
