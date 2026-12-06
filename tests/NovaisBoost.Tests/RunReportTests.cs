@@ -27,7 +27,7 @@ public sealed class RunReportTests
             document.RootElement.EnumerateObject().Select(property => property.Name));
     }
 
-    private static RunReport Sample() => new()
+    internal static RunReport Sample() => new()
     {
         Identification = new("Teste", Guid.Parse("11111111-2222-3333-4444-555555555555"), "1.2.3",
             DateTimeOffset.Parse("2026-12-06T12:00:00-03:00", CultureInfo.InvariantCulture), TimeSpan.FromMinutes(1), RunReportMode.Apply,
