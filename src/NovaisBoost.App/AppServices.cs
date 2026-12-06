@@ -130,9 +130,11 @@ internal sealed class AppServices
     public IReadOnlyList<HardwareProfile> Profiles => _profiles ??= ProfileMatcher.Match(DataCatalog.Profiles(), Pc);
 
     private IReadOnlyDictionary<string, CommunityEvidence>? _community;
+    private IReadOnlyList<CommunityClassSummary>? _communityClasses;
 
     /// <summary>F21: what similar PCs measured (only with the opt-in and an endpoint; read once per run, empty on any failure).</summary>
     public IReadOnlyDictionary<string, CommunityEvidence> CommunityEvidence => _community ??= CommunityClient.Query(this);
+    public IReadOnlyList<CommunityClassSummary> CommunityClassEvidence => _communityClasses ??= CommunityClient.QueryClassEvidence(this);
 
     /// <summary>A/B test results measured on this PC (evidence.json).</summary>
     public LocalEvidence LocalEvidence => _evidence ??= LocalEvidence.Load(DataDirectory, Log);

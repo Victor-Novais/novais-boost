@@ -17,14 +17,14 @@ public sealed class MetricCatalogTests
         var result = JsonSchema.Build(schema.RootElement).Evaluate(catalog.RootElement);
 
         Assert.True(result.IsValid);
-        Assert.Equal(161, catalog.RootElement.GetArrayLength());
+        Assert.Equal(162, catalog.RootElement.GetArrayLength());
     }
 
     [Fact]
     public void CatalogLoadsTheExactIdsAndCountsEveryState()
     {
         var catalog = MetricCatalog.LoadEmbedded();
-        Assert.Equal(161, catalog.Coverage.Total);
+        Assert.Equal(162, catalog.Coverage.Total);
         Assert.Equal("FPS médio", catalog.Find("FR-01")?.Name.Portuguese);
         Assert.Equal("ms", catalog.Find("NW-01")?.Unit);
         Assert.Null(catalog.Find("FR-14"));
@@ -51,6 +51,8 @@ public sealed class MetricCatalogTests
         Assert.Equal("benchmark-gain-index", catalog.Find("GN-01")?.Collector);
         Assert.Equal(MetricState.Native, catalog.Find("GN-02")?.State);
         Assert.Equal("benchmark-gain-index", catalog.Find("GN-02")?.Collector);
+        Assert.Equal(MetricState.Native, catalog.Find("GN-03")?.State);
+        Assert.Equal("community-gain-evidence", catalog.Find("GN-03")?.Collector);
         Assert.Equal(new MetricCoverage(1, 2, 1), MetricCoverage.Count(
             [MetricState.Bridge, MetricState.Native, MetricState.Bridge, MetricState.Declared]));
     }

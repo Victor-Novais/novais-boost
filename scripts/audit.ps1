@@ -156,7 +156,7 @@ try {
                 return Result $(if ($age -le $criterion.maxDays) { "ok" } else { "failed" }) "entrada mais antiga conferida há $age dia(s) (limite $($criterion.maxDays))"
             }
             "explain" {
-                $expected = $tweakFiles.Count + $repairCount + 161
+                $expected = $tweakFiles.Count + $repairCount + 162
                 if ($null -eq $measured.Explain) { return Result "unmeasured" "exe indisponível" }
                 return Result $(if ($measured.Explain -ge $expected) { "ok" } else { "failed" }) "$($measured.Explain) ids explicáveis (esperado $expected)"
             }

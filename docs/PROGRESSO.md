@@ -1,6 +1,6 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f47` · F46 mesclada em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
+Atualizado em 06/12/2026 · Branch `parte5-f47` · F46 mesclada em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
 **Baseline F43 na main `d0e4a1e`:** build Release sem avisos; 1.442 testes (936 Core + 506 App), aprovados em pt-BR e en-US; cobertura local 92,67% Core / 79,43% App; mutação CI 84,09% (run 47541029398; F43 também mediu 83,50% local em 1.555 mutantes); 141 métricas (123 `native`, 15 `bridge`, 3 `declared`); 70 regras; 15 reparos; 74 ajustes (69 com fonte oficial, 0 `measured`); baseline de textos fixos vazio e 1.543 chaves iguais. A auditoria F43 marca 7,8.
 Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
@@ -21,9 +21,9 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 
 **Baseline F47 na `main` `6350146`:** build Release `-warnaserror` sem avisos; 1.004 Core + 578 App = 1.582 testes aprovados em pt-BR e en-US; cobertura local 92,58% / 78,24%; Stryker 83,64% no gate final do PR #25; 159 métricas (140 `native`, 15 `bridge`, 4 `declared`), 79 regras, 16 reparos, 74 ajustes (69 com fonte oficial), zero textos fixos e 1.688 chaves. Auditoria média 7,8. ⛔ P-01, P-03 e demais pendências físicas continuam em `docs/PENDENCIAS_USUARIO.md`.
 
-**Atualização F47.1–F47.2:** GN-01 calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida, com bootstrap pareado de 10.000 reamostragens e IC 95%. GN-02 calcula o CV amostral dos índices; acima de 3%, orienta repetir. Testes de igualdade do limiar, instabilidade e publicação medida passaram; build Release `-warnaserror` sem avisos. Catálogo: 161 métricas (142 `native`, 15 `bridge`, 4 `declared`), 1.013 Core + 578 App no estado local.
+**Atualização F47.1–F47.3:** GN-01 calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida, com bootstrap pareado de 10.000 reamostragens e IC 95%. GN-02 calcula o CV amostral dos índices; acima de 3%, orienta repetir. GN-03 consulta o resumo coletivo só após opt-in, compara a classe ampla de fabricantes e publica 1% low como `Estimated` apenas com N≥30 e limite inferior do IC positivo; não se apresenta como resultado deste PC. Testes sintéticos e de cliente falso passaram; build Release `-warnaserror` sem avisos. Catálogo: 162 métricas (143 `native`, 15 `bridge`, 4 `declared`), 1.016 Core + 580 App no estado local.
 
-**Próxima ação — F47.3:** estimativa coletiva GN-03, condicionada à classe compatível, N≥30 e limite inferior do IC acima de zero.
+**Próxima ação — F47.4:** unificar o relatório “Problemas encontrados”, ordenar por custo estimado e apresentar ação/ganho medido nos formatos terminal, GUI, HTML e JSON.
 
 ### F41 — tarefas e baseline
 
@@ -115,9 +115,9 @@ e a validação em máquinas do laboratório continuam pendentes.
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F47.1 | ✅ | GN-01: média geométrica por rodada de FPS médio, 1% low e latência recíproca; bootstrap 95% pareado com 10.000 reamostragens. Sete testes Core focados, 34 testes App relacionados e build Release sem avisos. |
-| F47.2 | ✅ | GN-02: CV amostral dos índices de rodada; o limiar é estrito (>3%), com tolerância de ponto flutuante de 1e-9 no limite. Instabilidade orienta repetir; testes em 3% exatos, acima do limiar e publicação medida passaram. Catálogo 161 métricas (142/15/4). |
-| F47.3 | 🛠 | GN-03: estimativa coletiva exige classe correspondente, N≥30 e IC acima de zero. |
-| F47.4 | ⏳ | Relatório ordenado pelo custo estimado nos formatos terminal, GUI, HTML e JSON. |
+| F47.2 | ✅ | GN-02: CV amostral dos índices de rodada; o limiar é estrito (>3%), com tolerância de ponto flutuante de 1e-9 no limite. Instabilidade orienta repetir; testes em 3% exatos, acima do limiar e publicação medida passaram. |
+| F47.3 | ✅ | GN-03: resumo `/v1/summary` opt-in por classe ampla, amostra do ajuste N≥30, limite inferior do IC positivo; relatório assume `Estimated` e identifica explicitamente que não foi medido neste PC. Core com base falsa, cliente App e Worker testados. 162 métricas (143/15/4). |
+| F47.4 | 🛠 | Relatório ordenado pelo custo estimado nos formatos terminal, GUI, HTML e JSON. |
 | F47.5 | ⏳ | Teste de texto bloqueia percentuais de ganho sem medição no PC do usuário. |
 
 ## Parte 4 — fases concluídas em código
