@@ -84,8 +84,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Instalar Wrangler local e reproduzível
+        run: npm ci
+        working-directory: backend
       - name: Testes do Worker (F32, sem deploy)
         run: npm test
+        working-directory: backend
+      - name: Conferir Wrangler local sem autenticar ou publicar
+        run: npx wrangler --version
         working-directory: backend
   publish-arm64:
     runs-on: windows-2025

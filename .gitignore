@@ -3,6 +3,7 @@ obj/
 TestResults/
 StrykerOutput/
 artifacts/
+backend/node_modules/
 .dotnet/
 dist/
 .vs/

@@ -28,7 +28,9 @@ internal sealed partial class WindowsHardwareProbe
         IReadOnlyList<MemoryModule> firmware = [];
         try
         {
-            firmware = Task.Run(readFirmware).WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult();
+            // The firmware API is synchronous. Do not spend its timeout waiting for a shared thread-pool worker.
+            firmware = Task.Factory.StartNew(readFirmware, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)
+                .WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult();
             if (firmware.Any(module => module.CanCheckProfile()))
                 return (firmware, FirmwareMemorySource);
         }
