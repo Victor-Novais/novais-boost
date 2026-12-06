@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F47.4–F47.5: o diagnóstico apresenta “Problemas encontrados” em terminal, GUI, HTML e JSON com a mesma ordenação, ações e estado de medição. Resultados A/B exibem GN-01/GN-02; percentuais e intervalos ficam ocultos quando o índice é instável ou o IC cruza zero. README, manuais, GUI e textos do produto agora têm teste contra percentuais de ganho sem medição local ou evidência coletiva qualificada.
 - F47.3 / GN-03: lê o resumo anônimo da base coletiva e só expõe a estimativa de 1% low do ajuste para a classe ampla correspondente quando N ≥ 30 e o limite inferior do IC de 95% é positivo. O resultado usa qualidade `Estimated` e diz que não foi medido neste PC; sem compatibilidade, amostra suficiente ou IC, não há estimativa.
 - F47.2 / GN-02: mede o coeficiente de variação amostral dos índices por rodada. Acima de 3%, o resultado é instável e a interface orienta repetir; 3% exatos permanecem dentro do limite. Não altera o veredito do intervalo de confiança nem apresenta ganho como comprovado quando há instabilidade.
 - F47.1 / GN-01: calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida; o IC de 95% reamostra rodadas pareadas. O índice é medido apenas a partir de capturas locais PresentMon e não estima ganho em outros PCs.

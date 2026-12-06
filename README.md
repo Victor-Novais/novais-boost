@@ -378,10 +378,10 @@ para informar a **fonte (PSU)**: com uma fonte abaixo do recomendado para a plac
 
 ## Base anônima de resultados (opcional)
 
-Com o opt-in, cada "Provar ajustes" envia o resultado relativo (modelo de CPU/GPU, RAM, build do Windows, ajustes testados) e
-a revisão mostra "Testado em 214 PCs parecidos com o seu: +3,1% no 1% low (IC 95%: +1,8 a +4,4)". Com N ≥ 30 e o intervalo
-abaixo de zero, o filtro pode retirar o ajuste dos níveis. Um resultado deste PC tem prioridade. O envio depende do aceite
-e de um endereço configurado para o backend.
+Com o opt-in, cada "Provar ajustes" envia o resultado relativo (classe ampla de CPU/GPU, RAM, build do Windows e ajustes
+testados). Quando houver pelo menos 30 amostras válidas e o IC 95% não cruzar zero, a base poderá mostrar uma estimativa
+coletiva identificada como não medida neste PC. A medição local continua separada e tem prioridade. O envio depende do
+aceite e de um endereço configurado para o backend.
 Política: [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md).
 
 ## Configurações
