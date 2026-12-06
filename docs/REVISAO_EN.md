@@ -82,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 160 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 160 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 161 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 161 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -340,6 +340,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `gain.badRounds` | O índice de ganho exige de {0} a {1} pares de rodadas; foram informados {2}. | The gain index requires {0} to {1} paired rounds; {2} were provided. |
 | `gain.invalidRange` | Os valores da rodada excedem o intervalo numérico aceito para o índice. | The round values exceed the numeric range supported by the gain index. |
 | `gain.invalidRound` | A rodada {0} não contém FPS médio, 1% low e latência de PC positivos e finitos nos dois lados. | Round {0} must contain positive, finite average FPS, 1% low, and PC latency on both sides. |
+| `gain.stable` | Variação entre rodadas de {0:F2}% (limite de 3%). | Between-round variation is {0:F2}% (3% limit). |
+| `gain.unstable` | Resultado instável (variação de {0:F2}%). Repita a medição antes de tirar uma conclusão. | Unstable result ({0:F2}% variation). Repeat the measurement before drawing a conclusion. |
 | `guardian.disabled` | desligado | off |
 | `guardian.enabled` | ligado | on |
 | `guardian.powerAc` | Tomada conectada: perfil de jogo retomado. | AC connected: game profile resumed. |

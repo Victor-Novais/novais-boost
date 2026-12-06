@@ -100,4 +100,36 @@ public sealed class GainIndexTests
         Assert.Throws<ArgumentException>(() => GainIndexAnalysis.Evaluate([good, zeroFps, good], seed: 1));
         Assert.Throws<ArgumentException>(() => GainIndexAnalysis.Evaluate([good, good, infiniteLatency], seed: 1));
     }
+
+    [Fact]
+    public void CoefficientOfVariationAtThreePercentIsStableAndPublishesMeasuredGn02()
+    {
+        var result = GainIndexAnalysis.Evaluate(
+        [
+            Round(100, 97, 50, 48.5, 20, 20 / 0.97),
+            Round(100, 100, 50, 50, 20, 20),
+            Round(100, 103, 50, 51.5, 20, 20 / 1.03)
+        ], seed: 1);
+
+        Assert.Equal(3, result.CoefficientOfVariationPercent, 8);
+        Assert.False(result.IsUnstable);
+        var sample = GainIndexAnalysis.StabilitySample(result, DateTimeOffset.UnixEpoch);
+        Assert.Equal("GN-02", sample.MetricId);
+        Assert.Equal(MetricQuality.Measured, sample.Quality);
+        Assert.Equal(3, sample.Value.GetValueOrDefault(), 8);
+    }
+
+    [Fact]
+    public void CoefficientOfVariationAboveThreePercentRequiresRepeatingTheMeasurement()
+    {
+        var result = GainIndexAnalysis.Evaluate(
+        [
+            Round(100, 96, 50, 48, 20, 20 / 0.96),
+            Round(100, 100, 50, 50, 20, 20),
+            Round(100, 104, 50, 52, 20, 20 / 1.04)
+        ], seed: 1);
+
+        Assert.Equal(4, result.CoefficientOfVariationPercent, 8);
+        Assert.True(result.IsUnstable);
+    }
 }

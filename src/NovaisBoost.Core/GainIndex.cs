@@ -11,7 +11,7 @@ public sealed record GainIndexRound(FrameStats Before, FrameStats After);
 /// <param name="CiHighPercent">Upper 95% bootstrap bound of the measured change.</param>
 /// <param name="RoundIndices">One geometric index for each paired round, retained for GN-02 stability.</param>
 public sealed record GainIndexResult(double Index, double ChangePercent, double CiLowPercent, double CiHighPercent,
-    Verdict Verdict, IReadOnlyList<double> RoundIndices);
+    Verdict Verdict, IReadOnlyList<double> RoundIndices, double CoefficientOfVariationPercent, bool IsUnstable);
 
 /// <summary>Combines paired, same-PC captures. The bootstrap resamples whole rounds, never individual frames.</summary>
 public static class GainIndexAnalysis
@@ -24,6 +24,7 @@ public static class GainIndexAnalysis
         var logRatios = rounds.Select((round, index) => LogRatio(round, index + 1)).ToArray();
         var roundIndices = logRatios.Select(ToIndex).ToArray();
         var index = ToIndex(logRatios.Average());
+        var coefficientOfVariation = CoefficientOfVariation(roundIndices);
         var changes = new double[BenchmarkSession.Resamples];
         var random = seed is { } value ? new Random(value) : new Random();
         for (var sample = 0; sample < changes.Length; sample++)
@@ -38,13 +39,33 @@ public static class GainIndexAnalysis
         var low = FrameAnalysis.Percentile(changes, 0.025);
         var high = FrameAnalysis.Percentile(changes, 0.975);
         var verdict = low > 0 ? Verdict.RealGain : high < 0 ? Verdict.Worse : Verdict.WithinNoise;
-        return new(index, change, low, high, verdict, Array.AsReadOnly(roundIndices));
+        return new(index, change, low, high, verdict, Array.AsReadOnly(roundIndices), coefficientOfVariation,
+            coefficientOfVariation > 3.0 + 1e-9);
     }
 
     public static MetricSample Sample(GainIndexResult result, DateTimeOffset timestamp) =>
         new("GN-01", timestamp, result.Index,
             "PresentMon paired before/after rounds; geometric mean of average FPS, 1% low FPS, and inverse PC latency; 95% round bootstrap",
             MetricQuality.Measured, "benchmark-gain-index");
+
+    public static MetricSample StabilitySample(GainIndexResult result, DateTimeOffset timestamp) =>
+        new("GN-02", timestamp, result.CoefficientOfVariationPercent,
+            "Sample coefficient of variation of per-round GN-01 indices",
+            MetricQuality.Measured, "benchmark-gain-index");
+
+    public static string DescribeStability(GainIndexResult result) =>
+        Strings.T(result.IsUnstable ? "gain.unstable" : "gain.stable", result.CoefficientOfVariationPercent);
+
+    private static double CoefficientOfVariation(double[] values)
+    {
+        var scale = values.Max();
+        var normalizedMean = values.Average(value => value / scale);
+        var squaredDeviations = values.Sum(value => Math.Pow(value / scale - normalizedMean, 2));
+        var coefficient = Math.Sqrt(squaredDeviations / (values.Length - 1)) / normalizedMean * 100;
+        if (!double.IsFinite(coefficient))
+            throw new ArgumentException(Strings.T("gain.invalidRange"), nameof(values));
+        return coefficient;
+    }
 
     private static double LogRatio(GainIndexRound round, int number)
     {
