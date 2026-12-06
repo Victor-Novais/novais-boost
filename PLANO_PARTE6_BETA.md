@@ -249,7 +249,7 @@ Responde "ele consegue aplicar tudo?".
 
 | ID | O que fazer | Tempo | Destrava |
 |---|---|---|---|
-| P-12 | Criar a pasta `NovaisBoost_beta` no Drive (feito pelo agente se o navegador estiver conectado) e implantar o `Code.gs` como app da Web, autorizando o acesso ao Drive | 20 min | F55 em produção |
+| P-12 | Implantar o `Code.gs` como app da Web, autorizando o acesso ao Drive. A pasta `NovaisBoost_beta` já foi criada em Meu Drive em 06/12/2026; o ID da pasta fica numa propriedade do script (`BETA_FOLDER_ID`), nunca no repositório, e o script cai para busca pelo nome quando a propriedade não existe | 15 min | F55 em produção |
 | P-13 | Gerar o código do beta e enviar o arquivo de convite aos testadores | 10 min | Envio dos testadores |
 | P-01 | VM para o `--teste-aplicacao` | 1–2 h | F54 com resultado real |
 | P-05 | Exe assinado para os testadores (sem ele, o SmartScreen avisa) | 1–5 dias | Beta mais confiável |
