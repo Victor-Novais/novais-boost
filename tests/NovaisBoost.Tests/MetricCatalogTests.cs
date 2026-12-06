@@ -21,6 +21,26 @@ public sealed class MetricCatalogTests
     }
 
     [Fact]
+    public void SourcesWrittenAsEnglishSentencesHaveAPortugueseText()
+    {
+        string[] englishWords = ["the", "and", "only", "never", "while", "with", "for", "from", "when", "are", "is", "of"];
+        var catalog = MetricCatalog.LoadEmbedded();
+        var missing = catalog.Entries
+            .Where(metric => metric.Source.Split([' ', ',', ';', '.', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
+                .Count(word => englishWords.Contains(word, StringComparer.OrdinalIgnoreCase)) >= 2)
+            .Where(metric => metric.SourceText is null || metric.SourceText.Portuguese == metric.SourceText.English)
+            .Select(metric => metric.Id).ToArray();
+        Assert.Empty(missing);
+        Assert.All(catalog.Entries.Where(metric => metric.SourceText is not null), metric =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(metric.SourceText!.Portuguese), metric.Id);
+            Assert.Equal(metric.Source, metric.SourceText.English);
+        });
+        var gn03 = catalog.Find("GN-03")!;
+        Assert.Contains("nunca como resultado deste PC", gn03.SourceText!.Portuguese, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CatalogLoadsTheExactIdsAndCountsEveryState()
     {
         var catalog = MetricCatalog.LoadEmbedded();

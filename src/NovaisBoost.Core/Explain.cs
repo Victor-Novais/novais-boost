@@ -66,7 +66,7 @@ public static class Explainer
     {
         var area = Strings.T("metrics.area." + metric.Area);
         return new(metric.Id, ExplanationKind.Metric, Strings.T(metric.Name), Strings.T("explain.metricWhat", area, Strings.T(metric.Name), metric.Unit),
-            area, null, metric.State.ToString().ToLowerInvariant(), null, null, null, null, [metric.Source], Strings.T("explain.reversal.metric"), metric.Unit,
+            area, null, metric.State.ToString().ToLowerInvariant(), null, null, null, null, [metric.DisplaySource], Strings.T("explain.reversal.metric"), metric.Unit,
             metric.Collector, metric.DeclaredReason is { } reason ? Strings.T(reason) : null);
     }
 
