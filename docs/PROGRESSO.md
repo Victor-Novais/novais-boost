@@ -1,3 +1,32 @@
+# Progresso da Parte 6
+
+Atualizado em 06/12/2026 · P6.0 iniciado no branch `parte6-p60`, a partir da `main` `fc96e4a` (PRs #31 e #32 já mesclados).
+
+**Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
+16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
+
+P6.0 registra as fases F51–F57 na P6.2, inclui P-12/P-13 e inicia a trilha. Implantar o Apps Script, autorizar o Google,
+gerar código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
+
+**Parte 6 — estado:** P6.0 em andamento · Próxima ação: F51.1.
+
+## F51–F57 — tarefas
+
+| Fase | Estado | Próxima ação |
+|---|---|---|
+| P6.0 | 🛠 em andamento | Abrir PR da configuração da Parte 6 e mesclar com CI verde. |
+| F51 | Pendente | F51.1 — modelo `TweakOutcome`. |
+| F52 | Pendente | Aguardando F51. |
+| F53 | Pendente | Aguardando F52. |
+| F54 | Pendente | Aguardando F53. |
+| F55 | Pendente | Aguardando F54. |
+| F56 | Pendente | Aguardando F55. |
+| F57 | Pendente | Aguardando F56. |
+
+**Próxima ação: F51.1.**
+
+---
+
 # Progresso da Parte 5
 
 Atualizado em 05/12/2026 · Branch `main` · F50 mesclada em `96f4961` (PR #29), F49 em `3e30baf` (PR #28), F48 em `1ee7d95` (PR #27), F47 em `122618e` (PR #26), F46 em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).

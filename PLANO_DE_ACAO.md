@@ -934,3 +934,30 @@ Status: `⏳ pendente` · `🛠 em andamento` · `✅C implementada` · `✅ val
 | F48 | Kits de validação e ingestão automática | ✅C (evidência P-01/P-03/P-09 pendente) | F48.1–F48.6 implementadas e mescladas na `main` (`1ee7d95`), PR #27. Três kits `-WhatIf`, ingestão com validação e histórico, promoção condicionada a N/IC/zero `Worse`, auditoria de caminho/hash/schema e instruções P-05/P-06/P-07. A correção de confiabilidade do SMBIOS usa thread dedicada, mantendo timeout de 1 s e fallback. Release 0 avisos; 1.031 Core + 595 App; cobertura local 92,55%/78,30%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.713 chaves e zero textos fixos. [CI verde e Stryker 83,25%](https://github.com/Victor-Novais/novais-boost/actions/runs/47618559271). Nenhum ajuste real executado; `lab/` sem evidência externa. |
 | F49 | Auditoria da Parte 5 e prontidão da v3.0 | ✅C (P-xx externo pendente) | F49 mesclada em `3e30baf` (PR #28); [CI verde, Stryker 83,25% (1.752 mutantes)](https://github.com/Victor-Novais/novais-boost/actions/runs/47622662885). Critérios da seção 8, 105 regras, 14 telas embutidas, paridade de 1.713 chaves/placeholders e A26 com 162 fontes/estados. Auditoria completa: média 7,9; 1.032 Core + 595 App, Release 0 avisos, cobertura 92,46%/78,30%. Checklist v3.0 sem publicação e pendências P-xx reordenadas; `lab/` ausente. |
 | F50 | Fechamento com evidência | ⛔ bloqueada (P-01/P-03/P-09) | Código pronto e mesclado em `96f4961`. [PR #29](https://github.com/Victor-Novais/novais-boost/pull/29), [CI verde, Stryker 83,25% (1.752 mutantes)](https://github.com/Victor-Novais/novais-boost/actions/runs/47628589914), [CI verde na main](https://github.com/Victor-Novais/novais-boost/actions/runs/47629379893). F50.1/F50.2 concluídas: `lab-ingest.ps1 -ValidateOnly` confirmou 0 resultados; após piora em qualquer classe, `individualOnly` remove o ajuste dos níveis, sem promoção concorrente; decisão idempotente por SHA-256/ID, backup e escrita atômica; 88 casos focados passaram. F50.3/P-03 e F50.4/P-01 aguardam evidência externa. Auditoria média 7,9; 1.711 testes locais, build sem avisos. |
+
+---
+
+# Parte 6 do roadmap — Beta com relatório por PC (F51 a F57)
+
+## P6.1 Visão geral
+
+A especificação completa está em `PLANO_PARTE6_BETA.md` e a execução contínua em `PROMPT_PARTE6.md`. A Parte 6 acrescenta
+resultado conhecido por ajuste, relatório local em JSON/Markdown/HTML, redator de privacidade e consentimento explícito para
+envio, teste de aplicação completo protegido por VM e coleta opcional no Drive. Implantação do receptor e convites permanecem
+ações do usuário (P-12/P-13).
+
+Ordem: F51 → F52 → F53 → F54 → F55 → F56 → F57.
+
+## P6.2 Status da Parte 6
+
+Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verde) · `✅` (validado por testador) · `⛔ (P-xx)`.
+
+| Fase | Nome | Status | Observações |
+|---|---|---|---|
+| F51 | Resultado por ajuste completo | Pendente | — |
+| F52 | Relatório da execução (JSON, Markdown e HTML) | Pendente | — |
+| F53 | Nome do PC, ID da instalação e consentimento beta | Pendente | — |
+| F54 | Teste de aplicação completa em VM | Pendente | Aplicação real somente em VM descartável; cobertura de código com fakes. |
+| F55 | Receptor no Drive e envio com fila | Pendente | Código e instruções serão entregues; implantação/autorizações são P-12. |
+| F56 | Planilha-índice e análise dos dados do beta | Pendente | — |
+| F57 | Kit do testador, privacidade e auditoria | Pendente | — |
