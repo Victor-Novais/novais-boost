@@ -1,23 +1,34 @@
-$script:EvidenceKitMap = @{ 'P-01' = 'vm'; 'P-03' = 'lab'; 'P-09' = 'games' }
+$script:EvidenceKitMap = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+$script:EvidenceKitMap.Add('P-01', 'vm')
+$script:EvidenceKitMap.Add('P-03', 'lab')
+$script:EvidenceKitMap.Add('P-09', 'games')
 
 function Test-LabResult {
     [CmdletBinding()]
     param([Parameter(Mandatory)] $Result)
 
     $reason = $null
-    $id = [string] $Result.evidenceId
+    $id = if ($Result.evidenceId -is [string]) { $Result.evidenceId } else { '' }
     $parsedDate = [datetimeoffset]::MinValue
-    $createdAtValid = -not [string]::IsNullOrWhiteSpace([string]$Result.createdAt) -and
-        [datetimeoffset]::TryParse([string]$Result.createdAt, [Globalization.CultureInfo]::InvariantCulture,
+    $createdAtText = if ($Result.createdAt -is [datetime] -or $Result.createdAt -is [datetimeoffset]) {
+        $Result.createdAt.ToString('o')
+    }
+    elseif ($Result.createdAt -is [string]) { $Result.createdAt }
+    else { '' }
+    $createdAtValid = $createdAtText -cmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$' -and
+        [datetimeoffset]::TryParse($createdAtText, [Globalization.CultureInfo]::InvariantCulture,
             [Globalization.DateTimeStyles]::RoundtripKind, [ref]$parsedDate)
-    if ($Result.schemaVersion -ne 1) { $reason = 'schemaVersion deve ser 1.' }
-    elseif (-not $script:EvidenceKitMap.ContainsKey($id)) { $reason = "evidenceId não suportado: $id" }
-    elseif ($Result.kitId -ne $script:EvidenceKitMap[$id]) { $reason = "kitId incompatível com $id." }
+    if ($Result.schemaVersion -isnot [long] -or $Result.schemaVersion -ne 1) { $reason = 'schemaVersion deve ser o inteiro 1.' }
+    elseif ($Result.evidenceId -isnot [string] -or -not $script:EvidenceKitMap.ContainsKey($id)) { $reason = "evidenceId não suportado: $id" }
+    elseif ($Result.kitId -isnot [string] -or $Result.kitId -cne $script:EvidenceKitMap[$id]) { $reason = "kitId incompatível com $id." }
     elseif (-not $createdAtValid) { $reason = 'createdAt não contém data ISO válida.' }
-    elseif ($Result.status -ne 'validated') { $reason = "status '$($Result.status)' ainda não é validated." }
-    elseif ($null -eq $Result.validation -or $Result.validation.operatorConfirmed -ne $true -or $Result.validation.ciPassed -ne $true) { $reason = 'validation precisa de operatorConfirmed=true e ciPassed=true.' }
-    elseif ([string]$Result.validation.ciRunUrl -notmatch '^https://github\.com/[^/]+/[^/]+/actions/runs/\d+$') { $reason = 'validation.ciRunUrl precisa apontar para uma execução de CI.' }
-    elseif ($null -eq $Result.machine) { $reason = 'machine é obrigatório.' }
+    elseif ($Result.status -isnot [string] -or $Result.status -cne 'validated') { $reason = "status '$($Result.status)' ainda não é validated." }
+    elseif ($Result.validation -isnot [pscustomobject] -or $Result.validation.operatorConfirmed -isnot [bool] -or
+        -not $Result.validation.operatorConfirmed -or $Result.validation.ciPassed -isnot [bool] -or -not $Result.validation.ciPassed) {
+        $reason = 'validation precisa de operatorConfirmed=true e ciPassed=true como valores booleanos.'
+    }
+    elseif ($Result.validation.ciRunUrl -isnot [string] -or $Result.validation.ciRunUrl -cnotmatch '^https://github\.com/[^/]+/[^/]+/actions/runs/\d+$') { $reason = 'validation.ciRunUrl precisa apontar para uma execução de CI.' }
+    elseif ($Result.machine -isnot [pscustomobject]) { $reason = 'machine é obrigatório e precisa ser um objeto.' }
     else {
         switch ($id) {
             'P-01' {
@@ -31,9 +42,11 @@ function Test-LabResult {
                 elseif ($checkpoints.Count -ne 3 -or @($checkpoints | Where-Object { $_.status -ne 'passed' }).Count) { $reason = 'P-01 exige três checkpoints de queda de energia passados.' }
             }
             'P-03' {
-                if (-not $Result.machine.id -or @($Result.plans).Count -eq 0 -or @($Result.monitorRuns).Count -lt 2) { $reason = 'P-03 exige máquina, planos de cenário e captura antes/depois.' }
-                elseif (@($Result.validation.hardwareClasses).Count -eq 0) { $reason = 'P-03 exige ao menos uma classe de hardware confirmada.' }
-                elseif (@($Result.tweakResults).Count -eq 0) { $reason = 'P-03 exige resultados A/B por ajuste com N, IC 95% e rodadas piores.' }
+                if ($Result.machine.id -isnot [string] -or [string]::IsNullOrWhiteSpace($Result.machine.id) -or
+                    $Result.plans -isnot [array] -or @($Result.plans).Count -eq 0 -or
+                    $Result.monitorRuns -isnot [array] -or @($Result.monitorRuns).Count -lt 2) { $reason = 'P-03 exige máquina, planos de cenário e captura antes/depois.' }
+                elseif ($Result.validation.hardwareClasses -isnot [array] -or @($Result.validation.hardwareClasses).Count -eq 0) { $reason = 'P-03 exige ao menos uma classe de hardware confirmada.' }
+                elseif ($Result.tweakResults -isnot [array] -or @($Result.tweakResults).Count -eq 0) { $reason = 'P-03 exige resultados A/B por ajuste com N, IC 95% e rodadas piores.' }
                 elseif (-not (Test-TweakResults $Result.tweakResults).Valid) { $reason = (Test-TweakResults $Result.tweakResults).Reason }
             }
             'P-09' {

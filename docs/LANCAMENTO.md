@@ -443,13 +443,13 @@ Um otimizador que mexe no registro e roda como administrador **precisa** ser ass
 - Instalação limpa de driver (estilo DDU/NVCleanstall) não é automatizada: exige Modo de Segurança e
   baixar drivers de terceiros. O NOVAIS boost avisa quando o driver está antigo.
 
-## 6. Checklist da v3.0 (F49, preparação sem publicação)
+## 6. Checklist da v3.0 (F49/F50, preparação sem publicação)
 
 Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhum resultado em `lab/` será presumido.
 
 ### Código e evidência
 
-- [ ] F41–F49 estão mescladas em `main`; F50 contém o código de ingestão/auditoria/demissão e P-xx externos seguem explicitamente pendentes quando não há dados.
+- [ ] F41–F49 estão mescladas em `main`; F50 contém o código de ingestão/auditoria/retirada dos níveis após piora e P-xx externos seguem explicitamente pendentes quando não há dados.
 - [ ] `dotnet build NovaisBoost.slnx -c Release -warnaserror` termina com 0 avisos; CI passa em Windows 2022/2025, pt-BR/en-US, Core Linux, instalador e ARM64.
 - [ ] Suítes Core/App, cobertura mínima (Core ≥ 90%, App ≥ 75%), Stryker ≥ 83% e budgets da F38 passam na CI.
 - [ ] `scripts/audit.ps1` regenera `docs/AUDITORIA.md`; confira os 26 resultados, critérios da Parte 5, P-xx e valores por estado/fontes de `--metricas`.

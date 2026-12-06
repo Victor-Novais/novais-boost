@@ -1,6 +1,6 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f49` · F48 mesclada em `1ee7d95` (PR #27), F47 em `122618e` (PR #26), F46 em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
+Atualizado em 05/12/2026 · Branch `parte5-f50` · F49 mesclada em `3e30baf` (PR #28), F48 em `1ee7d95` (PR #27), F47 em `122618e` (PR #26), F46 em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
 **Baseline F43 na main `d0e4a1e`:** build Release sem avisos; 1.442 testes (936 Core + 506 App), aprovados em pt-BR e en-US; cobertura local 92,67% Core / 79,43% App; mutação CI 84,09% (run 47541029398; F43 também mediu 83,50% local em 1.555 mutantes); 141 métricas (123 `native`, 15 `bridge`, 3 `declared`); 70 regras; 15 reparos; 74 ajustes (69 com fonte oficial, 0 `measured`); baseline de textos fixos vazio e 1.543 chaves iguais. A auditoria F43 marca 7,8.
 Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
@@ -45,13 +45,24 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F49.1 | ✅C | Critérios da seção 8 incluídos; auditoria conta 105 regras, testa os IDs, 14 telas embutidas, paridade de 1.713 chaves/placeholders e 162 métricas com estado/fonte. A fixture executável atribui 4/5 casos por processo/rede (80%); SH-01 permanece `declared` até P-03. |
-| F49.2 | ✅C | `docs/AUDITORIA.md` regenerado pela auditoria completa: média 7,9; cobertura local 92,55%/78,30%; 1.627 testes; dois critérios em 9,5. Apêndice B recalculado com o estado e os 18 critérios P-03/11 P-01 atuais. |
+| F49.2 | ✅C | `docs/AUDITORIA.md` regenerado pela auditoria completa: média 7,9; cobertura local 92,46%/78,30%; 1.627 testes; dois critérios em 9,5. Apêndice B recalculado com o estado e os 18 critérios P-03/11 P-01 atuais. |
 | F49.3 | ✅C | Checklist da v3.0 adicionado a `docs/LANCAMENTO.md`; todos P-xx permanecem marcados como pendentes e não houve tag, publicação ou deploy. |
 | F49.4 | ✅C | `docs/PENDENCIAS_USUARIO.md` reordenado por critérios destravados e atualizado com os comandos F48; a frase de fechamento da Parte 5 será registrada quando F50 terminar o código. |
 
-Baseline F49 na `main` `1ee7d95`: Release sem avisos; 1.031 Core + 595 App; cobertura local 92,55%/78,30%; Stryker 83,25%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.713 chaves e zero textos fixos. `lab/` ausente. Próxima ação: concluir PR e merge F49; depois iniciar F50.1/F50.2.
+Baseline de entrada F49 na `main` `1ee7d95`: Release sem avisos; 1.031 Core + 595 App; cobertura local 92,55%/78,30%; Stryker 83,25%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.713 chaves e zero textos fixos. `lab/` ausente.
 
-**Fechamento local F49:** Release `-warnaserror` com 0 avisos; 1.032 Core + 595 App (1.627) aprovados em pt-BR e en-US; cobertura 92,55%/78,30%. Quick e auditoria completa passaram sem critérios de código faltantes; média 7,9; 105 regras, 162 métricas (143/15/4), 0 textos fixos e 1.713 chaves iguais. As pendências P-xx permanecem externas; `lab/` não existe. Após o merge de F49, próxima ação: F50.1/F50.2, sem evidência externa presumida.
+**Fechamento F49:** PR #28 mesclada em `3e30baf`; [CI verde, Stryker 83,25% (1.752 mutantes)](https://github.com/Victor-Novais/novais-boost/actions/runs/47622662885). Release `-warnaserror` com 0 avisos; 1.032 Core + 595 App (1.627) aprovados em pt-BR e en-US; cobertura local 92,46%/78,30%. Auditoria Quick e completa passaram; média 7,9; 105 regras, 162 métricas (143/15/4), 0 textos fixos e 1.713 chaves iguais. A CI inicial detectou uma espera curta no teste de polling OBS sob carga; a espera foi ampliada para 10 s e as matrizes completas passaram. As pendências P-xx permanecem externas; `lab/` não existe.
+
+**F50 — tarefas**
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F50.1 | ✅C | `pwsh -NoProfile -File scripts/lab-ingest.ps1 -ValidateOnly`: 0 resultados aceitos/rejeitados; nenhum arquivo foi alterado. Não existe `lab/`; a auditoria F49 continua marcando P-01/P-03/P-09 como pendentes. |
+| F50.2 | ✅C | Retira o ajuste dos níveis (`individualOnly=true`) quando qualquer classe válida tiver `worseRounds > 0`, mesmo que outro resultado do mesmo ajuste seja positivo; registra SHA-256 + tweak ID em `docs/DECISOES.md`, com backup e troca atômica. 88 casos de ingestão passaram, incluindo 80 variações inválidas de schema, piora em qualquer classe, deduplicação e `-WhatIf`. |
+| F50.3 | ⛔ P-03 | Não há execução de laboratório para identificar falso positivo de diagnóstico e criar fixture. |
+| F50.4 | ⛔ P-01 | Portão V ainda depende de VM descartável e snapshot; não promover status sem evidência. |
+
+Baseline de entrada F50 na `main` `3e30baf`: 1.032 Core + 595 App (1.627 testes), build Release sem avisos, 162 métricas (143/15/4), 105 regras, média da auditoria 7,9; `lab/` ausente. Próxima ação: implementar e testar F50.2 em fixtures temporárias; nenhum tweak real será executado.
 
 ### F41 — tarefas e baseline
 
@@ -93,8 +104,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F46 | ✅C (evidência P-xx pendente) | `parte5-f46` | [PR #25, merge `6350146`](https://github.com/Victor-Novais/novais-boost/pull/25) · [CI verde, mutação 83,64%](https://github.com/Victor-Novais/novais-boost/actions/runs/47598327932) | 1.004 Core + 578 App passaram nos dois idiomas (1.582 por idioma); Release sem avisos; cobertura 92,58%/78,24%; 159 métricas (140/15/4); 79 regras; auditoria 7,8. ST-01–03, três regras específicas com testes positivos/negativos, A/B local com relatório JSON e opt-in OBS só leitura. ⛔ P-01: Guardian/menu e monitor com OBS em sessão Windows; P-03: validar encoder/OBS/A-B em bancada; congestionamento exige saída controlada/autorizada. Nenhuma transmissão foi iniciada.
 | F47 | ✅C (P-03 para comprovação em hardware) | `parte5-f47` | [PR #26](https://github.com/Victor-Novais/novais-boost/pull/26), [CI verde, Stryker 83,25%](https://github.com/Victor-Novais/novais-boost/actions/runs/47610374920) | GN-01–03, relatório unificado e guardião textual concluídos. Testes adicionais cobrem fallback de classes desconhecidas, `null`, IC positivo degenerado e proveniência do GN-03. 1.031 Core + 581 App passaram nos dois idiomas; Release sem avisos; cobertura local 92,55%/78,30%; 162 métricas (143/15/4); auditoria 7,8. Próxima ação: F48.1 após merge. ⛔ P-03: validar GN-01 em hardware com latência PresentMon disponível.
 | F48 | ✅C (evidência P-01/P-03/P-09 pendente) | `parte5-f48` | [PR #27, merge `1ee7d95`](https://github.com/Victor-Novais/novais-boost/pull/27) · [CI verde, Stryker 83,25%](https://github.com/Victor-Novais/novais-boost/actions/runs/47618559271) | Três kits de validação seguros, ingestão e auditoria de evidência, guias de release/deploy; 1.031 Core + 595 App, 0 avisos. P-01/P-03/P-09 e `lab/` continuam pendentes. |
-| F49 | 🛠 em andamento | `parte5-f49` | Base `main` `1ee7d95` | Auditoria da Parte 5, checklist v3.0 e pendências reordenadas. |
-| F50 | ⏳ pendente | — | — | — |
+| F49 | ✅C (P-xx externo pendente) | `parte5-f49` | [PR #28, merge `3e30baf`](https://github.com/Victor-Novais/novais-boost/pull/28) · [CI verde, Stryker 83,25%](https://github.com/Victor-Novais/novais-boost/actions/runs/47622662885) | Auditoria Parte 5, checklist v3.0 e pendências reordenadas; 1.627 testes, 0 avisos, cobertura local 92,46%/78,30%; nota 7,9. |
+| F50 | 🛠 em andamento | `parte5-f50` | Base `main` `3e30baf` | Validar ausência de evidência; F50.2 implementa demissão após qualquer rodada pior. P-03/P-01 seguem externos. |
 
 ### F43 — tarefas
 

@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Valida os resultados em lab/, consolida evidências e promove somente medições aprovadas.
+    Valida os resultados em lab/, consolida evidências, promove medições aprovadas e retira do nível ajustes com rodada pior.
 .DESCRIPTION
     Resultados pendentes, malformados ou com N insuficiente, IC que cruza zero ou qualquer rodada pior não promovem
     ajustes. Antes de editar catálogo ou audit-evidence, grava uma cópia íntegra dos arquivos alterados.
@@ -11,6 +11,7 @@ param(
     [string] $LabRoot,
     [string] $EvidencePath,
     [string] $TweaksRoot,
+    [string] $DecisionPath,
     [switch] $ValidateOnly
 )
 
@@ -19,6 +20,7 @@ $root = Split-Path $PSScriptRoot -Parent
 if (-not $LabRoot) { $LabRoot = Join-Path $root 'lab' }
 if (-not $EvidencePath) { $EvidencePath = Join-Path $root 'docs/audit-evidence.json' }
 if (-not $TweaksRoot) { $TweaksRoot = Join-Path $root 'data/tweaks' }
+if (-not $DecisionPath) { $DecisionPath = Join-Path $root 'docs/DECISOES.md' }
 $modulePath = Join-Path $PSScriptRoot 'LabEvidence.psm1'
 Import-Module -Name $modulePath -Force
 
@@ -37,11 +39,13 @@ foreach ($file in Get-LabResultFiles -LabRoot $LabRoot) {
 }
 
 $promotions = [Collections.Generic.List[object]]::new()
+$demotions = [Collections.Generic.List[object]]::new()
 $outcomes = [Collections.Generic.List[object]]::new()
 $catalogFiles = @(Get-ChildItem -LiteralPath $TweaksRoot -Filter '*.json' -File -Recurse | Where-Object Name -ne 'tweak.schema.json')
 foreach ($acceptedResult in $accepted) {
     foreach ($tweakResult in @($acceptedResult.result.tweakResults)) {
         $quality = Test-TweakResults @($tweakResult) -RequirePromotionQuality
+        $worseClasses = @($tweakResult.classes | Where-Object { [int]$_.worseRounds -gt 0 })
         $catalog = $null
         foreach ($file in $catalogFiles) {
             try {
@@ -54,8 +58,17 @@ foreach ($acceptedResult in $accepted) {
                   elseif ($null -eq $catalog) { 'ID não encontrado no catálogo de ajustes.' }
                   elseif ([string]$catalog.Tweak.source -notmatch '^https://[^\s]+$') { 'Ajuste sem fonte oficial preservada no catálogo.' }
                   else { $null }
+        if ($worseClasses.Count -and $catalog) {
+            $demotions.Add([pscustomobject]@{
+                tweakId = $tweakResult.tweakId
+                path = $catalog.Path
+                classes = @($worseClasses | ForEach-Object { $_.classId })
+                sourceResult = $acceptedResult.path
+                sourceSha256 = $acceptedResult.sha256.ToLowerInvariant()
+            })
+        }
         if ($reason) {
-            $outcomes.Add([pscustomobject]@{ tweakId = $tweakResult.tweakId; source = $acceptedResult.path; promoted = $false; reason = $reason; classes = @($tweakResult.classes) })
+            $outcomes.Add([pscustomobject]@{ tweakId = $tweakResult.tweakId; source = $acceptedResult.path; promoted = $false; individualOnly = [bool]($worseClasses.Count -and $catalog); reason = $reason; classes = @($tweakResult.classes) })
             continue
         }
         if ($catalog.Tweak.evidence -ne 'measured') {
@@ -65,6 +78,24 @@ foreach ($acceptedResult in $accepted) {
     }
 }
 $promotions = @($promotions | Group-Object tweakId | ForEach-Object { $_.Group | Select-Object -Last 1 })
+$demotions = @($demotions | Group-Object { "$($_.sourceSha256):$($_.tweakId)" } | ForEach-Object {
+    $latest = $_.Group | Select-Object -Last 1
+    [pscustomobject]@{
+        tweakId = $latest.tweakId
+        path = $latest.path
+        classes = @($_.Group | ForEach-Object { $_.classes } | Sort-Object -Unique)
+        sourceResult = $latest.sourceResult
+        sourceSha256 = $latest.sourceSha256
+    }
+})
+$demotedTweakIds = @($demotions | Select-Object -ExpandProperty tweakId -Unique)
+$promotions = @($promotions | Where-Object { $_.tweakId -notin $demotedTweakIds })
+foreach ($outcome in $outcomes | Where-Object { $_.promoted -and $_.tweakId -in $demotedTweakIds }) {
+    $outcome.promoted = $false
+    if ($outcome.PSObject.Properties['individualOnly']) { $outcome.individualOnly = $true }
+    else { $outcome | Add-Member -NotePropertyName individualOnly -NotePropertyValue $true }
+    $outcome.reason = 'Outro resultado válido do mesmo ajuste teve rodada pior em uma classe.'
+}
 
 $existingEvidence = if (Test-Path -LiteralPath $EvidencePath -PathType Leaf) {
     Get-Content -LiteralPath $EvidencePath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
@@ -98,14 +129,30 @@ foreach ($group in $outcomes | Where-Object promoted | Group-Object tweakId) {
     $measuredMap[$group.Name] = [ordered]@{ tweakId = $group.Name; status = 'measured'; classes = @($latest.classes); source = $latest.source }
 }
 $evidenceMap['measuredTweaks'] = @($measuredMap.Values)
-$evidenceMap['labIngest'] = [ordered]@{ scannedAt = [datetimeoffset]::UtcNow.ToString('o'); labRoot = [IO.Path]::GetFullPath($LabRoot); accepted = $accepted.Count; rejected = $rejected.Count; promoted = $promotions.Count; rejectedFiles = @($rejected); tweakOutcomes = @($outcomes) }
+$evidenceMap['labIngest'] = [ordered]@{ scannedAt = [datetimeoffset]::UtcNow.ToString('o'); labRoot = [IO.Path]::GetFullPath($LabRoot); accepted = $accepted.Count; rejected = $rejected.Count; promoted = $promotions.Count; demoted = $demotedTweakIds.Count; rejectedFiles = @($rejected); tweakOutcomes = @($outcomes) }
 $evidenceJson = $evidenceMap | ConvertTo-Json -Depth 24
 
+$decisionText = if (Test-Path -LiteralPath $DecisionPath -PathType Leaf) { Get-Content -LiteralPath $DecisionPath -Raw -Encoding UTF8 } else { "# Decisões`r`n" }
+$decisionChanged = $false
+foreach ($demotion in $demotions) {
+    $marker = "<!-- lab-demotion:$($demotion.sourceSha256):$($demotion.tweakId) -->"
+    if ($decisionText.Contains($marker)) { continue }
+    $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char]'\')
+    $relativeResult = $demotion.sourceResult.Substring($labRootFull.Length).TrimStart([char]'\', [char]'/') -replace '[^A-Za-z0-9._/-]', '_'
+    $classes = @($demotion.classes | ForEach-Object { [regex]::Replace([string]$_, '[^A-Za-z0-9_.:-]', '_') }) -join ', '
+    $decisionText = $decisionText.TrimEnd() + [Environment]::NewLine + [Environment]::NewLine +
+        "### F50.2 — Ajuste retirado dos níveis após resultado pior`r`n`r`n" +
+        "$($demotion.tweakId) ficou com individualOnly = true porque houve rodada pior na(s) classe(s) $classes. " +
+        "Evidência: lab/$relativeResult (SHA-256 $($demotion.sourceSha256)).`r`n`r`n$marker`r`n"
+    $decisionChanged = $true
+}
+
 Write-Output "Resultados aceitos: $($accepted.Count); rejeitados: $($rejected.Count); ajustes elegíveis a promoção: $($promotions.Count)."
+if ($demotedTweakIds.Count) { Write-Output "Ajustes com rodada pior em alguma classe: $($demotedTweakIds.Count)." }
 foreach ($item in $rejected) { Write-Warning "$($item.path): $($item.reason)" }
 foreach ($item in $outcomes | Where-Object { -not $_.promoted }) { Write-Warning "$($item.tweakId): $($item.reason)" }
 if ($ValidateOnly) { Write-Output 'ValidateOnly: nenhum catálogo ou audit-evidence foi alterado.'; return }
-if (-not $PSCmdlet.ShouldProcess($EvidencePath, 'atualizar audit-evidence e promover apenas resultados aprovados')) { return }
+if (-not $PSCmdlet.ShouldProcess($EvidencePath, 'atualizar audit-evidence, promover resultados aprovados e retirar ajustes com rodada pior dos níveis')) { return }
 
 $backupDirectory = Join-Path $LabRoot ('ingest-backups/' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 $null = New-Item -ItemType Directory -Path $backupDirectory -Force
@@ -131,6 +178,40 @@ try {
             Move-Item -LiteralPath $catalogTemp -Destination $promotion.path -Force
         }
         finally { if (Test-Path -LiteralPath $catalogTemp) { Remove-Item -LiteralPath $catalogTemp -Force } }
+    }
+    foreach ($group in $demotions | Group-Object tweakId) {
+        $demotion = $group.Group | Select-Object -Last 1
+        $catalogRoot = [IO.Path]::GetFullPath($TweaksRoot).TrimEnd([char]'\')
+        $catalogPath = [IO.Path]::GetFullPath($demotion.path)
+        if (-not $catalogPath.StartsWith($catalogRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "O catálogo está fora de TweaksRoot: $catalogPath"
+        }
+        $tweak = Get-Content -LiteralPath $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($tweak.individualOnly -ne $true) {
+            $relative = $catalogPath.Substring($catalogRoot.Length).TrimStart([char]'\', [char]'/')
+            $catalogBackup = Join-Path $backupDirectory (Join-Path 'tweaks' $relative)
+            $null = New-Item -ItemType Directory -Path (Split-Path $catalogBackup -Parent) -Force
+            Copy-Item -LiteralPath $catalogPath -Destination $catalogBackup
+            if ($tweak.PSObject.Properties['individualOnly']) { $tweak.individualOnly = $true }
+            else { $tweak | Add-Member -NotePropertyName individualOnly -NotePropertyValue $true }
+            $catalogTemp = $catalogPath + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
+            try {
+                $tweak | ConvertTo-Json -Depth 24 | Set-Content -LiteralPath $catalogTemp -Encoding UTF8
+                Move-Item -LiteralPath $catalogTemp -Destination $catalogPath -Force
+            }
+            finally { if (Test-Path -LiteralPath $catalogTemp) { Remove-Item -LiteralPath $catalogTemp -Force } }
+        }
+    }
+    if ($decisionChanged) {
+        $decisionParent = Split-Path -Parent $DecisionPath
+        if (Test-Path -LiteralPath $DecisionPath -PathType Leaf) {
+            $decisionBackup = Join-Path $backupDirectory 'DECISOES.md'
+            Copy-Item -LiteralPath $DecisionPath -Destination $decisionBackup
+        }
+        $null = New-Item -ItemType Directory -Path $decisionParent -Force
+        $decisionTemp = $DecisionPath + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
+        try { $decisionText | Set-Content -LiteralPath $decisionTemp -Encoding UTF8; Move-Item -LiteralPath $decisionTemp -Destination $DecisionPath -Force }
+        finally { if (Test-Path -LiteralPath $decisionTemp) { Remove-Item -LiteralPath $decisionTemp -Force } }
     }
     $null = New-Item -ItemType Directory -Path (Split-Path $EvidencePath -Parent) -Force
     $temporary = $EvidencePath + '.' + [guid]::NewGuid().ToString('N') + '.tmp'

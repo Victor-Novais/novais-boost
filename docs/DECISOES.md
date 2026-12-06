@@ -519,3 +519,7 @@ GN-01 só é publicado quando todas as rodadas pareadas têm FPS médio, 1% low 
 ## Decisão F49.1 · limite das fixtures de atribuição (05/12/2026)
 
 As fixtures F49 exercitam atribuição por atividade de processo (CPU/I/O) e correlação de rede; 4 de 5 casos têm uma fonte provável identificada e o caso sem evidência permanece sem atribuição. Não há fixture que finja validar compilação de shader: a fonte ETW de SH-01 ainda não foi confirmada em VM e bancada, então SH-01 continua `declared` e exige P-03 antes de qualquer atribuição real. A auditoria conta os caminhos de causa já implementados e mantém a limitação explícita.
+
+## Decisão F50.2 · piora em qualquer classe retira o ajuste dos níveis (05/12/2026)
+
+Um resultado de laboratório válido com `worseRounds > 0` em qualquer classe marca o ajuste como `individualOnly = true`, ainda que outra classe tenha intervalo de confiança positivo. Os níveis excluem esse ajuste até uma revisão explícita; fonte e evidência medida não são apagadas. `lab-ingest.ps1` grava uma decisão por SHA-256 da evidência e ID do ajuste, faz backup e troca os arquivos atomicamente. A matriz de testes usa somente catálogos e evidências temporários; não há evidência real em `lab/` e nenhum catálogo do produto foi alterado.

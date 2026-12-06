@@ -90,7 +90,9 @@ inclui `Distribution`, `Community`, `GuidedSetup`, `Explain` e `DiagnosticHtml`;
 `docs/audit-evidence.json` e abre ou atualiza um PR automático.
 
 O catálogo de ajustes também separa fonte e recomendação: níveis só selecionam ajustes `documented`/`measured` com URL
-oficial, enquanto valores não confirmados permanecem experimentais, individuais e sujeitos à reversão testada.
+oficial, enquanto valores não confirmados permanecem experimentais, individuais e sujeitos à reversão testada. A ingestão
+de evidência de laboratório marca `individualOnly` se qualquer classe registrar rodada pior; isso retira o ajuste dos
+níveis mesmo que outra classe tenha resultado positivo. A decisão guarda hash SHA-256 e ID para ser idempotente.
 
 A compatibilidade do sistema operacional não é uma métrica de desempenho: a GUI e o terminal usam `WindowsSupport.Level`
 para manter o Windows 10 em modo de leitura enquanto P-08 estiver pendente. A GUI desabilita Aplicar e Reverter e mantém
