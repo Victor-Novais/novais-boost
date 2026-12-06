@@ -1,0 +1,72 @@
+[
+  {
+    "id": "process-cpu",
+    "kind": "process",
+    "frameMs": 40,
+    "process": "indexer",
+    "cpuPercent": 35,
+    "ioBytesPerSecond": 0,
+    "stutters": 0,
+    "stuttersNearSpike": 0,
+    "spikes": 0,
+    "lossPercent": 0,
+    "expectedCause": "process",
+    "expectedFinding": null
+  },
+  {
+    "id": "process-io",
+    "kind": "process",
+    "frameMs": 50,
+    "process": "updater",
+    "cpuPercent": 0,
+    "ioBytesPerSecond": 1048576,
+    "stutters": 0,
+    "stuttersNearSpike": 0,
+    "spikes": 0,
+    "lossPercent": 0,
+    "expectedCause": "process",
+    "expectedFinding": null
+  },
+  {
+    "id": "network-correlated-stutter",
+    "kind": "network",
+    "frameMs": 55,
+    "process": null,
+    "cpuPercent": 0,
+    "ioBytesPerSecond": null,
+    "stutters": 3,
+    "stuttersNearSpike": 2,
+    "spikes": 2,
+    "lossPercent": 0,
+    "expectedCause": "network",
+    "expectedFinding": "stutter-network"
+  },
+  {
+    "id": "network-packet-loss",
+    "kind": "network",
+    "frameMs": 40,
+    "process": null,
+    "cpuPercent": 0,
+    "ioBytesPerSecond": null,
+    "stutters": 0,
+    "stuttersNearSpike": 0,
+    "spikes": 3,
+    "lossPercent": 2.5,
+    "expectedCause": "network",
+    "expectedFinding": "capture-packet-loss"
+  },
+  {
+    "id": "unknown-activity",
+    "kind": "process",
+    "frameMs": 60,
+    "process": null,
+    "cpuPercent": 0,
+    "ioBytesPerSecond": null,
+    "stutters": 0,
+    "stuttersNearSpike": 0,
+    "spikes": 0,
+    "lossPercent": 0,
+    "expectedCause": null,
+    "expectedFinding": null
+  }
+]

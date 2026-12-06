@@ -35,6 +35,12 @@ public sealed class AuditScriptTests
                 Assert.Contains($"### A{number:00} ·", report, StringComparison.Ordinal);
             Assert.Contains("## O que mais destrava", report, StringComparison.Ordinal);
             Assert.Contains("**✓ ok** · Zero textos fixos visíveis (teste)", report, StringComparison.Ordinal);
+            Assert.Contains("**✓ ok** · Atribuição a processo/rede em pelo menos 80% das fixtures", report, StringComparison.Ordinal);
+            Assert.Contains("**✓ ok** · Monitor, VRR e modo de apresentação diagnosticados (DS-01 a DS-03)", report, StringComparison.Ordinal);
+            Assert.Contains("105 regras (mínimo 85)", report, StringComparison.Ordinal);
+            Assert.Contains("14/14 telas embutidas", report, StringComparison.Ordinal);
+            Assert.Contains("placeholders divergentes=0", report, StringComparison.Ordinal);
+            Assert.Contains("162 entradas, 162 IDs únicos, 0 sem estado/fonte válido", report, StringComparison.Ordinal);
             Assert.DoesNotContain("verificação desconhecida", report, StringComparison.Ordinal);
             Assert.DoesNotContain("✗ falta** · Cada regra com teste", report, StringComparison.Ordinal);
         }

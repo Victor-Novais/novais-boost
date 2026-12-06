@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    F40.1/F40.2: mede o que dá para medir, confere os critérios de data/audit.json (PLANO_9_5, seção 9) e escreve docs/AUDITORIA.md
+    F40/F49: mede o que dá para medir, confere data/audit.json (PLANO_9_5 seção 9 e PLANO_PARTE5 seção 8) e escreve docs/AUDITORIA.md
     com a nota de cada uma das 26 áreas, a evidência de cada nota e, abaixo de 9,5, o motivo e o P-xx que falta.
 .DESCRIPTION
     Nota da área = nota de hoje + (9,5 - nota de hoje) x critérios comprovados / critérios da área. Critério não medido não conta.
@@ -71,9 +71,37 @@ try {
         }
         return @()
     }
+    $rulePatterns = @('Finding\("([a-z0-9-]+)"', 'findings\.Add\(new\("([a-z0-9-]+)"', 'Add\(findings, "([a-z0-9-]+)"')
     $ruleIds = @(Get-ChildItem (Join-Path $root "src/NovaisBoost.Core") -Filter *.cs | ForEach-Object {
-        [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8), 'Finding\("([a-z0-9-]+)"') | ForEach-Object { $_.Groups[1].Value }
+        $source = Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8
+        foreach ($pattern in $rulePatterns) { [regex]::Matches($source, $pattern) | ForEach-Object { $_.Groups[1].Value } }
     } | Sort-Object -Unique)
+
+    function LocaleEntries($Node, [string] $Prefix = '') {
+        $entries = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+        if ($Node -is [Collections.IDictionary]) {
+            foreach ($key in $Node.Keys) {
+                $childPrefix = if ($Prefix) { "$Prefix.$key" } else { [string]$key }
+                $child = LocaleEntries $Node[$key] $childPrefix
+                foreach ($entry in $child.GetEnumerator()) { $entries[$entry.Key] = $entry.Value }
+            }
+        }
+        elseif ($Node -is [pscustomobject]) {
+            foreach ($property in $Node.PSObject.Properties) {
+                $childPrefix = if ($Prefix) { "$Prefix.$($property.Name)" } else { $property.Name }
+                $child = LocaleEntries $property.Value $childPrefix
+                foreach ($entry in $child.GetEnumerator()) { $entries[$entry.Key] = $entry.Value }
+            }
+        }
+        elseif ($Node -is [array]) {
+            for ($index = 0; $index -lt $Node.Count; $index++) {
+                $child = LocaleEntries $Node[$index] "$Prefix[$index]"
+                foreach ($entry in $child.GetEnumerator()) { $entries[$entry.Key] = $entry.Value }
+            }
+        }
+        else { $entries[$Prefix] = [string]$Node }
+        return ,$entries
+    }
 
     function Test-Criterion($criterion) {
         switch ($criterion.check) {
@@ -123,6 +151,98 @@ try {
                 $missing = @($ruleIds | Where-Object { -not $tests.Contains("`"$_`"") })
                 if ($missing.Count -eq 0) { return Result "ok" "as $($ruleIds.Count) regras aparecem nos testes" }
                 return Result "failed" ("sem teste: " + ($missing -join ", "))
+            }
+            "displayMetrics" {
+                $catalog = Get-Content -LiteralPath (Join-Path $root "data/metrics.json") -Raw -Encoding utf8 | ConvertFrom-Json
+                $required = @('DS-01', 'DS-02', 'DS-03')
+                $missing = @($required | Where-Object { $_ -notin @($catalog | ForEach-Object id) })
+                $source = Get-Content -LiteralPath (Join-Path $root "src/NovaisBoost.Core/Telemetry/ExistingMetrics.cs") -Raw -Encoding utf8
+                $vrrSource = Get-Content -LiteralPath (Join-Path $root 'src/NovaisBoost.App/DeepProbe.cs') -Raw -Encoding utf8
+                $metricTests = Get-Content -LiteralPath (Join-Path $root 'tests/NovaisBoost.Tests/MetricCollectorTests.cs') -Raw -Encoding utf8
+                $vrrTests = Get-Content -LiteralPath (Join-Path $root 'tests/NovaisBoost.Tests/DeepDiagnosticsTests.cs') -Raw -Encoding utf8
+                $tested = @(
+                    ($source -match 'DS-01' -and $metricTests -match '"DS-01"'),
+                    ($vrrSource -match 'WindowedVrr' -and $vrrTests -match 'WindowsVrrOffOnlyWarnsWhenMonitorCapabilityIsConfirmed'),
+                    ($source -match 'DS-03' -and $metricTests -match '"DS-03"')
+                ) | Where-Object { $_ }
+                $good = $missing.Count -eq 0 -and $tested.Count -eq $required.Count
+                $status = if ($good) { 'ok' } else { 'failed' }
+                $detail = 'DS-01..DS-03: {0}/3 caminhos de leitura/diagnóstico com teste; {1} ausentes no catálogo' -f $tested.Count, $missing.Count
+                return (Result $status $detail)
+            }
+            "obsBudget" {
+                $paths = @('data/budgets.json', 'scripts/perf-budget.ps1', 'tests/NovaisBoost.App.Tests/F38BudgetTests.cs', 'tests/NovaisBoost.App.Tests/MonitorTests.cs', 'tests/NovaisBoost.App.Tests/ObsWebSocketSourceTests.cs', 'src/NovaisBoost.App/Telemetry/ObsWebSocketSource.cs')
+                $missing = @($paths | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf) })
+                $monitor = Get-Content -LiteralPath (Join-Path $root 'src/NovaisBoost.App/MonitorView.cs') -Raw -Encoding utf8
+                $integrated = $monitor -match 'ObsWebSocket' -and $monitor -match 'MonitorBudget'
+                $good = $missing.Count -eq 0 -and $integrated
+                $detail = if ($good) { 'budgets F38, captura OBS no monitor e testes presentes; medida ao vivo continua P-03' } else { 'faltam integração/testes/arquivos: ' + ($missing -join ', ') }
+                return Result $(if ($good) { "ok" } else { "failed" }) $detail
+            }
+            "gainIntegration" {
+                $paths = @('src/NovaisBoost.Core/GainIndex.cs', 'src/NovaisBoost.Core/ObsCaptureCost.cs', 'tests/NovaisBoost.Tests/GainIndexTests.cs', 'tests/NovaisBoost.Tests/ObsCaptureCostTests.cs')
+                $missing = @($paths | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf) })
+                $gainTests = Get-Content -LiteralPath (Join-Path $root 'tests/NovaisBoost.Tests/GainIndexTests.cs') -Raw -Encoding utf8
+                $obsTests = Get-Content -LiteralPath (Join-Path $root 'tests/NovaisBoost.Tests/ObsCaptureCostTests.cs') -Raw -Encoding utf8
+                $good = $missing.Count -eq 0 -and $gainTests -match 'PairedBenchmarkPublishesGn01AndGn02' -and $obsTests -match 'BenchmarkSession'
+                $detail = if ($good) { 'GN-01/GN-02 cobertos no A/B e o A/B de OBS reutiliza BenchmarkSession' } else { 'faltam testes de ganho pareado ou integração OBS: ' + ($missing -join ', ') }
+                return Result $(if ($good) { "ok" } else { "failed" }) $detail
+            }
+            "gainTextGuard" {
+                $guard = Get-Content -LiteralPath (Join-Path $root 'tests/NovaisBoost.Tests/ProductGainCopyTests.cs') -Raw -Encoding utf8
+                $analysis = Get-Content -LiteralPath (Join-Path $root 'src/NovaisBoost.Core/GainIndex.cs') -Raw -Encoding utf8
+                $good = $guard -match 'HasUnqualifiedGainPercentage' -and $guard -match 'ProductCopyContainsNoUnqualifiedGainPercentage' -and $analysis -match 'CanPresentNumericGain'
+                $detail = if ($good) { 'guardião textual e bloqueio de ganho numérico sem IC aprovado testados' } else { 'falta guardião textual ou bloqueio de percentual' }
+                return Result $(if ($good) { "ok" } else { "failed" }) $detail
+            }
+            "fixtureCoverage" {
+                $fixturePath = Join-Path $root $criterion.path
+                if (-not (Test-Path -LiteralPath $fixturePath -PathType Leaf)) { return Result 'failed' "fixture ausente: $($criterion.path)" }
+                $cases = @(Get-Content -LiteralPath $fixturePath -Raw -Encoding utf8 | ConvertFrom-Json)
+                $attributed = @($cases | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_.expectedCause) }).Count
+                $percent = if ($cases.Count) { [math]::Round(100 * $attributed / $cases.Count, 1) } else { 0 }
+                $testPath = Join-Path $root $criterion.testPath
+                $tested = (Test-Path -LiteralPath $testPath -PathType Leaf) -and (Get-Content -LiteralPath $testPath -Raw -Encoding utf8) -match 'FixtureAttributesAtLeastEightyPercentOfFrameSpikes'
+                $good = $percent -ge $criterion.minPercent -and $tested
+                return Result $(if ($good) { 'ok' } else { 'failed' }) "$attributed/$($cases.Count) fixtures atribuíveis ($percent%; mínimo $($criterion.minPercent)); teste executável presente: $tested. SH-01 permanece declared até P-03."
+            }
+            "guiScreens" {
+                $screenSource = Get-Content -LiteralPath (Join-Path $root $criterion.sourcePath) -Raw -Encoding utf8
+                $entries = @([regex]::Matches($screenSource, 'new\("(?<id>[^"]+)",\s*"[^"]+",\s*GuiAccess\.(?<access>[A-Za-z]+)\)'))
+                $ids = @($entries | ForEach-Object { $_.Groups['id'].Value } | Sort-Object -Unique)
+                $embedded = @($entries | Where-Object { $_.Groups['access'].Value -eq 'Embedded' }).Count
+                $testPath = Join-Path $root $criterion.testPath
+                $tests = if (Test-Path -LiteralPath $testPath -PathType Leaf) { Get-Content -LiteralPath $testPath -Raw -Encoding utf8 } else { '' }
+                $renders = $tests -match 'EveryScreenRendersInsideTheWindowWithoutReadingUserInput'
+                $good = $ids.Count -ge $criterion.min -and $entries.Count -eq $ids.Count -and $embedded -eq $ids.Count -and $renders
+                return Result $(if ($good) { 'ok' } else { 'failed' }) "$embedded/$($ids.Count) telas embutidas, IDs únicos; teste de renderização dentro da janela: $renders (mínimo $($criterion.min))"
+            }
+            "localeParity" {
+                $pt = LocaleEntries (Get-Content -LiteralPath (Join-Path $root $criterion.ptPath) -Raw -Encoding utf8 | ConvertFrom-Json)
+                $en = LocaleEntries (Get-Content -LiteralPath (Join-Path $root $criterion.enPath) -Raw -Encoding utf8 | ConvertFrom-Json)
+                $ptKeys = @($pt.Keys | Sort-Object -Unique)
+                $enKeys = @($en.Keys | Sort-Object -Unique)
+                $missingEn = @($ptKeys | Where-Object { -not $en.ContainsKey($_) })
+                $missingPt = @($enKeys | Where-Object { -not $pt.ContainsKey($_) })
+                $placeholderMismatch = @($ptKeys | Where-Object {
+                    if (-not $en.ContainsKey($_)) { return $false }
+                    $left = @([regex]::Matches($pt[$_], '(?<!\{)\{(\d+)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ','
+                    $right = @([regex]::Matches($en[$_], '(?<!\{)\{(\d+)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ','
+                    $left -ne $right
+                })
+                $testPath = Join-Path $root $criterion.testPath
+                $tests = if (Test-Path -LiteralPath $testPath -PathType Leaf) { Get-Content -LiteralPath $testPath -Raw -Encoding utf8 } else { '' }
+                $testPresent = $tests -match 'Placeholder|placeholder' -and $tests -match 'BothLanguagesHaveTheSameKeysAndTheSamePlaceholders'
+                $good = $missingEn.Count -eq 0 -and $missingPt.Count -eq 0 -and $placeholderMismatch.Count -eq 0 -and $testPresent
+                $detail = "pt-BR=$($ptKeys.Count), en-US=$($enKeys.Count), sem chave en-US=$($missingEn.Count), sem chave pt-BR=$($missingPt.Count), placeholders divergentes=$($placeholderMismatch.Count), teste=$testPresent"
+                return Result $(if ($good) { 'ok' } else { 'failed' }) $detail
+            }
+            "metricSources" {
+                $catalog = @(Get-Content -LiteralPath (Join-Path $root $criterion.path) -Raw -Encoding utf8 | ConvertFrom-Json)
+                $missing = @($catalog | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.source) -or [string]::IsNullOrWhiteSpace([string]$_.state) -or $_.state -notin @('native', 'bridge', 'declared') })
+                $ids = @($catalog | ForEach-Object id | Sort-Object -Unique)
+                $good = $catalog.Count -eq $criterion.total -and $ids.Count -eq $criterion.total -and $missing.Count -eq 0
+                return Result $(if ($good) { 'ok' } else { 'failed' }) "$($catalog.Count) entradas, $($ids.Count) IDs únicos, $($missing.Count) sem estado/fonte válido; total exigido $($criterion.total)"
             }
             "timing" {
                 if (-not $canRun) { return Result "unmeasured" "exe indisponível" }
@@ -214,9 +334,9 @@ try {
     function Number([double] $Value) { return $Value.ToString("0.0", [Globalization.CultureInfo]::GetCultureInfo("pt-BR")) }
     $commit = (& git rev-parse --short HEAD 2>$null)
     $text = [Text.StringBuilder]::new()
-    [void] $text.AppendLine("# Auditoria das 26 áreas (F40)")
+    [void] $text.AppendLine("# Auditoria das 26 áreas (F49)")
     [void] $text.AppendLine("")
-    [void] $text.AppendLine("Gerado por ``scripts/audit.ps1`` em $(Get-Date -Format 'dd/MM/yyyy') no commit ``$commit``. Critérios: ``data/audit.json`` (seção 9 do ``PLANO_9_5.md``).")
+    [void] $text.AppendLine("Gerado por ``scripts/audit.ps1`` em $(Get-Date -Format 'dd/MM/yyyy') no commit ``$commit``. Critérios: seção 9 de ``PLANO_9_5.md`` e seção 8 de ``PLANO_PARTE5.md``, em ``data/audit.json``.")
     [void] $text.AppendLine("Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.")
     [void] $text.AppendLine("")
     $average = ($areas | Measure-Object -Property Grade -Average).Average

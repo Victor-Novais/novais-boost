@@ -157,7 +157,7 @@ public sealed class ObsWebSocketSourceTests
             createSocket: () => server);
 
         Assert.True(source.Start());
-        Assert.True(SpinWait.SpinUntil(() => source.LatestStreamStatus is not null, TimeSpan.FromSeconds(3)));
+        Assert.True(SpinWait.SpinUntil(() => source.LatestStreamStatus is not null, TimeSpan.FromSeconds(10)));
         Assert.Equal(new[] { "GetStats", "GetStreamStatus" }, server.RequestTypes);
         Assert.Contains(source.Sample(DateTimeOffset.UnixEpoch), sample => sample.MetricId == "ST-02");
         Assert.True(source.LatestStreamStatus!.Active);

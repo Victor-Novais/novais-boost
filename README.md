@@ -301,9 +301,9 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 ## Métricas e telemetria
 
-- **`--metricas`**: lista as 162 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
-  sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
-  com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
+- **`--metricas`**: lista as 162 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: 143 `native` (o app mede
+  sozinho), 15 `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) e 4 `declared` (ainda sem fonte segura,
+  com o motivo). Todas têm estado e fonte registrada. Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
 - **`--explicar display.vrr`**: mostra como conferir G-SYNC, FreeSync e Adaptive Sync nos painéis oficiais. O guia é somente leitura; não confirma o VRR durante um jogo nem altera o driver.
 - **`--monitor [--segundos N] [--csv arquivo.csv] [--obs]`**: painel ao vivo, atualizado a cada segundo, com CPU (PDH), memória e
   GPU NVIDIA (NVML), além do tamanho e da idade do cache convencional de shaders (releitura por minuto): valor atual, média,

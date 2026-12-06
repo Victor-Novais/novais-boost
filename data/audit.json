@@ -1,5 +1,5 @@
 {
-  "_comment": "F40: critérios do PLANO_9_5 seção 9. 'check' é medido por scripts/audit.ps1; 'pending' é o que só se prova com o recurso do usuário (P-xx). Nota da área = hoje + (9,5 - hoje) x critérios ok / total.",
+  "_comment": "F40/F49: critérios do PLANO_9_5 seção 9 e PLANO_PARTE5 seção 8. 'check' é medido por scripts/audit.ps1; 'pending' é o que só se prova com recurso do usuário (P-xx). Nota = hoje + (9,5 - hoje) x critérios comprovados / total.",
   "areas": [
     { "id": "A01", "name": "FPS médio", "today": 5, "criteria": [
       { "text": "Ganho de FPS médio ≥ 5% com IC 95% acima de zero em PCs com problema de configuração", "pending": "P-03", "why": "exige o laboratório A/B em máquinas reais", "check": "labEvidence", "evidenceId": "P-03" },
@@ -11,13 +11,15 @@
       { "text": "Ganho de 1% low com IC acima de zero em PCs com bloat", "pending": "P-03", "why": "depende do laboratório", "check": "labEvidence", "evidenceId": "P-03" },
       { "text": "As duas definições de 1% low", "check": "grep", "path": "src/NovaisBoost.Core/Performance.cs", "pattern": "OnePercentLowPercentileFps" },
       { "text": "Travadas classificadas por gravidade", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "StutterCounts" },
-      { "text": "Zero piora", "pending": "P-03", "why": "depende de resultados medidos", "check": "labEvidence", "evidenceId": "P-03" }
+      { "text": "Zero piora", "pending": "P-03", "why": "depende de resultados medidos", "check": "labEvidence", "evidenceId": "P-03" },
+      { "text": "Atribuição a processo/rede em pelo menos 80% das fixtures de picos", "check": "fixtureCoverage", "path": "tests/NovaisBoost.Tests/Fixtures/frame-attribution.json", "testPath": "tests/NovaisBoost.Tests/FrameAttributionFixtureTests.cs", "minPercent": 80 }
     ] },
     { "id": "A03", "name": "Latência de input", "today": 6, "criteria": [
       { "text": "Latência decomposta (entrada, jogo, render, fila, tela)", "check": "grep", "path": "src/NovaisBoost.Core", "pattern": "LatencyBreakdown" },
       { "text": "Reflex, Anti-Lag e limite de quadros aplicados por preset", "check": "grep", "path": "src/NovaisBoost.Core/GameConfig.cs", "pattern": "FrameCap" },
       { "text": "Redução de PC latency medida em 5 jogos", "pending": "P-09", "why": "exige jogos reais com marcadores", "check": "labEvidence", "evidenceId": "P-09" },
-      { "text": "Polling de mouse e teclado", "check": "grep", "path": "src/NovaisBoost.Core/InputReport.cs", "pattern": "low-polling" }
+      { "text": "Polling de mouse e teclado", "check": "grep", "path": "src/NovaisBoost.Core/InputReport.cs", "pattern": "low-polling" },
+      { "text": "Monitor, VRR e modo de apresentação diagnosticados (DS-01 a DS-03)", "check": "displayMetrics" }
     ] },
     { "id": "A04", "name": "Latência DPC/ISR", "today": 7, "criteria": [
       { "text": "ETW por driver validado em VM e 3 PCs", "pending": "P-01", "why": "exige a VM e três PCs", "check": "labEvidence", "evidenceId": "P-01" },
@@ -32,21 +34,25 @@
     ] },
     { "id": "A06", "name": "Leveza do app", "today": 7, "criteria": [
       { "text": "Budgets e harness da F38 no repositório", "check": "exists", "paths": ["data/budgets.json", "scripts/perf-budget.ps1"] },
-      { "text": "Budgets medidos e verdes em 3 PCs", "pending": "P-03", "why": "exige três máquinas", "check": "labEvidence", "evidenceId": "P-03" }
+      { "text": "Budgets medidos e verdes em 3 PCs", "pending": "P-03", "why": "exige três máquinas", "check": "labEvidence", "evidenceId": "P-03" },
+      { "text": "Budgets F38 e integração OBS somente leitura cobertos por testes", "check": "obsBudget" },
+      { "text": "Budgets medidos com OBS integrado ligado em 3 PCs", "pending": "P-03", "why": "exige OBS e três máquinas de laboratório", "check": "labEvidence", "evidenceId": "P-03" }
     ] },
     { "id": "A07", "name": "Benchmark e estatística", "today": 8, "criteria": [
       { "text": "Cenários repetíveis para 8 jogos", "check": "count", "path": "data/bench-scenarios.json", "min": 8 },
       { "text": "Coeficiente de variação entre rodadas < 3%", "pending": "P-03", "why": "exige rodadas reais", "check": "labEvidence", "evidenceId": "P-03" },
       { "text": "Paridade com o CapFrameX ≤ 0,5%", "pending": "P-03", "why": "script scripts/compare-capframex.ps1 pronto, sem dados", "check": "labEvidence", "evidenceId": "P-03" },
-      { "text": "A/B com IC 95% e reinício entre os lados", "check": "grep", "path": "src/NovaisBoost.Core/Performance.cs", "pattern": "Resamples" }
+      { "text": "A/B com IC 95% e reinício entre os lados", "check": "grep", "path": "src/NovaisBoost.Core/Performance.cs", "pattern": "Resamples" },
+      { "text": "GN-01 e GN-02 integrados a todos os A/B, inclusive custo de OBS", "check": "gainIntegration" }
     ] },
     { "id": "A08", "name": "Evidência por ajuste", "today": 4, "criteria": [
-      { "text": "80% dos ajustes de nível 1 e 2 medidos em 3 classes", "check": "measuredShare", "min": 80, "why": "nenhum ajuste foi medido ainda" },
+      { "text": "80% dos ajustes de nível 1 e 2 medidos em 3 classes", "pending": "P-03", "why": "exige A/B real em três classes e N/IC aceitos pelo ingest", "check": "measuredShare", "min": 80 },
       { "text": "Nenhum experimental dentro dos níveis", "check": "grep", "path": "tests/NovaisBoost.Tests/TweakCatalogTests.cs", "pattern": "xperimental" },
-      { "text": "Base coletiva recebendo dados e promovendo automaticamente", "pending": "P-07", "why": "Worker pronto, sem publicação" }
+      { "text": "Base coletiva recebendo dados e promovendo automaticamente", "pending": "P-07", "why": "Worker pronto, sem publicação" },
+      { "text": "Percentual de ganho bloqueado sem medição e IC aprovados", "check": "gainTextGuard" }
     ] },
     { "id": "A09", "name": "Diagnóstico", "today": 8.5, "criteria": [
-      { "text": "65 regras ou mais", "check": "rules", "min": 65 },
+      { "text": "85 regras ou mais", "check": "rules", "min": 85 },
       { "text": "Cada regra com teste", "check": "ruleTests" },
       { "text": "Zero falso positivo nas 6 máquinas do laboratório", "pending": "P-03", "why": "exige as máquinas", "check": "labEvidence", "evidenceId": "P-03" },
       { "text": "Diagnóstico em menos de 15 s", "check": "timing", "args": "--diagnostico --json", "maxSeconds": 15 },
@@ -101,7 +107,8 @@
       { "text": "VM limpa até o app aberto em menos de 5 minutos", "pending": "P-01", "why": "exige a VM", "check": "labEvidence", "evidenceId": "P-01" },
       { "text": "winget", "pending": "P-06", "why": "manifesto pronto; falta o PR com o release" },
       { "text": "Release assinado", "pending": "P-05", "why": "falta o certificado" },
-      { "text": "Primeiro uso em até 3 decisões", "check": "grep", "path": "src/NovaisBoost.Core/GuidedSetup.cs", "pattern": "MaxDecisions = 3" }
+      { "text": "Primeiro uso em até 3 decisões", "check": "grep", "path": "src/NovaisBoost.Core/GuidedSetup.cs", "pattern": "MaxDecisions = 3" },
+      { "text": "GUI com pelo menos 13 telas renderizadas dentro da janela", "check": "guiScreens", "sourcePath": "src/NovaisBoost.Core/GuiScreens.cs", "testPath": "tests/NovaisBoost.App.Tests/GuiScreensTests.cs", "min": 13 }
     ] },
     { "id": "A20", "name": "Distribuição e confiança", "today": 3, "criteria": [
       { "text": "Authenticode", "pending": "P-05", "why": "falta o certificado" },
@@ -136,13 +143,15 @@
     { "id": "A25", "name": "Idioma", "today": 5, "criteria": [
       { "text": "Zero textos fixos visíveis (teste)", "check": "hardcoded" },
       { "text": "en-US revisado por uma pessoa", "pending": "P-10", "why": "docs/REVISAO_EN.md pronto" },
-      { "text": "Manual em português e em inglês", "check": "exists", "paths": ["docs/MANUAL.md", "docs/MANUAL.en.md"] }
+      { "text": "Manual em português e em inglês", "check": "exists", "paths": ["docs/MANUAL.md", "docs/MANUAL.en.md"] },
+      { "text": "en-US com paridade de chaves e placeholders", "check": "localeParity", "ptPath": "data/i18n/pt-BR.json", "enPath": "data/i18n/en-US.json", "testPath": "tests/NovaisBoost.Tests/I18nAndPromotionTests.cs" }
     ] },
     { "id": "A26", "name": "Amplitude de métricas", "today": 5.2, "criteria": [
       { "text": "162 de 162 métricas com estado", "check": "metrics", "total": 162 },
       { "text": "Pelo menos 140 native neste PC", "check": "metrics", "minNative": 140 },
       { "text": "Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real", "pending": "P-03", "why": "testadas só com fakes", "check": "labEvidence", "evidenceId": "P-03" },
-      { "text": "--monitor e exportação", "check": "grep", "path": "src/NovaisBoost.App/MonitorView.cs", "pattern": "csv" }
+      { "text": "--monitor e exportação", "check": "grep", "path": "src/NovaisBoost.App/MonitorView.cs", "pattern": "csv" },
+      { "text": "Todas as métricas têm estado válido e fonte", "check": "metricSources", "path": "data/metrics.json", "total": 162 }
     ] }
   ]
 }

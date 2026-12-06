@@ -361,15 +361,19 @@ Todas de leitura. Prioridade alta entra primeiro em cada fase.
 
 ## Apêndice B — Projeção da nota por passo
 
-Calculada com os 42 critérios pendentes de `data/audit.json` e a fórmula da auditoria. Um critério que pede duas
-pendências só conta quando as duas existirem.
+Recalculada na F49 com `docs/AUDITORIA.md`, os critérios atuais de `data/audit.json` e a fórmula executada por
+`scripts/audit.ps1`. A média presente é 7,92 (mostrada como 7,9). As projeções pressupõem que cada evidência P-xx
+seja validada; não significam que o hardware, a conta ou a release já foram testados. P-04, P-11 e P-02 são gates
+externos sem critério de nota nesta auditoria.
 
 | Passo | Quem | Critérios | Média depois |
 |---|---|---:|---:|
-| Hoje | — | — | 7,8 |
-| F41 a F49 (código) | Agente | +2 | 7,8 |
-| P-01 VM | Você | +10 | 8,0 |
-| P-03 laboratório | Você | +18 | 9,0 |
-| P-09 jogos | Você | +4 | 9,1 |
-| P-05 release assinada | Você | +4 | 9,3 |
-| P-06, P-07, P-08, P-10 | Você | +4 | 9,5 |
+| Estado atual após F49 | — | — | 7,92 |
+| P-03 laboratório | Você | +18 | 8,55 |
+| P-01 VM | Você | +11 | 9,02 |
+| P-09 jogos | Você | +4 | 9,16 |
+| P-05 assinatura | Você | +4 | 9,33 |
+| P-06 hospedagem | Você | +1 | 9,35 |
+| P-07 Worker/D1 | Você | +1 | 9,40 |
+| P-08 decisão Windows 10 | Você | +1 | 9,46 |
+| P-10 revisão do inglês | Você | +1 | 9,50 |
