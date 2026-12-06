@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "identification": {
+    "pcName": "Teste",
+    "installationId": "11111111-2222-3333-4444-555555555555",
+    "appVersion": "1.2.3",
+    "startedAt": "2026-12-06T12:00:00-03:00",
+    "duration": "00:01:00",
+    "mode": "apply",
+    "selectedLevel": "competitive",
+    "game": "CS2",
+    "profile": "competitive"
+  },
+  "hardwareAndSystem": {
+    "cpu": "CPU de teste",
+    "gpus": [
+      {
+        "model": "GPU de teste",
+        "driverVersion": "1.2.3"
+      }
+    ],
+    "ramGigabytes": 32,
+    "ramMegatransfersPerSecond": 6000,
+    "memoryChannels": 2,
+    "memoryProfile": "EXPO",
+    "storageDevices": [
+      "NVMe 1 TB"
+    ],
+    "displays": [
+      {
+        "name": "Monitor de teste",
+        "currentRefreshRate": 240,
+        "maximumRefreshRate": 360
+      }
+    ],
+    "formFactor": "desktop",
+    "onBattery": false,
+    "windowsVersion": "Windows 11",
+    "windowsBuild": "26100",
+    "windowsEdition": "Pro",
+    "architecture": "x64",
+    "antiCheatsDetected": [
+      "Vanguard"
+    ]
+  },
+  "diagnosisBefore": {
+    "healthScore": 80,
+    "problems": [
+      {
+        "id": "memory-pressure",
+        "title": "Memória alta",
+        "detail": "Uso de memória elevado.",
+        "action": "Feche aplicativos.",
+        "severity": "warning",
+        "estimatedCost": 7
+      }
+    ],
+    "keyMetrics": [
+      {
+        "id": "RAM-01",
+        "name": "RAM livre",
+        "value": 4,
+        "unit": "GB",
+        "status": null
+      }
+    ],
+    "resolvedProblems": [],
+    "continuingProblems": [],
+    "newProblems": []
+  },
+  "plan": {
+    "included": [
+      {
+        "id": "game-mode",
+        "name": "Modo de Jogo",
+        "exclusionReason": null,
+        "reasonDetail": null
+      }
+    ],
+    "excluded": [
+      {
+        "id": "example",
+        "name": "Ajuste de exemplo",
+        "exclusionReason": "antiCheat",
+        "reasonDetail": "Bloqueado por anti-cheat."
+      }
+    ]
+  },
+  "protection": {
+    "restorePointCreated": true,
+    "restorePointSkipReason": null,
+    "backupId": "backup-123",
+    "savedValueCount": 2
+  },
+  "tweakResults": [
+    {
+      "name": "Modo de Jogo",
+      "outcome": {
+        "tweakId": "game-mode",
+        "status": "appliedVerified",
+        "reason": null,
+        "values": [
+          {
+            "target": "registry:value",
+            "valueBefore": "0",
+            "valueExpected": "1",
+            "valueAfter": "1",
+            "verified": true,
+            "reason": null,
+            "error": null
+          }
+        ],
+        "error": null
+      },
+      "requiresRestart": false
+    }
+  ],
+  "repairs": {
+    "results": [
+      {
+        "id": "repair-clock",
+        "name": "Relógio",
+        "status": "completed",
+        "error": null
+      }
+    ]
+  },
+  "diagnosisAfter": {
+    "healthScore": 90,
+    "problems": [],
+    "keyMetrics": [],
+    "resolvedProblems": [
+      {
+        "id": "memory-pressure",
+        "title": "Memória alta",
+        "detail": "Uso de memória elevado.",
+        "action": "Feche aplicativos.",
+        "severity": "warning",
+        "estimatedCost": null
+      }
+    ],
+    "continuingProblems": [],
+    "newProblems": [
+      {
+        "id": "example-new",
+        "title": "Aviso novo",
+        "detail": "Detalhe.",
+        "action": "Ação.",
+        "severity": "info",
+        "estimatedCost": null
+      }
+    ]
+  },
+  "measurement": {
+    "notMeasuredReason": null,
+    "abTest": {
+      "game": "CS2",
+      "rounds": 5,
+      "averageFpsBefore": 200,
+      "averageFpsAfter": 210,
+      "onePercentLowFpsBefore": 120,
+      "onePercentLowFpsAfter": 130,
+      "latencyMsBefore": 2.5,
+      "latencyMsAfter": 2.2,
+      "gainIndex": 0.05,
+      "gainIndexConfidenceInterval": {
+        "lowerBound": 0.01,
+        "upperBound": 0.09,
+        "confidencePercent": 95
+      },
+      "coefficientOfVariationPercent": 1.5
+    }
+  },
+  "errorsAndWarnings": {
+    "errors": [
+      {
+        "stage": "apply",
+        "message": "Falha de exemplo.",
+        "type": "IOException"
+      }
+    ],
+    "warnings": [
+      "Verificação pendente."
+    ],
+    "stageDurations": [
+      {
+        "stage": "diagnostic",
+        "duration": "00:00:02"
+      }
+    ]
+  },
+  "testerOpinion": {
+    "rating": 4,
+    "comment": "Melhorou."
+  },
+  "consent": {
+    "userConsentGiven": true,
+    "dataSent": [
+      "hardware",
+      "results"
+    ],
+    "sentAt": "2026-12-06T12:05:00-03:00",
+    "payloadSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  }
+}

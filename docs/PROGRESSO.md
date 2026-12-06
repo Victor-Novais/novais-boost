@@ -37,7 +37,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F52.1 | 🛠 em andamento | Definir `RunReport` no Core com as 12 seções na ordem do plano; adicionar snapshot JSON. |
+| F52.1 | ✅C | `RunReport` e DTOs tipados no Core representam as 12 seções; schema versionado, ordem serializada conferida e snapshot JSON validado. 1 teste focado passou com Release `-warnaserror`. |
 | F52.2 | Pendente | Geradores Markdown e HTML; HTML autocontido baseado em `DiagnosticHtml`; snapshots. |
 | F52.3 | Pendente | Redator de privacidade com teste de relatório deliberadamente contaminado. |
 | F52.4 | Pendente | Integrar JSON/Markdown/HTML a `--otimizar`, aplicação do menu, reparos e prova A/B; testes de fluxo com fakes. |
@@ -46,7 +46,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F52:** 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47700917953); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F52.1 — modelar `RunReport` e o snapshot JSON.**
+**Próxima ação: F52.2 — gerar Markdown e HTML autocontidos a partir do `RunReport`.**
 
 ---
 
