@@ -45,6 +45,9 @@ public sealed class ProgramFlowTests
         using var report = JsonDocument.Parse(output.Json);
         Assert.Equal(OptimizationReport.CurrentSchemaVersion, report.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.False(report.RootElement.GetProperty("applied").GetBoolean());
+        Assert.False(report.RootElement.GetProperty("executionComplete").GetBoolean());
+        Assert.Equal(0, report.RootElement.GetProperty("resultsKnownPercent").GetInt32());
+        Assert.Equal("game-mode", report.RootElement.GetProperty("missingResults")[0].GetString());
         Assert.Equal("game-mode", report.RootElement.GetProperty("plan").GetProperty("pending")[0].GetProperty("id").GetString());
         Assert.Empty(fixture.Events);
         Assert.Equal(0, host.OpenCalls);
@@ -69,6 +72,11 @@ public sealed class ProgramFlowTests
         Assert.Equal(OptimizationReport.CurrentSchemaVersion, document.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(1, document.GetProperty("verified").GetInt32());
         Assert.Equal("appliedVerified", document.GetProperty("results")[0].GetProperty("outcome").GetProperty("status").GetString());
+        Assert.Equal(1, document.GetProperty("plannedAdjustments").GetInt32());
+        Assert.Equal(1, document.GetProperty("knownResults").GetInt32());
+        Assert.Equal(100, document.GetProperty("resultsKnownPercent").GetInt32());
+        Assert.True(document.GetProperty("executionComplete").GetBoolean());
+        Assert.Empty(document.GetProperty("missingResults").EnumerateArray());
         Assert.Equal("benchmark-required", document.GetProperty("performance").GetString());
         Assert.True(File.Exists(report.RootElement.GetProperty("path").GetString()));
         Assert.Equal(["restore-point", "write:game-mode"], fixture.Events);

@@ -9,7 +9,8 @@ internal sealed record SimulationScan(
     List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> Pending,
     List<(TweakDefinition Tweak, string Reason)> Skipped,
     int AlreadyApplied,
-    List<TweakPlanExclusion> Excluded)
+    List<TweakPlanExclusion> Excluded,
+    List<TweakOutcome> AlreadySet)
 {
     // Preserve the original three-value deconstruction used by existing screens and tests.
     public void Deconstruct(
@@ -306,6 +307,7 @@ internal sealed class ConsoleUi
         var pending = new List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)>();
         var skipped = new List<(TweakDefinition Tweak, string Reason)>();
         var excluded = plannedExclusions?.ToList() ?? [];
+        var alreadySet = new List<TweakOutcome>();
         var alreadyApplied = 0;
         var avoided = _app.AvoidedTweaks;
 
@@ -332,7 +334,10 @@ internal sealed class ConsoleUi
             {
                 var changes = Engine.Detect(tweak);
                 if (changes.Count == 0)
+                {
                     alreadyApplied++;
+                    alreadySet.Add(new(tweak.Id, TweakOutcomeStatus.AlreadySet));
+                }
                 else
                     pending.Add((tweak, changes));
             }
@@ -344,7 +349,7 @@ internal sealed class ConsoleUi
                     TweakOutcomeReason.Unreadable, Error: error.Message)));
             }
         }
-        return new SimulationScan(pending, skipped, alreadyApplied, excluded);
+        return new SimulationScan(pending, skipped, alreadyApplied, excluded, alreadySet);
     }
 
     private IReadOnlyList<BatchResult> RunBatch(List<(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes)> pending)

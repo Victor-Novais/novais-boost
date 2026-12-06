@@ -51,6 +51,7 @@ internal static class OptimizationView
         var guide = game?.Guide is { } reference ? new { text = Strings.T(reference.Text), source = reference.Source } : null;
         if (!confirm || scan.Pending.Count == 0)
         {
+            var outcomeCoverage = OutcomeCoverage(scan);
             if (json)
                 ReadOnlyCommand.WriteJson(Console.Out, new OptimizationReport
                 {
@@ -59,7 +60,12 @@ internal static class OptimizationView
                     Game = game?.Id,
                     Guide = ToElement(guide),
                     Before = ToElement(before),
-                    Plan = ToElement(plan)
+                    Plan = ToElement(plan),
+                    PlannedAdjustments = outcomeCoverage.PlannedAdjustments,
+                    KnownResults = outcomeCoverage.KnownResults,
+                    ResultsKnownPercent = outcomeCoverage.ResultsKnownPercent,
+                    ExecutionComplete = outcomeCoverage.ExecutionComplete,
+                    MissingResults = outcomeCoverage.MissingTweakIds
                 });
             else
             {
@@ -81,6 +87,7 @@ internal static class OptimizationView
         app.Refresh();
         var after = reboot ? null : Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
         var checks = ui.CollectSimulation(results.Where(result => result.Error is null).Select(result => result.Tweak));
+        var resultCoverage = OutcomeCoverage(scan, results.Select(result => result.Outcome).OfType<TweakOutcome>());
         var report = new OptimizationReport
         {
             SchemaVersion = OptimizationReport.CurrentSchemaVersion,
@@ -98,6 +105,11 @@ internal static class OptimizationView
                 Error = result.Error,
                 Outcome = result.Outcome
             }).ToArray(),
+            PlannedAdjustments = resultCoverage.PlannedAdjustments,
+            KnownResults = resultCoverage.KnownResults,
+            ResultsKnownPercent = resultCoverage.ResultsKnownPercent,
+            ExecutionComplete = resultCoverage.ExecutionComplete,
+            MissingResults = resultCoverage.MissingTweakIds,
             Verified = checks.AlreadyApplied,
             PendingVerification = ToElement(checks.Pending.Select(item => item.Tweak.Id).ToArray()),
             UnreadableVerification = ToElement(checks.Skipped.Select(item => new { item.Tweak.Id, item.Reason }).ToArray()),
@@ -122,6 +134,17 @@ internal static class OptimizationView
 
     private static JsonElement? ToElement<T>(T? value) where T : class =>
         value is null ? null : JsonSerializer.SerializeToElement(value, ReportStore.Json);
+
+    private static TweakOutcomeCoverage OutcomeCoverage(SimulationScan scan, IEnumerable<TweakOutcome>? applied = null)
+    {
+        var planned = scan.Pending.Select(item => item.Tweak.Id)
+            .Concat(scan.Excluded.Select(item => item.Tweak.Id))
+            .Concat(scan.AlreadySet.Select(item => item.TweakId));
+        var known = scan.Excluded.Select(item => item.Outcome)
+            .Concat(scan.AlreadySet)
+            .Concat(applied ?? []);
+        return TweakOutcomeCoverage.Calculate(planned, known);
+    }
 
     private static TweakDefinition[] GameTweaks(AppServices app, GameDefinition game, bool vrr)
     {

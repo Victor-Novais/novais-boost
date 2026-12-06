@@ -73,6 +73,7 @@ internal static class ReadOnlyCommand
         effectiveLevel = coverage?.Limit(level) ?? level,
         limitation = coverage?.BlockReason(level),
         scan.AlreadyApplied,
+        alreadySet = scan.AlreadySet,
         pending = scan.Pending.Select(item => new
         {
             item.Tweak.Id, name = item.Tweak.DisplayName, item.Tweak.Evidence, item.Tweak.RequiresReboot, item.Changes,

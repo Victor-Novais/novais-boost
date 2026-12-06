@@ -469,3 +469,15 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
 - [ ] Depois dos gates aplicáveis, gerar versão `3.0.0` pela pipeline de release documentada em `docs/RELEASE_3.0.md`; verificar Authenticode, SHA256, SBOM, manifestos e instalação/rollback numa VM.
 - [ ] Conferir URLs públicas, política de privacidade, suporte e licença antes de preparar qualquer draft.
 - [ ] Não criar tag, publicar release, enviar pacote ao winget/Scoop, publicar Worker ou fazer deploy como parte desta revisão. A publicação permanece com o responsável pelo produto.
+
+## 7. Relatório por ajuste da Parte 6 (F51)
+
+- [ ] Em uma VM descartável com snapshot, rode `--otimizar --json` sem `--confirmar`: confira `schemaVersion: 2`, os motivos
+  tipados em `plan.excluded` e `executionComplete: false` enquanto houver ajustes pendentes.
+- [ ] Após revisar o plano e confirmar em VM, confira o JSON em `reports\otimizacao-*.json`: cada ajuste planejado tem um
+  estado, valores antes/esperado/depois, e `resultsKnownPercent` é 100 com `executionComplete: true`; se faltar resultado,
+  confirme `executionComplete: false` e o ID em `missingResults`.
+- [ ] Confirme que falhas aparecem como resultado conhecido `failed`, continuam visíveis como falhas e são revertidas; depois
+  confira o backup e a reversão na VM. Nunca rode o teste de aplicação real na máquina de desenvolvimento.
+- [ ] O teste `OptimizationReportTests.PartFiveOptimizationJsonRemainsReadableWithoutASchemaVersion` aceita um JSON legado
+  sem `schemaVersion` como schema 1. Não publique o programa beta nem faça deploy do receptor como parte desta checagem.

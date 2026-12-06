@@ -148,7 +148,8 @@ public sealed class CommandLineTests
         var excluded = Sample("excluded-id");
         var scan = new SimulationScan([(tweak, [new SettingChange("valor", "0", "1")])],
             [(Sample("skipped-id"), "incompatível")], 2,
-            [new TweakPlanExclusion(excluded, new TweakOutcome(excluded.Id, TweakOutcomeStatus.Skipped, TweakOutcomeReason.Hardware))]);
+            [new TweakPlanExclusion(excluded, new TweakOutcome(excluded.Id, TweakOutcomeStatus.Skipped, TweakOutcomeReason.Hardware))],
+            [new TweakOutcome("already-set-id", TweakOutcomeStatus.AlreadySet)]);
         using var json = Serialize(ReadOnlyCommand.SimulationReport(TweakLevel.Extreme, scan, new Dictionary<string, string> { [tweak.Id] = "Vanguard" }));
         var root = json.RootElement;
         Assert.Equal("extreme", root.GetProperty("level").GetString());
@@ -159,6 +160,8 @@ public sealed class CommandLineTests
         Assert.Equal("excluded-id", root.GetProperty("excluded")[0].GetProperty("id").GetString());
         Assert.Equal("skipped", root.GetProperty("excluded")[0].GetProperty("status").GetString());
         Assert.Equal("hardware", root.GetProperty("excluded")[0].GetProperty("reason").GetString());
+        Assert.Equal("already-set-id", root.GetProperty("alreadySet")[0].GetProperty("tweakId").GetString());
+        Assert.Equal("alreadySet", root.GetProperty("alreadySet")[0].GetProperty("status").GetString());
     }
 
     internal static JsonDocument Serialize(object payload)

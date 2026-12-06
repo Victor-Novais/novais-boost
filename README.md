@@ -335,6 +335,9 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 - **`--otimizar [--confirmar]`**: diagnostica, escolhe só os ajustes com evidência (`documented` ou `measured`) compatíveis com
   este PC, mostra o que mudaria e, com `--confirmar`, aplica com backup e verifica relendo cada valor. Sem `--confirmar`, nada muda.
+  O JSON usa `schemaVersion: 2`, registra resultados antes/esperado/depois e exclusões com motivo; relatórios da Parte 5 sem
+  versão continuam legíveis como schema 1. `resultsKnownPercent` informa a cobertura e `executionComplete` fica falso quando
+  algum ajuste do plano não tem resultado registrado.
 - **`--jogo <id> [--confirmar] [--vrr]`**: guia e preset do jogo. Há guia com fonte oficial para 12 jogos; o preset só aplica
   quando a versão instalada é a que foi validada.
 - **Assistentes de BIOS e de driver**: caminho do menu da BIOS por fabricante de placa (ASUS, MSI, Gigabyte, ASRock) e plataforma

@@ -8,14 +8,14 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: F51.4.
+**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: fechamento F51 (auditoria, documentação e CI).
 
 ## F51–F57 — tarefas
 
 | Fase | Estado | Próxima ação |
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
-| F51 | 🛠 em andamento | F51.5 — marcar a execução incompleta quando algum ajuste ficar sem resultado. |
+| F51 | 🛠 em andamento | Fechamento F51 — auditoria, documentação, métricas e CI. |
 | F52 | Pendente | Aguardando F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
@@ -31,9 +31,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F51.2 | ✅C | `ApplyWithOutcome` captura valor anterior, esperado e lido por ação; divergência fica `verified: false`, falha de leitura fica `Unreadable`. 2 testes novos; TweakEngine: 255 testes passaram. |
 | F51.3 | ✅C | `TweakPlanSelector` e relatórios JSON agora guardam os ajustes excluídos com motivo tipado; inclui anti-cheat, hardware, Windows, nível, evidência, escolha do usuário e leitura. `docs/REVISAO_EN.md` regenerado. Suíte completa: 1.056 Core + 679 App passaram; Release com `-warnaserror`. |
 | F51.4 | ✅C | Menu usa `TweakOutcome` nas aplicações em lote. `--otimizar` grava schema 2 com resultado tipado por ajuste; o leitor aceita JSON da Parte 5 sem versão como schema 1 e rejeita versões futuras. Testes de compatibilidade e fluxo; suíte completa: 1.056 Core + 681 App, Release sem avisos. |
-| F51.5 | 🛠 em andamento | Marcar execução incompleta se faltar resultado. |
+| F51.5 | ✅C | `TweakOutcomeCoverage` calcula percentual por IDs únicos, trata falha como resultado conhecido e marca execução incompleta com IDs faltantes. Testes para ausência, falha e plano vazio. Suíte completa: 1.059 Core + 681 App, Release sem avisos. |
 
-**Próxima ação: F51.5.**
+**Próxima ação: fechamento F51 — auditoria, documentação e CI.**
 
 ---
 

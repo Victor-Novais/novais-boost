@@ -1,5 +1,11 @@
 # Decisões de engenharia
 
+## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
+
+**Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não
+sucessos. Ajustes pendentes sem resultado reduzem `resultsKnownPercent`, deixam `executionComplete: false` e aparecem em
+`missingResults`. Plano vazio tem cobertura de 100%.
+
 ## 06/12/2026 · F51.4 · Compatibilidade dos relatórios de otimização
 
 **Decisão:** relatórios novos do `--otimizar` usam `schemaVersion: 2` e guardam um `TweakOutcome` para cada ajuste aplicado.

@@ -18,6 +18,11 @@ internal sealed record OptimizationReport
     public bool? RequiresReboot { get; init; }
     public JsonElement? Plan { get; init; }
     public OptimizationReportResult[]? Results { get; init; }
+    public int? PlannedAdjustments { get; init; }
+    public int? KnownResults { get; init; }
+    public int? ResultsKnownPercent { get; init; }
+    public bool? ExecutionComplete { get; init; }
+    public string[]? MissingResults { get; init; }
     public int? Verified { get; init; }
     public JsonElement? PendingVerification { get; init; }
     public JsonElement? UnreadableVerification { get; init; }
