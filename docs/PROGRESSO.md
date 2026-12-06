@@ -15,7 +15,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | Fase | Estado | Próxima ação |
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
-| F51 | 🛠 em andamento | PR e CI — suíte local 1.059 Core + 681 App; cobertura 92,47% / 78,50%; mutação 83,02% (run 47698056013); 0 avisos; auditoria 7,9. |
+| F51 | 🛠 em andamento | PR e CI — suíte local 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47698056013); 0 avisos; auditoria 7,9. |
 | F52 | Pendente | Aguardando F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
