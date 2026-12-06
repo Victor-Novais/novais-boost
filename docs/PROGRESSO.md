@@ -1,6 +1,6 @@
 # Progresso da Parte 6
 
-Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 em andamento no branch `parte6-f51`.
+Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 concluída em código no branch `parte6-f51` (PR #34; CI run 47699592931 verde), aguardando merge.
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
@@ -8,15 +8,15 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: PR e CI do F51.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · Próxima ação: F52.1 após merge do PR #34.
 
 ## F51–F57 — tarefas
 
 | Fase | Estado | Próxima ação |
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
-| F51 | 🛠 em andamento | PR e CI — suíte local 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47698056013); 0 avisos; auditoria 7,9. |
-| F52 | Pendente | Aguardando F51. |
+| F51 | ✅C | [PR #34](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47699592931) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
+| F52 | Pendente | Próxima após merge do F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
@@ -33,7 +33,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F51.4 | ✅C | Menu usa `TweakOutcome` nas aplicações em lote. `--otimizar` grava schema 2 com resultado tipado por ajuste; o leitor aceita JSON da Parte 5 sem versão como schema 1 e rejeita versões futuras. Testes de compatibilidade e fluxo; suíte completa: 1.056 Core + 681 App, Release sem avisos. |
 | F51.5 | ✅C | `TweakOutcomeCoverage` calcula percentual por IDs únicos, trata falha como resultado conhecido e marca execução incompleta com IDs faltantes. Testes para ausência, falha e plano vazio. Suíte completa: 1.059 Core + 681 App, Release sem avisos. |
 
-**Próxima ação: PR e CI do F51.**
+**Próxima ação: F52.1 após merge do PR #34.**
 
 ---
 
