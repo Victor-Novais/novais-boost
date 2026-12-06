@@ -28,6 +28,20 @@ public sealed class RunReportRendererTests
         Assert.Contains("<style>", html);
     }
 
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    public void LocalizedDatesUseStableSpacingAcrossPlatforms(string language)
+    {
+        var markdown = RunReportRenderer.Markdown(RunReportTests.Sample(), language);
+        var html = RunReportRenderer.Html(RunReportTests.Sample(), language);
+
+        Assert.DoesNotContain('\u00A0', markdown);
+        Assert.DoesNotContain('\u202F', markdown);
+        Assert.DoesNotContain('\u00A0', html);
+        Assert.DoesNotContain('\u202F', html);
+    }
+
     [Fact]
     public void HtmlEscapesReportValues()
     {

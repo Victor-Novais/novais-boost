@@ -94,7 +94,7 @@ public static class RunReportRenderer
                 Row(language, "installationId", id.InstallationId is { } installationId
                     ? installationId.ToString("D", CultureInfo.InvariantCulture) : L(language, "runReport.value.notAvailable")),
                 Row(language, "appVersion", id.AppVersion),
-                Row(language, "startedAt", id.StartedAt.ToString("g", culture)),
+                Row(language, "startedAt", DiagnosticHtml.FormatLocalizedDate(id.StartedAt, culture)),
                 Row(language, "duration", id.Duration.ToString("c", CultureInfo.InvariantCulture)),
                 Row(language, "mode", L(language, id.Mode == RunReportMode.Apply ? "runReport.value.apply" : "runReport.value.simulation")),
                 Row(language, "selectedLevel", id.SelectedLevel is { } level ? Level(level, language) : L(language, "runReport.value.notAvailable")),
@@ -121,7 +121,7 @@ public static class RunReportRenderer
                 Row(language, "userConsentGiven", Bool(report.Consent.UserConsentGiven, language)),
                 Row(language, "dataSent", List(report.Consent.DataSent, language)),
                 Row(language, "sentAt", report.Consent.SentAt is { } sentAt
-                    ? sentAt.ToString("g", culture) : L(language, "runReport.value.notAvailable")),
+                    ? DiagnosticHtml.FormatLocalizedDate(sentAt, culture) : L(language, "runReport.value.notAvailable")),
                 Row(language, "payloadSha256", Text(report.Consent.PayloadSha256, language)))
         };
         return sections;

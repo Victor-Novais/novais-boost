@@ -25,6 +25,9 @@ public static class DiagnosticHtml
 
     public static string FileName(DateTimeOffset createdAt) => $"diagnostico-{createdAt.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.html";
 
+    internal static string FormatLocalizedDate(DateTimeOffset value, CultureInfo culture) =>
+        value.ToString("g", culture).Replace('\u00A0', ' ').Replace('\u202F', ' ');
+
     internal static string Document(string title, string appVersion, DateTimeOffset createdAt, string content, string? language = null)
     {
         static string E(string text) => WebUtility.HtmlEncode(text);
@@ -44,7 +47,7 @@ public static class DiagnosticHtml
             <body>
             <main>
             <div class="brand"><span class="n">NOVAIS</span> boost</div>
-            <div class="muted">{{E(title)}} · {{E(createdAt.ToString("g", culture))}} · v{{E(appVersion)}}</div>
+            <div class="muted">{{E(title)}} · {{E(FormatLocalizedDate(createdAt, culture))}} · v{{E(appVersion)}}</div>
             {{content}}
             </main>
             </body>
@@ -75,7 +78,7 @@ public static class DiagnosticHtml
             <body>
             <main>
             <div class="brand"><span class="n">NOVAIS</span> boost</div>
-            <div class="muted">{{E(Strings.T("diagnosticHtml.title"))}} · {{E(createdAt.ToString("g", culture))}} · v{{E(appVersion)}}</div>
+            <div class="muted">{{E(Strings.T("diagnosticHtml.title"))}} · {{E(FormatLocalizedDate(createdAt, culture))}} · v{{E(appVersion)}}</div>
             <section class="card">
             <div class="muted">{{E(Strings.T("diagnosticHtml.score"))}}</div>
             <div class="score {{css}}">{{report.Score}}/100</div>

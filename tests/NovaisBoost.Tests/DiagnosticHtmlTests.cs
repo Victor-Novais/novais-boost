@@ -65,7 +65,8 @@ public sealed class DiagnosticHtmlTests
         Assert.Contains("linear-gradient(90deg, #7c3aed, #a855f7, #c084fc)", html);
         Assert.Contains(".score { font-size: 44px;", html);
         Assert.Contains("<div class=\"brand\"><span class=\"n\">NOVAIS</span> boost</div>", html);
-        Assert.Contains($"<div class=\"muted\">{encodedTitle} · {Now.ToString("g", culture)} · v1.2.3</div>", html);
+        var formattedDate = Now.ToString("g", culture).Replace('\u00A0', ' ').Replace('\u202F', ' ');
+        Assert.Contains($"<div class=\"muted\">{encodedTitle} · {formattedDate} · v1.2.3</div>", html);
         Assert.Contains($"<div class=\"muted\">{System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.score"))}</div>", html);
         Assert.Contains($"<div><b>{Strings.T("problems.title")} · {Strings.T("diagnosticHtml.findings", 1)}</b></div>", html);
         Assert.Contains($"<span class=\"tag muted\">{encodedMark}</span> <b>Encoder</b><br><span class=\"muted\">Sem atividade.</span><br>→ Verifique a captura.</p>\n", html);
