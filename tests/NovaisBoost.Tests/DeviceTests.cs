@@ -84,6 +84,7 @@ public sealed class DeviceRuleTests
         var findings = new List<Finding>();
         DeviceRules.Evaluate(pc, findings);
         var finding = Assert.Single(findings);
+        Assert.Equal("interrupt-affinity", finding.Id);
         Assert.Equal(Severity.Warning, finding.Severity);
         Assert.Equal(Severity.Info, Single(Pc(new DeepInfo(Affinity: [new("GPU", 4, 0b1100)]))).Severity);
     }
