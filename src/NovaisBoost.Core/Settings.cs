@@ -51,7 +51,7 @@ public sealed record ErrorReportSettings(bool Enabled = false, string? Endpoint 
 public sealed record BenchmarkSettings(double StutterMinimumMs = FrameAnalysis.DefaultStutterMinimumMs);
 
 /// <summary>F53: beta tester profile values selected by the user.</summary>
-public sealed record BetaSettings(string? PcName = null);
+public sealed record BetaSettings(string? PcName = null, string? InstallationId = null);
 
 /// <param name="GuidedSetupDone">F39.1: the guided first run was finished or declined; it is not offered again (--assistente repeats it).</param>
 /// <param name="TermsAccepted">Version of the terms of use the user accepted (<see cref="Terms.Version"/>).</param>
@@ -104,6 +104,9 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
             throw new InvalidDataException(Strings.T("benchmark.invalidStutterMinimum"));
         if (settings.BetaOrDefault.PcName is { } pcName && !PcNamePolicy.IsValid(pcName))
             throw new InvalidDataException(Strings.T("beta.pcNameInvalid"));
+        if (settings.BetaOrDefault.InstallationId is { } installationId &&
+            (!Guid.TryParseExact(installationId, "D", out var parsedId) || parsedId == Guid.Empty))
+            throw new InvalidDataException(Strings.T("beta.installationIdInvalid"));
         return settings;
     }
 

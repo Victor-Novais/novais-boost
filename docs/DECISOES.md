@@ -560,3 +560,7 @@ A avaliação aparece após uma aplicação com resultado ou após a prova A/B; 
 ## Decisão F53.1 · nome de PC escolhido pelo testador (06/12/2026)
 
 O nome é informado pelo testador no assistente de terminal ou na primeira abertura da GUI; a sugestão é localizada (“Meu PC”/“My PC”). A validação aceita de 3 a 40 caracteres Unicode formados por letras, números, espaços e hífens. O app nunca lê `Environment.MachineName` para preencher esse campo. O CLI salva em `settings.json`; a GUI sem elevação permanece somente leitura, conserva o nome apenas durante a sessão e explica como salvá-lo pelo app de terminal elevado.
+
+## Decisão F53.2 · identificador aleatório local (06/12/2026)
+
+O ID é um GUID criado com `Guid.NewGuid()` e persistido em `settings.json` quando o testador abre o terminal interativo ou a GUI elevada. O gerador não recebe dados de hardware, Windows ou conta, e o ID fica local enquanto o beta estiver sem consentimento. A criação não chama a rede; chamadas futuras continuam condicionadas ao consentimento explícito.

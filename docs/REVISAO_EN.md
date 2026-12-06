@@ -54,6 +54,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
+| `beta.installationIdCreated` | Identificador local da instalação criado; nenhum dado foi enviado. | A local installation identifier was created; no data was sent. |
+| `beta.installationIdInvalid` | O identificador local da instalação é inválido. | The local installation identifier is invalid. |
 | `beta.pcNameInvalid` | Use de 3 a 40 letras, números, espaços ou hífens. | Use 3 to 40 letters, numbers, spaces, or hyphens. |
 | `beta.pcNamePrompt` | Nome do PC (3 a 40 caracteres) | PC name (3 to 40 characters) |
 | `beta.pcNameSave` | Salvar nome | Save name |

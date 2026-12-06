@@ -55,6 +55,14 @@ internal static class FirstRun
             ? ValidationResult.Success()
             : ValidationResult.Error(Strings.T("beta.pcNameInvalid"))));
 
+    /// <summary>F53.2: creates a local random identifier after the interactive app startup; no network request is made.</summary>
+    public static void EnsureInstallationId(AppServices app)
+    {
+        var result = BetaInstallationIdentity.Ensure(app.Settings, app.DataDirectory);
+        if (result.Created)
+            app.Log.Info(Strings.T("beta.installationIdCreated"));
+    }
+
     /// <summary>F21: asked once, off by default, with the exact payload shown before any decision.</summary>
     public static void OfferCommunity(AppServices app) => OfferCommunity(app, Console.IsInputRedirected);
 

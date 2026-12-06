@@ -1841,6 +1841,8 @@
   "beta.pcNameInvalid": "Use de 3 a 40 letras, números, espaços ou hífens.",
   "beta.pcNameSave": "Salvar nome",
   "beta.pcNameSaved": "O testador definiu o nome deste PC.",
+  "beta.installationIdInvalid": "O identificador local da instalação é inválido.",
+  "beta.installationIdCreated": "Identificador local da instalação criado; nenhum dado foi enviado.",
   "beta.pcNameSessionOnly": "Nome válido nesta sessão. Execute o aplicativo de terminal como administrador para salvá-lo.",
   "runReport.warning.bootProtection": "Não foi possível agendar a proteção após reinício: {0}",
   "runReport.warning.simulation": "Esta execução foi simulada ou cancelada; nenhum ajuste pendente foi aplicado.",

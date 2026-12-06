@@ -1841,6 +1841,8 @@
   "beta.pcNameInvalid": "Use 3 to 40 letters, numbers, spaces, or hyphens.",
   "beta.pcNameSave": "Save name",
   "beta.pcNameSaved": "The tester set this PC's name.",
+  "beta.installationIdInvalid": "The local installation identifier is invalid.",
+  "beta.installationIdCreated": "A local installation identifier was created; no data was sent.",
   "beta.pcNameSessionOnly": "Name is available for this session. Run the terminal app as administrator to save it.",
   "runReport.warning.bootProtection": "Could not schedule protection after restart: {0}",
   "runReport.warning.simulation": "This run was simulated or canceled; no pending tweak was applied.",

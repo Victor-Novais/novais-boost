@@ -276,6 +276,7 @@ internal static class Program
             if (!FirstRun.EnsureTermsAccepted(app))
                 return 0;
             FirstRun.EnsurePcName(app);
+            FirstRun.EnsureInstallationId(app);
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
             HardwareCard.Draw(app.HardwareSummary());

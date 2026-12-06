@@ -42,7 +42,8 @@ public sealed class PcNamePolicyTests
     public void PromptTextsExistInBothSupportedLanguages()
     {
         foreach (var language in Strings.Languages)
-            foreach (var key in new[] { "beta.pcNameTitle", "beta.pcNamePrompt", "beta.pcNameSuggested", "beta.pcNameInvalid", "beta.pcNameSave" })
+            foreach (var key in new[] { "beta.pcNameTitle", "beta.pcNamePrompt", "beta.pcNameSuggested", "beta.pcNameInvalid", "beta.pcNameSave",
+                         "beta.pcNameSaved", "beta.installationIdInvalid", "beta.installationIdCreated" })
                 Assert.NotEqual(key, Strings.In(language, key));
     }
 }

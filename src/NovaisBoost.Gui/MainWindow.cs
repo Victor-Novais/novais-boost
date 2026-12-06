@@ -52,6 +52,12 @@ internal sealed class MainWindow : Window
         IActionLog log = _isAdmin ? new DailyLog(directory) : new NullLog();
         _app = AppServices.Create(directory, log, owner);
         _pcName = _app.Settings.BetaOrDefault.PcName;
+        if (_isAdmin)
+        {
+            var installation = BetaInstallationIdentity.Ensure(_app.Settings, _app.DataDirectory);
+            if (installation.Created)
+                _app.Log.Info(T("beta.installationIdCreated"));
+        }
         Opened += async (_, _) => await EnsurePcNameAsync();
 
         var steps = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
