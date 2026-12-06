@@ -169,7 +169,7 @@ public sealed class ObsWebSocketSourceTests
     }
 
     [Fact]
-    public void FailedLocalConnectionClearsStateAndStopsRetryOnCancellation()
+    public async Task FailedLocalConnectionClearsStateAndStopsRetryOnCancellation()
     {
         using var folder = new TemporaryDirectory();
         var socket = new FailedConnectWebSocket();
@@ -179,10 +179,64 @@ public sealed class ObsWebSocketSourceTests
 
         Assert.True(source.Start());
         Assert.True(SpinWait.SpinUntil(() => socket.Attempted, TimeSpan.FromSeconds(2)));
+        await Task.Delay(100);
         source.Stop();
 
         Assert.Null(source.LatestStreamStatus);
         Assert.Empty(source.Sample(DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public void EnabledSourceStaysUnavailableWhenSavedCredentialCannotBeUnprotected()
+    {
+        using var folder = new TemporaryDirectory();
+        var path = Path.Combine(folder.Path, "obs-secret.dat");
+        new ObsSecretStore(path, new TestProtector()).Save(Encoding.UTF8.GetBytes("secret"));
+        var socketCreated = false;
+        using var source = new ObsWebSocketSource(true,
+            secretStore: new ObsSecretStore(path, new ThrowingProtector()),
+            createSocket: () =>
+            {
+                socketCreated = true;
+                return new FakeObsWebSocketServer("", "", requireAuthentication: false);
+            });
+
+        Assert.False(source.Start());
+        Assert.False(socketCreated);
+        Assert.Empty(source.Sample(DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public void EnabledSourceAuthenticatesWithProtectedPasswordAndZeroesItOnStop()
+    {
+        using var folder = new TemporaryDirectory();
+        var password = Encoding.UTF8.GetBytes("local obs password");
+        var protector = new TrackingProtector(password.ToArray());
+        var store = new ObsSecretStore(Path.Combine(folder.Path, "obs-secret.dat"), protector);
+        store.Save(password);
+        var server = new FakeObsWebSocketServer("salt", "challenge");
+        using var source = new ObsWebSocketSource(true, secretStore: store, createSocket: () => server);
+
+        Assert.True(source.Start());
+        Assert.True(SpinWait.SpinUntil(() => source.LatestStreamStatus is not null, TimeSpan.FromSeconds(3)));
+        Assert.NotNull(server.Authentication);
+        var decryptedPassword = Assert.IsType<byte[]>(protector.DecryptedPassword);
+
+        source.Stop();
+
+        Assert.All(decryptedPassword, value => Assert.Equal(0, value));
+        Assert.Null(source.LatestStreamStatus);
+    }
+
+    [Fact]
+    public async Task ObsProtocolStopsAfterThirtyTwoUnrelatedMessages()
+    {
+        var server = new FakeObsWebSocketServer("", "", requireAuthentication: false, unrelatedMessages: 32);
+        await server.ConnectAsync(ObsWebSocketAddress.Local(4455), CancellationToken.None);
+        await ObsWebSocketProtocol.AuthenticateAsync(server, null, CancellationToken.None);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => ObsWebSocketProtocol.GetStatsAsync(server, CancellationToken.None));
+        Assert.Contains("GetStats", server.RequestTypes);
     }
 
     [Fact]
@@ -207,7 +261,8 @@ public sealed class ObsWebSocketSourceTests
     }
 
     private sealed class FakeObsWebSocketServer(string salt, string challenge, bool requireAuthentication = true,
-        bool requestSucceeded = true, double renderFrames = 2, double congestion = 0.2, bool activePresent = true) : IObsWebSocket
+        bool requestSucceeded = true, double renderFrames = 2, double congestion = 0.2, bool activePresent = true,
+        int unrelatedMessages = 0) : IObsWebSocket
     {
         private readonly Channel<string> _toClient = Channel.CreateUnbounded<string>();
         public List<string> ClientMessages { get; } = [];
@@ -243,6 +298,8 @@ public sealed class ObsWebSocketSourceTests
                 var requestId = data.GetProperty("requestId").GetString();
                 var requestType = data.GetProperty("requestType").GetString()!;
                 RequestTypes.Add(requestType);
+                for (var index = 0; index < unrelatedMessages; index++)
+                    _toClient.Writer.TryWrite("{\"op\":5,\"d\":{}}");
                 object responseData = requestType == "GetStats"
                     ? new { renderSkippedFrames = renderFrames, outputSkippedFrames = 5 }
                     : new { outputActive = activePresent ? (bool?)true : null, outputReconnecting = (bool?)false,
@@ -339,6 +396,19 @@ public sealed class ObsWebSocketSourceTests
             UnprotectCalls++;
             return data.ToArray().Select(value => (byte)(value ^ 0x5a)).ToArray();
         }
+    }
+
+    private sealed class ThrowingProtector : IUserDataProtector
+    {
+        public byte[] Protect(ReadOnlySpan<byte> data) => data.ToArray();
+        public byte[] Unprotect(ReadOnlySpan<byte> data) => throw new CryptographicException("fixture failure");
+    }
+
+    private sealed class TrackingProtector(byte[] decryptedPassword) : IUserDataProtector
+    {
+        public byte[]? DecryptedPassword { get; private set; }
+        public byte[] Protect(ReadOnlySpan<byte> data) => data.ToArray();
+        public byte[] Unprotect(ReadOnlySpan<byte> data) => DecryptedPassword = decryptedPassword;
     }
 
     private sealed class TemporaryDirectory : IDisposable
