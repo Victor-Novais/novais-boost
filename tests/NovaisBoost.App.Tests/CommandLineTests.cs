@@ -43,6 +43,21 @@ public sealed class CommandLineTests
         Assert.Equal("lab.badRounds", LaboratoryOptions.Parse(["--laboratorio", "cs2-demo", "--grupo", "x", "--rodadas", "2"], false).ErrorKey);
     }
 
+    [Fact]
+    public void ObsCostModeParsesGameAndAlternationCount()
+    {
+        var args = new[] { "--obs-custo", "cs2", "--rodadas", "4" };
+        var request = ReadOnlyCommand.Parse(args);
+        var options = ObsCaptureCostOptions.Parse(args);
+
+        Assert.Equal(ReadOnlyMode.ObsCost, request.Mode);
+        Assert.Null(request.ErrorKey);
+        Assert.Equal(("cs2", 4), (options.GameId, options.Rounds));
+        Assert.Null(options.ErrorKey);
+        Assert.Equal("obsCost.missingGame", ObsCaptureCostOptions.Parse(["--obs-custo"]).ErrorKey);
+        Assert.Equal("obsCost.badRounds", ObsCaptureCostOptions.Parse(["--obs-custo", "cs2", "--rodadas", "2"]).ErrorKey);
+    }
+
     [Theory]
     [InlineData("--aplicar")]
     [InlineData("--reverter-tudo")]

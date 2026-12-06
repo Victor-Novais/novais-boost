@@ -82,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 158 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 158 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 159 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 159 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1403,6 +1403,31 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `obs.configureInteractive` | A configuração da senha OBS exige um terminal interativo. | OBS password setup requires an interactive terminal. |
 | `obs.configurePrompt` | Digite a senha do obs-websocket local (a entrada não será exibida; Enter vazio remove a senha salva): | Enter the local obs-websocket password (input is hidden; empty Enter removes the saved password): |
 | `obs.configureSaved` | Senha protegida para este usuário do Windows. Para conectar, use --monitor --obs. | Password protected for this Windows user. Use --monitor --obs to connect. |
+| `obsCost.badRounds` | Use --rodadas com um número inteiro de 3 a 5. | Use --rodadas with a whole number from 3 to 5. |
+| `obsCost.cancelled` | A captura foi cancelada; nenhum resultado A/B foi gerado. | Capture was cancelled; no A/B result was produced. |
+| `obsCost.captureFailed` | A captura falhou ({0}); o resultado A/B foi cancelado. | Capture failed ({0}); the A/B result was cancelled. |
+| `obsCost.ci` | IC 95% | 95% CI |
+| `obsCost.commandHelp` | Compara 3 a 5 rodadas de FPS com OBS gravando localmente e parado; gera intervalo de confiança, sem transmissão. | Compares 3 to 5 rounds of FPS with OBS recording locally and stopped; reports a confidence interval, without streaming. |
+| `obsCost.confirm` | Prepare o estado acima e confirme para capturar. | Prepare the state above and confirm to capture. |
+| `obsCost.costNegative` | O 1% low melhorou nesta captura | The 1% low improved during this capture |
+| `obsCost.costProven` | Custo no 1% low comprovado | 1% low cost was supported |
+| `obsCost.delta` | Diferença gravando × parado | Recording vs stopped difference |
+| `obsCost.gameMissing` | O jogo catalogado '{0}' não foi detectado. | Catalogued game '{0}' was not detected. |
+| `obsCost.localOnly` | Use gravação local no OBS; não inicie transmissão para uma plataforma. O jogo precisa estar aberto. | Use local OBS recording; do not start a platform stream. The game must be running. |
+| `obsCost.method` | O teste alterna {0} a {1} rodadas de 40 s; descarta os primeiros {3} s e analisa {2} s úteis. | The test alternates {0} to {1} rounds of 40 s; discards the first {3} s and analyzes {2} s of usable data. |
+| `obsCost.metric` | Métrica | Metric |
+| `obsCost.missingGame` | Informe o ID do jogo depois de --obs-custo. | Enter a game ID after --obs-custo. |
+| `obsCost.noCostProven` | Sem custo comprovado: o IC inclui zero | No cost supported: the CI includes zero |
+| `obsCost.noJson` | Este teste exige interação. Execute sem --json. | This test requires interaction. Run without --json. |
+| `obsCost.p99` | Frametime p99 (ms) | Frame time p99 (ms) |
+| `obsCost.presentMonMissing` | PresentMon {0} não foi encontrado. | PresentMon {0} was not found. |
+| `obsCost.recording` | OBS gravando local | OBS recording locally |
+| `obsCost.reportSaved` | Relatório medido salvo em {0}. | Measured report saved to {0}. |
+| `obsCost.resultsTitle` | Comparação OBS — {0} | OBS comparison — {0} |
+| `obsCost.step` | Rodada {0}/{1}: estado {2}, jogo {3}. | Round {0}/{1}: state {2}, game {3}. |
+| `obsCost.stopped` | OBS parado | OBS stopped |
+| `obsCost.summary` | Custo de {0:0.00}% no 1% low (IC 95%: {1:0.00}% a {2:0.00}%). {3}. Bootstrap: {4} reamostragens. | Measured 1% low cost: {0:0.00}% (95% CI: {1:0.00}% to {2:0.00}%). {3}. Bootstrap: {4} resamples. |
+| `obsCost.title` | Custo da gravação OBS: {0} | OBS recording cost: {0} |
 | `optimization.gameHelp` | Abre o guia e revisa um preset compatível. --vrr confirma VRR no monitor. | Open the guide and preview a compatible preset. --vrr confirms VRR on the display. |
 | `optimization.help` | Diagnostica e simula recomendações. --confirmar aplica com backup e grava o relatório. | Diagnose and preview recommendations. --confirmar applies them with a backup and saves the report. |
 | `optimization.missingGame` | Informe um ID depois de --jogo. | Specify a game ID after --jogo. |

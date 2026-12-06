@@ -15,6 +15,8 @@ Esta lista contém somente ações que dependem de acesso, decisão ou validaç�
 | 9 | P-07 | Criar conta Cloudflare Worker + D1 | 1–2 h | Rodar os testes locais de `backend/` e configurar segredos na CI | Deploy da base coletiva F32 |
 | 10 | P-10 | Revisar o inglês por profissional/nativo | 2–4 h | Revisar `data/i18n/en-US.json` e `docs/MANUAL.en.md` | Nota 9,5 de idioma F32 |
 
+Complemento P-03 para F46.3: com o jogo catalogado aberto, executar `NOVAIS boost.exe --obs-custo cs2 --rodadas 3`, confirmando as mudanças de estado pedidas. Alternar somente OBS parado e gravação local; não iniciar transmissão. Guardar `reports/obs-cost-*.json` e comparar as três rodadas, as estatísticas e o IC 95% com OBS e PresentMon. Repetir por GPU/encoder disponível. O comando aceita IDs catalogados e de 3 a 5 rodadas.
+
 ## Ordem pelo que mais destrava
 
 A ordem acima vem de `docs/AUDITORIA.md` (seção "O que mais destrava"): P-03 destrava 16 critérios em 12 áreas, P-01 destrava 11 em 9, P-05 e P-09 destravam 4 cada, e P-06, P-07, P-08 e P-10 destravam 1 cada. P-01 é o menor esforço e já abre o Portão V de todas as fases; faça P-01 e P-03 primeiro.

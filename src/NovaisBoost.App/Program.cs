@@ -25,7 +25,7 @@ internal static class Program
     {
         WindowsSupportLevel.Full => true,
         WindowsSupportLevel.ReadOnly => mode is ReadOnlyMode.Doctor or ReadOnlyMode.Diagnostic or ReadOnlyMode.Metrics or ReadOnlyMode.Monitor
-            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input or ReadOnlyMode.Explain,
+            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input or ReadOnlyMode.Explain or ReadOnlyMode.ObsCost,
         _ => mode == ReadOnlyMode.Doctor
     };
 
@@ -96,6 +96,19 @@ internal static class Program
                 if (options.ErrorKey is { } monitorError)
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog(), host.DefaultDirectory);
+            }
+            if (readOnly.Mode == ReadOnlyMode.ObsCost)
+            {
+                if (readOnly.Json)
+                    return CommandError(Strings.T("obsCost.noJson"), true, 2);
+                var options = ObsCaptureCostOptions.Parse(args);
+                if (options.ErrorKey is { } obsCostError)
+                    return CommandError(Strings.T(obsCostError), false, 2);
+                var obsCostApp = host.CreateServices(host.UserReportsDirectory, new NullLog(), owner, host.DefaultDirectory);
+                var presentMon = Benchmark.FindPresentMon(host.DefaultDirectory, obsCostApp.Log);
+                if (presentMon is null)
+                    return CommandError(Strings.T("obsCost.presentMonMissing", PresentMonTool.Version), false, 1);
+                return ObsCaptureCostView.Run(obsCostApp, presentMon, options.GameId!, options.Rounds);
             }
             if (readOnly.Mode == ReadOnlyMode.Explain)
                 return ExplainView.Run(ReadOnlyCommand.ExplainId(args), readOnly.Json, host.CreateServices(host.PreviewDirectory, new NullLog(), owner));
@@ -305,6 +318,7 @@ internal static class Program
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
         table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]] [[--obs]]", Markup.Escape(Strings.T("cli.monitorHelp")));
         table.AddRow("--obs-configurar", Markup.Escape(Strings.T("obs.configureHelp")));
+        table.AddRow("--obs-custo <game-id> [--rodadas N]", Markup.Escape(Strings.T("obsCost.commandHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", global::NovaisBoost.Core.Strings.T("legacy.9ddb6d844b6f25a1"));
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));

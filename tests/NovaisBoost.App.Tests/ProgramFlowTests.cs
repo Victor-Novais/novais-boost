@@ -288,7 +288,7 @@ public sealed class ProgramFlowTests
         var metrics = Invoke(host, "--metricas", "--json");
         Assert.Equal(0, metrics.Code);
         using (var json = JsonDocument.Parse(metrics.Json))
-            Assert.Equal(158, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+            Assert.Equal(159, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
         Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
 
         var monitorJson = Invoke(host, "--monitor", "--json");
@@ -365,6 +365,7 @@ public sealed class ProgramFlowTests
     [InlineData(19045, "Diagnostic", true)]
     [InlineData(19045, "Simulate", true)]
     [InlineData(19045, "Laboratory", false)]
+    [InlineData(19045, "ObsCost", true)]
     [InlineData(18363, "Diagnostic", false)]
     [InlineData(18363, "Doctor", true)]
     public void Windows10LastReleaseRunsOnlyModesThatNeverChangeTheSystem(int build, string? mode, bool allowed) =>

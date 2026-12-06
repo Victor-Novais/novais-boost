@@ -20,6 +20,14 @@
 
 **Validação pendente:** um servidor OBS falso exercita challenge, pedido `GetStats`, limite loopback e ausência de senha na mensagem. P-03 deve conferir gravação local e contadores; P-01 mede o custo com OBS conectado.
 
+## 05/12/2026 · F46.3 · Custo de gravação OBS
+
+**Decisão:** o comando `--obs-custo <game-id> [--rodadas N]` compara capturas do PresentMon com OBS parado e gravação local. Usa 3–5 rodadas, descarta 10 s iniciais, analisa 30 s e alterna qual condição vem primeiro. `BenchmarkSession` calcula o IC 95% por bootstrap das rodadas; ST-03 expressa como custo no 1% low, com sinal positivo indicando redução medida.
+
+**Limite:** o teste não inicia live nem captura tráfego. Mede somente a configuração local de jogo + OBS gravando; não isola encoder da GPU, rede, plataforma ou causalidade de um componente específico. Só publica ST-03 após as capturas válidas no PC atual.
+
+**Validação:** séries sintéticas verificam efeito conhecido, transformação dos limites do IC, caso sem custo comprovado e marcação `Measured`. A orquestração alterna as condições e descarta a sessão se o usuário cancelar. P-03 precisa repetir gravação local e conferir o relatório.
+
 ## 05/12/2026 · F45.5 · FPS por watt em notebook
 
 **Decisão:** EN-01 divide o FPS médio do PresentMon pela média das leituras positivas de descarga do sistema, em watts. No monitor, FPS vem de uma sessão PresentMon isolada para um executável de jogo catalogado ativo; a sessão recebe nome próprio, não interrompe outra sessão e apaga seu CSV temporário ao encerrar. No A/B, as leituras de bateria são coletadas durante a captura e as que pertencem ao aquecimento descartado são excluídas.

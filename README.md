@@ -27,7 +27,7 @@ botões Aplicar e Reverter. Alterações pelo produto exigem Windows 11 enquanto
 A GUI mostra dentro da janela as telas de jogos, Guardian, cronogramas, benchmark, backups, rede e configurações. Ações
 interativas continuam exigindo os mesmos passos de confirmação apresentados no terminal.
 
-O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura DXGI e uso específico do encoder de vídeo por NVML ou pelo contador PDH VideoEncode. Uso geral da GPU via ADLX não é tratado como utilização do encoder. A integração obs-websocket fica desligada por padrão; para usar, proteja a senha local com `--obs-configurar` e rode `--monitor --obs`. A conexão é somente leitura em `127.0.0.1`; a contagem de saída do OBS não separa rede de encoder. [Métricas e fontes](docs/METRICAS.md)
+O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura DXGI e uso específico do encoder de vídeo por NVML ou pelo contador PDH VideoEncode. Uso geral da GPU via ADLX não é tratado como utilização do encoder. A integração obs-websocket fica desligada por padrão; para usar, proteja a senha local com `--obs-configurar` e rode `--monitor --obs`. A conexão é somente leitura em `127.0.0.1`; a contagem de saída do OBS não separa rede de encoder. `--obs-custo cs2` compara gravação OBS local com OBS parado usando 3 a 5 rodadas e informa IC 95% do 1% low medido nesse PC, sem iniciar transmissão. [Métricas e fontes](docs/METRICAS.md)
 
 ## Como usar
 
@@ -301,7 +301,7 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
 
 ## Métricas e telemetria
 
-- **`--metricas`**: lista as 158 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
+- **`--metricas`**: lista as 159 métricas do catálogo (`data/metrics.json`) com o estado de cada uma: `native` (o app mede
   sozinho), `bridge` (lê o HWiNFO ou o LibreHardwareMonitor quando você já usa um deles) ou `declared` (ainda sem fonte segura,
   com o motivo). Mostra a cobertura por área. Com `--json`, sai em JSON. Não pede administrador.
 - **`--explicar display.vrr`**: mostra como conferir G-SYNC, FreeSync e Adaptive Sync nos painéis oficiais. O guia é somente leitura; não confirma o VRR durante um jogo nem altera o driver.
@@ -309,6 +309,7 @@ Novos tipos de ação: `bcd` (bcdedit), `pagefile` (WMI) e `tcpGlobal` (netsh), 
   GPU NVIDIA (NVML), além do tamanho e da idade do cache convencional de shaders (releitura por minuto): valor atual, média,
   mínimo e máximo. Com um jogo do catálogo ativo, inicia uma sessão PresentMon separada para medir FPS/W quando houver descarga
   positiva da bateria. A opção `--obs` é opt-in e lê apenas `GetStats` no OBS local. `--csv` grava cada leitura com a fonte. Não pede administrador.
+- **`--obs-custo <game-id> [--rodadas N]`**: alterna 3 a 5 capturas de OBS parado e gravação local, descarta aquecimento e compara FPS, 1% low e p99 pelo mesmo bootstrap A/B com IC 95%. Não inicia transmissão e salva o relatório JSON em `reports` do usuário.
 - O diagnóstico em JSON e o relatório HTML do benchmark trazem a seção **Telemetria**, com a fonte de cada valor. Leitura
   ausente aparece como indisponível, nunca como zero.
 
