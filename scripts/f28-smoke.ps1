@@ -29,7 +29,7 @@ if ($preview.effectiveLevel -ne $expected) { throw "Nível efetivo inesperado: $
 if (@($diagnostic.pc.gpus | Where-Object { $_.isIntegrated -and $_.pcie }).Count -ne 0) {
     throw 'Diagnóstico registrou PCIe em uma GPU integrada.'
 }
-if ($metrics.coverage.total -ne 156 -or $metrics.coverage.native -lt 137) {
-    throw 'O inventário precisa de 156 métricas e pelo menos 137 native.'
+if ($metrics.coverage.total -ne 159 -or $metrics.coverage.native -lt 140) {
+    throw 'O inventário precisa de 159 métricas e pelo menos 140 native.'
 }
-Write-Host "F28: níveis e classificação verificados. Métricas native: $($metrics.coverage.native)/156."
+Write-Host "F28: níveis e classificação verificados. Métricas native: $($metrics.coverage.native)/159."

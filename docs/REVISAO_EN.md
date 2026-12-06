@@ -82,7 +82,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 156 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 156 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 159 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 159 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
@@ -1333,6 +1333,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `metrics.area.memory` | Memória | Memory |
 | `metrics.area.network` | Rede | Network |
 | `metrics.area.storage` | Armazenamento | Storage |
+| `metrics.area.streaming` | Streaming | Streaming |
 | `metrics.area.system` | Sistema | System |
 | `metrics.captureSpikeProcess` | {0}; CPU {1}%; I/O {2}; quadro {3} ms — correlação temporal, não causa comprovada | {0}; CPU {1}%; I/O {2}; frame {3} ms — temporal correlation, not confirmed cause |
 | `metrics.captureSpikeUnavailable` | Quadro {0} ms; processo provável indisponível perto deste pico | Frame {0} ms; likely process unavailable near this peak |
@@ -1368,7 +1369,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `monitor.no` | não | no |
 | `monitor.noJson` | O --monitor não tem saída JSON. Use --csv para gravar as leituras. | --monitor has no JSON output. Use --csv to record the readings. |
 | `monitor.noSources` | Nenhuma fonte de leitura ficou disponível neste PC. | No reading source is available on this PC. |
+| `monitor.noStreamingFindings` | Nenhum alerta de streaming com evidência suficiente nesta captura. | No streaming alert has enough evidence in this capture. |
 | `monitor.now` | Agora | Now |
+| `monitor.obsOptIn` | OBS habilitado por solicitação; somente leitura e conexão limitada a 127.0.0.1. | OBS was enabled by request; read-only and restricted to 127.0.0.1. |
+| `monitor.streamingFindings` | Alertas de streaming | Streaming alerts |
 | `monitor.yes` | sim | yes |
 | `network.natMenu` | Consultar NAT/UPnP (somente leitura) | Read NAT/UPnP (read-only) |
 | `network.stunEndpoint` | Endpoint reflexivo observado: {0}:{1}. Isso não determina o tipo de NAT. | Observed reflexive endpoint: {0}:{1}. This does not determine NAT type. |
@@ -1395,6 +1399,37 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `notebook.power.battery` | bateria | battery |
 | `notebook.power.label` | Fonte de energia | Power source |
 | `notebook.power.unknown` | indisponível | unavailable |
+| `obs.configureCleared` | Senha protegida removida; conexões sem autenticação podem usar --monitor --obs. | Protected password removed; unauthenticated OBS can use --monitor --obs. |
+| `obs.configureFailed` | Não foi possível proteger a senha OBS ({0}). | Could not protect the OBS password ({0}). |
+| `obs.configureHelp` | Guarda a senha local do obs-websocket com DPAPI CurrentUser; a integração continua desligada até usar --monitor --obs. | Stores the local obs-websocket password with DPAPI CurrentUser; integration stays off until --monitor --obs is used. |
+| `obs.configureInteractive` | A configuração da senha OBS exige um terminal interativo. | OBS password setup requires an interactive terminal. |
+| `obs.configurePrompt` | Digite a senha do obs-websocket local (a entrada não será exibida; Enter vazio remove a senha salva): | Enter the local obs-websocket password (input is hidden; empty Enter removes the saved password): |
+| `obs.configureSaved` | Senha protegida para este usuário do Windows. Para conectar, use --monitor --obs. | Password protected for this Windows user. Use --monitor --obs to connect. |
+| `obsCost.badRounds` | Use --rodadas com um número inteiro de 3 a 5. | Use --rodadas with a whole number from 3 to 5. |
+| `obsCost.cancelled` | A captura foi cancelada; nenhum resultado A/B foi gerado. | Capture was cancelled; no A/B result was produced. |
+| `obsCost.captureFailed` | A captura falhou ({0}); o resultado A/B foi cancelado. | Capture failed ({0}); the A/B result was cancelled. |
+| `obsCost.ci` | IC 95% | 95% CI |
+| `obsCost.commandHelp` | Compara 3 a 5 rodadas de FPS com OBS gravando localmente e parado; gera intervalo de confiança, sem transmissão. | Compares 3 to 5 rounds of FPS with OBS recording locally and stopped; reports a confidence interval, without streaming. |
+| `obsCost.confirm` | Prepare o estado acima e confirme para capturar. | Prepare the state above and confirm to capture. |
+| `obsCost.costNegative` | O 1% low melhorou nesta captura | The 1% low improved during this capture |
+| `obsCost.costProven` | Custo no 1% low comprovado | 1% low cost was supported |
+| `obsCost.delta` | Diferença gravando × parado | Recording vs stopped difference |
+| `obsCost.gameMissing` | O jogo catalogado '{0}' não foi detectado. | Catalogued game '{0}' was not detected. |
+| `obsCost.localOnly` | Use gravação local no OBS; não inicie transmissão para uma plataforma. O jogo precisa estar aberto. | Use local OBS recording; do not start a platform stream. The game must be running. |
+| `obsCost.method` | O teste alterna {0} a {1} rodadas de 40 s; descarta os primeiros {3} s e analisa {2} s úteis. | The test alternates {0} to {1} rounds of 40 s; discards the first {3} s and analyzes {2} s of usable data. |
+| `obsCost.metric` | Métrica | Metric |
+| `obsCost.missingGame` | Informe o ID do jogo depois de --obs-custo. | Enter a game ID after --obs-custo. |
+| `obsCost.noCostProven` | Sem custo comprovado: o IC inclui zero | No cost supported: the CI includes zero |
+| `obsCost.noJson` | Este teste exige interação. Execute sem --json. | This test requires interaction. Run without --json. |
+| `obsCost.p99` | Frametime p99 (ms) | Frame time p99 (ms) |
+| `obsCost.presentMonMissing` | PresentMon {0} não foi encontrado. | PresentMon {0} was not found. |
+| `obsCost.recording` | OBS gravando local | OBS recording locally |
+| `obsCost.reportSaved` | Relatório medido salvo em {0}. | Measured report saved to {0}. |
+| `obsCost.resultsTitle` | Comparação OBS — {0} | OBS comparison — {0} |
+| `obsCost.step` | Rodada {0}/{1}: estado {2}, jogo {3}. | Round {0}/{1}: state {2}, game {3}. |
+| `obsCost.stopped` | OBS parado | OBS stopped |
+| `obsCost.summary` | Custo de {0:0.00}% no 1% low (IC 95%: {1:0.00}% a {2:0.00}%). {3}. Bootstrap: {4} reamostragens. | Measured 1% low cost: {0:0.00}% (95% CI: {1:0.00}% to {2:0.00}%). {3}. Bootstrap: {4} resamples. |
+| `obsCost.title` | Custo da gravação OBS: {0} | OBS recording cost: {0} |
 | `optimization.gameHelp` | Abre o guia e revisa um preset compatível. --vrr confirma VRR no monitor. | Open the guide and preview a compatible preset. --vrr confirms VRR on the display. |
 | `optimization.help` | Diagnostica e simula recomendações. --confirmar aplica com backup e grava o relatório. | Diagnose and preview recommendations. --confirmar applies them with a backup and saves the report. |
 | `optimization.missingGame` | Informe um ID depois de --jogo. | Specify a game ID after --jogo. |
@@ -1609,6 +1644,22 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `stability.gpuTdr.unknown` | indisponível | unavailable |
 | `stability.wheaCorrected.detail` | O Windows registrou erros corrigidos. Eles podem estar ligados a CPU, RAM, PCIe, placa-mãe ou firmware; o evento não identifica sozinho uma peça defeituosa. | Windows recorded corrected errors. They may involve the CPU, memory, PCIe, motherboard, or firmware; the event alone does not identify a defective part. |
 | `stability.wheaCorrected.recommendation` | Confira o componente e os dados do evento no Visualizador de Eventos. Se os registros se repetirem, reverta ajustes recentes de CPU, memória ou PCIe e valide a estabilidade em configurações padrão. | Inspect the component and event details in Event Viewer. If entries recur, revert recent CPU, memory, or PCIe adjustments and validate stability at default settings. |
+| `streaming.encoderSaturated.advice` | Reduza a carga do encoder ou use um preset menos exigente. O NOVAIS não altera o encoder nem o OBS. | Reduce encoder load or choose a less demanding preset. NOVAIS does not change the encoder or OBS. |
+| `streaming.encoderSaturated.detail` | O uso do mesmo engine VideoEncode ficou em 95% ou mais por três amostras consecutivas. | The same VideoEncode engine reported 95% or higher utilization for three consecutive samples. |
+| `streaming.encoderSaturated.title` | Encoder de vídeo próximo da saturação | Video encoder near saturation |
+| `streaming.outputCongestion.advice` | Confira as estatísticas de rede e de codificação no OBS; este indicador não diagnostica a causa do congestionamento. | Check OBS network and encoding statistics; this indicator does not diagnose the cause of the congestion. |
+| `streaming.outputCongestion.detail` | A saída acumulou {0} quadro(s) pulado(s) enquanto o OBS reportava {1:P0} de congestionamento de rede. Isso identifica a saída com congestionamento, não o motivo que o provocou. | The output accumulated {0} skipped frame(s) while OBS reported {1:P0} network congestion. This identifies congestion on the output, not what caused it. |
+| `streaming.outputCongestion.title` | OBS registra congestionamento na saída de rede | OBS reports congestion on the network output |
+| `streaming.priority.belowNormal` | abaixo do normal | below normal |
+| `streaming.priority.idle` | ociosa | idle |
+| `streaming.priority.normal` | normal | normal |
+| `streaming.profileMetric.cost` | ST-03: custo medido no 1% low durante gravação local, via --obs-custo <game-id>; não inicia transmissão. | ST-03: measured 1% low cost during local recording via --obs-custo <game-id>; it does not start a stream. |
+| `streaming.profileMetric.encoder` | ST-01: uso específico do encoder de vídeo, quando a fonte compatível estiver disponível. | ST-01: video encoder specific usage when a supported source is available. |
+| `streaming.profileMetric.obs` | ST-02: estatísticas locais do OBS somente com --monitor --obs; saída e congestionamento não identificam sozinhos a causa. | ST-02: local OBS statistics only with --monitor --obs; output congestion alone does not identify the cause. |
+| `streaming.profileMetricsTitle` | Métricas do perfil streamer | Streamer profile metrics |
+| `streaming.sharedGpu.advice` | Revise a configuração de captura e de prioridade por conta própria. O NOVAIS apenas informa a leitura e não altera prioridades. | Review capture and priority settings yourself. NOVAIS only reports the reading and does not change priorities. |
+| `streaming.sharedGpu.detail` | {0} e OBS têm atividade na mesma GPU ({1}); a prioridade do processo do jogo é {2}. | {0} and OBS have activity on the same GPU ({1}); the game process priority is {2}. |
+| `streaming.sharedGpu.title` | OBS e jogo compartilham GPU com prioridade normal | OBS and game share a GPU at normal game priority |
 | `terms.1` | O NOVAIS boost altera configurações do Windows, de drivers e de jogos para ganhar desempenho. | NOVAIS boost changes Windows, driver and game settings to gain performance. |
 | `terms.2` | Antes de qualquer alteração ele cria um ponto de restauração e um backup, e tudo pode ser desfeito em Reverter / Backups. | Before any change it creates a restore point and a backup, and everything can be undone in Revert / Backups. |
 | `terms.3` | Ele nunca desliga Secure Boot, TPM, a assinatura de drivers nem o Defender, não injeta nada em jogos e não faz overclock. | It never turns off Secure Boot, TPM, driver signing or Defender, never injects anything into games and never overclocks. |

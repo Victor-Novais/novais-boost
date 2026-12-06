@@ -123,6 +123,10 @@ public sealed class ViewFlowTests
         Assert.Contains("NVENC AV1", output);
         Assert.Contains($"Upload: {50d:0.0} Mbps", output);
         Assert.Contains("E-cores", output);
+        Assert.Contains(Strings.T("streaming.profileMetricsTitle"), output);
+        Assert.Contains(Strings.T("streaming.profileMetric.encoder"), output);
+        Assert.Contains(Strings.T("streaming.profileMetric.obs"), output);
+        Assert.Contains(Strings.T("streaming.profileMetric.cost"), output);
         Assert.Empty(fixture.Events);
     }
 

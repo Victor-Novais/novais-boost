@@ -1,9 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
 using NovaisBoost.Core;
+using NovaisBoost.App.Telemetry;
 using Spectre.Console;
 
 namespace NovaisBoost.App;
@@ -23,7 +25,7 @@ internal static class Program
     {
         WindowsSupportLevel.Full => true,
         WindowsSupportLevel.ReadOnly => mode is ReadOnlyMode.Doctor or ReadOnlyMode.Diagnostic or ReadOnlyMode.Metrics or ReadOnlyMode.Monitor
-            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input or ReadOnlyMode.Explain,
+            or ReadOnlyMode.Simulate or ReadOnlyMode.Repair or ReadOnlyMode.AnalyzeCsv or ReadOnlyMode.Input or ReadOnlyMode.Explain or ReadOnlyMode.ObsCost,
         _ => mode == ReadOnlyMode.Doctor
     };
 
@@ -71,6 +73,9 @@ internal static class Program
         if (!readOnly.Json && !background && WindowsSupport.Notice(host.WindowsBuild) is { } windowsNotice)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(windowsNotice)}[/]");
 
+        if (Has("--obs-configurar"))
+            return ConfigureObsPassword();
+
         IActionLog? log = null;
         string? dataDirectoryForReports = null;
         try
@@ -91,6 +96,19 @@ internal static class Program
                 if (options.ErrorKey is { } monitorError)
                     return CommandError(Strings.T(monitorError), false, 2);
                 return MonitorView.Run(options, new NullLog(), host.DefaultDirectory);
+            }
+            if (readOnly.Mode == ReadOnlyMode.ObsCost)
+            {
+                if (readOnly.Json)
+                    return CommandError(Strings.T("obsCost.noJson"), true, 2);
+                var options = ObsCaptureCostOptions.Parse(args);
+                if (options.ErrorKey is { } obsCostError)
+                    return CommandError(Strings.T(obsCostError), false, 2);
+                var obsCostApp = host.CreateServices(host.UserReportsDirectory, new NullLog(), owner, host.DefaultDirectory);
+                var presentMon = Benchmark.FindPresentMon(host.DefaultDirectory, obsCostApp.Log);
+                if (presentMon is null)
+                    return CommandError(Strings.T("obsCost.presentMonMissing", PresentMonTool.Version), false, 1);
+                return ObsCaptureCostView.Run(obsCostApp, presentMon, options.GameId!, options.Rounds);
             }
             if (readOnly.Mode == ReadOnlyMode.Explain)
                 return ExplainView.Run(ReadOnlyCommand.ExplainId(args), readOnly.Json, host.CreateServices(host.PreviewDirectory, new NullLog(), owner));
@@ -298,7 +316,9 @@ internal static class Program
         table.AddRow("--diagnostico --html", Markup.Escape(Strings.T("cli.htmlHelp")));
         table.AddRow("--explicar [[<id>]]", Markup.Escape(Strings.T("cli.explainHelp")));
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
-        table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]]", Markup.Escape(Strings.T("cli.monitorHelp")));
+        table.AddRow("--monitor [[--segundos N]] [[--csv arquivo.csv]] [[--obs]]", Markup.Escape(Strings.T("cli.monitorHelp")));
+        table.AddRow("--obs-configurar", Markup.Escape(Strings.T("obs.configureHelp")));
+        table.AddRow(Markup.Escape("--obs-custo <game-id> [--rodadas N]"), Markup.Escape(Strings.T("obsCost.commandHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
         table.AddRow("--simular [[--extremo]]", global::NovaisBoost.Core.Strings.T("legacy.9ddb6d844b6f25a1"));
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));
@@ -313,6 +333,64 @@ internal static class Program
         table.AddRow("--voltar-versao", global::NovaisBoost.Core.Strings.T("legacy.67c8622d1ba7ac15"));
         table.AddRow("--versao", global::NovaisBoost.Core.Strings.T("legacy.c6bc546eeeb5b709"));
         AnsiConsole.Write(table);
+    }
+
+    private static int ConfigureObsPassword()
+    {
+        if (Console.IsInputRedirected)
+            return CommandError(Strings.T("obs.configureInteractive"), false, 2);
+
+        AnsiConsole.MarkupLine(Markup.Escape(Strings.T("obs.configurePrompt")));
+        var characters = new char[512];
+        var length = 0;
+        while (true)
+        {
+            var key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter)
+                break;
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (length > 0)
+                    characters[--length] = '\0';
+                continue;
+            }
+            if (!char.IsControl(key.KeyChar) && length < characters.Length)
+                characters[length++] = key.KeyChar;
+        }
+        Console.WriteLine();
+        if (length == 0)
+        {
+            Array.Clear(characters);
+            try
+            {
+                new ObsSecretStore(ObsSecretStore.DefaultPath).Delete();
+                AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("obs.configureCleared"))}[/]");
+                return 0;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                return CommandError(Strings.T("obs.configureFailed", error.GetType().Name), false, 1);
+            }
+        }
+
+        var passwordText = characters.AsSpan(0, length);
+        var password = new byte[Encoding.UTF8.GetByteCount(passwordText)];
+        _ = Encoding.UTF8.GetBytes(passwordText, password);
+        Array.Clear(characters);
+        try
+        {
+            new ObsSecretStore(ObsSecretStore.DefaultPath).Save(password);
+            AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("obs.configureSaved"))}[/]");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException or PlatformNotSupportedException)
+        {
+            return CommandError(Strings.T("obs.configureFailed", error.GetType().Name), false, 1);
+        }
+        finally
+        {
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(password);
+        }
     }
 
     internal static int RequestElevation(string[] args)

@@ -1,5 +1,43 @@
 # Decisões de engenharia
 
+## 05/12/2026 · F46.1 · Uso do encoder de vídeo
+
+**Decisão:** ST-01 publica apenas utilização específica do encoder: NVML `nvmlDeviceGetEncoderUtilization` ou PDH `\\GPU Engine(*)\\Utilization Percentage` filtrado para instâncias `engtype_VideoEncode`. O PDH soma as instâncias por processo para cada engine físico e preserva uma dimensão por engine; 3D e VideoDecode são ignorados. Cada amostra mantém a fonte e o identificador do adaptador/engine.
+
+**Limite:** a documentação consultada de `IADLXGPUMetrics` lista `GPUUsage` geral, sem uma consulta de utilização específica do encoder. Por isso, ADLX não substitui essa métrica por atividade total da GPU; sem NVML/VideoEncode PDH, ST-01 fica indisponível. Os nomes de instância do contador e a cobertura por driver precisam de validação em hardware P-03.
+
+**Evidência:** a API NVML documenta a utilização do encoder e a janela de amostragem; o PDH suporta consultas a caminhos de contador e instâncias wildcard; a referência de ADLX enumera as amostras disponíveis. [NVML `nvmlDeviceGetEncoderUtilization`](https://docs.nvidia.com/deploy/nvml-api/620/pdf/NVML_API_Reference_Guide.pdf#page=138) · [PDH criando consultas](https://learn.microsoft.com/en-us/windows/win32/perfctrs/creating-a-query) · [PDH `PdhAddEnglishCounterW`](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhaddenglishcounterw) · [ADLX `IADLXGPUMetrics`](https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/performance-monitoring/iadlxgpumetrics/).
+
+**Validação pendente:** fakes cobrem leitura NVML, fallback PDH e caminho ADLX sem encoder específico. Comparar monitor com engines apresentados pelo Windows e encoder em uso na bancada P-03.
+
+## 05/12/2026 · F46.2 · OBS local e somente leitura
+
+**Decisão:** ST-02 só é lido após o usuário chamar `--monitor --obs`. A conexão é `ws://127.0.0.1:4455`, sem endereço remoto configurável, consulta somente `GetStats` e `GetStreamStatus` e não assina eventos. `--obs-configurar` lê a senha sem eco e protege os bytes com DPAPI CurrentUser em `%LOCALAPPDATA%`; o segredo não é serializado em settings, logs ou CSV. Repetir o comando troca a senha; pressionar Enter sem senha remove a credencial protegida.
+
+**Limite:** ST-02 publica `renderSkippedFrames` e `outputSkippedFrames` de `GetStats` como contadores agregados; eles não atribuem separadamente perda de rede e atraso de encoder. A regra F46.4 usa o `GetStreamStatus` da saída de transmissão e só alerta quando os quadros pulados aumentam e `outputCongestion` chega a 5%; isso indica congestionamento na saída de rede, mas não identifica o que o provocou. Sem opt-in, o coletor não abre socket.
+
+**Evidência:** o protocolo v5 define Hello/Identify, autenticação por challenge e os pedidos somente leitura `GetStats`/`GetStreamStatus`; DPAPI sem `CRYPTPROTECT_LOCAL_MACHINE` protege os dados ao usuário atual. [Protocolo obs-websocket](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md) · [Microsoft CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+**Validação pendente:** um servidor OBS falso exercita challenge, pedido `GetStats`, limite loopback e ausência de senha na mensagem. P-03 deve conferir gravação local e contadores; P-01 mede o custo com OBS conectado.
+
+## 05/12/2026 · F46.4 · Regras de diagnóstico de streaming
+
+**Decisão:** o encoder só é chamado de saturado após três amostras consecutivas ≥95% no mesmo engine VideoEncode. A perda de saída só gera aviso quando a captura recebe dois estados recentes de stream ativo, há aumento em `outputSkippedFrames` e `outputCongestion` é ≥5%. OBS e jogo só são marcados como compartilhando GPU quando PDH associa seus PIDs ao mesmo LUID e ambos têm atividade; o aviso também exige prioridade de jogo `Normal` ou inferior. O processo é apenas consultado e nunca ajustado.
+
+**Limite:** `GetStats.outputSkippedFrames` continua agregado e não é rotulado como rede. `GetStreamStatus` se refere à saída de transmissão; a documentação do OBS define `outputCongestion` como congestionamento da saída de rede e os quadros descartados da saída como perdas por congestionamento de rede. O sinal não explica a causa do congestionamento. A prioridade de processo não é prioridade de GPU; o aviso descreve somente a classe de prioridade do jogo. A leitura de processo/GPU só ocorre com `--monitor --obs`.
+
+**Evidência:** [protocolo oficial obs-websocket v5](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.json) · [API oficial OBS: congestionamento e quadros descartados do output](https://docs.obsproject.com/reference-outputs#obs_output_get_congestion) · [caminhos de contadores PDH](https://learn.microsoft.com/en-us/windows/desktop/PerfCtrs/specifying-a-counter-path).
+
+**Validação pendente:** testes positivos/negativos e servidor OBS falso exercitam as regras sem iniciar OBS, jogos, PresentMon ou alterações locais. P-03 compara ST-01 e os estados do OBS em bancada; congestionamento exige saída de transmissão autorizada e não é inferido a partir de gravação local.
+
+## 05/12/2026 · F46.3 · Custo de gravação OBS
+
+**Decisão:** o comando `--obs-custo <game-id> [--rodadas N]` compara capturas do PresentMon com OBS parado e gravação local. Usa 3–5 rodadas, descarta 10 s iniciais, analisa 30 s e alterna qual condição vem primeiro. `BenchmarkSession` calcula o IC 95% por bootstrap das rodadas; ST-03 expressa como custo no 1% low, com sinal positivo indicando redução medida.
+
+**Limite:** o teste não inicia live nem captura tráfego. Mede somente a configuração local de jogo + OBS gravando; não isola encoder da GPU, rede, plataforma ou causalidade de um componente específico. Só publica ST-03 após as capturas válidas no PC atual.
+
+**Validação:** séries sintéticas verificam efeito conhecido, transformação dos limites do IC, caso sem custo comprovado e marcação `Measured`. A orquestração alterna as condições e descarta a sessão se o usuário cancelar. P-03 precisa repetir gravação local e conferir o relatório.
+
 ## 05/12/2026 · F45.5 · FPS por watt em notebook
 
 **Decisão:** EN-01 divide o FPS médio do PresentMon pela média das leituras positivas de descarga do sistema, em watts. No monitor, FPS vem de uma sessão PresentMon isolada para um executável de jogo catalogado ativo; a sessão recebe nome próprio, não interrompe outra sessão e apaga seu CSV temporário ao encerrar. No A/B, as leituras de bateria são coletadas durante a captura e as que pertencem ao aquecimento descartado são excluídas.
