@@ -223,7 +223,7 @@ public sealed class ViewFlowTests
         var app = fixture.Create([MenuFixture.Tweak("proof", "Ajuste de teste")], viewTools: tools);
 
         var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app,
-            "7\n1\nfixture.exe\n1\n3\nS\nS\nS\nA\nS\nS\nS\nS\nN\n0\n");
+            "7\n1\nfixture.exe\n1\n3\nS\nS\nS\nA\nS\nS\nS\nS\n\nN\n0\n");
 
         Assert.Contains("Ganho real", output);
         Assert.Equal(6, tools.Captures.Count);
@@ -251,7 +251,7 @@ public sealed class ViewFlowTests
             [worse, worse, worse], [tweak.Id], [tweak.Name]);
         File.WriteAllText(statePath, System.Text.Json.JsonSerializer.Serialize(state, ReportStore.Json));
 
-        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "7\n1\nC\nS\nS\nN\n0\n");
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "7\n1\nC\nS\nS\n\nN\n0\n");
 
         LocalizedAssert.Contains("Teste em andamento", "Test in progress", output);
         LocalizedAssert.Contains("Piorou", "Got worse", output);
@@ -354,7 +354,7 @@ public sealed class ViewFlowTests
         fixture.Values["EnableLUA"] = RegistryValue.From(RegistryValueType.Dword, 1);
         var scheduler = new Scheduler();
         var app = fixture.Create([], bootSystem: scheduler, viewTools: new Tools());
-        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n0\n");
+        var output = ConsoleReviewTests.Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "10\nN\n10\nS\nA\nS\n\n0\n");
 
         Assert.Contains("Proteções do processador", output);
         Assert.DoesNotContain("FeatureSettingsOverride", fixture.Values.Keys);

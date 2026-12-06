@@ -371,11 +371,17 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `gui.no` | Não | No |
 | `gui.noFindings` | Nenhum problema encontrado. | No problems found. |
 | `gui.nothingToDo` | Nada a fazer: os ajustes recomendados já estão aplicados. | Nothing to do: the recommended tweaks are already applied. |
+| `gui.openReport` | Abrir relatório | Open report |
 | `gui.openTerminal` | Abrir o terminal | Open the terminal |
+| `gui.opinion.rating` | Sua nota (1 a 5) | Your rating (1 to 5) |
+| `gui.opinion.save` | Salvar opinião | Save opinion |
+| `gui.opinion.skip` | Pular | Skip |
+| `gui.opinion.title` | Seu PC ficou melhor? | Did your PC feel better? |
 | `gui.prove` | 5 · Provar | 5 · Prove |
 | `gui.proveHint` | Provar ajustes mede antes × depois com estatística. Abre no terminal. | Prove tweaks measures before × after with statistics. Opens in the terminal. |
 | `gui.reboot` | Reinicie o PC para concluir os ajustes que precisam de reinício. | Restart the PC to finish the tweaks that need a restart. |
 | `gui.recommended` | 2 · Recomendado para o seu PC | 2 · Recommended for your PC |
+| `gui.reportOpened` | Relatório aberto: {0}. | Report opened: {0}. |
 | `gui.revertAll` | Reverter tudo | Revert everything |
 | `gui.reverted` | Reversão concluída. Reinicie o PC. | Revert finished. Restart the PC. |
 | `gui.review` | 3 · Revisar | 3 · Review |
@@ -1684,6 +1690,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.field.windowsVersion` | Windows | Windows |
 | `runReport.metric.ramFree` | RAM livre | Free RAM |
 | `runReport.metric.topProcessEntries` | Entradas de processos em segundo plano | Background process entries |
+| `runReport.opinion.commentPrompt` | Comentário opcional (até 500 caracteres; Enter para pular): | Optional comment (up to 500 characters; press Enter to skip): |
+| `runReport.opinion.commentTruncated` | O comentário passou de {0} caracteres e foi limitado a esse tamanho. | The comment exceeded {0} characters and was shortened to that limit. |
+| `runReport.opinion.prompt` | Seu PC ficou melhor? Dê uma nota de 1 a 5 (Enter para pular): | Did your PC feel better? Rate it from 1 to 5 (press Enter to skip): |
+| `runReport.opinion.ratingInvalid` | Digite um número de 1 a 5 ou pressione Enter para pular. | Enter a number from 1 to 5 or press Enter to skip. |
 | `runReport.saved` | Relatórios da execução salvos em {0}. | Run reports saved to {0}. |
 | `runReport.saveFallback` | A pasta compartilhada não está acessível; salvando os relatórios na pasta privada {0}. | The shared folder is unavailable; saving reports to the private folder {0}. |
 | `runReport.section.consent` | Consentimento | Consent |
@@ -1719,6 +1729,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.value.verified` | sim | yes |
 | `runReport.value.yes` | sim | yes |
 | `runReport.warning.backupReadFailed` | Não foi possível ler o backup ativo: {0} | Could not read the active backup: {0} |
+| `runReport.warning.bootProtection` | Não foi possível agendar a proteção após reinício: {0} | Could not schedule protection after restart: {0} |
 | `runReport.warning.simulation` | Esta execução foi simulada ou cancelada; nenhum ajuste pendente foi aplicado. | This run was simulated or canceled; no pending tweak was applied. |
 | `servers.source` | Fonte oficial: {0} | Official source: {0} |
 | `settings.aboveNormal` | Acima do normal | Above normal |

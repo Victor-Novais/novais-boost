@@ -173,7 +173,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
     {
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c0daf2a1ca3efb42", ((object?)(Markup.Escape(state.Group)) ?? string.Empty)));
         var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.Ordinal)).ToArray();
-        var batchResults = ui.ReviewAndApply(candidates);
+        var batchResults = ui.ReviewAndApply(candidates, collectOpinion: false);
         var applied = batchResults.Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
         if (applied.Length == 0)
         {
@@ -210,18 +210,23 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         CommunityClient.Send(app, evidence.Entries.TakeLast(state.AppliedIds!.Length).ToArray());
         app.Refresh();
 
-        var report = SaveReport(state, result) ?? string.Empty;
+        var (runReport, reportFiles) = SaveReport(state, result);
         app.Log.Info($"Teste A/B de {state.Group} em {state.Game}: {BenchmarkSession.Describe(result.Overall)} " +
             (result.GainIndex is { } gainIndex ? GainIndexAnalysis.Describe(gainIndex) : Strings.T("gain.unavailable")) +
-            (string.IsNullOrEmpty(report) ? string.Empty : " " + Strings.T("gain.reportPath", report)));
-        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(report ?? string.Empty)) ?? string.Empty)));
+            " " + Strings.T("gain.reportPath", reportFiles.Html));
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(reportFiles.Html)) ?? string.Empty)));
         Discard();
 
         if (result.Overall != Verdict.RealGain &&
             ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.03451f7ce50bf6ac", ((object?)(state.Group) ?? string.Empty), ((object?)(BenchmarkSession.Describe(result.Overall)) ?? string.Empty))))
             RevertGroup(state.AppliedIds!);
+        if (RunReportOpinion.HasAppliedAdjustment(runReport))
+        {
+            runReport = runReport with { TesterOpinion = RunReportOpinion.Ask() };
+            RunReportFileStore.Update(reportFiles, runReport, app.Log);
+        }
         if (ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.4a5ae11110a2f745")))
-            OpenReport(report!, app.Log);
+            OpenReport(reportFiles.Html, app.Log);
     }
 
     private void RevertGroup(string[] ids)
@@ -277,7 +282,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         _ => global::NovaisBoost.Core.Strings.T("legacy.7b3942dcc43ccaf1")
     };
 
-    private string SaveReport(ProofState state, SessionResult result)
+    private (RunReport Report, RunReportFileSet Files) SaveReport(ProofState state, SessionResult result)
     {
         var pc = app.Pc;
         var hardware = new List<string>();
@@ -328,7 +333,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         var files = RunReportFileStore.Save(runReport, Path.Combine(app.DataDirectory, "relatorios"),
             DiagnosticHistoryStore.UserReportsDirectory, app.Log);
         RunReportFileStore.ShowSaved(files);
-        return files.Html;
+        return (runReport, files);
     }
 
     /// <summary>Opens through explorer.exe so the browser starts as the normal user, not elevated like this app.</summary>

@@ -40,7 +40,7 @@ public sealed class ConsoleReviewTests
             Assert.Contains("first", File.ReadAllText(active.Path));
         };
 
-        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "x\n2\n1\nD\nP\n2; inválido\nA\nS\n8\n1\nN\n8\n1\nS\n0\n");
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "x\n2\n1\nD\nP\n2; inválido\nA\nS\n\n8\n1\nN\n8\n1\nS\n0\n");
 
         Assert.Contains(Strings.T("menu.invalid", 11), output);
         Assert.Contains("A [Primeiro]", output);
@@ -124,7 +124,7 @@ public sealed class ConsoleReviewTests
         };
         var app = fixture.Create([first, second]);
 
-        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n0\n");
+        var output = Draw(ui => ui.Run(ConsoleUi.ReadChoice), app, "2\n1\nA\nS\n\n0\n");
 
         Assert.Contains("o adaptador recusou [a gravação]", output);
         Assert.Contains("1 falharam", output);

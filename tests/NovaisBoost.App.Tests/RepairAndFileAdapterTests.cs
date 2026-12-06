@@ -321,7 +321,7 @@ public sealed class RepairAndFileAdapterTests
                 [baseline, baseline, baseline], [improved, improved, improved], [fixtureId], ["Ajuste de teste"]);
             File.WriteAllText(statePath, JsonSerializer.Serialize(state, ReportStore.Json));
             var app = AppServices.Create(directory.FullName, new NullLog(), "fixture");
-            var output = Render(new ProofView(app, new ConsoleUi(app)).Run, "C\nN\n");
+            var output = Render(new ProofView(app, new ConsoleUi(app)).Run, "C\n\nN\n");
 
             Assert.Contains("Ganho real", output);
             Assert.False(File.Exists(statePath));

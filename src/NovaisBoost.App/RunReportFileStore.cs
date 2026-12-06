@@ -36,6 +36,21 @@ internal static class RunReportFileStore
     public static void ShowSaved(RunReportFileSet files) =>
         AnsiConsole.MarkupLine(Markup.Escape(Strings.T("runReport.saved", files.Directory)));
 
+    public static void Update(RunReportFileSet files, RunReport report, IActionLog log)
+    {
+        var safeReport = RunReportPrivacyRedactor.Redact(report, new[]
+        {
+            Environment.UserName,
+            Environment.MachineName,
+            Environment.UserDomainName,
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+        });
+        WriteAtomic(files.Json, RunReportJson.Serialize(safeReport));
+        WriteAtomic(files.Markdown, RunReportRenderer.Markdown(safeReport));
+        WriteAtomic(files.Html, RunReportRenderer.Html(safeReport));
+        log.Info(Strings.T("runReport.saved", files.Directory));
+    }
+
     private static RunReportFileSet SaveToDirectory(RunReport report, string directory, IActionLog log)
     {
         Directory.CreateDirectory(directory);
@@ -66,6 +81,21 @@ internal static class RunReportFileStore
 
         log.Info(Strings.T("runReport.saved", paths.Directory));
         return paths;
+    }
+
+    private static void WriteAtomic(string path, string contents)
+    {
+        var temporary = path + "." + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture) + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, contents, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
     }
 
     private static string UniqueStem(string directory, string baseName)

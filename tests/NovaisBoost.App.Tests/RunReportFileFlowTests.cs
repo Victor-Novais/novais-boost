@@ -21,9 +21,10 @@ public sealed class RunReportFileFlowTests
         var json = File.ReadAllText(Assert.Single(files, file => file.EndsWith(".json", StringComparison.Ordinal)));
         var markdown = File.ReadAllText(Assert.Single(files, file => file.EndsWith(".md", StringComparison.Ordinal)));
         var html = File.ReadAllText(Assert.Single(files, file => file.EndsWith(".html", StringComparison.Ordinal)));
-        Assert.Contains("[removido]", json, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("[removido]", markdown, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("[removido]", html, StringComparison.OrdinalIgnoreCase);
+        var redacted = Strings.T("runReport.value.redacted");
+        Assert.Contains(redacted, json, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(redacted, markdown, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(redacted, html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(privateName, json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(privateName, markdown, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(privateName, html, StringComparison.OrdinalIgnoreCase);
@@ -78,6 +79,6 @@ public sealed class RunReportFileFlowTests
         Assert.Equal(3, Directory.GetFiles(directory).Length);
         using var json = JsonDocument.Parse(File.ReadAllText(files.Json));
         Assert.Equal("repair-fixture", json.RootElement.GetProperty("repairs").GetProperty("results")[0].GetProperty("id").GetString());
-        Assert.Equal("detectado; não aplicado", json.RootElement.GetProperty("repairs").GetProperty("results")[0].GetProperty("status").GetString());
+        Assert.Equal(Strings.T("runReport.value.detected"), json.RootElement.GetProperty("repairs").GetProperty("results")[0].GetProperty("status").GetString());
     }
 }

@@ -131,6 +131,8 @@ internal static class OptimizationView
         timer.Stop();
         var runReport = RunReportFactory.Create(app, startedAt, timer.Elapsed, RunReportMode.Apply,
             game?.Id, TweakLevel.Competitive, before, after, scan, results);
+        if (!json && RunReportOpinion.HasAppliedAdjustment(runReport))
+            runReport = RunReportOpinion.Collect(runReport);
         var runFiles = RunReportFileStore.Save(runReport,
             reportsDirectory ?? Path.Combine(app.DataDirectory, "relatorios"),
             fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory, app.Log);
