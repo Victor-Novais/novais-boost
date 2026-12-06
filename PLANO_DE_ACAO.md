@@ -954,8 +954,8 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F51 | Resultado por ajuste completo | ✅C | Branch `parte6-f51`, a partir da `main` `dc98099`; [PR #34](https://github.com/Victor-Novais/novais-boost/pull/34), [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47699592931). F51.1–F51.5 adicionam modelo tipado, leitura antes/esperado/depois, exclusões com motivo, resultados tipados no menu, relatórios `--otimizar` schema 2 legíveis desde a Parte 5 e indicador de cobertura dos resultados. Suíte completa: 1.059 Core + 681 App; cobertura 92,53%/78,50%; 0 avisos; auditoria 7,9. |
-| F52 | Relatório da execução (JSON, Markdown e HTML) | Pendente | — |
+| F51 | Resultado por ajuste completo | ✅C | Branch `parte6-f51`, a partir da `main` `dc98099`; [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34), [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953). F51.1–F51.5 adicionam modelo tipado, leitura antes/esperado/depois, exclusões com motivo, resultados tipados no menu, relatórios `--otimizar` schema 2 legíveis desde a Parte 5 e indicador de cobertura dos resultados. Suíte completa: 1.059 Core + 681 App; cobertura 92,53%/78,50%; 0 avisos; auditoria 7,9. |
+| F52 | Relatório da execução (JSON, Markdown e HTML) | 🛠 em andamento | Branch `parte6-f52`, a partir da `main` `c81d5a1`. Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%; mutação 83,02%; 0 avisos; auditoria 7,9. |
 | F53 | Nome do PC, ID da instalação e consentimento beta | Pendente | — |
 | F54 | Teste de aplicação completa em VM | Pendente | Aplicação real somente em VM descartável; cobertura de código com fakes. |
 | F55 | Receptor no Drive e envio com fila | Pendente | Código e instruções serão entregues; implantação/autorizações são P-12. |
