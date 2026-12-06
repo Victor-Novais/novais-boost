@@ -1,6 +1,6 @@
 # Progresso da Parte 5
 
-Atualizado em 05/12/2026 · Branch `parte5-f46` · F45 mesclada em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
+Atualizado em 05/12/2026 · Branch `parte5-f47` · F46 mesclada em `6350146` (PR #25), F45 em `4885bff` (PR #24), F44 em `4b3c504` (PR #23), F43 em `d0e4a1e` (PR #22), F42 em `6763e40` (PR #21), F41 em `3ee2866` (PR #20).
 
 **Baseline F43 na main `d0e4a1e`:** build Release sem avisos; 1.442 testes (936 Core + 506 App), aprovados em pt-BR e en-US; cobertura local 92,67% Core / 79,43% App; mutação CI 84,09% (run 47541029398; F43 também mediu 83,50% local em 1.555 mutantes); 141 métricas (123 `native`, 15 `bridge`, 3 `declared`); 70 regras; 15 reparos; 74 ajustes (69 com fonte oficial, 0 `measured`); baseline de textos fixos vazio e 1.543 chaves iguais. A auditoria F43 marca 7,8.
 Budgets lidos vs. `main` `6763e40`: doctor 1,39 s / 3 s; diagnóstico p95 6,40 s / 15 s; pacote 45,10 MiB / limite 49,60 MiB. `--monitor` por 25 s mediu 0,971% de CPU / limite 1%. O processo Guardian real não foi iniciado por poder alterar energia/prioridade se um jogo abrir; memória do Guardian e abertura do menu ficam para a VM P-01. Teste do monitor real/display em máquina de laboratório fica em P-03. A auditoria segue em 7,8; revisão humana do inglês P-10 pendente.
@@ -19,7 +19,9 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 
 **Baseline F46 na `main` `4885bff`:** Release `-warnaserror` sem avisos; 991 Core + 544 App aprovados localmente em pt-BR e en-US; cobertura Core 92,95% / App 78,08%; Stryker CI 83,76%; 156 métricas (137/15/4), 76 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.637 chaves e zero textos fixos. Auditoria 7,7. Budgets F38: doctor 1,48 s / 3 s, diagnóstico p95 6,83 s / 15 s e pacote comprimido 45,18 MiB / 49,61 MiB. P-01 e P-03 seguem sem validação física.
 
-**Próxima ação — F46 fechamento:** PR #25 aberto para `parte5-f46`; aguardar todos os checks e o gate de mutação (≥83%), corrigir qualquer falha, mesclar com CI verde e então criar `parte5-f47` a partir da `main` atualizada.
+**Baseline F47 na `main` `6350146`:** build Release `-warnaserror` sem avisos; 1.004 Core + 578 App = 1.582 testes aprovados em pt-BR e en-US; cobertura local 92,58% / 78,24%; Stryker 83,64% no gate final do PR #25; 159 métricas (140 `native`, 15 `bridge`, 4 `declared`), 79 regras, 16 reparos, 74 ajustes (69 com fonte oficial), zero textos fixos e 1.688 chaves. Auditoria média 7,8. ⛔ P-01, P-03 e demais pendências físicas continuam em `docs/PENDENCIAS_USUARIO.md`.
+
+**Próxima ação — F47.1:** implementar GN-01 na `parte5-f47`: média geométrica das razões FPS médio, 1% low e latência invertida por rodada, IC 95% bootstrap e fixtures sintéticas; depois GN-02, GN-03, quatro formatos do relatório de problemas e teste de textos sem promessa de ganho não medido.
 
 ### F41 — tarefas e baseline
 
@@ -58,8 +60,8 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F43 | ✅C | `parte5-f43` | [PR #22](https://github.com/Victor-Novais/novais-boost/pull/22), CI verde | F43.1–F43.5: 141 métricas (123/15/3), 70 regras, ajuste individual `display.refresh_max`, guia VRR oficial e ordenação por penalidade. 936 Core + 506 App passaram nos dois idiomas; build sem avisos; cobertura local 92,67% / 79,43%; Stryker local 83,50%. Smoke F28 corrigido para 141 métricas. ⛔ P-01: memória do Guardian/menu em VM; P-03: display real; P-10: revisão humana. |
 | F44 | ✅C | `parte5-f44` | [PR #23](https://github.com/Victor-Novais/novais-boost/pull/23), merge `4b3c504` | F44.1–F44.5 implementadas; catálogo 150 métricas, 71 regras, 16 reparos; 956 Core + 522 App nos dois idiomas, Release sem avisos, cobertura 92,69%/78,90%. Stryker local e CI 83,72% (1.654 mutantes). ⛔ P-01: budgets Guardian/menu; P-03: validar fontes e associações em bancada. Nenhum tweak real foi executado. |
 | F45 | ✅C | `parte5-f45` | [PR #24](https://github.com/Victor-Novais/novais-boost/pull/24), merge `4885bff`, [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47586107438) | F45.1–F45.5 implementadas; 156 métricas (137/15/4), 991 Core + 544 App nos dois idiomas; build 0 avisos; cobertura 92,95%/78,08%; Stryker 83,76%; auditoria 7,7. ⛔ P-03: validar CPU, WLAN, áudio, bateria e FPS/W; P-09: validar jogos autorizados. |
-| F46 | 🛠 em andamento | `parte5-f46` | [PR #25](https://github.com/Victor-Novais/novais-boost/pull/25) | Baseline `4885bff`: 991 Core + 544 App, cobertura 92,95%/78,08%, Stryker 83,76%, 156 métricas e 76 regras. F46 entrega ST-01 NVML/PDH, ST-02 obs-websocket local opt-in/DPAPI + `GetStreamStatus`, ST-03 A/B local com IC 95%, três regras de diagnóstico com disparo/não disparo e ST-01–03 no perfil streamer. Fechamento local: 1.004 Core + 578 App aprovados em pt-BR/en-US (1.582 por idioma); Release `-warnaserror`, 0 avisos; cobertura 92,55%/78,24%; 159 métricas (140/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte oficial), 1.688 chaves, baseline hardcoded vazio e auditoria 7,8. A tela A/B tem fakes de captura e teste do JSON gerado; OBS é testado com servidor loopback. CI e mutação do commit `d0dd895` em execução. Budgets de leitura F38: doctor 1,67 s/3 s e diagnóstico p95 7,37 s/15 s; publish isolado 104,04 MiB, sem baseline equivalente. ⛔ P-01: Guardian/menu e monitor com OBS em sessão Windows; P-03: validar encoder/OBS/A-B em bancada; congestionamento requer saída de transmissão controlada/autorizada. |
-| F47 | ⏳ pendente | — | — | — |
+| F46 | ✅C (evidência P-xx pendente) | `parte5-f46` | [PR #25, merge `6350146`](https://github.com/Victor-Novais/novais-boost/pull/25) · [CI verde, mutação 83,64%](https://github.com/Victor-Novais/novais-boost/actions/runs/47598327932) | 1.004 Core + 578 App passaram nos dois idiomas (1.582 por idioma); Release sem avisos; cobertura 92,58%/78,24%; 159 métricas (140/15/4); 79 regras; auditoria 7,8. ST-01–03, três regras específicas com testes positivos/negativos, A/B local com relatório JSON e opt-in OBS só leitura. ⛔ P-01: Guardian/menu e monitor com OBS em sessão Windows; P-03: validar encoder/OBS/A-B em bancada; congestionamento exige saída controlada/autorizada. Nenhuma transmissão foi iniciada.
+| F47 | 🛠 em andamento | `parte5-f47` | — | Baseline `6350146`: 1.582 testes, cobertura 92,58%/78,24%, mutação 83,64%, 159 métricas e 79 regras. F47.1–F47.5: GN-01 geométrico com bootstrap, GN-02 CV ≤3%, GN-03 N≥30 e IC acima de zero, relatório “Problemas encontrados” no terminal/GUI/HTML/JSON e guardião textual contra percentual não medido. ⛔ Nenhuma dependência nova de usuário prevista.
 | F48 | ⏳ pendente | — | — | — |
 | F49 | ⏳ pendente | — | — | — |
 | F50 | ⏳ pendente | — | — | — |
@@ -105,6 +107,16 @@ e a validação em máquinas do laboratório continuam pendentes.
 | F46.3 | ✅ | ST-03: `--obs-custo <game-id>` alterna a ordem de OBS parado e gravação local em cada par, descarta 10 s e analisa 30 s por captura. Usa `BenchmarkSession` para FPS, 1% low, p99 e IC 95% bootstrap; somente o custo medido do 1% low vira ST-03, com qualidade `Measured`. Salva relatório JSON e não inicia transmissão. 159 métricas (140/15/4); 3 Core + 5 App focados passaram. ⛔ P-03: repetir com gravação local em hardware. |
 | F46.4 | ✅ | `encoder-saturated`: ≥95% por 3 amostras no mesmo engine; `stream-output-congestion`: aumento de quadros pulados e congestionamento ≥5% em stream ativo; `stream-shared-gpu-priority`: OBS/jogo com atividade no mesmo LUID e jogo em prioridade normal ou inferior. Testes positivos e negativos, processo só é lido. A API agregada `GetStats` não é rotulada como rede. ⛔ P-03: confirmar com OBS/encoder e saída de transmissão autorizada. |
 | F46.5 | ✅ | Perfil Jogos & Streaming lista ST-01, ST-02 e ST-03, suas fontes, opt-in e limites, em pt-BR/en-US; testes de tela conferem os três textos. O relatório não promete ganho sem medição. |
+
+### F47 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F47.1 | 🛠 | GN-01: média geométrica por rodada de FPS médio, 1% low e latência recíproca; bootstrap 95% com entradas pareadas e dados sintéticos conhecidos. |
+| F47.2 | ⏳ | GN-02: CV entre rodadas; >3% marca instabilidade e orienta repetir. |
+| F47.3 | ⏳ | GN-03: estimativa coletiva exige classe correspondente, N≥30 e IC acima de zero. |
+| F47.4 | ⏳ | Relatório ordenado pelo custo estimado nos formatos terminal, GUI, HTML e JSON. |
+| F47.5 | ⏳ | Teste de texto bloqueia percentuais de ganho sem medição no PC do usuário. |
 
 ## Parte 4 — fases concluídas em código
 
