@@ -90,7 +90,8 @@ internal static class ReadOnlyCommand
         skipped = scan.Skipped.Select(item => new { item.Tweak.Id, name = item.Tweak.DisplayName, item.Reason })
     };
 
-    internal static object RepairReport(RepairScan scan, CrashAfterAdjustmentSuggestion? suggestion = null) => new
+    internal static object RepairReport(RepairScan scan, CrashAfterAdjustmentSuggestion? suggestion = null,
+        RunReportFileSet? runReportFiles = null) => new
     {
         found = scan.Found.Select(item => new { item.Repair.Id, name = item.Repair.DisplayName, description = item.Repair.DisplayDescription, item.Changes }),
         unreadable = scan.Unreadable.Select(item => new { item.Repair.Id, name = item.Repair.DisplayName, item.Reason }),
@@ -102,6 +103,7 @@ internal static class ReadOnlyCommand
             suggestion.AppliedAt,
             suggestion.CrashAt,
             correlationOnly = true
-        }
+        },
+        runReportFiles
     };
 }

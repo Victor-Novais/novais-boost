@@ -28,6 +28,7 @@ internal sealed record OptimizationReport
     public JsonElement? UnreadableVerification { get; init; }
     public string? Performance { get; init; }
     public JsonElement? Backup { get; init; }
+    public RunReportFileSet? RunReportFiles { get; init; }
 
     public static OptimizationReport Read(string json)
     {

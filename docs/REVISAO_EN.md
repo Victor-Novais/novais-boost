@@ -1682,6 +1682,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.field.windowsBuild` | Build do Windows | Windows build |
 | `runReport.field.windowsEdition` | Edição do Windows | Windows edition |
 | `runReport.field.windowsVersion` | Windows | Windows |
+| `runReport.metric.ramFree` | RAM livre | Free RAM |
+| `runReport.metric.topProcessEntries` | Entradas de processos em segundo plano | Background process entries |
+| `runReport.saved` | Relatórios da execução salvos em {0}. | Run reports saved to {0}. |
+| `runReport.saveFallback` | A pasta compartilhada não está acessível; salvando os relatórios na pasta privada {0}. | The shared folder is unavailable; saving reports to the private folder {0}. |
 | `runReport.section.consent` | Consentimento | Consent |
 | `runReport.section.diagnosisAfter` | Diagnóstico depois | After diagnosis |
 | `runReport.section.diagnosisBefore` | Diagnóstico antes | Before diagnosis |
@@ -1694,8 +1698,11 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.section.repairs` | Reparos | Repairs |
 | `runReport.section.testerOpinion` | Opinião do testador | Tester feedback |
 | `runReport.section.tweakResults` | Resultado por ajuste | Results by tweak |
+| `runReport.stage.apply` | aplicação | apply |
+| `runReport.stage.run` | execução | run |
 | `runReport.title` | Relatório da execução | Run report |
 | `runReport.value.apply` | aplicação | apply |
+| `runReport.value.detected` | detectado; não aplicado | detected; not applied |
 | `runReport.value.level.competitive` | competitivo | competitive |
 | `runReport.value.level.extreme` | extremo | extreme |
 | `runReport.value.level.safe` | seguro | safe |
@@ -1707,9 +1714,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.value.severity.info` | informação | info |
 | `runReport.value.severity.warning` | aviso | warning |
 | `runReport.value.simulation` | simulação | simulation |
+| `runReport.value.simulationSkipped` | execução simulada ou cancelada; não aplicado | simulated or cancelled run; not applied |
 | `runReport.value.unverified` | não | no |
 | `runReport.value.verified` | sim | yes |
 | `runReport.value.yes` | sim | yes |
+| `runReport.warning.backupReadFailed` | Não foi possível ler o backup ativo: {0} | Could not read the active backup: {0} |
+| `runReport.warning.simulation` | Esta execução foi simulada ou cancelada; nenhum ajuste pendente foi aplicado. | This run was simulated or canceled; no pending tweak was applied. |
 | `servers.source` | Fonte oficial: {0} | Official source: {0} |
 | `settings.aboveNormal` | Acima do normal | Above normal |
 | `settings.backgroundCpuSets` | Segundo plano nos E-cores / CCD sem V-Cache | Background apps on E-cores / CCD without V-Cache |

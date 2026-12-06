@@ -548,3 +548,7 @@ As fixtures F49 exercitam atribuição por atividade de processo (CPU/I/O) e cor
 ## Decisão F50.2 · piora em qualquer classe retira o ajuste dos níveis (05/12/2026)
 
 Um resultado de laboratório válido com `worseRounds > 0` em qualquer classe marca o ajuste como `individualOnly = true`, ainda que outra classe tenha intervalo de confiança positivo. Os níveis excluem esse ajuste até uma revisão explícita; fonte e evidência medida não são apagadas. `lab-ingest.ps1` grava uma decisão por SHA-256 da evidência e ID do ajuste, faz backup e troca os arquivos atomicamente. A matriz de testes usa somente catálogos e evidências temporários; não há evidência real em `lab/` e nenhum catálogo do produto foi alterado.
+
+## Decisão F52.4 · pasta dos relatórios sem elevação (06/12/2026)
+
+Os relatórios tentam primeiro `%ProgramData%\\NOVAIS boost\\relatorios`. Essa pasta tem ACL restrita a Administradores e SYSTEM; a prévia `--otimizar` é `asInvoker` e deve continuar sem UAC. Quando a gravação compartilhada é negada, JSON, Markdown e HTML são salvos juntos em `%LOCALAPPDATA%\\NOVAIS boost\\reports`, com o caminho efetivo mostrado ao testador e registrado no log. Execuções elevadas continuam usando a pasta do ProgramData. O conteúdo é redigido antes da gravação nos dois destinos.

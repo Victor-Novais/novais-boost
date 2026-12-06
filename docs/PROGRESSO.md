@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 🛠 em andamento · Próxima ação: F52.1 — modelar `RunReport` no Core com 12 seções.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 🛠 em andamento · Próxima ação: F52.5 — coletar a opinião opcional do testador.
 
 ## F51–F57 — tarefas
 
@@ -40,13 +40,13 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F52.1 | ✅C | `RunReport` e DTOs tipados no Core representam as 12 seções; schema versionado, ordem serializada conferida e snapshot JSON validado. 1 teste focado passou com Release `-warnaserror`. |
 | F52.2 | ✅C | `RunReportRenderer` gera Markdown e HTML dos mesmos dados, com rótulos pt-BR/en-US; HTML usa documento/estilos compartilhados de `DiagnosticHtml`, inline e sem script externo. Snapshots nos dois idiomas e teste de escape passaram; 15 testes focados (incluindo `DiagnosticHtml`) passaram em Release `-warnaserror`. |
 | F52.3 | ✅C | `RunReportPrivacyRedactor` clona e percorre recursivamente todas as strings; remove caminhos de usuário, nomes de usuário/computador explícitos e informados, serial, MAC, IPv4/IPv6 e e-mail. Teste contaminado distribui identificadores pelas 12 seções. 20 testes focados (relatório, idiomas e HTML diagnóstico) passaram em Release `-warnaserror`. |
-| F52.4 | 🛠 em andamento | Integrar JSON/Markdown/HTML a `--otimizar`, aplicação do menu, reparos e prova A/B; testes de fluxo com fakes. |
+| F52.4 | ✅C | JSON/Markdown/HTML integrados a `--otimizar`, aplicação/revisão do menu (inclusive assistente), reparos e prova A/B; simulações e cancelamentos deixam resultado explícito por ajuste. Os caminhos compartilhados preservam `asInvoker` e usam `%LOCALAPPDATA%` se a ACL do ProgramData impedir a gravação. Testes com fakes cobrem os formatos, privacidade, prévia sem escrita, reparos e A/B; build Release `-warnaserror` sem avisos; 11 Core e 55 App focados aprovados. Decisão registrada em `docs/DECISOES.md`. |
 | F52.5 | Pendente | Pergunta opcional de opinião de 1 a 5 e comentário até 500 caracteres; teste de tela. |
 | F52.6 | Pendente | Botão GUI "Abrir relatório" na tela de resultado; teste de tela. |
 
 **Baseline F52:** 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47700917953); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F52.4 — integrar a gravação dos três formatos aos quatro fluxos com fakes.**
+**Próxima ação: F52.5 — perguntar a opinião do testador (1–5 e comentário opcional até 500 caracteres).**
 
 ---
 

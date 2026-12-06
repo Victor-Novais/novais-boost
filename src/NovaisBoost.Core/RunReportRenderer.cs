@@ -91,7 +91,8 @@ public static class RunReportRenderer
         {
             Section(language, "identification",
                 Row(language, "pcName", Text(id.PcName, language)),
-                Row(language, "installationId", id.InstallationId.ToString("D", CultureInfo.InvariantCulture)),
+                Row(language, "installationId", id.InstallationId is { } installationId
+                    ? installationId.ToString("D", CultureInfo.InvariantCulture) : L(language, "runReport.value.notAvailable")),
                 Row(language, "appVersion", id.AppVersion),
                 Row(language, "startedAt", id.StartedAt.ToString("g", culture)),
                 Row(language, "duration", id.Duration.ToString("c", CultureInfo.InvariantCulture)),

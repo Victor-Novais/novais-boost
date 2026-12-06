@@ -1822,5 +1822,15 @@
   "runReport.value.notMeasured": "gain not measured",
   "runReport.value.verified": "yes",
   "runReport.value.unverified": "no",
-  "runReport.value.redacted": "[redacted]"
+  "runReport.value.redacted": "[redacted]",
+  "runReport.value.detected": "detected; not applied",
+  "runReport.value.simulationSkipped": "simulated or cancelled run; not applied",
+  "runReport.warning.simulation": "This run was simulated or canceled; no pending tweak was applied.",
+  "runReport.metric.ramFree": "Free RAM",
+  "runReport.metric.topProcessEntries": "Background process entries",
+  "runReport.stage.run": "run",
+  "runReport.stage.apply": "apply",
+  "runReport.warning.backupReadFailed": "Could not read the active backup: {0}",
+  "runReport.saved": "Run reports saved to {0}.",
+  "runReport.saveFallback": "The shared folder is unavailable; saving reports to the private folder {0}."
 }

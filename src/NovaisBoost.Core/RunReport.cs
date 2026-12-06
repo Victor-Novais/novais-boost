@@ -24,7 +24,7 @@ public enum RunReportMode { Simulation, Apply }
 
 public sealed record RunReportIdentification(
     string? PcName,
-    Guid InstallationId,
+    Guid? InstallationId,
     string AppVersion,
     DateTimeOffset StartedAt,
     TimeSpan Duration,

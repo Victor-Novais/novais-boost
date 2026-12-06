@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Diagnostics;
 using NovaisBoost.Core;
 using Spectre.Console;
 
@@ -27,8 +28,11 @@ internal static class OptimizationView
             deselected: app.AvoidedTweaks);
     }
 
-    internal static int Run(AppServices app, string? gameId, bool vrr, bool confirm, bool json)
+    internal static int Run(AppServices app, string? gameId, bool vrr, bool confirm, bool json,
+        string? reportsDirectory = null, string? fallbackReportsDirectory = null)
     {
+        var startedAt = DateTimeOffset.Now;
+        var timer = Stopwatch.StartNew();
         var before = Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
         var game = gameId is null ? null : DataCatalog.Games().FirstOrDefault(item => item.Id.Equals(gameId, StringComparison.OrdinalIgnoreCase));
         if (gameId is not null && game?.Guide is null)
@@ -52,6 +56,12 @@ internal static class OptimizationView
         if (!confirm || scan.Pending.Count == 0)
         {
             var outcomeCoverage = OutcomeCoverage(scan);
+            timer.Stop();
+            var simulationRunReport = RunReportFactory.Create(app, startedAt, timer.Elapsed, RunReportMode.Simulation,
+                game?.Id, TweakLevel.Competitive, before, scan: scan);
+            var files = RunReportFileStore.Save(simulationRunReport,
+                reportsDirectory ?? Path.Combine(app.DataDirectory, "relatorios"),
+                fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory, app.Log);
             if (json)
                 ReadOnlyCommand.WriteJson(Console.Out, new OptimizationReport
                 {
@@ -65,7 +75,8 @@ internal static class OptimizationView
                     KnownResults = outcomeCoverage.KnownResults,
                     ResultsKnownPercent = outcomeCoverage.ResultsKnownPercent,
                     ExecutionComplete = outcomeCoverage.ExecutionComplete,
-                    MissingResults = outcomeCoverage.MissingTweakIds
+                    MissingResults = outcomeCoverage.MissingTweakIds,
+                    RunReportFiles = files
                 });
             else
             {
@@ -74,6 +85,7 @@ internal static class OptimizationView
                 if (game is not null && selection.Included.Count == 0)
                     AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
                 DrawPlan(before, scan, warnings);
+                RunReportFileStore.ShowSaved(files);
             }
             return confirm && game is not null && selection.Included.Count == 0 ? 2 : 0;
         }
@@ -116,6 +128,13 @@ internal static class OptimizationView
             Performance = "benchmark-required",
             Backup = ToElement(app.Snapshots.GetActive())
         };
+        timer.Stop();
+        var runReport = RunReportFactory.Create(app, startedAt, timer.Elapsed, RunReportMode.Apply,
+            game?.Id, TweakLevel.Competitive, before, after, scan, results);
+        var runFiles = RunReportFileStore.Save(runReport,
+            reportsDirectory ?? Path.Combine(app.DataDirectory, "relatorios"),
+            fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory, app.Log);
+        report = report with { RunReportFiles = runFiles };
         var directory = Directory.CreateDirectory(Path.Combine(app.DataDirectory, "reports"));
         var path = Path.Combine(directory.FullName, $"otimizacao-{Guid.NewGuid():N}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(report, ReportStore.Json));
@@ -125,6 +144,7 @@ internal static class OptimizationView
         else
         {
             AnsiConsole.WriteLine(Strings.T("optimization.report", path));
+            RunReportFileStore.ShowSaved(runFiles);
             AnsiConsole.WriteLine(Strings.T(reboot ? "optimization.reboot" : "optimization.proof"));
             foreach (var failure in results.Where(result => result.Error is not null))
                 AnsiConsole.WriteLine($"{failure.Tweak.Id} · {failure.Error}");
