@@ -42,7 +42,7 @@ Para repetir o assistente: `NOVAIS boost.exe --assistente`. Na janela gráfica, 
 | 8 | Reverter / Backups | Desfaz tudo o que foi aplicado ou volta a um backup específico. |
 | 9 | Rede & Latência | Ping, jitter, perda, bufferbloat, rota até o servidor do jogo, Wi-Fi, DNS mais rápido. |
 | 10 | Modo Reparar | Acha e desfaz o que outros otimizadores deixaram alterado. |
-| 11 | Configurações | Opções do `settings.json`: Guardian, limpeza, atualizações, relatório de erros, idioma, base anônima. |
+| 11 | Configurações | Opções do `settings.json`: Guardian, limpeza, atualizações, relatório de erros, idioma, base anônima e consentimento dos relatórios beta. |
 
 **Níveis.** 1 é seguro para qualquer PC. 2 acrescenta ajustes para quem joga competitivo. 3 inclui itens que reduzem a segurança do Windows (como a Integridade de memória); só use em PC dedicado a jogos. Ajustes marcados como *experimentais* nunca entram nos níveis.
 
@@ -62,6 +62,7 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 |---|---|
 | (nenhum) | Abre o menu (pede administrador). |
 | `--assistente` | Repete o assistente do primeiro uso. |
+| `--beta-convite <arquivo.json>` | Importa `endpoint` (HTTPS) e `code` do convite; o envio continua desligado até você permitir. |
 | `--diagnostico [--json]` | Diagnóstico somente leitura. |
 | `--doctor [--json]` | Verifica a instalação e o ambiente. |
 | `--metricas [--json]` | Lista as 162 métricas, o estado de cada uma e a cobertura. |

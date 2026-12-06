@@ -54,8 +54,25 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
+| `beta.consent.ask` | Permitir o envio de relatórios beta a este destino? | Allow beta reports to be sent to this destination? |
+| `beta.consent.data` | Os relatórios podem incluir o nome que você escolheu para este PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. Nunca usamos MachineName, nome de usuário, número de série, MAC, IP, e-mail ou caminho pessoal. Antes de cada envio, você poderá revisar o relatório e o JSON exato. | Reports may include the PC name you chose, a random installation ID, hardware models, Windows version, adjustments, and results. We never use MachineName, account name, serial number, MAC address, IP address, email, or personal paths. Before each send, you can review the report and its exact JSON. |
+| `beta.consent.decline` | Não permitir | Do not allow |
+| `beta.consent.receiver` | Destino configurado: {0} | Configured destination: {0} |
+| `beta.consent.send` | Permitir envio | Allow sending |
+| `beta.consent.title` | Programa beta — consentimento de envio | Beta program — report consent |
+| `beta.consentDeclined` | Envio de relatórios beta recusado. | Beta report sending declined. |
+| `beta.consentEnabled` | Consentimento do beta ativado para o destino exibido. | Beta consent enabled for the displayed receiver. |
+| `beta.consentInvalid` | O consentimento precisa corresponder ao endereço HTTPS exibido. | Consent must match the displayed HTTPS receiver address. |
 | `beta.installationIdCreated` | Identificador local da instalação criado; nenhum dado foi enviado. | A local installation identifier was created; no data was sent. |
 | `beta.installationIdInvalid` | O identificador local da instalação é inválido. | The local installation identifier is invalid. |
+| `beta.inviteHelp` | Importa um convite do beta; não ativa o envio sem consentimento. | Imports a beta invitation; sending stays off until consent is given. |
+| `beta.inviteImported` | Convite carregado. O envio permanece desligado até você permitir. | Invitation loaded. Sending stays off until you allow it. |
+| `beta.inviteImportedLog` | Convite do beta importado; o consentimento continua desligado. | Beta invitation imported; consent remains off. |
+| `beta.inviteInvalid` | O convite é inválido. Ele precisa ter um endereço HTTPS sem usuário, senha, consulta ou fragmento e um código válido. | The invitation is invalid. It needs an HTTPS URL without user info, a query, or a fragment, and a valid code. |
+| `beta.inviteMissing` | Convite do beta não importado | Beta invitation not imported |
+| `beta.inviteReadFailed` | Não foi possível ler o convite. Confira o arquivo e tente novamente. | Could not read the invitation. Check the file and try again. |
+| `beta.inviteRequired` | Importe um convite válido antes de ativar os relatórios beta. | Import a valid invitation before enabling beta reports. |
+| `beta.inviteUsage` | Uso: --beta-convite <arquivo.json> | Usage: --beta-convite <file.json> |
 | `beta.pcNameInvalid` | Use de 3 a 40 letras, números, espaços ou hífens. | Use 3 to 40 letters, numbers, spaces, or hyphens. |
 | `beta.pcNamePrompt` | Nome do PC (3 a 40 caracteres) | PC name (3 to 40 characters) |
 | `beta.pcNameSave` | Salvar nome | Save name |
@@ -1745,6 +1762,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `servers.source` | Fonte oficial: {0} | Official source: {0} |
 | `settings.aboveNormal` | Acima do normal | Above normal |
 | `settings.backgroundCpuSets` | Segundo plano nos E-cores / CCD sem V-Cache | Background apps on E-cores / CCD without V-Cache |
+| `settings.beta` | Relatórios do programa beta | Beta program reports |
 | `settings.browsers` | Limpar cache dos navegadores | Clean browser caches |
 | `settings.community` | Base anônima de resultados (F21) | Anonymous results database (F21) |
 | `settings.efficiency` | Modo de eficiência no segundo plano | Efficiency mode for background apps |

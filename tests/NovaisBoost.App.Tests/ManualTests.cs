@@ -19,7 +19,7 @@ public sealed class ManualTests
     public void ManualDocumentsEveryCommandAndEveryMenuScreen(string file)
     {
         var text = File.ReadAllText(Path.Combine(Root(), "docs", file));
-        string[] others = ["--assistente", "--guardian", "--tarefa", "--aplicar", "--reverter-tudo", "--desinstalar", "--voltar-versao", "--versao", "--ajuda", "--json", "--confirmar"];
+        string[] others = ["--assistente", "--beta-convite", "--guardian", "--tarefa", "--aplicar", "--reverter-tudo", "--desinstalar", "--voltar-versao", "--versao", "--ajuda", "--json", "--confirmar"];
         Assert.All(ReadOnlyCommand.Flags.Concat(others), flag => Assert.Contains(flag, text, StringComparison.Ordinal));
         Assert.Contains(@"%ProgramData%\NOVAIS boost\logs", text, StringComparison.Ordinal);
         for (var number = 1; number <= 11; number++)

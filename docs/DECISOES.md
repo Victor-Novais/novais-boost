@@ -564,3 +564,7 @@ O nome é informado pelo testador no assistente de terminal ou na primeira abert
 ## Decisão F53.2 · identificador aleatório local (06/12/2026)
 
 O ID é um GUID criado com `Guid.NewGuid()` e persistido em `settings.json` quando o testador abre o terminal interativo ou a GUI elevada. O gerador não recebe dados de hardware, Windows ou conta, e o ID fica local enquanto o beta estiver sem consentimento. A criação não chama a rede; chamadas futuras continuam condicionadas ao consentimento explícito.
+
+## Decisão F53.3 · convite e consentimento vinculados ao destino (06/12/2026)
+
+O arquivo de convite só fornece endpoint HTTPS e código separado; URLs com usuário/senha, consulta ou fragmento e códigos fora do alfabeto permitido são rejeitados. Importar troca o destino e limpa o consentimento anterior. A tela mostra as categorias enviadas e o endpoint antes da escolha. Consentimento é desligado por padrão, pode ser revogado em Configurações e só vale para o endpoint exibido; o gate falha fechado. Importar e consentir não fazem rede.

@@ -17,10 +17,13 @@ public sealed class SettingsViewTests
     [InlineData("settings.browsers")]
     [InlineData("settings.launchers")]
     [InlineData("settings.updates")]
+    [InlineData("settings.beta")]
     [InlineData("settings.errors")]
     public void BooleanOptionsRoundTripAndKeepTheOtherLabelsAndValues(string key)
     {
-        var initial = new AppSettings();
+        var initial = key == "settings.beta"
+            ? new AppSettings(Beta: new BetaSettings(Prompted: true, Endpoint: "https://example.invalid/receiver", Code: "fake-beta-code"))
+            : new AppSettings();
         var options = SettingsView.Options(initial, () => throw new InvalidOperationException("Unexpected PSU prompt."));
         var index = Array.FindIndex(options, option => option.Label == Strings.T(key));
         Assert.True(index >= 0);
@@ -92,10 +95,29 @@ public sealed class SettingsViewTests
     {
         var original = new CommunitySettings(Endpoint: "https://example.org");
         var settings = new AppSettings(Community: original);
-        var option = SettingsView.Options(settings, () => new PcSettings())[^4];
+        var option = Assert.Single(SettingsView.Options(settings, () => new PcSettings()), item => item.Label == Strings.T("settings.community"));
         var changed = option.Toggle(settings).CommunityOrDefault;
         Assert.True(changed.Prompted);
         Assert.True(changed.Enabled);
         Assert.Equal(original.Endpoint, changed.Endpoint);
+    }
+
+    [Fact]
+    public void BetaConsentCannotBeEnabledWithoutAnInvitationAndIsBoundToTheShownReceiver()
+    {
+        var empty = new AppSettings();
+        var missingInviteOption = Assert.Single(SettingsView.Options(empty, () => new PcSettings()), option => option.Label == Strings.T("settings.beta"));
+        Assert.Equal(Strings.T("beta.inviteMissing"), missingInviteOption.Value);
+        Assert.Throws<InvalidDataException>(() => missingInviteOption.Toggle(empty));
+
+        const string endpoint = "https://example.invalid/receiver";
+        var invited = new AppSettings(Beta: new BetaSettings(Prompted: true, Endpoint: endpoint, Code: "fake-beta-code"));
+        var option = Assert.Single(SettingsView.Options(invited, () => new PcSettings()), item => item.Label == Strings.T("settings.beta"));
+        var enabled = option.Toggle(invited).BetaOrDefault;
+        Assert.True(BetaConsentGate.IsAllowed(invited with { Beta = enabled }));
+        Assert.Equal(endpoint, enabled.ConsentEndpoint);
+        var disabled = option.Toggle(invited with { Beta = enabled }).BetaOrDefault;
+        Assert.False(disabled.Enabled);
+        Assert.Null(disabled.ConsentEndpoint);
     }
 }

@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: F53.2 — criar e persistir um GUID aleatório por instalação.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: F53.4 — renomear o PC e pedir exclusão ao receptor.
 
 ## F51–F57 — tarefas
 
@@ -17,7 +17,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 commit `358efab`. Baseline: 1.068 Core + 689 App; cobertura Core/App 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. F53.1–F53.2 concluídas; próxima: F53.3. |
+| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 commit `358efab`, F53.2 commit `e12ff9b`. Baseline: 1.068 Core + 689 App; cobertura Core/App 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. F53.1–F53.3 concluídas; próxima: F53.4. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
@@ -52,8 +52,8 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 |---|---|---|
 | F53.1 | ✅C | Nome digitado no primeiro uso interativo do terminal e na primeira abertura da GUI; validação Unicode de 3–40 letras/números/espaços/hífens, sugestão localizada, persistência no `settings.json` quando a GUI está elevada. 1.082 Core + 696 App passaram em pt-BR; Core passou em en-US; `docs/REVISAO_EN.md` regenerado. |
 | F53.2 | ✅C | `BetaInstallationIdentity` gera GUID aleatório persistido em `settings.json` para perfis independentes; CLI interativo e GUI elevada chamam o helper sem ler hardware e sem rede. 1.085 Core + 696 App passaram em pt-BR e en-US. |
-| F53.3 | 🛠 em andamento | Consentimento beta desligado por padrão, opções em Configurações e importação de convite; próxima ação é modelar o convite e o gate de rede. |
-| F53.4 | Pendente | Renomeação e pedido de exclusão ao receptor, testados com fake. |
+| F53.3 | ✅C | Convite estrito com `endpoint` HTTPS e `code`; importação não ativa envio, consentimento mostra destino/categorias, pode ser revogado em [11] Configurações e fica ligado ao destino mostrado. Gate fail-closed com teste de zero chamadas sem consentimento; 1.098 Core + 704 App passaram em pt-BR e en-US. Atualizados manuais e privacidade. |
+| F53.4 | 🛠 em andamento | Renomear o PC e solicitar exclusão dos dados enviados, com transporte falso. |
 
 **Baseline F53:** 1.068 Core + 689 App; cobertura 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
@@ -61,7 +61,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **F53.2 concluída:** `BetaInstallationIdentity` cria um GUID aleatório independente para cada `settings.json`, reutiliza o ID existente e valida o formato. O CLI interativo e a GUI elevada o criam localmente; nenhum ID é enviado.
 
-**Próxima ação: F53.3 — adicionar consentimento beta, opções em Configurações e importação de convite.**
+**F53.3 concluída:** convite limitado a endpoint HTTPS e código separado; trocar o convite limpa a autorização. A tela mostra o endpoint e as categorias, e o usuário pode recusar na importação, ativar depois em Configurações ou revogar. `BetaConsentGate` não executa transporte sem autorização correspondente.
+
+**Próxima ação: F53.4 — renomear o PC e solicitar exclusão de dados pelo receptor falso.**
 
 ---
 

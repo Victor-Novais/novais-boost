@@ -51,7 +51,8 @@ public sealed record ErrorReportSettings(bool Enabled = false, string? Endpoint 
 public sealed record BenchmarkSettings(double StutterMinimumMs = FrameAnalysis.DefaultStutterMinimumMs);
 
 /// <summary>F53: beta tester profile values selected by the user.</summary>
-public sealed record BetaSettings(string? PcName = null, string? InstallationId = null);
+public sealed record BetaSettings(string? PcName = null, string? InstallationId = null, bool Enabled = false, bool Prompted = false,
+    string? Endpoint = null, string? Code = null, string? ConsentEndpoint = null);
 
 /// <param name="GuidedSetupDone">F39.1: the guided first run was finished or declined; it is not offered again (--assistente repeats it).</param>
 /// <param name="TermsAccepted">Version of the terms of use the user accepted (<see cref="Terms.Version"/>).</param>
@@ -107,6 +108,14 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         if (settings.BetaOrDefault.InstallationId is { } installationId &&
             (!Guid.TryParseExact(installationId, "D", out var parsedId) || parsedId == Guid.Empty))
             throw new InvalidDataException(Strings.T("beta.installationIdInvalid"));
+        var beta = settings.BetaOrDefault;
+        var hasEndpoint = beta.Endpoint is not null;
+        var hasCode = beta.Code is not null;
+        if (hasEndpoint != hasCode || hasEndpoint && (!BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code)))
+            throw new InvalidDataException(Strings.T("beta.inviteInvalid"));
+        if ((beta.ConsentEndpoint is not null && (!beta.Enabled || !hasEndpoint || beta.ConsentEndpoint != beta.Endpoint)) ||
+            (beta.Enabled && (!beta.Prompted || !hasEndpoint || beta.ConsentEndpoint != beta.Endpoint)))
+            throw new InvalidDataException(Strings.T("beta.consentInvalid"));
         return settings;
     }
 

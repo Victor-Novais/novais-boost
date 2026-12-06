@@ -63,6 +63,37 @@ internal static class FirstRun
             app.Log.Info(Strings.T("beta.installationIdCreated"));
     }
 
+    /// <summary>F53.3: asks for consent only after an invitation has supplied the exact receiver.</summary>
+    public static bool OfferBeta(AppServices app) => OfferBeta(app, Console.IsInputRedirected, AskBetaConsent);
+
+    internal static bool OfferBeta(AppServices app, bool redirected, Func<bool> askConsent)
+    {
+        var settings = app.Settings;
+        var beta = settings.BetaOrDefault;
+        if (redirected || beta.Prompted || !BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code))
+            return false;
+
+        var grid = new Grid().AddColumn();
+        grid.AddRow(Markup.Escape(Strings.T("beta.consent.data")));
+        grid.AddRow(Markup.Escape(Strings.T("beta.consent.receiver", beta.Endpoint)));
+        AnsiConsole.Write(new Panel(grid).Header($"[bold]{Markup.Escape(Strings.T("beta.consent.title"))}[/]")
+            .Border(BoxBorder.Rounded).BorderColor(new Color(168, 85, 247)));
+        var enabled = askConsent();
+        var updatedBeta = beta with
+        {
+            Enabled = enabled,
+            Prompted = true,
+            ConsentEndpoint = enabled ? beta.Endpoint : null
+        };
+        (settings with { Beta = updatedBeta }).Save(app.DataDirectory);
+        app.Log.Info(Strings.T(enabled ? "beta.consentEnabled" : "beta.consentDeclined"));
+        return enabled;
+    }
+
+    private static bool AskBetaConsent() => AnsiConsole.Prompt(new SelectionPrompt<string>()
+        .Title(Markup.Escape(Strings.T("beta.consent.ask")))
+        .AddChoices(Strings.T("beta.consent.send"), Strings.T("beta.consent.decline"))) == Strings.T("beta.consent.send");
+
     /// <summary>F21: asked once, off by default, with the exact payload shown before any decision.</summary>
     public static void OfferCommunity(AppServices app) => OfferCommunity(app, Console.IsInputRedirected);
 
@@ -209,6 +240,8 @@ internal sealed class SettingsView(AppServices app)
     {
         var guardian = settings.GuardianOrDefault;
         var cleanup = settings.CleanupOrDefault;
+        var beta = settings.BetaOrDefault;
+        var betaHasInvitation = BetaInvitation.IsValidEndpoint(beta.Endpoint) && BetaInvitation.IsValidCode(beta.Code);
         var (formLabel, nextForm) = settings.PcOrDefault.FormFactor switch
         {
             FormFactorPreference.Desktop => ("formFactor.desktop", FormFactorPreference.Laptop),
@@ -233,6 +266,7 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
             (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
                 s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
+            (Strings.T("settings.beta"), betaHasInvitation ? OnOff(BetaConsentGate.IsAllowed(settings)) : Strings.T("beta.inviteMissing"), ToggleBetaConsent),
             (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
                 s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
             (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
@@ -240,6 +274,16 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("settings.language"), settings.Language ?? "auto",
                 s => s with { Language = settings.Language switch { null or "auto" => Strings.Portuguese, Strings.Portuguese => Strings.English, _ => "auto" } })
         ];
+    }
+
+    private static AppSettings ToggleBetaConsent(AppSettings settings)
+    {
+        var beta = settings.BetaOrDefault;
+        if (beta.Enabled)
+            return settings with { Beta = beta with { Enabled = false, ConsentEndpoint = null } };
+        if (!beta.Prompted || !BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code))
+            throw new InvalidDataException(Strings.T("beta.inviteRequired"));
+        return settings with { Beta = beta with { Enabled = true, ConsentEndpoint = beta.Endpoint } };
     }
 
     private static PcSettings AskPsu()
