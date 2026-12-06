@@ -1821,5 +1821,6 @@
   "runReport.value.severity.info": "info",
   "runReport.value.notMeasured": "gain not measured",
   "runReport.value.verified": "yes",
-  "runReport.value.unverified": "no"
+  "runReport.value.unverified": "no",
+  "runReport.value.redacted": "[redacted]"
 }

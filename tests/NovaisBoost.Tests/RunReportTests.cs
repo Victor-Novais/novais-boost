@@ -1,23 +1,16 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
 public sealed class RunReportTests
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-    };
-
     [Fact]
     public void JsonSnapshotContainsTheTwelveSectionsInPlanOrder()
     {
-        var actual = JsonSerializer.Serialize(Sample(), Json);
+        var actual = RunReportJson.Serialize(Sample());
         var expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "run-report.json"));
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(actual)));
@@ -25,6 +18,59 @@ public sealed class RunReportTests
         Assert.Equal(
             ["schemaVersion", "identification", "hardwareAndSystem", "diagnosisBefore", "plan", "protection", "tweakResults", "repairs", "diagnosisAfter", "measurement", "errorsAndWarnings", "testerOpinion", "consent"],
             document.RootElement.EnumerateObject().Select(property => property.Name));
+    }
+
+    [Fact]
+    public void PrivacyRedactorRemovesSensitiveTextFromEveryReportSection()
+    {
+        var report = Sample();
+        report = report with
+        {
+            Identification = report.Identification with { PcName = "Gaming PC MachineName=ALICE-DESKTOP username=alice" },
+            HardwareAndSystem = report.HardwareAndSystem with
+            {
+                Cpu = "CPU Serial Number: CPU-SECRET-7788",
+                Gpus = [new("GPU MAC 00:11:22:33:44:55", "1.2.3")],
+                StorageDevices = [@"C:\Users\alice\Documents\secret.ini"]
+            },
+            DiagnosisBefore = report.DiagnosisBefore with
+            {
+                Problems = [new("network", "Network", "IP 192.168.1.55 and IPv6 2001:db8::1", "Contact alice@example.com", Severity.Warning)]
+            },
+            Plan = report.Plan with
+            {
+                Excluded = [new("excluded", "Example", TweakOutcomeReason.Hardware, "Contact alice@example.com.")]
+            },
+            Protection = report.Protection with { RestorePointSkipReason = "MachineName=ALICE-DESKTOP" },
+            TweakResults = [new("Example", new("example", TweakOutcomeStatus.Failed,
+                Values: [new("target", "00-11-22-33-44-55", "safe", "Adapter 0011.2233.4455", false)]), false)],
+            Repairs = new([new("repair-example", "Example", "failed", "Serial Number: REPAIR-SECRET-1234")]),
+            DiagnosisAfter = report.DiagnosisAfter with
+            {
+                NewProblems = [new("network", "Network", "IP 192.168.1.55", "MAC 00:11:22:33:44:55", Severity.Warning)]
+            },
+            Measurement = new(null, report.Measurement.AbTest! with { Game = "CS2 alice@example.com" }),
+            ErrorsAndWarnings = report.ErrorsAndWarnings with
+            {
+                Errors = [new("apply", @"Could not read C:\Users\alice\Documents\secret.ini", "IOException")]
+            },
+            TesterOpinion = new(2, "ALICE-DESKTOP, user alice"),
+            Consent = report.Consent with { DataSent = ["alice@example.com"] }
+        };
+
+        var redacted = RunReportPrivacyRedactor.Redact(report, ["alice", "ALICE-DESKTOP"], "en-US");
+        var json = RunReportJson.Serialize(redacted);
+
+        Assert.Contains("[redacted]", json, StringComparison.Ordinal);
+        foreach (var privateText in new[]
+        {
+            "alice", "ALICE-DESKTOP", "CPU-SECRET-7788", "REPAIR-SECRET-1234", @"C:\Users\alice\Documents\secret.ini",
+            "00:11:22:33:44:55", "00-11-22-33-44-55", "0011.2233.4455", "192.168.1.55", "2001:db8::1", "alice@example.com"
+        })
+            Assert.DoesNotContain(privateText, json, StringComparison.OrdinalIgnoreCase);
+
+        Assert.Contains("Teste", RunReportJson.Serialize(Sample()), StringComparison.Ordinal);
+        Assert.Contains("ALICE-DESKTOP", RunReportJson.Serialize(report), StringComparison.Ordinal);
     }
 
     internal static RunReport Sample() => new()

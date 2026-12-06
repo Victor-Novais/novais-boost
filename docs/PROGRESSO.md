@@ -39,14 +39,14 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 |---|---|---|
 | F52.1 | ✅C | `RunReport` e DTOs tipados no Core representam as 12 seções; schema versionado, ordem serializada conferida e snapshot JSON validado. 1 teste focado passou com Release `-warnaserror`. |
 | F52.2 | ✅C | `RunReportRenderer` gera Markdown e HTML dos mesmos dados, com rótulos pt-BR/en-US; HTML usa documento/estilos compartilhados de `DiagnosticHtml`, inline e sem script externo. Snapshots nos dois idiomas e teste de escape passaram; 15 testes focados (incluindo `DiagnosticHtml`) passaram em Release `-warnaserror`. |
-| F52.3 | 🛠 em andamento | Implementar redator de privacidade para todas as strings do relatório e teste deliberadamente contaminado. |
-| F52.4 | Pendente | Integrar JSON/Markdown/HTML a `--otimizar`, aplicação do menu, reparos e prova A/B; testes de fluxo com fakes. |
+| F52.3 | ✅C | `RunReportPrivacyRedactor` clona e percorre recursivamente todas as strings; remove caminhos de usuário, nomes de usuário/computador explícitos e informados, serial, MAC, IPv4/IPv6 e e-mail. Teste contaminado distribui identificadores pelas 12 seções. 20 testes focados (relatório, idiomas e HTML diagnóstico) passaram em Release `-warnaserror`. |
+| F52.4 | 🛠 em andamento | Integrar JSON/Markdown/HTML a `--otimizar`, aplicação do menu, reparos e prova A/B; testes de fluxo com fakes. |
 | F52.5 | Pendente | Pergunta opcional de opinião de 1 a 5 e comentário até 500 caracteres; teste de tela. |
 | F52.6 | Pendente | Botão GUI "Abrir relatório" na tela de resultado; teste de tela. |
 
 **Baseline F52:** 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47700917953); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F52.3 — criar o redator de privacidade recursivo e o teste de relatório sujo.**
+**Próxima ação: F52.4 — integrar a gravação dos três formatos aos quatro fluxos com fakes.**
 
 ---
 

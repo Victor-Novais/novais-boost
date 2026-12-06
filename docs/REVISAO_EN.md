@@ -1613,6 +1613,103 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `route.silentDetail` | Muitos servidores de jogo ignoram ICMP. Isso não é problema por si só. | Many game servers ignore ICMP. That alone is not a problem. |
 | `route.silentTitle` | O servidor não respondeu ao teste de rota | The server did not answer the route test |
 | `route.unresolved` | Não foi possível resolver o endereço {0}. | Could not resolve the address {0}. |
+| `runReport.field.antiCheats` | Anti-cheats detectados | Detected anti-cheats |
+| `runReport.field.appVersion` | Versão do aplicativo | App version |
+| `runReport.field.architecture` | Arquitetura | Architecture |
+| `runReport.field.averageFpsAfter` | FPS médio depois | Average FPS after |
+| `runReport.field.averageFpsBefore` | FPS médio antes | Average FPS before |
+| `runReport.field.backupId` | ID do backup | Backup ID |
+| `runReport.field.coefficientVariation` | CV do GN-02 | GN-02 CV |
+| `runReport.field.comment` | Comentário | Comment |
+| `runReport.field.confidenceInterval` | IC 95% | 95% CI |
+| `runReport.field.continuing` | Continua | Continuing |
+| `runReport.field.cost` | custo estimado | estimated cost |
+| `runReport.field.cpu` | CPU | CPU |
+| `runReport.field.currentRefreshRate` | taxa atual | current refresh rate |
+| `runReport.field.dataSent` | Dados enviados | Data sent |
+| `runReport.field.displays` | Monitores | Displays |
+| `runReport.field.driver` | driver | driver |
+| `runReport.field.duration` | Duração | Duration |
+| `runReport.field.error` | Erro | Error |
+| `runReport.field.excluded` | Excluídos | Excluded |
+| `runReport.field.exclusionReason` | motivo | reason |
+| `runReport.field.formFactor` | Tipo de PC | PC form factor |
+| `runReport.field.gainIndex` | Índice GN-01 | GN-01 index |
+| `runReport.field.game` | Jogo | Game |
+| `runReport.field.gpu` | GPU | GPU |
+| `runReport.field.healthScore` | Nota de saúde | Health score |
+| `runReport.field.included` | Incluídos | Included |
+| `runReport.field.installationId` | ID anônimo da instalação | Anonymous installation ID |
+| `runReport.field.latencyAfter` | Latência depois | Latency after |
+| `runReport.field.latencyBefore` | Latência antes | Latency before |
+| `runReport.field.maximumRefreshRate` | máxima | maximum |
+| `runReport.field.memoryChannels` | Canais de memória | Memory channels |
+| `runReport.field.memoryProfile` | Perfil de memória | Memory profile |
+| `runReport.field.memorySpeed` | Velocidade da memória | Memory speed |
+| `runReport.field.metric` | Métrica | Metric |
+| `runReport.field.mode` | Modo | Mode |
+| `runReport.field.new` | Novo | New |
+| `runReport.field.notMeasuredReason` | Ganho não medido | Gain not measured |
+| `runReport.field.onBattery` | Na bateria | On battery |
+| `runReport.field.onePercentLowAfter` | 1% low depois | 1% low after |
+| `runReport.field.onePercentLowBefore` | 1% low antes | 1% low before |
+| `runReport.field.payloadSha256` | Hash SHA-256 do JSON | JSON SHA-256 hash |
+| `runReport.field.pcName` | Nome do PC | PC name |
+| `runReport.field.power` | Energia | Power source |
+| `runReport.field.problem` | Problema | Problem |
+| `runReport.field.profile` | Perfil | Profile |
+| `runReport.field.ram` | RAM | RAM |
+| `runReport.field.rating` | Nota (1 a 5) | Rating (1 to 5) |
+| `runReport.field.repairResult` | Reparo | Repair |
+| `runReport.field.requiresRestart` | Requer reinício | Restart required |
+| `runReport.field.resolved` | Resolvido | Resolved |
+| `runReport.field.restorePointCreated` | Ponto de restauração criado | Restore point created |
+| `runReport.field.restorePointSkipReason` | Motivo para não criar o ponto | Why a restore point was not created |
+| `runReport.field.rounds` | Rodadas | Rounds |
+| `runReport.field.savedValueCount` | Valores guardados | Values backed up |
+| `runReport.field.selectedLevel` | Nível escolhido | Selected level |
+| `runReport.field.sentAt` | Enviado em | Sent at |
+| `runReport.field.stageDuration` | Tempo da etapa | Stage duration |
+| `runReport.field.startedAt` | Início | Started at |
+| `runReport.field.status` | Situação | Status |
+| `runReport.field.storage` | Armazenamento | Storage |
+| `runReport.field.userConsentGiven` | Consentimento registrado | Consent recorded |
+| `runReport.field.valueAfter` | lido depois | read after |
+| `runReport.field.valueBefore` | antes | before |
+| `runReport.field.valueExpected` | esperado | expected |
+| `runReport.field.verified` | confirmado | verified |
+| `runReport.field.warning` | Aviso | Warning |
+| `runReport.field.windowsBuild` | Build do Windows | Windows build |
+| `runReport.field.windowsEdition` | Edição do Windows | Windows edition |
+| `runReport.field.windowsVersion` | Windows | Windows |
+| `runReport.section.consent` | Consentimento | Consent |
+| `runReport.section.diagnosisAfter` | Diagnóstico depois | After diagnosis |
+| `runReport.section.diagnosisBefore` | Diagnóstico antes | Before diagnosis |
+| `runReport.section.errorsAndWarnings` | Erros e avisos | Errors and warnings |
+| `runReport.section.hardwareAndSystem` | Hardware e sistema | Hardware and system |
+| `runReport.section.identification` | Identificação | Identification |
+| `runReport.section.measurement` | Medição | Measurement |
+| `runReport.section.plan` | Plano | Plan |
+| `runReport.section.protection` | Proteção | Protection |
+| `runReport.section.repairs` | Reparos | Repairs |
+| `runReport.section.testerOpinion` | Opinião do testador | Tester feedback |
+| `runReport.section.tweakResults` | Resultado por ajuste | Results by tweak |
+| `runReport.title` | Relatório da execução | Run report |
+| `runReport.value.apply` | aplicação | apply |
+| `runReport.value.level.competitive` | competitivo | competitive |
+| `runReport.value.level.extreme` | extremo | extreme |
+| `runReport.value.level.safe` | seguro | safe |
+| `runReport.value.no` | não | no |
+| `runReport.value.notAvailable` | indisponível | unavailable |
+| `runReport.value.notMeasured` | ganho não medido | gain not measured |
+| `runReport.value.redacted` | [removido] | [redacted] |
+| `runReport.value.severity.critical` | crítico | critical |
+| `runReport.value.severity.info` | informação | info |
+| `runReport.value.severity.warning` | aviso | warning |
+| `runReport.value.simulation` | simulação | simulation |
+| `runReport.value.unverified` | não | no |
+| `runReport.value.verified` | sim | yes |
+| `runReport.value.yes` | sim | yes |
 | `servers.source` | Fonte oficial: {0} | Official source: {0} |
 | `settings.aboveNormal` | Acima do normal | Above normal |
 | `settings.backgroundCpuSets` | Segundo plano nos E-cores / CCD sem V-Cache | Background apps on E-cores / CCD without V-Cache |
