@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    F40/F49: mede o que dá para medir, confere data/audit.json (PLANO_9_5 seção 9 e PLANO_PARTE5 seção 8) e escreve docs/AUDITORIA.md
+    F40/F50: mede o que dá para medir, confere data/audit.json (PLANO_9_5 seção 9 e PLANO_PARTE5 seção 8) e escreve docs/AUDITORIA.md
     com a nota de cada uma das 26 áreas, a evidência de cada nota e, abaixo de 9,5, o motivo e o P-xx que falta.
 .DESCRIPTION
     Nota da área = nota de hoje + (9,5 - nota de hoje) x critérios comprovados / critérios da área. Critério não medido não conta.
@@ -334,7 +334,7 @@ try {
     function Number([double] $Value) { return $Value.ToString("0.0", [Globalization.CultureInfo]::GetCultureInfo("pt-BR")) }
     $commit = (& git rev-parse --short HEAD 2>$null)
     $text = [Text.StringBuilder]::new()
-    [void] $text.AppendLine("# Auditoria das 26 áreas (F49)")
+    [void] $text.AppendLine("# Auditoria das 26 áreas (F50)")
     [void] $text.AppendLine("")
     [void] $text.AppendLine("Gerado por ``scripts/audit.ps1`` em $(Get-Date -Format 'dd/MM/yyyy') no commit ``$commit``. Critérios: seção 9 de ``PLANO_9_5.md`` e seção 8 de ``PLANO_PARTE5.md``, em ``data/audit.json``.")
     [void] $text.AppendLine("Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.")

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F50.2: a ingestão de evidência retira um ajuste dos níveis se qualquer classe tiver rodadas piores, mesmo que outras classes mostrem ganho. O catálogo recebe `individualOnly`; a decisão grava o SHA-256 e o ID do ajuste com backup e escrita atômica. A validação do schema agora exige tipos e valores exatos. Não há dados reais em `lab/`; nenhuma alteração foi feita nos catálogos do produto.
 - F49: a auditoria agora conta 105 regras de diagnóstico, valida 162 métricas com estado/fonte, paridade de chaves/placeholders e as 14 telas embutidas. Foram acrescentadas fixtures executáveis de atribuição de picos a processo e rede; SH-01 permanece `declared` até validar a fonte ETW em P-03. O checklist v3.0 e a ordem dos P-xx foram atualizados sem publicar.
 - F47.4–F47.5: o diagnóstico apresenta “Problemas encontrados” em terminal, GUI, HTML e JSON com a mesma ordenação, ações e estado de medição. Resultados A/B exibem GN-01/GN-02; percentuais e intervalos ficam ocultos quando o índice é instável ou o IC cruza zero. README, manuais, GUI e textos do produto agora têm teste contra percentuais de ganho sem medição local ou evidência coletiva qualificada.
 - F47.3 / GN-03: lê o resumo anônimo da base coletiva e só expõe a estimativa de 1% low do ajuste para a classe ampla correspondente quando N ≥ 30 e o limite inferior do IC de 95% é positivo. O resultado usa qualidade `Estimated` e diz que não foi medido neste PC; sem compatibilidade, amostra suficiente ou IC, não há estimativa.

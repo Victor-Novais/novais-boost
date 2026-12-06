@@ -114,7 +114,9 @@ hospedagem das atualizações, defina `updates.manifestUrl` em `settings.json`.
   (Vanguard, FACEIT, EAC, BattlEye e Ricochet). O nível 3 desliga a Integridade de memória (HVCI), que a Riot
   pode exigir de algumas contas: com o Valorant instalado, a revisão mostra um aviso antes de aplicar.
 - Os níveis só incluem ajustes classificados como `documented` ou `measured` no catálogo. A lista "Ajustes individuais"
-  mostra os experimentais e os resultados da prova local.
+  mostra os experimentais e os resultados da prova local. Na ingestão de resultados de laboratório, qualquer classe com
+  uma rodada pior marca o ajuste como `individualOnly`, retirando-o dos níveis; a decisão fica ligada ao SHA-256 da
+  evidência para evitar duplicatas.
 - MSI preserva os valores definidos pelo driver. USB e HDC ficam em um ajuste experimental separado. Ajustes que
   aumentam o consumo de energia, como os de rede e o plano de energia, exigem desktop.
 - Logs diários em `C:\ProgramData\NOVAIS boost\logs`.

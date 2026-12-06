@@ -282,7 +282,7 @@ Roda toda vez que aparecer evidência nova em `lab/` ou um P-xx for resolvido.
 | Tarefa | O que fazer |
 |---|---|
 | F50.1 | `lab-ingest.ps1`, `audit.ps1` e PR com as notas novas. |
-| F50.2 | Ajuste com resultado pior em qualquer classe sai dos níveis, com registro em `docs/DECISOES.md`. |
+| F50.2 | Ajuste com resultado pior em qualquer classe sai dos níveis (`individualOnly`), sem promoção concorrente; registra SHA-256 + ID em `docs/DECISOES.md`, com backup, escrita atômica e teste idempotente/`-WhatIf`. |
 | F50.3 | Regra de diagnóstico com falso positivo no laboratório é corrigida com a fixture do caso. |
 | F50.4 | Fase com portão V ok passa de `✅C` para `✅`. |
 
