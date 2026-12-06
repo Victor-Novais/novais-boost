@@ -259,6 +259,8 @@ public sealed record MetricComparison(BenchmarkMetric Metric, MetricSummary Befo
 
 public sealed record SessionResult(IReadOnlyList<MetricComparison> Metrics, Verdict Overall)
 {
+    public GainIndexResult? GainIndex { get; init; }
+
     public MetricComparison this[BenchmarkMetric metric] => Metrics.Single(item => item.Metric == metric);
 }
 
@@ -294,8 +296,18 @@ public static class BenchmarkSession
         var overall = key.Any(item => item.Verdict == Verdict.Worse) ? Verdict.Worse
             : key.Any(item => item.Verdict == Verdict.RealGain) ? Verdict.RealGain
             : Verdict.WithinNoise;
-        return new SessionResult(metrics, overall);
+        GainIndexResult? gainIndex = null;
+        if (before.Count == after.Count && before.Concat(after).All(HasGainInputs))
+            gainIndex = GainIndexAnalysis.Evaluate(before.Zip(after, (oldRound, newRound) =>
+                new GainIndexRound(oldRound, newRound)).ToArray(), seed);
+        if (gainIndex is { } composite && overall != Verdict.Worse)
+            overall = composite.IsUnstable || composite.Verdict == Verdict.WithinNoise ? Verdict.WithinNoise : composite.Verdict;
+        return new SessionResult(metrics, overall) { GainIndex = gainIndex };
     }
+
+    private static bool HasGainInputs(FrameStats stats) => double.IsFinite(stats.AverageFps) && stats.AverageFps > 0 &&
+        double.IsFinite(stats.OnePercentLowFps) && stats.OnePercentLowFps > 0 &&
+        stats.AveragePcLatencyMs is { } latency && double.IsFinite(latency) && latency > 0;
 
     public static MetricComparison Compare(BenchmarkMetric metric, IReadOnlyList<double> before, IReadOnlyList<double> after, Random random)
     {

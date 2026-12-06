@@ -54,6 +54,26 @@ internal static class CommunityClient
         }
     }
 
+    public static IReadOnlyList<CommunityClassSummary> QueryClassEvidence(AppServices app, HttpMessageHandler? transport = null)
+    {
+        if (Endpoint(app) is not { } endpoint)
+            return [];
+        try
+        {
+            using var http = Client(transport);
+            var summaries = Community.ParseClassSummaries(http.GetStringAsync($"{endpoint}/v1/summary").GetAwaiter().GetResult());
+            var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
+            var hardwareClass = Community.HardwareClass(app.Pc.Cpu?.Name, gpu?.Name);
+            return summaries.Where(summary => string.Equals(summary.HardwareClass, hardwareClass,
+                StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+        catch (Exception error) when (error is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            app.Log.Info($"Base anônima: resumo por classe não concluído ({error.Message}).");
+            return [];
+        }
+    }
+
     private static HttpClient Client(HttpMessageHandler? transport)
     {
         var http = transport is null ? new HttpClient() : new HttpClient(transport, disposeHandler: false);

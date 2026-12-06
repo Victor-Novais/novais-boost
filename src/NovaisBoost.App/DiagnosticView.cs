@@ -16,7 +16,9 @@ internal static class DiagnosticView
         {
             app.Refresh();
             return app.Pc;
-        }, app.Log, Path.Combine(app.DataDirectory, "reports"), app.Settings.PcOrDefault);
+        }, app.Log, Path.Combine(app.DataDirectory, "reports"), app.Settings.PcOrDefault,
+            communityEstimateProvider: pc => CommunityGains(app, pc),
+            localMeasurementProvider: _ => ProblemsFound.LocalMeasurements(app.LocalEvidence));
         if (app.Profiles.Count > 0)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c5da09b6cfe02007", ((object?)(Markup.Escape(string.Join(", ", app.Profiles.Select(profile => Strings.T(profile.Name))))) ?? string.Empty)) +
                 global::NovaisBoost.Core.Strings.T("legacy.894dbe8879bea90a"));
@@ -44,12 +46,18 @@ internal static class DiagnosticView
     }
 
     public static DiagnosticReport Run(Func<HardwareSnapshot> capture, IActionLog log, string? reportDirectory, PcSettings? user = null,
-        string? historyDirectory = null)
+        string? historyDirectory = null, IReadOnlyList<CommunityGainEstimate>? communityEstimates = null,
+        Func<HardwareSnapshot, IReadOnlyList<CommunityGainEstimate>>? communityEstimateProvider = null,
+        IReadOnlyDictionary<string, GainIndexResult>? localMeasurements = null,
+        Func<HardwareSnapshot, IReadOnlyDictionary<string, GainIndexResult>>? localMeasurementProvider = null)
     {
         HardwareSnapshot pc = null!;
         AnsiConsole.Status().Spinner(Spinner.Known.Dots).SpinnerStyle(new Style(new Color(168, 85, 247)))
             .Start("Analisando o PC...", _ => pc = capture());
         var report = Evaluate(pc, log, user, historyDirectory ?? reportDirectory);
+        var estimates = communityEstimateProvider?.Invoke(pc) ?? communityEstimates;
+        var measurements = localMeasurementProvider?.Invoke(pc) ?? localMeasurements;
+        var problems = ProblemsFound.Build(report, measurements, estimates);
 
         DrawHardware(pc);
         if (pc.Coverage.SafeOnly)
@@ -59,13 +67,13 @@ internal static class DiagnosticView
         DrawScore(report);
         if (report.Changes is { } changes)
             DrawChanges(changes);
-        DrawFindings(report);
+        DrawFindings(problems);
         DrawProcesses(pc);
 
         if (pc.ProbeErrors.Count > 0)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.24a8279a735a086a", ((object?)(Markup.Escape(string.Join("; ", pc.ProbeErrors))) ?? string.Empty)));
         if (reportDirectory is not null)
-            Save(pc, report, reportDirectory, log);
+            Save(pc, report, problems, reportDirectory, log);
         return report;
     }
 
@@ -77,7 +85,9 @@ internal static class DiagnosticView
     }
 
     /// <summary>F39.6: writes the shareable page next to the history and prints where it went.</summary>
-    internal static string SaveHtml(DiagnosticReport report, HardwareSnapshot pc, string directory, DateTimeOffset? now = null)
+    internal static string SaveHtml(DiagnosticReport report, HardwareSnapshot pc, string directory, DateTimeOffset? now = null,
+        IReadOnlyList<CommunityGainEstimate>? communityEstimates = null,
+        IReadOnlyDictionary<string, GainIndexResult>? localMeasurements = null)
     {
         var when = now ?? DateTimeOffset.Now;
         var lines = new List<string>();
@@ -89,7 +99,8 @@ internal static class DiagnosticView
         lines.Add($"Windows: {pc.Os.Caption} {pc.Os.DisplayVersion} (build {pc.Os.Build})");
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, DiagnosticHtml.FileName(when));
-        File.WriteAllText(path, DiagnosticHtml.Html(report, lines, Program.Version, when));
+        File.WriteAllText(path, DiagnosticHtml.Html(report, lines, Program.Version, when,
+            ProblemsFound.Build(report, localMeasurements, communityEstimates)));
         AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("cli.htmlSaved", path))}[/]");
         return path;
     }
@@ -215,29 +226,45 @@ internal static class DiagnosticView
         _ => "Windows"
     };
 
-    private static void DrawFindings(DiagnosticReport report)
+    internal static IReadOnlyList<CommunityGainEstimate> CommunityGains(AppServices app, HardwareSnapshot? snapshot = null)
     {
-        if (report.Findings.Count == 0)
-        {
-            AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.5ec07239167f3a0c"));
-            return;
-        }
+        var pc = snapshot ?? app.Pc;
+        var gpu = pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (pc.Gpus.Count > 0 ? pc.Gpus[0] : null);
+        return Community.ExpectedGains(app.CommunityClassEvidence, pc.Cpu?.Name, gpu?.Name);
+    }
 
-        var table = new Table().Border(TableBorder.Rounded).BorderColor(Color.Grey)
-            .AddColumn(new TableColumn("").NoWrap()).AddColumn("Problema").AddColumn(global::NovaisBoost.Core.Strings.T("legacy.bc5740e1f80e60bd"));
-        foreach (var finding in report.Findings)
+    private static void DrawFindings(ProblemsFoundReport report)
+    {
+        if (report.Items.Count == 0)
+            AnsiConsole.MarkupLine(Markup.Escape(report.EmptyText));
+
+        var table = new Table().Title(Markup.Escape(report.Title)).Border(TableBorder.Rounded).BorderColor(Color.Grey)
+            .AddColumn(new TableColumn("").NoWrap())
+            .AddColumn(Strings.T("problems.problemColumn"))
+            .AddColumn(Strings.T("problems.impactColumn"))
+            .AddColumn(Strings.T("problems.actionColumn"))
+            .AddColumn(Strings.T("problems.gainColumn"));
+        foreach (var item in report.Items)
         {
-            var badge = finding.Severity switch
+            var badge = item.Severity switch
             {
                 Severity.Critical => global::NovaisBoost.Core.Strings.T("legacy.ee23b2c4635c041f"),
                 Severity.Warning => global::NovaisBoost.Core.Strings.T("legacy.f72682018b4170b1"),
                 _ => "[bold blue]INFO[/]"
             };
             table.AddRow(new Markup(badge),
-                new Markup($"[bold]{Markup.Escape(finding.Title)}[/]\n[grey]{Markup.Escape(finding.Detail)}[/]"),
-                new Markup(Markup.Escape(finding.Recommendation)));
+                new Markup($"[bold]{Markup.Escape(item.Title)}[/]\n[grey]{Markup.Escape(item.Detail)}[/]"),
+                new Markup(Markup.Escape(item.EstimatedImpactText)),
+                new Markup(Markup.Escape(item.Action)),
+                new Markup(Markup.Escape(item.GainText)));
         }
         AnsiConsole.Write(table);
+        if (report.CommunityEstimates.Count > 0)
+        {
+            AnsiConsole.MarkupLine($"[bold]{Markup.Escape(report.CommunityTitle)}[/]");
+            foreach (var estimate in report.CommunityEstimates)
+                AnsiConsole.WriteLine(ProblemsFound.CollectiveLabel(estimate));
+        }
     }
 
     private static void DrawProcesses(HardwareSnapshot pc)
@@ -256,13 +283,14 @@ internal static class DiagnosticView
         Core.Telemetry.TelemetryReport.Rows(Core.Telemetry.ExistingMetrics.Hardware(pc,
             System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString()));
 
-    private static void Save(HardwareSnapshot pc, DiagnosticReport report, string directory, IActionLog log)
+    private static void Save(HardwareSnapshot pc, DiagnosticReport report, ProblemsFoundReport problems,
+        string directory, IActionLog log)
     {
         try
         {
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, $"diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report, telemetry = Telemetry(pc) }, ReportStore.Json));
+            File.WriteAllText(path, JsonSerializer.Serialize(new { pc, report, problemsFound = problems, telemetry = Telemetry(pc) }, ReportStore.Json));
             log.Info($"Relatório de diagnóstico salvo em {path}.");
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.df98cd238ba65515", ((object?)(Markup.Escape(path)) ?? string.Empty)));
         }

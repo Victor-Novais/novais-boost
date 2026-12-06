@@ -1,4 +1,5 @@
 using NovaisBoost.Core;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Tests;
 
@@ -137,4 +138,86 @@ public sealed class CommunityTests
         Assert.False(AppSettings.Parse("{}").CommunityOrDefault.Enabled);
         Assert.Throws<InvalidDataException>(() => AppSettings.Parse("""{ "community": { "endpoint": "http://x" } }"""));
     }
+
+    [Fact]
+    public void ClassEstimateRequiresMatchingCoarseClassThirtySamplesAndPositiveLowerBound()
+    {
+        var matching = Summary("AMD CPU + NVIDIA GPU", 30, 4.2, 1.1, 7.3);
+        var estimate = Community.ExpectedGain([matching], "AMD Ryzen 5 7600X", "NVIDIA RTX 4070", "game-mode");
+
+        Assert.NotNull(estimate);
+        Assert.Equal(("AMD CPU + NVIDIA GPU", "game-mode", 30),
+            (estimate.HardwareClass, estimate.Tweak, estimate.Samples));
+        Assert.Equal((4.2, 1.1, 7.3), (estimate.OnePercentLowChange, estimate.CiLowPercent, estimate.CiHighPercent));
+        var sample = Community.ExpectedGainSample(estimate, DateTimeOffset.UnixEpoch);
+        Assert.Equal("GN-03", sample?.MetricId);
+        Assert.Equal(MetricQuality.Estimated, sample?.Quality);
+        Assert.Equal("Anonymous community 1% low evidence for a coarse CPU/GPU vendor class; N >= 30 and 95% CI lower bound > 0", sample?.Source);
+        Assert.Equal("community-gain-evidence", sample?.Dimension);
+        Assert.Contains("evidência coletiva", sample?.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("não medida neste PC", sample?.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("RTX 4070", sample?.Text, StringComparison.OrdinalIgnoreCase);
+        var previousLanguage = Strings.Language;
+        try
+        {
+            Strings.Use(Strings.Portuguese);
+            Assert.StartsWith("Evidência coletiva, não medida neste PC:", Community.DescribeExpectedGain(estimate), StringComparison.Ordinal);
+            Strings.Use(Strings.English);
+            Assert.StartsWith("Community evidence, not measured on this PC:", Community.DescribeExpectedGain(estimate), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Strings.Use(previousLanguage);
+        }
+    }
+
+    [Fact]
+    public void ClassEstimateHidesLowSampleZeroCrossingMismatchedAndAmbiguousEvidence()
+    {
+        Assert.Null(Community.ExpectedGain([Summary("AMD CPU + NVIDIA GPU", 29, 5, 1, 8)], "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGain([Summary("AMD CPU + NVIDIA GPU", 30, 5, 0, 8)], "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGain([Summary("Intel CPU + NVIDIA GPU", 30, 5, 1, 8)], "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGain([Summary("AMD CPU + NVIDIA GPU", 30, 5, 1, 8, "other-tweak")], "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGain(
+            [Summary("AMD CPU + NVIDIA GPU", 30, 5, 1, 8), Summary("AMD CPU + NVIDIA GPU", 30, 5, 1, 8)],
+            "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGain([Summary("AMD CPU + NVIDIA GPU", 30, 5, 1, 0.5)], "AMD Ryzen", "NVIDIA RTX", "game-mode"));
+        Assert.Null(Community.ExpectedGainSample(null, DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public void CollectiveSummaryParserReadsOnlyCoarseClassAggregates()
+    {
+        const string json = """[{"class":"AMD CPU + NVIDIA GPU","results":40,"tweaks":[{"tweak":"game-mode","samples":35,"onePercentLowChange":4.2,"ciLowPercent":1.1,"ciHighPercent":7.3}]}]""";
+        var summary = Assert.Single(Community.ParseClassSummaries(json));
+        Assert.Equal("AMD CPU + NVIDIA GPU", summary.HardwareClass);
+        Assert.Equal(40, summary.Results);
+        Assert.Equal(35, Assert.Single(summary.Tweaks).Samples);
+        Assert.Equal("Outro CPU + Outro GPU", Community.HardwareClass(null, null));
+        Assert.Empty(Community.ParseClassSummaries("null"));
+    }
+
+    [Theory]
+    [InlineData("Intel Core i7-14700K", "NVIDIA GeForce RTX 4070", "Intel CPU + NVIDIA GPU")]
+    [InlineData("AMD Ryzen 7 7800X3D", "AMD Radeon RX 7900 XTX", "AMD CPU + AMD GPU")]
+    [InlineData("Qualcomm Snapdragon X Elite", "Intel Arc A770", "Qualcomm CPU + Intel GPU")]
+    [InlineData("Unknown processor", "Unknown graphics adapter", "Outro CPU + Outro GPU")]
+    public void HardwareClassesKeepTheVendorLabelsAndSeparators(string cpu, string gpu, string expected)
+    {
+        Assert.Equal(expected, Community.HardwareClass(cpu, gpu));
+    }
+
+    [Fact]
+    public void PositiveDegenerateConfidenceIntervalStillProvesCollectiveGain()
+    {
+        var estimate = Community.ExpectedGain(
+            [Summary("AMD CPU + NVIDIA GPU", 30, 2, 1, 1)], "AMD Ryzen", "NVIDIA RTX", "game-mode");
+
+        Assert.NotNull(estimate);
+        Assert.Equal((1, 1), (estimate.CiLowPercent, estimate.CiHighPercent));
+    }
+
+    private static CommunityClassSummary Summary(string hardwareClass, int samples, double change,
+        double ciLow, double ciHigh, string tweak = "game-mode") =>
+        new(hardwareClass, samples, [new(tweak, samples, change, ciLow, ciHigh)]);
 }

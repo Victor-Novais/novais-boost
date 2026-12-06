@@ -67,7 +67,7 @@ public sealed class DiagnosticHtmlTests
         Assert.Contains("<div class=\"brand\"><span class=\"n\">NOVAIS</span> boost</div>", html);
         Assert.Contains($"<div class=\"muted\">{encodedTitle} · {Now.ToString("g", culture)} · v1.2.3</div>", html);
         Assert.Contains($"<div class=\"muted\">{System.Net.WebUtility.HtmlEncode(Strings.T("diagnosticHtml.score"))}</div>", html);
-        Assert.Contains($"<div><b>{Strings.T("diagnosticHtml.findings", 1)}</b></div>", html);
+        Assert.Contains($"<div><b>{Strings.T("problems.title")} · {Strings.T("diagnosticHtml.findings", 1)}</b></div>", html);
         Assert.Contains($"<span class=\"tag muted\">{encodedMark}</span> <b>Encoder</b><br><span class=\"muted\">Sem atividade.</span><br>→ Verifique a captura.</p>\n", html);
         Assert.Contains("<div><b>Hardware</b></div>\n<ul>\n<li>CPU: Ryzen 5 7600X</li>", html);
         Assert.Contains($"<section class=\"card muted\">{Strings.T("diagnosticHtml.privacy")}</section>", html);
@@ -87,5 +87,38 @@ public sealed class DiagnosticHtmlTests
             var html = DiagnosticHtml.Html(Report(70, new Finding("tone", severity, "Title", "Detail", "Action")), [], "1.0.0", Now);
             Assert.Contains($"<span class=\"tag {tone}\">", html);
         }
+    }
+
+    [Fact]
+    public void ProblemsFoundHtmlUsesImpactOrderActionMeasuredStatusAndQualifiedCollectiveEvidence()
+    {
+        var diagnostic = Report(70,
+            new Finding("secondary", Severity.Info, "Informative", "Detail informative.", "Action informative."),
+            new Finding("critical", Severity.Critical, "Critical failure", "Critical detail.", "Fix this first."));
+        var estimate = new CommunityGainEstimate("AMD CPU + NVIDIA GPU", "game-mode", 35, 4.2, 1.1, 7.3);
+        var problems = ProblemsFound.Build(diagnostic, communityEstimates: [estimate]);
+
+        var html = DiagnosticHtml.Html(diagnostic, [], "1.0.0", Now, problems);
+
+        var critical = html.IndexOf("Critical failure", StringComparison.Ordinal);
+        var secondary = html.IndexOf("Informative", StringComparison.Ordinal);
+        Assert.InRange(critical, 0, secondary - 1);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("problems.title")), html);
+        Assert.Contains("Fix this first.", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("problems.notMeasured")), html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("problems.communityTitle")), html);
+        Assert.Contains("1% low para game-mode", html);
+        Assert.Contains("N=35", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("não medida neste PC"), html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ProblemsFoundHtmlOmitsTheCommunitySectionWhenThereAreNoEstimates()
+    {
+        var diagnostic = Report(70, new Finding("local", Severity.Warning, "Local finding", "Detail", "Action"));
+        var html = DiagnosticHtml.Html(diagnostic, [], "1.0.0", Now, ProblemsFound.Build(diagnostic));
+
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("problems.title")), html);
+        Assert.DoesNotContain(System.Net.WebUtility.HtmlEncode(Strings.T("problems.communityTitle")), html);
     }
 }

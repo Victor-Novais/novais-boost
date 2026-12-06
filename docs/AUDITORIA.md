@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 05/12/2026 no commit `3a7f767`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `28f6493`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,15 +10,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1582 |
-| Cobertura do Core / App (local) | 92.58% / 78.24% |
-| Mutação (última execução na CI) | 83.76% (GitHub Actions CI mutation-gate run 47586107438) |
-| Métricas | 140 native, 15 bridge, 4 declared de 159 |
+| Testes (Core + App) | 1612 |
+| Cobertura do Core / App (local) | 92.46% / 78.3% |
+| Mutação (última execução na CI) | 83.25% (GitHub Actions CI mutation-gate run 47610374920) |
+| Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 79 |
 | Reparos | 16 |
 | Ajustes medidos | 0 de 74 |
 | Ajustes com fonte oficial | 69 de 74 |
-| Chaves de idioma (pt-BR = en-US) | 1688 |
+| Chaves de idioma (pt-BR = en-US) | 1713 |
 
 ## Nota por área
 
@@ -49,7 +49,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A23 Automação | 8,0 | **8,5** | 9,5 | 1/3 | ⛔ P-01, P-03 |
 | A24 Debloat e privacidade | 7,0 | **8,7** | 9,5 | 2/3 | ⛔ P-01 |
 | A25 Idioma | 5,0 | **8,0** | 9,5 | 2/3 | ⛔ P-10 |
-| A26 Amplitude de métricas | 5,2 | **7,3** | 9,5 | 2/4 | código: 162 de 162 métricas com estado · ⛔ P-03 |
+| A26 Amplitude de métricas | 5,2 | **8,4** | 9,5 | 3/4 | ⛔ P-03 |
 
 ## O que mais destrava
 
@@ -123,7 +123,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 65 regras ou mais — 79 regras (mínimo 65)
 - **✓ ok** · Cada regra com teste — as 79 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 7.9 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 7.1 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -136,7 +136,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 - **⛔ pendente** · Diff vazio após aplicar tudo e reverter em todas as edições — P-01: vm-test.ps1 na VM
 - **⛔ pendente** · Queda de energia em 3 pontos recuperada — P-01: exige a VM
-- **✓ ok** · Mutação ≥ 75% no motor — 83.76% (GitHub Actions CI mutation-gate run 47586107438, 2026-12-05)
+- **✓ ok** · Mutação ≥ 75% no motor — 83.25% (GitHub Actions CI mutation-gate run 47610374920, 2026-12-06)
 
 ### A12 · Anti-cheat · 9,2
 
@@ -198,14 +198,14 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.58% (mínimo 90), App 78.24% (mínimo 75)
-- **✓ ok** · Mutação ≥ 83% — 83.76% (GitHub Actions CI mutation-gate run 47586107438, 2026-12-05)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.46% (mínimo 90), App 78.3% (mínimo 75)
+- **✓ ok** · Mutação ≥ 83% — 83.25% (GitHub Actions CI mutation-gate run 47610374920, 2026-12-06)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
 ### A22 · Transparência · 9,4
 
-- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 277 ids explicáveis (esperado 249)
+- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 280 ids explicáveis (esperado 252)
 - **✓ ok** · Fonte oficial em todo ajuste selecionável por nível — 30 de 30 ajustes selecionáveis por nível com fonte oficial
 - **✓ ok** · RESULTADOS.md e DECISOES.md no repositório — docs/RESULTADOS.md, docs/DECISOES.md
 - **⛔ pendente** · Builds reprodutíveis comprovados — P-01: Deterministic configurado; falta comparar o hash de duas builds limpas
@@ -228,9 +228,9 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **⛔ pendente** · en-US revisado por uma pessoa — P-10: docs/REVISAO_EN.md pronto
 - **✓ ok** · Manual em português e em inglês — docs/MANUAL.md, docs/MANUAL.en.md
 
-### A26 · Amplitude de métricas · 7,3
+### A26 · Amplitude de métricas · 8,4
 
-- **✗ falta** · 162 de 162 métricas com estado — 159 de 162 métricas com estado (140 native, 15 bridge, 4 declared)
-- **✓ ok** · Pelo menos 140 native neste PC — 140 native (mínimo 140)
+- **✓ ok** · 162 de 162 métricas com estado — 162 de 162 métricas com estado (143 native, 15 bridge, 4 declared)
+- **✓ ok** · Pelo menos 140 native neste PC — 143 native (mínimo 140)
 - **⛔ pendente** · Pontes HWiNFO e LibreHardwareMonitor funcionando com o programa real — P-03: testadas só com fakes
 - **✓ ok** · --monitor e exportação — src/NovaisBoost.App/MonitorView.cs contém /csv/

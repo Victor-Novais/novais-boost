@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Core;
 
@@ -20,6 +22,14 @@ public sealed record CommunityResult(string Cpu, string Gpu, int RamGb, int RamM
 /// <summary>Aggregate for one tweak on one hardware class, as returned by GET /v1/evidence.</summary>
 /// <param name="Worse">How many of the results came out worse (verdict "Worse"). Absent in older answers, which count as zero.</param>
 public sealed record CommunityEvidence(string Tweak, int Samples, double OnePercentLowChange, double CiLowPercent, double CiHighPercent, int Worse = 0);
+
+public sealed record CommunityClassSummary(
+    [property: JsonPropertyName("class")] string HardwareClass,
+    int Results,
+    IReadOnlyList<CommunityEvidence> Tweaks);
+
+public sealed record CommunityGainEstimate(string HardwareClass, string Tweak, int Samples,
+    double OnePercentLowChange, double CiLowPercent, double CiHighPercent);
 
 public static partial class Community
 {
@@ -58,6 +68,56 @@ public static partial class Community
     public static IReadOnlyList<CommunityEvidence> ParseEvidence(string json) =>
         JsonSerializer.Deserialize<CommunityEvidence[]>(json, TweakCatalog.JsonOptions) ?? [];
 
+    public static IReadOnlyList<CommunityClassSummary> ParseClassSummaries(string json) =>
+        JsonSerializer.Deserialize<CommunityClassSummary[]>(json, TweakCatalog.JsonOptions) ?? [];
+
+    public static string HardwareClass(string? cpu, string? gpu) =>
+        $"{Vendor(cpu, [("Intel", "intel|core|xeon|pentium|celeron"), ("AMD", "amd|ryzen|athlon|epyc"), ("Qualcomm", "qualcomm|snapdragon")])} CPU + " +
+        $"{Vendor(gpu, [("NVIDIA", "nvidia|geforce|rtx|gtx"), ("AMD", "amd|radeon|rx\\s?\\d"), ("Intel", "intel|arc|iris|uhd")])} GPU";
+
+    public static CommunityGainEstimate? ExpectedGain(IEnumerable<CommunityClassSummary> summaries,
+        string? cpu, string? gpu, string tweakId)
+    {
+        var expectedHardwareClass = HardwareClass(cpu, gpu);
+        var classes = summaries.Where(summary => string.Equals(summary.HardwareClass, expectedHardwareClass,
+            StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (classes.Length != 1 || classes[0].Tweaks is null)
+            return null;
+        var matches = classes[0].Tweaks.Where(item => string.Equals(item.Tweak, tweakId, StringComparison.Ordinal)).ToArray();
+        if (matches.Length != 1)
+            return null;
+        var evidence = matches[0];
+        if (evidence.Samples < MinSamples || !double.IsFinite(evidence.OnePercentLowChange) ||
+            !double.IsFinite(evidence.CiLowPercent) || !double.IsFinite(evidence.CiHighPercent) ||
+            evidence.CiLowPercent <= 0 || evidence.CiHighPercent < evidence.CiLowPercent)
+            return null;
+        return new(classes[0].HardwareClass, evidence.Tweak, evidence.Samples, evidence.OnePercentLowChange,
+            evidence.CiLowPercent, evidence.CiHighPercent);
+    }
+
+    public static IReadOnlyList<CommunityGainEstimate> ExpectedGains(IEnumerable<CommunityClassSummary> summaries,
+        string? cpu, string? gpu)
+    {
+        var materialized = summaries.ToArray();
+        var expectedClass = HardwareClass(cpu, gpu);
+        var matchingClasses = materialized.Where(summary => string.Equals(summary.HardwareClass, expectedClass,
+            StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (matchingClasses.Length != 1 || matchingClasses[0].Tweaks is null)
+            return [];
+        return matchingClasses[0].Tweaks.Select(item => ExpectedGain(materialized, cpu, gpu, item.Tweak))
+            .OfType<CommunityGainEstimate>().ToArray();
+    }
+
+    public static MetricSample? ExpectedGainSample(CommunityGainEstimate? estimate, DateTimeOffset timestamp) => estimate is null
+        ? null
+        : new("GN-03", timestamp, estimate.OnePercentLowChange,
+            "Anonymous community 1% low evidence for a coarse CPU/GPU vendor class; N >= 30 and 95% CI lower bound > 0",
+            MetricQuality.Estimated, "community-gain-evidence", DescribeExpectedGain(estimate));
+
+    public static string DescribeExpectedGain(CommunityGainEstimate estimate) =>
+        Strings.T("community.gainEstimate", estimate.HardwareClass, estimate.OnePercentLowChange,
+            estimate.Tweak, estimate.Samples, estimate.CiLowPercent, estimate.CiHighPercent);
+
     /// <summary>...a 95% interval of the 1% low change entirely above zero, and no result that came out worse (F32.8).</summary>
     public static bool IsProven(CommunityEvidence evidence) => evidence.Samples >= MinSamples && evidence.CiLowPercent > 0 && evidence.Worse == 0;
 
@@ -66,6 +126,13 @@ public static partial class Community
     /// <summary>Community sample count only; this is not a result measured on this PC.</summary>
     public static string Describe(CommunityEvidence evidence) =>
         Strings.T("community.evidenceSummary", evidence.Samples);
+
+    private static string Vendor(string? name, (string Vendor, string Pattern)[] vendors)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "Outro";
+        return vendors.FirstOrDefault(candidate => Regex.IsMatch(name, candidate.Pattern, RegexOptions.IgnoreCase)).Vendor ?? "Outro";
+    }
 
     [GeneratedRegex(@"\((R|TM|tm|r)\)|®|™|\bCPU\b|\bProcessor\b|\bwith Radeon Graphics\b", RegexOptions.IgnoreCase)]
     private static partial Regex Trademarks();

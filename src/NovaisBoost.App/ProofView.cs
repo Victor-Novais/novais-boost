@@ -194,14 +194,17 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         var oneLow = result[BenchmarkMetric.OnePercentLowFps];
         var average = result[BenchmarkMetric.AverageFps];
         var evidence = app.LocalEvidence.With(state.AppliedIds!.Select(id => new LocalEvidenceEntry(id, state.Group, state.Game,
-            result.Overall, average.ChangePercent, oneLow.ChangePercent, oneLow.CiLowPercent, oneLow.CiHighPercent, DateTimeOffset.Now)));
+            result.Overall, average.ChangePercent, oneLow.ChangePercent, oneLow.CiLowPercent, oneLow.CiHighPercent, DateTimeOffset.Now,
+            result.GainIndex?.ChangePercent, result.GainIndex?.CiLowPercent, result.GainIndex?.CiHighPercent,
+            result.GainIndex?.CoefficientOfVariationPercent)));
         evidence.Save(app.DataDirectory);
         CommunityClient.Send(app, evidence.Entries.TakeLast(state.AppliedIds!.Length).ToArray());
         app.Refresh();
 
         var report = SaveReport(state, result) ?? string.Empty;
         app.Log.Info($"Teste A/B de {state.Group} em {state.Game}: {BenchmarkSession.Describe(result.Overall)} " +
-            global::NovaisBoost.Core.Strings.T("legacy.645d51c28d576498", ((object?)(BenchmarkSession.Name(oneLow.Metric)) ?? string.Empty), ((object?)(oneLow.ChangePercent) ?? string.Empty), ((object?)(oneLow.CiLowPercent) ?? string.Empty), ((object?)(oneLow.CiHighPercent) ?? string.Empty), ((object?)(report) ?? string.Empty)));
+            (result.GainIndex is { } gainIndex ? GainIndexAnalysis.Describe(gainIndex) : Strings.T("gain.unavailable")) +
+            (string.IsNullOrEmpty(report) ? string.Empty : " " + Strings.T("gain.reportPath", report)));
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(report ?? string.Empty)) ?? string.Empty)));
         Discard();
 
@@ -231,14 +234,29 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         foreach (var metric in result.Metrics)
         {
             var format = metric.Metric == BenchmarkMetric.P99FrameTimeMs ? "0.0" : "0";
+            var canPresent = GainIndexAnalysis.CanPresentNumericGain(metric, result.GainIndex);
+            var change = canPresent ? $"{metric.ChangePercent:+0.0;-0.0;0.0}%"
+                : result.GainIndex?.IsUnstable == true ? Strings.T("gain.unstableShort") : Strings.T("problems.noProvenGain");
+            var interval = canPresent
+                ? $"{metric.CiLowPercent:+0.0;-0.0;0.0}% a {metric.CiHighPercent:+0.0;-0.0;0.0}%"
+                : "—";
+            var verdict = canPresent ? VerdictMarkup(metric.Verdict)
+                : Markup.Escape(result.GainIndex?.IsUnstable == true ? Strings.T("gain.unstableShort") : Strings.T("problems.noProvenGain"));
             table.AddRow(BenchmarkSession.Name(metric.Metric),
                 $"{metric.Before.Mean.ToString(format, CultureInfo.CurrentCulture)} ± {metric.Before.StdDev.ToString(format, CultureInfo.CurrentCulture)}",
                 $"{metric.After.Mean.ToString(format, CultureInfo.CurrentCulture)} ± {metric.After.StdDev.ToString(format, CultureInfo.CurrentCulture)}",
-                $"{metric.ChangePercent:+0.0;-0.0;0.0}%", $"{metric.CiLowPercent:+0.0;-0.0;0.0}% a {metric.CiHighPercent:+0.0;-0.0;0.0}%",
-                VerdictMarkup(metric.Verdict));
+                change, interval,
+                verdict);
         }
         AnsiConsole.Write(table);
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.7910f5c153fc49c2", ((object?)(VerdictMarkup(result.Overall)) ?? string.Empty), ((object?)(Markup.Escape(BenchmarkSession.Name(BenchmarkMetric.OnePercentLowFps))) ?? string.Empty), ((object?)(BenchmarkSession.Resamples) ?? string.Empty)));
+        if (result.GainIndex is { } gainIndex)
+        {
+            AnsiConsole.MarkupLine("GN-01: " + Markup.Escape(GainIndexAnalysis.Describe(gainIndex)));
+            AnsiConsole.MarkupLine("GN-02: " + Markup.Escape(GainIndexAnalysis.DescribeStability(gainIndex)));
+        }
+        else
+            AnsiConsole.MarkupLine(Markup.Escape(Strings.T("gain.unavailable")));
         if (state.After.Concat(state.Before).Select(run => run.Stats.Bottleneck).FirstOrDefault(item => item != Bottleneck.Unknown) is var bottleneck and not Bottleneck.Unknown)
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.fede15636137bfc3", ((object?)(Markup.Escape(BenchmarkReport.Describe(bottleneck))) ?? string.Empty)));
     }

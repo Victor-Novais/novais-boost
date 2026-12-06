@@ -149,6 +149,16 @@ public sealed class ProgramFlowTests
         using var initialDoc = JsonDocument.Parse(first.Json);
         using var repeatDoc = JsonDocument.Parse(second.Json);
         Assert.Equal(JsonValueKind.Null, initialDoc.RootElement.GetProperty("report").GetProperty("changes").ValueKind);
+        var problemReport = initialDoc.RootElement.GetProperty("problemsFound");
+        Assert.Equal(Strings.T("problems.title"), problemReport.GetProperty("title").GetString());
+        Assert.Equal(initialDoc.RootElement.GetProperty("report").GetProperty("findings").GetArrayLength(),
+            problemReport.GetProperty("items").GetArrayLength());
+        Assert.All(problemReport.GetProperty("items").EnumerateArray(), item =>
+        {
+            Assert.Equal("notMeasured", item.GetProperty("gainStatus").GetString());
+            Assert.Equal(JsonValueKind.Null, item.GetProperty("measuredChangePercent").ValueKind);
+            Assert.False(string.IsNullOrWhiteSpace(item.GetProperty("action").GetString()));
+        });
         var telemetry = initialDoc.RootElement.GetProperty("telemetry").EnumerateArray().ToArray();
         Assert.Contains(telemetry, row => row.GetProperty("id").GetString() == "SY-01" &&
             !string.IsNullOrWhiteSpace(row.GetProperty("source").GetString()));
@@ -233,6 +243,8 @@ public sealed class ProgramFlowTests
         Assert.Contains("Ryzen 7000 / Zen 4", output, StringComparison.Ordinal);
         Assert.Contains("2786", output, StringComparison.Ordinal);
         Assert.Contains("download.nvidia.com", output, StringComparison.Ordinal);
+        LocalizedAssert.Contains("Problemas encontrados", "Problems found", output);
+        LocalizedAssert.Contains("Ganho não medido neste PC", "Gain not measured on this PC", output);
         Assert.Empty(fixture.Events);
     }
 
@@ -288,7 +300,7 @@ public sealed class ProgramFlowTests
         var metrics = Invoke(host, "--metricas", "--json");
         Assert.Equal(0, metrics.Code);
         using (var json = JsonDocument.Parse(metrics.Json))
-            Assert.Equal(159, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
+            Assert.Equal(162, json.RootElement.GetProperty("coverage").GetProperty("total").GetInt32());
         Assert.Contains("FR-01", Invoke(host, "--metricas").Screen);
 
         var monitorJson = Invoke(host, "--monitor", "--json");

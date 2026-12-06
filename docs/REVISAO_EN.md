@@ -82,12 +82,13 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `cli.jsonHelp` | Emite somente JSON em --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.jsonUsage` | Use --json com um único modo: --doctor, --diagnostico, --simular, --reparar, --metricas ou --analisar-csv. | Use --json with one mode: --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv. |
 | `cli.labHelp` | Prepara um plano A/B repetível do laboratório; somente leitura, sem aplicar ajustes. | Prepares a repeatable lab A/B plan; read-only, no tweaks are applied. |
-| `cli.metricsHelp` | Lista as 159 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 159 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
+| `cli.metricsHelp` | Lista as 162 métricas, o estado de cada uma (native, bridge ou declared) e a cobertura, sem administrador. | Lists the 162 metrics, the state of each one (native, bridge or declared) and the coverage, without administrator rights. |
 | `cli.monitorHelp` | Painel ao vivo das métricas que o app lê sozinho, sem administrador. --csv grava cada leitura. | Live panel of the metrics the app reads itself, without administrator rights. --csv records every reading. |
 | `cli.readOnlyConflict` | Escolha um único modo somente leitura. | Choose a single read-only mode. |
 | `cli.tcpUnreadable` | O estado atual de {0} não pôde ser lido. | The current state of {0} could not be read. |
 | `cli.windowsRequired` | O NOVAIS boost requer Windows 11. No Windows 10 22H2 funcionam só os modos de leitura (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar e --analisar-csv). | NOVAIS boost requires Windows 11. On Windows 10 22H2 only the read-only modes run (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar and --analisar-csv). |
 | `community.evidenceSummary` | Evidência da comunidade em {0} PCs com hardware semelhante. O resultado deste PC ainda não foi medido. | Community evidence from {0} PCs with similar hardware. Results on this PC have not been measured. |
+| `community.gainEstimate` | Evidência coletiva, não medida neste PC: classe {0}; 1% low para {2}: {1:F2}% (N={3}; IC 95%: {4:F2}% a {5:F2}%). | Community evidence, not measured on this PC: class {0}; 1% low for {2}: {1:F2}% (N={3}; 95% CI: {4:F2}% to {5:F2}%). |
 | `compatibility.cacheTopologyAsymmetric` | Os CCDs têm caches L3 de tamanhos diferentes. Mantenha o plano Equilibrado para o Windows direcionar o jogo ao CCD adequado. | The CCDs have different L3 cache sizes. Keep the Balanced plan so Windows can schedule the game on the appropriate CCD. |
 | `compatibility.cacheTopologyUnknown` | A topologia L3 desta CPU não pôde ser confirmada. Para manter a distribuição do Windows, este ajuste fica bloqueado. | This CPU's L3 topology could not be confirmed. This tweak is blocked so Windows can keep scheduling work safely. |
 | `compatibility.gpuHags` | requer uma GPU com suporte confirmado a HAGS | requires a GPU with confirmed HAGS support |
@@ -286,7 +287,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `explain.kind.repair` | Reparo | Repair |
 | `explain.kind.tweak` | Ajuste | Tweak |
 | `explain.listTitle` | Use --explicar <id> com um destes ids: | Use --explicar <id> with one of these ids: |
-| `explain.localResult` | {0}: FPS médio {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% em {3} ({4}) | {0}: average FPS {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% in {3} ({4}) |
+| `explain.localResult` | Resultado medido neste PC — {0}: FPS médio {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% em {3} ({4}) | Measured on this PC — {0}: average FPS {1:+0.0;-0.0;0.0}%, 1% low {2:+0.0;-0.0;0.0}% in {3} ({4}) |
 | `explain.metricWhat` | Métrica de {0}: {1}, em {2}. | {0} metric: {1}, in {2}. |
 | `explain.no` | não | no |
 | `explain.noSource` | Este ajuste ainda não tem fonte oficial registrada no catálogo. | This tweak has no official source registered in the catalog yet. |
@@ -337,6 +338,15 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `frames.queueAdvice` | Ative o Reflex ou o Anti-Lag no jogo, ou limite o FPS um pouco abaixo do máximo para a GPU não ficar 100% ocupada. | Turn on Reflex or Anti-Lag in the game, or cap FPS slightly below the maximum so the GPU is not 100% busy. |
 | `frames.queueDetail` | Cada quadro espera em média {0:0.0} ms entre o início na CPU e o início na GPU. Fila funda soma latência de entrada. | Each frame waits {0:0.0} ms on average between starting on the CPU and starting on the GPU. A deep queue adds input latency. |
 | `frames.queueTitle` | Fila de render alta: {0:0.0} quadros esperando a GPU | Deep render queue: {0:0.0} frames waiting for the GPU |
+| `gain.badRounds` | O índice de ganho exige de {0} a {1} pares de rodadas; foram informados {2}. | The gain index requires {0} to {1} paired rounds; {2} were provided. |
+| `gain.invalidRange` | Os valores da rodada excedem o intervalo numérico aceito para o índice. | The round values exceed the numeric range supported by the gain index. |
+| `gain.invalidRound` | A rodada {0} não contém FPS médio, 1% low e latência de PC positivos e finitos nos dois lados. | Round {0} must contain positive, finite average FPS, 1% low, and PC latency on both sides. |
+| `gain.reportPath` | Relatório: {0} | Report: {0} |
+| `gain.stable` | Variação entre rodadas de {0:F2}% (limite de 3%). | Between-round variation is {0:F2}% (3% limit). |
+| `gain.summaryTitle` | Índice de ganho composto deste PC | This PC's composite gain index |
+| `gain.unavailable` | GN-01 e GN-02 indisponíveis: latência do PC faltando em pelo menos uma rodada. | GN-01 and GN-02 unavailable: PC latency is missing in at least one round. |
+| `gain.unstable` | Resultado instável (variação de {0:F2}%). Repita a medição antes de tirar uma conclusão. | Unstable result ({0:F2}% variation). Repeat the measurement before drawing a conclusion. |
+| `gain.unstableShort` | Instável; repita a medição | Unstable; repeat the measurement |
 | `guardian.disabled` | desligado | off |
 | `guardian.enabled` | ligado | on |
 | `guardian.powerAc` | Tomada conectada: perfil de jogo retomado. | AC connected: game profile resumed. |
@@ -1477,6 +1487,21 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `privacy.policy.risk` | Apps que precisam da permissão podem perder funções. Políticas específicas por pacote podem ter prioridade. | Apps that need this permission may lose functionality. Package-specific policies can take precedence. |
 | `privacy.setting.description` | Define a política documentada para o recurso indicado. Feche e reabra o aplicativo afetado para conferir o resultado. | Sets the documented policy for the named feature. Close and reopen the affected app to check the result. |
 | `privacy.setting.risk` | O recurso fica restrito enquanto a política estiver aplicada. Restaure o backup para voltar à preferência anterior. | The feature stays restricted while the policy is applied. Restore the backup to return to the earlier preference. |
+| `problems.action` | Ação sugerida: {0} | Suggested action: {0} |
+| `problems.actionColumn` | Ação | Action |
+| `problems.communityTitle` | Evidência coletiva por classe (não medida neste PC) | Community evidence by class (not measured on this PC) |
+| `problems.cost.high` | Impacto estimado no diagnóstico: alto ({0} pontos) | Estimated diagnostic impact: high ({0} points) |
+| `problems.cost.low` | Impacto estimado no diagnóstico: baixo ({0} pontos) | Estimated diagnostic impact: low ({0} points) |
+| `problems.cost.medium` | Impacto estimado no diagnóstico: médio ({0} pontos) | Estimated diagnostic impact: medium ({0} points) |
+| `problems.empty` | Nenhum problema encontrado. | No problems found. |
+| `problems.gainColumn` | Ganho medido neste PC | Gain measured on this PC |
+| `problems.impactColumn` | Impacto | Impact |
+| `problems.measuredGain` | Ganho medido neste PC: {0:F2}% (IC 95%: {1:F2}% a {2:F2}%). | Measured gain on this PC: {0:F2}% (95% CI: {1:F2}% to {2:F2}%). |
+| `problems.measuredLoss` | Piora medida neste PC: {0:F2}% (IC 95%: {1:F2}% a {2:F2}%). | Measured loss on this PC: {0:F2}% (95% CI: {1:F2}% to {2:F2}%). |
+| `problems.noProvenGain` | Sem ganho comprovado: o IC de 95% cruza zero. | No proven gain: the 95% CI crosses zero. |
+| `problems.notMeasured` | Ganho não medido neste PC. | Gain not measured on this PC. |
+| `problems.problemColumn` | Problema | Problem |
+| `problems.title` | Problemas encontrados | Problems found |
 | `profile.cpu.amd_ai300.advice.detail` | O modelo exato define a combinação de núcleos. Mantenha BIOS e drivers do fabricante e não force afinidade por nome de CPU. | The exact model determines the core mix. Keep firmware and drivers from the system manufacturer and do not force affinity based on the CPU name. |
 | `profile.cpu.amd_ai300.advice.title` | Núcleos Zen 5 e Zen 5c | Zen 5 and Zen 5c cores |
 | `profile.cpu.amd_ai300.name` | AMD Ryzen AI 300 | AMD Ryzen AI 300 |

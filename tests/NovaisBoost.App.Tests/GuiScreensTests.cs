@@ -1,5 +1,6 @@
 using NovaisBoost.App;
 using NovaisBoost.Core;
+using NovaisBoost.Gui;
 
 namespace NovaisBoost.App.Tests;
 
@@ -47,6 +48,22 @@ public sealed class GuiScreensTests : IDisposable
     public void CaptureStripsAnyEscapeSequenceTheHostEmitsAnyway()
     {
         Assert.Equal("negrito normal", ScreenCapture.Strip("[1mnegrito[0m [38;2;1;2;3mnormal"));
+    }
+
+    [Fact]
+    public void GuiProblemCardShowsImpactActionAndGainStatusFromTheSharedReport()
+    {
+        var diagnostic = new DiagnosticReport(80,
+            [new Finding("ram-single-channel", Severity.Warning, "RAM em canal único", "Um canal ativo.", "Ative dual-channel.")]);
+        var item = Assert.Single(ProblemsFound.Build(diagnostic).Items);
+
+        var text = MainWindow.FormatProblem(item);
+
+        Assert.Contains(item.Detail, text);
+        Assert.Contains(item.EstimatedImpactText, text);
+        Assert.Contains(item.Action, text);
+        LocalizedAssert.Contains("Ação sugerida", "Suggested action", text);
+        LocalizedAssert.Contains("Ganho não medido neste PC", "Gain not measured on this PC", text);
     }
 
     [Fact]

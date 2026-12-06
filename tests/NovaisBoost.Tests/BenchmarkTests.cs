@@ -4,6 +4,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.Tests;
 
+[Collection(LanguageSensitiveTests.Name)]
 public sealed class BenchmarkTests
 {
     [Fact]
@@ -244,8 +245,19 @@ public sealed class BenchmarkTests
         {
             var log = new ListLog();
             Assert.Empty(LocalEvidence.Load(directory, log).Entries);
-            new LocalEvidence([Entry("hags-on", Verdict.RealGain, 4)]).Save(directory);
-            Assert.Equal(Verdict.RealGain, LocalEvidence.Load(directory, log).Latest("hags-on")?.Verdict);
+            new LocalEvidence([Entry("hags-on", Verdict.RealGain, 4) with
+            {
+                GainIndexChangePercent = 5.5,
+                GainIndexCiLowPercent = 1.2,
+                GainIndexCiHighPercent = 9.8,
+                GainIndexCoefficientOfVariationPercent = 2.1
+            }]).Save(directory);
+            var loaded = LocalEvidence.Load(directory, log).Latest("hags-on");
+            Assert.Equal(Verdict.RealGain, loaded?.Verdict);
+            Assert.Equal(5.5, loaded?.GainIndexChangePercent);
+            Assert.Equal(1.2, loaded?.GainIndexCiLowPercent);
+            Assert.Equal(9.8, loaded?.GainIndexCiHighPercent);
+            Assert.Equal(2.1, loaded?.GainIndexCoefficientOfVariationPercent);
 
             File.WriteAllText(Path.Combine(directory, LocalEvidence.FileName), "{ broken");
             Assert.Empty(LocalEvidence.Load(directory, log).Entries);
@@ -369,6 +381,59 @@ public sealed class BenchmarkTests
         Assert.Contains(System.Net.WebUtility.HtmlEncode(BenchmarkSession.Name(BenchmarkMetric.AverageFps)), html[summary..]);
         Assert.Contains("▲ +", html);
         Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("report.shareTitle")), html);
+    }
+
+    [Fact]
+    public void GainIndexReportSuppressesPercentagesWhenCompositeIsUnprovenOrUnstable()
+    {
+        static FrameStats Stats(double ratio, bool before) => new(10_000, 50, before ? 100 : 100 * ratio,
+            before ? 50 : 50 * ratio, before ? 40 : 40 * ratio, 10, 11, 0,
+            AveragePcLatencyMs: before ? 20 : 20 / ratio);
+        static BenchmarkReportInput Input(double[] ratios)
+        {
+            var before = ratios.Select(_ => Stats(1, true)).ToArray();
+            var after = ratios.Select(ratio => Stats(ratio, false)).ToArray();
+            var result = BenchmarkSession.Evaluate(before, after, seed: Seed);
+            return new("1.1.0", DateTimeOffset.UnixEpoch, "Fixture", "CPU", [], [], result,
+                before, after, null, null);
+        }
+        static string Summary(BenchmarkReportInput input)
+        {
+            var html = BenchmarkReport.Html(input);
+            var start = html.IndexOf("class=\"card summary\"", StringComparison.Ordinal);
+            var end = html.IndexOf("</section>", start, StringComparison.Ordinal);
+            return html[start..(end + "</section>".Length)];
+        }
+
+        var unproven = Input([0.99, 1.00, 1.01]);
+        Assert.Equal(Verdict.WithinNoise, unproven.Result.GainIndex!.Verdict);
+        Assert.False(unproven.Result.GainIndex.IsUnstable);
+        var unprovenSummary = Summary(unproven);
+        Assert.DoesNotContain("big noise\">≈ +", unprovenSummary);
+        Assert.DoesNotContain("big noise\">≈ -", unprovenSummary);
+        Assert.Contains(Strings.T("problems.noProvenGain"), unprovenSummary);
+
+        var unstable = Input([0.9, 1.0, 1.1]);
+        Assert.True(unstable.Result.GainIndex!.IsUnstable);
+        Assert.False(GainIndexAnalysis.CanPresentNumericGain(unstable.Result[BenchmarkMetric.AverageFps], unstable.Result.GainIndex));
+        var unstableSummary = Summary(unstable);
+        Assert.DoesNotContain("big noise\">≈ +", unstableSummary);
+        Assert.DoesNotContain("big noise\">≈ -", unstableSummary);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("gain.unstableShort")), unstableSummary);
+
+        var html = BenchmarkReport.Html(unproven);
+        Assert.Contains("GN-01", html);
+        Assert.Contains("GN-02", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("gain.unavailable")), BenchmarkReport.Html(InputWithoutLatency()));
+
+        static BenchmarkReportInput InputWithoutLatency()
+        {
+            var before = Enumerable.Repeat(Round(100, 50), 3).ToArray();
+            var after = Enumerable.Repeat(Round(110, 55), 3).ToArray();
+            var result = BenchmarkSession.Evaluate(before, after, seed: Seed);
+            return new("1.1.0", DateTimeOffset.UnixEpoch, "Fixture", "CPU", [], [], result,
+                before, after, null, null);
+        }
     }
 
     [Fact]

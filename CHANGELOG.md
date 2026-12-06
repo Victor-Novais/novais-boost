@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- F47.4–F47.5: o diagnóstico apresenta “Problemas encontrados” em terminal, GUI, HTML e JSON com a mesma ordenação, ações e estado de medição. Resultados A/B exibem GN-01/GN-02; percentuais e intervalos ficam ocultos quando o índice é instável ou o IC cruza zero. README, manuais, GUI e textos do produto agora têm teste contra percentuais de ganho sem medição local ou evidência coletiva qualificada.
+- F47.3 / GN-03: lê o resumo anônimo da base coletiva e só expõe a estimativa de 1% low do ajuste para a classe ampla correspondente quando N ≥ 30 e o limite inferior do IC de 95% é positivo. O resultado usa qualidade `Estimated` e diz que não foi medido neste PC; sem compatibilidade, amostra suficiente ou IC, não há estimativa.
+- F47.2 / GN-02: mede o coeficiente de variação amostral dos índices por rodada. Acima de 3%, o resultado é instável e a interface orienta repetir; 3% exatos permanecem dentro do limite. Não altera o veredito do intervalo de confiança nem apresenta ganho como comprovado quando há instabilidade.
+- F47.1 / GN-01: calcula a média geométrica por rodada de FPS médio, 1% low e latência PC invertida; o IC de 95% reamostra rodadas pareadas. O índice é medido apenas a partir de capturas locais PresentMon e não estima ganho em outros PCs.
 - F46.1 / ST-01: inclui uso específico do encoder NVML e PDH VideoEncode no monitor, preserva a fonte por adaptador/engine e deixa o valor indisponível quando não há contador compatível. Uso geral da GPU via ADLX não é usado como substituto.
 - F46.2 / ST-02: integração opcional e local com obs-websocket v5, senha protegida por DPAPI CurrentUser, somente `GetStats`/`GetStreamStatus`; mantém os contadores agregados separados do sinal de congestionamento da saída de transmissão.
 - F46.3 / ST-03: adiciona `--obs-custo` para comparar gravação OBS local × parado em 3–5 rodadas alternadas, aquecimento descartado e IC 95% pelo mesmo bootstrap da prova A/B.

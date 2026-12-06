@@ -55,6 +55,14 @@ Para não abrir outra sessão de kernel durante uma captura PresentMon, SY-28 us
 | ST-02 | OBS obs-websocket v5 `GetStats` | Lê contadores cumulativos `renderSkippedFrames` e `outputSkippedFrames` após opt-in com `--monitor --obs`. A conexão usa `ws://127.0.0.1:4455`, somente leitura; a senha é protegida com DPAPI CurrentUser e nunca vai ao log. `GetStats.outputSkippedFrames` permanece agregado e não é usado para atribuir causa. A regra F46.4 consulta também `GetStreamStatus`: congestionamento ≥5% com aumento de quadros pulados na saída de transmissão é reportado como congestionamento de rede, sem inferir o que o provocou. [Protocolo oficial](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.json) · [API de output do OBS](https://docs.obsproject.com/reference-outputs#obs_output_get_congestion) · [DPAPI CurrentUser](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) |
 | ST-03 | PresentMon local, OBS gravando × parado, `BenchmarkSession` | O comando `--obs-custo <game-id>` descarta 10 s de aquecimento, analisa 30 s por captura, alterna a ordem das condições e compara 3–5 rodadas pelo mesmo bootstrap de 95% da prova A/B. ST-03 publica o custo medido no 1% low com IC invertido para expressar custo positivo. É gravação local; rede/stream de plataforma não entram no resultado. |
 
+## F47 — índice de ganho
+
+| ID | Fonte | Leitura e limite |
+|---|---|---|
+| GN-01 | Rodadas PresentMon pareadas no mesmo PC | Para cada rodada, calcula a média geométrica das razões depois/antes de FPS médio, 1% low e latência PC invertida. Reamostra rodadas pareadas 10.000 vezes para o IC de 95%. Índice 1 significa sem mudança; exige FPS, 1% low e latência PC válidos em todas as rodadas. Capturas sem latência PC não publicam GN-01. O histórico local salva índice e IC para relatórios do achado com ID do ajuste testado. |
+| GN-02 | Índices GN-01 por rodada | Coeficiente de variação amostral entre rodadas; acima de 3% o resultado é instável e deve ser repetido. O histórico local salva o CV; o produto oculta percentual e IC do A/B até a repetição. |
+| GN-03 | Base coletiva `/v1/summary` (somente após opt-in) | Mostra a variação média do 1% low de um ajuste somente para a classe ampla de fabricante CPU/GPU correspondente, com pelo menos 30 amostras daquele ajuste e limite inferior do IC de 95% acima de zero. O dado é `Estimated`, identificado como coletivo e nunca representa uma medição deste PC. |
+
 O PresentMon do monitor abre uma sessão nomeada separada, filtra o executável de jogo ativo e não interrompe sessões de terceiros. O CSV é temporário e é removido quando o monitor termina. `SYSTEM_BATTERY_STATE.Rate` é assinado: só valor negativo com o sinal `Discharging` ativo representa descarga. A confirmação de leitura em notebooks reais permanece em P-03.
 
 NW-11 segue o contrato STUN Binding: o endereço reflexivo é o mapeamento observado para o servidor, não um diagnóstico de NAT. O método experimental de descoberta de comportamento NAT do RFC 5780 requer servidor compatível, então o produto não anuncia “NAT aberto/estrito”. O STUN público padrão é contatado apenas após consentimento. [RFC 8489](https://www.rfc-editor.org/rfc/rfc8489) · [RFC 5780](https://www.rfc-editor.org/rfc/rfc5780) · [exemplo oficial WebRTC de servidor STUN](https://webrtc.org/getting-started/peer-connections).
@@ -67,7 +75,7 @@ O ajuste individual `display.refresh_max` compara o modo atual com a maior taxa 
 
 `--explicar display.vrr` orienta a conferência de G-SYNC, FreeSync e Adaptive Sync usando documentação oficial. É somente leitura; DS-02 segue `declared` até existir uma integração confiável que consulte o estado ativo. No relatório, `refresh-rate` fica em primeiro quando há perda observada entre taxa atual e máxima reportada; os demais achados seguem a penalidade de score, sem estimativa de ganho em FPS.
 
-O catálogo `data/metrics.json` tem 159 métricas em 13 áreas. Cada uma tem um estado:
+O catálogo `data/metrics.json` tem 162 métricas em 13 áreas. Cada uma tem um estado:
 
 - `native`: o app publica a métrica pelo motor de telemetria. `MetricCollectors` registra o coletor de cada uma, e o teste
   `MetricCatalogIsComplete` exige que o catálogo e o código listem as mesmas.

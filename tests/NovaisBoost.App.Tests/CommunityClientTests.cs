@@ -69,7 +69,37 @@ public sealed class CommunityClientTests
         Assert.Empty(fixture.Events);
     }
 
-    private sealed class Transport(string? response) : HttpMessageHandler
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClassSummaryIsReadOnlyAfterCommunityConsent(bool enabled)
+    {
+        using var fixture = new MenuFixture();
+        new AppSettings(Community: new(enabled, Endpoint: "https://community.invalid")).Save(fixture.Directory);
+        var app = fixture.Create([]);
+        using var transport = new Transport(null, """[{"class":"Outro CPU + Outro GPU","results":35,"tweaks":[{"tweak":"game-mode","samples":32,"onePercentLowChange":4.2,"ciLowPercent":1.1,"ciHighPercent":7.3}]}]""");
+
+        var summary = CommunityClient.QueryClassEvidence(app, transport);
+
+        if (!enabled)
+        {
+            Assert.Empty(summary);
+            Assert.Empty(transport.Requests);
+            return;
+        }
+        var item = Assert.Single(summary);
+        Assert.Equal("Outro CPU + Outro GPU", item.HardwareClass);
+        Assert.Equal(32, Assert.Single(item.Tweaks).Samples);
+        Assert.Collection(transport.Requests, request =>
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal("/v1/summary", request.Uri.AbsolutePath);
+            Assert.Null(request.Body);
+        });
+        Assert.Empty(fixture.Events);
+    }
+
+    private sealed class Transport(string? response, string? summaryResponse = null) : HttpMessageHandler
     {
         public List<(HttpMethod Method, Uri Uri, string? Body)> Requests { get; } = [];
 
@@ -77,9 +107,10 @@ public sealed class CommunityClientTests
         {
             var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
             Requests.Add((request.Method, request.RequestUri!, body));
-            if (response is null)
+            var selectedResponse = request.RequestUri?.AbsolutePath == "/v1/summary" ? summaryResponse ?? response : response;
+            if (selectedResponse is null)
                 throw new HttpRequestException("fixture offline");
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response) };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(selectedResponse) };
         }
     }
 }
