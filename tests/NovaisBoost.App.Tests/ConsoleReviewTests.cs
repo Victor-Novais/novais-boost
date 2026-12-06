@@ -46,6 +46,7 @@ public sealed class ConsoleReviewTests
         Assert.Contains("A [Primeiro]", output);
         Assert.Contains("B Segundo", output);
         LocalizedAssert.Contains("1 ajuste(s) aplicados", "1 adjustment(s) applied", output);
+        LocalizedAssert.Contains("aplicado e confirmado", "applied and verified", output);
         LocalizedAssert.Contains("Reversão concluída", "Reversal complete", output);
         Assert.Contains("Reversão cancelada.", fixture.Messages);
         Assert.Equal(["restore-point", "write:first", "restore-point", "write:first"], fixture.Events);

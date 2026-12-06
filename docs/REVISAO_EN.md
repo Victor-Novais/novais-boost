@@ -1703,6 +1703,12 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `tweakOutcome.reason.unreadable` | não foi possível ler o estado | could not read the current state |
 | `tweakOutcome.reason.userDeselected` | desmarcado pelo usuário | deselected by the user |
 | `tweakOutcome.reason.windowsVersion` | versão do Windows incompatível | incompatible Windows version |
+| `tweakOutcome.status.alreadySet` | já estava aplicado | already applied |
+| `tweakOutcome.status.appliedUnverified` | aplicado, sem confirmação | applied, not verified |
+| `tweakOutcome.status.appliedVerified` | aplicado e confirmado | applied and verified |
+| `tweakOutcome.status.failed` | falhou e foi desfeito | failed and reverted |
+| `tweakOutcome.status.reverted` | revertido | reverted |
+| `tweakOutcome.status.skipped` | ignorado | skipped |
 | `uninstall.removedNvidiaProfiles` | {0} perfil(is) NVIDIA próprios removido(s). | {0} NOVAIS boost NVIDIA profile(s) removed. |
 | `vendorGpu.adlxDescription` | Desliga Chill, Boost e Enhanced Sync e liga Radeon Anti-Lag nas placas compatíveis. | Disables Chill, Boost, and Enhanced Sync and enables Radeon Anti-Lag on supported cards. |
 | `vendorGpu.adlxFeature` | Não foi possível ler ou alterar o recurso ADLX {0}. | Could not read or change the ADLX feature {0}. |

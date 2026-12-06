@@ -4,7 +4,11 @@ namespace NovaisBoost.Core;
 
 public sealed record SettingChange(string Target, string Current, string Expected);
 
-public sealed record BatchResult(TweakDefinition Tweak, IReadOnlyList<SettingChange> Changes, string? Error);
+public sealed record BatchResult(
+    TweakDefinition Tweak,
+    IReadOnlyList<SettingChange> Changes,
+    string? Error,
+    TweakOutcome? Outcome = null);
 
 /// <param name="compatibility">Returns null when the hardware requirements are met, or the reason they are not.</param>
 public sealed class TweakEngine(
@@ -38,14 +42,23 @@ public sealed class TweakEngine(
                 progress?.Invoke(tweak);
                 try
                 {
-                    var changes = Apply(tweak, dryRun: false,
+                    var applied = ApplyWithOutcome(tweak,
                         reviewed.TryGetValue(tweak.Id, out var preview) ? preview : throw new InvalidOperationException(global::NovaisBoost.Core.Strings.T("legacy.e244797226222ae1")));
-                    results.Add(new BatchResult(tweak, changes, null));
+                    if (applied.Failure is { } failure)
+                    {
+                        log.Warning($"Lote: {tweak.Id} não aplicado: {failure.Message}");
+                        results.Add(new BatchResult(tweak, [], failure.Message, applied.Outcome));
+                    }
+                    else
+                    {
+                        results.Add(new BatchResult(tweak, applied.Changes, null, applied.Outcome));
+                    }
                 }
                 catch (Exception error) when (error is not (AggregateException or SystemProtectionDisabledException or OutOfMemoryException))
                 {
                     log.Warning($"Lote: {tweak.Id} não aplicado: {error.Message}");
-                    results.Add(new BatchResult(tweak, [], error.Message));
+                    results.Add(new BatchResult(tweak, [], error.Message,
+                        new TweakOutcome(tweak.Id, TweakOutcomeStatus.Failed, Error: error.Message)));
                 }
             }
         }

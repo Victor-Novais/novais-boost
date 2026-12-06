@@ -1,5 +1,14 @@
 # Decisões de engenharia
 
+## 06/12/2026 · F51.4 · Compatibilidade dos relatórios de otimização
+
+**Decisão:** relatórios novos do `--otimizar` usam `schemaVersion: 2` e guardam um `TweakOutcome` para cada ajuste aplicado.
+Relatórios da Parte 5 sem `schemaVersion` são lidos como versão 1; versões desconhecidas são rejeitadas explicitamente.
+O menu mostra o estado confirmado pelo motor após a aplicação.
+
+**Compatibilidade:** os campos `applied`, `game`, `before`, `after`, `requiresReboot`, `plan`, `results`, `verified`,
+`pendingVerification`, `unreadableVerification`, `performance` e `backup` continuam disponíveis no relatório.
+
 ## 06/12/2026 · F51.3 · Exclusões do plano automático
 
 **Decisão:** `--otimizar` grava cada ajuste recomendado que ficou fora do plano com um motivo tipado. Se um jogo instalado

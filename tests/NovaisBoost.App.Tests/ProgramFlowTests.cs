@@ -43,6 +43,7 @@ public sealed class ProgramFlowTests
 
         Assert.Equal(0, output.Code);
         using var report = JsonDocument.Parse(output.Json);
+        Assert.Equal(OptimizationReport.CurrentSchemaVersion, report.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.False(report.RootElement.GetProperty("applied").GetBoolean());
         Assert.Equal("game-mode", report.RootElement.GetProperty("plan").GetProperty("pending")[0].GetProperty("id").GetString());
         Assert.Empty(fixture.Events);
@@ -64,8 +65,11 @@ public sealed class ProgramFlowTests
         var output = Invoke(host, "--otimizar", "--confirmar", "--json");
         Assert.Equal(0, output.Code);
         using var report = JsonDocument.Parse(output.Json);
-        Assert.Equal(1, report.RootElement.GetProperty("report").GetProperty("verified").GetInt32());
-        Assert.Equal("benchmark-required", report.RootElement.GetProperty("report").GetProperty("performance").GetString());
+        var document = report.RootElement.GetProperty("report");
+        Assert.Equal(OptimizationReport.CurrentSchemaVersion, document.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(1, document.GetProperty("verified").GetInt32());
+        Assert.Equal("appliedVerified", document.GetProperty("results")[0].GetProperty("outcome").GetProperty("status").GetString());
+        Assert.Equal("benchmark-required", document.GetProperty("performance").GetString());
         Assert.True(File.Exists(report.RootElement.GetProperty("path").GetString()));
         Assert.Equal(["restore-point", "write:game-mode"], fixture.Events);
         Assert.NotNull(app.Snapshots.GetActive());

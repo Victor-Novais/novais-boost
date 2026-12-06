@@ -608,6 +608,8 @@ public sealed partial class TweakEngineTests : IDisposable
         var results = engine.ApplyBatch([first, broken, third], reviewed);
 
         Assert.Equal([null, "Simulated failure.", null], results.Select(result => result.Error));
+        Assert.Equal([TweakOutcomeStatus.AppliedVerified, TweakOutcomeStatus.Failed, TweakOutcomeStatus.AppliedVerified],
+            results.Select(result => result.Outcome!.Status));
         Assert.Equal(1, _points.Requests);
         Assert.Null(_windows.Read(RegistrySet("Broken")).Value);
         Assert.Equal(2, Snapshots.GetActive()!.TweakCount);

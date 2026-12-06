@@ -52,7 +52,15 @@ internal static class OptimizationView
         if (!confirm || scan.Pending.Count == 0)
         {
             if (json)
-                ReadOnlyCommand.WriteJson(Console.Out, new { applied = false, game = game?.Id, guide, before, plan });
+                ReadOnlyCommand.WriteJson(Console.Out, new OptimizationReport
+                {
+                    SchemaVersion = OptimizationReport.CurrentSchemaVersion,
+                    Applied = false,
+                    Game = game?.Id,
+                    Guide = ToElement(guide),
+                    Before = ToElement(before),
+                    Plan = ToElement(plan)
+                });
             else
             {
                 if (game?.Guide is { } manual)
@@ -73,15 +81,28 @@ internal static class OptimizationView
         app.Refresh();
         var after = reboot ? null : Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
         var checks = ui.CollectSimulation(results.Where(result => result.Error is null).Select(result => result.Tweak));
-        var report = new
+        var report = new OptimizationReport
         {
-            applied = results.Any(result => result.Error is null && result.Changes.Count > 0),
-            game = game?.Id, guide, before, after, requiresReboot = reboot, plan,
-            results = results.Select(result => new { result.Tweak.Id, result.Changes, result.Error }),
-            verified = checks.AlreadyApplied,
-            pendingVerification = checks.Pending.Select(item => item.Tweak.Id),
-            unreadableVerification = checks.Skipped.Select(item => new { item.Tweak.Id, item.Reason }),
-            performance = "benchmark-required", backup = app.Snapshots.GetActive()
+            SchemaVersion = OptimizationReport.CurrentSchemaVersion,
+            Applied = results.Any(result => result.Error is null && result.Changes.Count > 0),
+            Game = game?.Id,
+            Guide = ToElement(guide),
+            Before = ToElement(before),
+            After = ToElement(after),
+            RequiresReboot = reboot,
+            Plan = ToElement(plan),
+            Results = results.Select(result => new OptimizationReportResult
+            {
+                Id = result.Tweak.Id,
+                Changes = ToElement(result.Changes),
+                Error = result.Error,
+                Outcome = result.Outcome
+            }).ToArray(),
+            Verified = checks.AlreadyApplied,
+            PendingVerification = ToElement(checks.Pending.Select(item => item.Tweak.Id).ToArray()),
+            UnreadableVerification = ToElement(checks.Skipped.Select(item => new { item.Tweak.Id, item.Reason }).ToArray()),
+            Performance = "benchmark-required",
+            Backup = ToElement(app.Snapshots.GetActive())
         };
         var directory = Directory.CreateDirectory(Path.Combine(app.DataDirectory, "reports"));
         var path = Path.Combine(directory.FullName, $"otimizacao-{Guid.NewGuid():N}.json");
@@ -98,6 +119,9 @@ internal static class OptimizationView
         }
         return results.Any(result => result.Error is not null) ? 3 : 0;
     }
+
+    private static JsonElement? ToElement<T>(T? value) where T : class =>
+        value is null ? null : JsonSerializer.SerializeToElement(value, ReportStore.Json);
 
     private static TweakDefinition[] GameTweaks(AppServices app, GameDefinition game, bool vrr)
     {
@@ -118,8 +142,12 @@ internal static class OptimizationView
             ConsoleUi.DrawPreview(changes);
         }
         foreach (var exclusion in scan.Excluded)
-            AnsiConsole.WriteLine(Strings.T("optimization.excluded", exclusion.Tweak.DisplayName,
-                TweakOutcomeText.Reason(exclusion.Outcome.Reason!.Value)));
+        {
+            var reason = TweakOutcomeText.Reason(exclusion.Outcome.Reason ?? TweakOutcomeReason.Unreadable);
+            if (!string.IsNullOrWhiteSpace(exclusion.Outcome.Error))
+                reason += $": {exclusion.Outcome.Error}";
+            AnsiConsole.WriteLine(Strings.T("optimization.excluded", exclusion.Tweak.DisplayName, reason));
+        }
     }
 
     private static void ArmBootProtection(AppServices app)
