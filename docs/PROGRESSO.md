@@ -45,13 +45,13 @@ Budgets F38 com exe publicado isolado: `--doctor` máximo 1,55 s / limite 3 s; d
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F49.1 | ✅C | Critérios da seção 8 incluídos; auditoria conta 105 regras, testa os IDs, 14 telas embutidas, paridade de 1.713 chaves/placeholders e 162 métricas com estado/fonte. A fixture executável atribui 4/5 casos por processo/rede (80%); SH-01 permanece `declared` até P-03. |
-| F49.2 | ✅C | `docs/AUDITORIA.md` regenerado pela auditoria completa: média 7,9; cobertura local 92,58%/78,30%; 1.627 testes; dois critérios em 9,5. Apêndice B recalculado com o estado e os 18 critérios P-03/11 P-01 atuais. |
+| F49.2 | ✅C | `docs/AUDITORIA.md` regenerado pela auditoria completa: média 7,9; cobertura local 92,55%/78,30%; 1.627 testes; dois critérios em 9,5. Apêndice B recalculado com o estado e os 18 critérios P-03/11 P-01 atuais. |
 | F49.3 | ✅C | Checklist da v3.0 adicionado a `docs/LANCAMENTO.md`; todos P-xx permanecem marcados como pendentes e não houve tag, publicação ou deploy. |
 | F49.4 | ✅C | `docs/PENDENCIAS_USUARIO.md` reordenado por critérios destravados e atualizado com os comandos F48; a frase de fechamento da Parte 5 será registrada quando F50 terminar o código. |
 
-Baseline F49 na `main` `1ee7d95`: Release sem avisos; 1.031 Core + 595 App; cobertura local 92,55%/78,30%; Stryker 83,25%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.713 chaves e zero textos fixos. `lab/` ausente. Próxima ação: concluir F49.1 e validar a auditoria Quick.
+Baseline F49 na `main` `1ee7d95`: Release sem avisos; 1.031 Core + 595 App; cobertura local 92,55%/78,30%; Stryker 83,25%; 162 métricas (143/15/4), 79 regras, 16 reparos, 74 ajustes (69 com fonte, 0 `measured`), 1.713 chaves e zero textos fixos. `lab/` ausente. Próxima ação: concluir PR e merge F49; depois iniciar F50.1/F50.2.
 
-**Fechamento local F49:** Release `-warnaserror` com 0 avisos; 1.032 Core + 595 App (1.627) aprovados em pt-BR e en-US; cobertura 92,58%/78,30%. Quick e auditoria completa passaram sem critérios de código faltantes; média 7,9; 105 regras, 162 métricas (143/15/4), 0 textos fixos e 1.713 chaves iguais. As pendências P-xx permanecem externas; `lab/` não existe. Após o merge de F49, próxima ação: F50.1/F50.2, sem evidência externa presumida.
+**Fechamento local F49:** Release `-warnaserror` com 0 avisos; 1.032 Core + 595 App (1.627) aprovados em pt-BR e en-US; cobertura 92,55%/78,30%. Quick e auditoria completa passaram sem critérios de código faltantes; média 7,9; 105 regras, 162 métricas (143/15/4), 0 textos fixos e 1.713 chaves iguais. As pendências P-xx permanecem externas; `lab/` não existe. Após o merge de F49, próxima ação: F50.1/F50.2, sem evidência externa presumida.
 
 ### F41 — tarefas e baseline
 
