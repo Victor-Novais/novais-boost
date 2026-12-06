@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using NovaisBoost.Core;
 using Spectre.Console;
@@ -10,7 +11,8 @@ namespace NovaisBoost.App;
 internal sealed record ProofState(
     string Game, string Executable, string Group, int Rounds, int Seconds, DateTimeOffset CreatedAt,
     List<BenchmarkRun> Before, List<BenchmarkRun> After,
-    string[]? AppliedIds = null, string[]? AppliedNames = null, bool NeedsReboot = false, DateTimeOffset? AppliedAt = null);
+    string[]? AppliedIds = null, string[]? AppliedNames = null, bool NeedsReboot = false, DateTimeOffset? AppliedAt = null,
+    DiagnosticReport? DiagnosisBefore = null, RunReportTweakResult[]? AppliedResults = null);
 
 /// <summary>
 /// "Provar ajustes": benchmark before → apply ONE group of tweaks → reboot if needed → benchmark after → statistical verdict.
@@ -104,7 +106,9 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         var rounds = int.TryParse(Console.ReadLine(), out var typed) ? Math.Clamp(typed, BenchmarkSession.MinRounds, BenchmarkSession.MaxRounds)
             : BenchmarkSession.MinRounds;
 
-        var state = new ProofState(game.Value.Name, game.Value.Exe, groups[chosen - 1].Group, rounds, RoundSeconds, DateTimeOffset.Now, [], []);
+        var diagnosisBefore = Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
+        var state = new ProofState(game.Value.Name, game.Value.Exe, groups[chosen - 1].Group, rounds, RoundSeconds,
+            DateTimeOffset.Now, [], [], DiagnosisBefore: diagnosisBefore);
         Save(state);
         app.Log.Info($"Teste A/B iniciado: grupo {state.Group}, {state.Game}, {rounds} rodadas.");
         return state;
@@ -169,7 +173,8 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
     {
         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.c0daf2a1ca3efb42", ((object?)(Markup.Escape(state.Group)) ?? string.Empty)));
         var candidates = app.AllTweaks.Where(tweak => string.Equals(tweak.Category, state.Group, StringComparison.Ordinal)).ToArray();
-        var applied = ui.ReviewAndApply(candidates).Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
+        var batchResults = ui.ReviewAndApply(candidates, collectOpinion: false);
+        var applied = batchResults.Where(result => result.Error is null && result.Changes.Count > 0).ToArray();
         if (applied.Length == 0)
         {
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.432635e6211d5b6c"));
@@ -180,7 +185,11 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
             AppliedIds = applied.Select(result => result.Tweak.Id).ToArray(),
             AppliedNames = applied.Select(result => result.Tweak.DisplayName).ToArray(),
             NeedsReboot = applied.Any(result => result.Tweak.RequiresReboot),
-            AppliedAt = DateTimeOffset.Now
+            AppliedAt = DateTimeOffset.Now,
+            AppliedResults = batchResults.Select(result => new RunReportTweakResult(result.Tweak.DisplayName,
+                result.Outcome ?? new TweakOutcome(result.Tweak.Id,
+                    result.Error is null ? TweakOutcomeStatus.AppliedUnverified : TweakOutcomeStatus.Failed,
+                    Error: result.Error), result.Tweak.RequiresReboot)).ToArray()
         };
         Save(state);
         return state;
@@ -201,18 +210,23 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         CommunityClient.Send(app, evidence.Entries.TakeLast(state.AppliedIds!.Length).ToArray());
         app.Refresh();
 
-        var report = SaveReport(state, result) ?? string.Empty;
+        var (runReport, reportFiles) = SaveReport(state, result);
         app.Log.Info($"Teste A/B de {state.Group} em {state.Game}: {BenchmarkSession.Describe(result.Overall)} " +
             (result.GainIndex is { } gainIndex ? GainIndexAnalysis.Describe(gainIndex) : Strings.T("gain.unavailable")) +
-            (string.IsNullOrEmpty(report) ? string.Empty : " " + Strings.T("gain.reportPath", report)));
-        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(report ?? string.Empty)) ?? string.Empty)));
+            " " + Strings.T("gain.reportPath", reportFiles.Html));
+        AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.aab9eeed52bb5bc5", ((object?)(Markup.Escape(reportFiles.Html)) ?? string.Empty)));
         Discard();
 
         if (result.Overall != Verdict.RealGain &&
             ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.03451f7ce50bf6ac", ((object?)(state.Group) ?? string.Empty), ((object?)(BenchmarkSession.Describe(result.Overall)) ?? string.Empty))))
             RevertGroup(state.AppliedIds!);
+        if (RunReportOpinion.HasAppliedAdjustment(runReport))
+        {
+            runReport = runReport with { TesterOpinion = RunReportOpinion.Ask() };
+            RunReportFileStore.Update(reportFiles, runReport, app.Log);
+        }
         if (ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.4a5ae11110a2f745")))
-            OpenReport(report!, app.Log);
+            OpenReport(reportFiles.Html, app.Log);
     }
 
     private void RevertGroup(string[] ids)
@@ -268,7 +282,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         _ => global::NovaisBoost.Core.Strings.T("legacy.7b3942dcc43ccaf1")
     };
 
-    private string SaveReport(ProofState state, SessionResult result)
+    private (RunReport Report, RunReportFileSet Files) SaveReport(ProofState state, SessionResult result)
     {
         var pc = app.Pc;
         var hardware = new List<string>();
@@ -290,7 +304,36 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, BenchmarkReport.FileName(now));
         File.WriteAllText(path, html);
-        return path;
+
+        var average = result[BenchmarkMetric.AverageFps];
+        var onePercentLow = result[BenchmarkMetric.OnePercentLowFps];
+        static double? AverageLatency(IReadOnlyList<BenchmarkRun> runs)
+        {
+            var values = runs.Select(run => run.Stats.AveragePcLatencyMs).OfType<double>().ToArray();
+            return values.Length == 0 ? null : values.Average();
+        }
+        var gain = result.GainIndex;
+        var measurement = new RunReportAbMeasurement(state.Game, Math.Min(state.Before.Count, state.After.Count),
+            average.Before.Mean, average.After.Mean, onePercentLow.Before.Mean, onePercentLow.After.Mean,
+            AverageLatency(state.Before), AverageLatency(state.After), gain?.ChangePercent,
+            gain is null ? null : new RunReportConfidenceInterval(gain.CiLowPercent, gain.CiHighPercent, 95),
+            gain?.CoefficientOfVariationPercent);
+        var appliedResults = state.AppliedResults ?? (state.AppliedIds ?? []).Select((id, index) =>
+        {
+            var tweak = app.AllTweaks.FirstOrDefault(item => item.Id == id);
+            return new RunReportTweakResult((state.AppliedNames ?? []).ElementAtOrDefault(index) ?? tweak?.DisplayName ?? id,
+                new TweakOutcome(id, TweakOutcomeStatus.AppliedUnverified), tweak?.RequiresReboot == true);
+        }).ToArray();
+        var plan = RunReportFactory.PlanForResults(appliedResults);
+        var diagnosisBefore = state.DiagnosisBefore ?? Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
+        var diagnosisAfter = Core.Diagnostics.Evaluate(pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
+        var runReport = RunReportFactory.Create(app, state.CreatedAt, DateTimeOffset.Now - state.CreatedAt,
+            RunReportMode.Apply, state.Game, before: diagnosisBefore, after: diagnosisAfter,
+            planOverride: plan, tweakResultsOverride: appliedResults, measurement: measurement);
+        var files = RunReportFileStore.Save(runReport, Path.Combine(app.DataDirectory, "relatorios"),
+            DiagnosticHistoryStore.UserReportsDirectory, app.Log);
+        RunReportFileStore.ShowSaved(files);
+        return (runReport, files);
     }
 
     /// <summary>Opens through explorer.exe so the browser starts as the normal user, not elevated like this app.</summary>
@@ -312,9 +355,15 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
 
     public static string? LatestReport(string dataDirectory)
     {
-        var folder = Path.Combine(dataDirectory, "reports");
-        return Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder, "benchmark-*.html").OrderByDescending(file => file, StringComparer.Ordinal).FirstOrDefault()
+        var folders = new[] { Path.Combine(dataDirectory, "relatorios"), DiagnosticHistoryStore.UserReportsDirectory };
+        var latestRunReport = folders.Where(Directory.Exists).SelectMany(folder => Directory.EnumerateFiles(folder, "*.html"))
+            .Where(file => Regex.IsMatch(Path.GetFileName(file), @"^\d{8}-\d{6}-.+\.html$", RegexOptions.CultureInvariant))
+            .OrderByDescending(file => Path.GetFileNameWithoutExtension(file), StringComparer.Ordinal).FirstOrDefault();
+        if (latestRunReport is not null)
+            return latestRunReport;
+        var legacyFolder = Path.Combine(dataDirectory, "reports");
+        return Directory.Exists(legacyFolder)
+            ? Directory.EnumerateFiles(legacyFolder, "benchmark-*.html").OrderByDescending(file => file, StringComparer.Ordinal).FirstOrDefault()
             : null;
     }
 

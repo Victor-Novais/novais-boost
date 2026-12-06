@@ -1,5 +1,6 @@
 using NovaisBoost.Core;
 using Spectre.Console;
+using System.Diagnostics;
 
 namespace NovaisBoost.App;
 
@@ -57,10 +58,29 @@ internal static class RepairView
             global::NovaisBoost.Core.Strings.T("legacy.bbe825ee2a4d979c"));
         if (FindRecentCrashSuggestion(app) is { } suggestion)
             SuggestRevert(app, suggestion);
+        var startedAt = DateTimeOffset.Now;
+        var timer = Stopwatch.StartNew();
+        var before = Core.Diagnostics.Evaluate(app.Pc, DateOnly.FromDateTime(DateTime.Now), app.Settings.PcOrDefault);
         var scan = Spin(() => Scan(app));
         Draw(scan);
         if (scan.Found.Count > 0 && ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.2873f8daaccb2ded")))
-            ui.ReviewAndApply(scan.Found.Select(item => item.Repair));
+        {
+            ui.ReviewAndApply(scan.Found.Select(item => item.Repair), RunReportFactory.RepairScanResults(scan), includeBatchAsRepairs: true);
+            return;
+        }
+        var files = SaveRunReport(app, scan, startedAt, timer.Elapsed, before, before,
+            Path.Combine(app.DataDirectory, "relatorios"), DiagnosticHistoryStore.UserReportsDirectory);
+        RunReportFileStore.ShowSaved(files);
+    }
+
+    public static RunReportFileSet SaveRunReport(AppServices app, RepairScan scan, DateTimeOffset startedAt,
+        TimeSpan duration, DiagnosticReport? before, DiagnosticReport? after,
+        string preferredDirectory, string fallbackDirectory)
+    {
+        var report = RunReportFactory.Create(app, startedAt, duration, RunReportMode.Simulation,
+            before: before, after: after, repairs: RunReportFactory.RepairScanResults(scan));
+        var files = RunReportFileStore.Save(report, preferredDirectory, fallbackDirectory, app.Log);
+        return files;
     }
 
     internal static CrashAfterAdjustmentSuggestion? FindRecentCrashSuggestion(AppServices app)

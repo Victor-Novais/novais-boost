@@ -189,6 +189,9 @@ internal sealed class ConsoleUi
     /// <summary>F39.1: simulates and shows the recommended level, then asks once (instead of the A/P/D review) before applying it.</summary>
     internal IReadOnlyList<BatchResult> ApplyRecommended(Func<string, bool> confirm)
     {
+        var startedAt = DateTimeOffset.Now;
+        var timer = Stopwatch.StartNew();
+        var before = Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault);
         var scan = Simulate(LevelTweaks(GuidedSetup.RecommendedLevel));
         var pending = scan.Pending;
         DrawExclusions(scan);
@@ -198,12 +201,18 @@ internal sealed class ConsoleUi
         if (pending.Count == 0)
         {
             AnsiConsole.MarkupLine($"[green]{Markup.Escape(Strings.T("guided.nothingToDo"))}[/]");
+            SaveRunReport(scan, [], startedAt, timer.Elapsed, before, level: GuidedSetup.RecommendedLevel);
             return [];
         }
         DrawPending(pending, AntiCheatWarnings(pending), _app.LocalEvidence, _app.CommunityEvidence);
         if (confirm(Strings.T("guided.applyAsk", pending.Count)))
-            return RunBatch(pending);
+        {
+            var results = RunBatch(pending);
+            SaveRunReport(scan, results, startedAt, timer.Elapsed, before, level: GuidedSetup.RecommendedLevel);
+            return results;
+        }
         Log.Info("Plano recomendado recusado no assistente.");
+        SaveRunReport(scan, [], startedAt, timer.Elapsed, before, level: GuidedSetup.RecommendedLevel);
         return [];
     }
 
@@ -244,10 +253,16 @@ internal sealed class ConsoleUi
 
     /// <summary>Simulates the tweaks, lets the user review and deselect, then applies them as one batch.</summary>
     /// <returns>The batch results (empty when the user cancels or nothing is pending).</returns>
-    public IReadOnlyList<BatchResult> ReviewAndApply(IEnumerable<TweakDefinition> candidates)
+    public IReadOnlyList<BatchResult> ReviewAndApply(IEnumerable<TweakDefinition> candidates,
+        IReadOnlyList<RunReportRepairResult>? repairScanResults = null, bool includeBatchAsRepairs = false,
+        bool collectOpinion = true)
     {
+        var startedAt = DateTimeOffset.Now;
+        var timer = Stopwatch.StartNew();
+        var before = Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault);
         var scan = Simulate(candidates);
         var pending = scan.Pending;
+        var deselected = new List<TweakDefinition>();
         DrawExclusions(scan);
         var alreadyApplied = scan.AlreadyApplied;
         if (alreadyApplied > 0)
@@ -255,6 +270,7 @@ internal sealed class ConsoleUi
         if (pending.Count == 0)
         {
             AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.538cb1e81bd9d9b1"));
+            SaveRunReport(scan, [], startedAt, timer.Elapsed, before, deselected, repairScanResults, includeBatchAsRepairs, collectOpinion: false);
             return [];
         }
 
@@ -268,17 +284,26 @@ internal sealed class ConsoleUi
             {
                 case "A":
                     if (Confirm(global::NovaisBoost.Core.Strings.T("legacy.879e0bd8f4464829", ((object?)(pending.Count) ?? string.Empty))))
-                        return RunBatch(pending);
+                    {
+                        var results = RunBatch(pending);
+                        SaveRunReport(scan, results, startedAt, timer.Elapsed, before, deselected, repairScanResults, includeBatchAsRepairs, collectOpinion: collectOpinion);
+                        return results;
+                    }
                     Log.Info("Aplicação em lote cancelada.");
+                    SaveRunReport(scan, [], startedAt, timer.Elapsed, before, deselected, repairScanResults, includeBatchAsRepairs, collectOpinion: false);
                     return [];
                 case "P":
                     AnsiConsole.Write(global::NovaisBoost.Core.Strings.T("legacy.7955b898568f635f"));
                     var remove = (Console.ReadLine() ?? "").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
                         .Select(text => int.TryParse(text, out var number) ? number - 1 : -1)
                         .Where(index => index >= 0 && index < pending.Count).ToHashSet();
+                    deselected.AddRange(pending.Where((_, index) => remove.Contains(index)).Select(item => item.Tweak));
                     pending = pending.Where((_, index) => !remove.Contains(index)).ToList();
                     if (pending.Count == 0)
+                    {
+                        SaveRunReport(scan, [], startedAt, timer.Elapsed, before, deselected, repairScanResults, includeBatchAsRepairs, collectOpinion: false);
                         return [];
+                    }
                     break;
                 case "D":
                     foreach (var (tweak, changes) in pending)
@@ -290,9 +315,33 @@ internal sealed class ConsoleUi
                     }
                     break;
                 default:
+                    SaveRunReport(scan, [], startedAt, timer.Elapsed, before, deselected, repairScanResults, includeBatchAsRepairs, collectOpinion: false);
                     return [];
             }
         }
+    }
+
+    private RunReportFileSet SaveRunReport(SimulationScan scan, IReadOnlyList<BatchResult> results,
+        DateTimeOffset startedAt, TimeSpan elapsed, DiagnosticReport before,
+        IReadOnlyList<TweakDefinition>? deselected = null,
+        IReadOnlyList<RunReportRepairResult>? repairScanResults = null, bool includeBatchAsRepairs = false,
+        TweakLevel? level = null, bool collectOpinion = true)
+    {
+        var timer = Stopwatch.StartNew();
+        var after = results.Count == 0
+            ? before
+            : Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault);
+        elapsed += timer.Elapsed;
+        var report = RunReportFactory.Create(_app, startedAt, elapsed,
+            results.Count == 0 ? RunReportMode.Simulation : RunReportMode.Apply,
+            level: level, before: before, after: after, scan: scan, results: results,
+            userDeselected: deselected, repairs: repairScanResults, includeBatchAsRepairs: includeBatchAsRepairs);
+        if (collectOpinion && RunReportOpinion.HasAppliedAdjustment(report))
+            report = RunReportOpinion.Collect(report);
+        var directory = Path.Combine(_app.DataDirectory, "relatorios");
+        var files = RunReportFileStore.Save(report, directory, DiagnosticHistoryStore.UserReportsDirectory, _app.Log);
+        RunReportFileStore.ShowSaved(files);
+        return files;
     }
 
     private SimulationScan Simulate(IEnumerable<TweakDefinition> candidates) =>

@@ -481,3 +481,18 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
   confira o backup e a reversão na VM. Nunca rode o teste de aplicação real na máquina de desenvolvimento.
 - [ ] O teste `OptimizationReportTests.PartFiveOptimizationJsonRemainsReadableWithoutASchemaVersion` aceita um JSON legado
   sem `schemaVersion` como schema 1. Não publique o programa beta nem faça deploy do receptor como parte desta checagem.
+
+## 8. Relatório da execução da Parte 6 (F52)
+
+- [ ] Rode `--otimizar --json` sem `--confirmar`: stdout deve ser um JSON único com `runReportFiles`, e os caminhos devem
+  apontar para os três arquivos JSON/Markdown/HTML com as mesmas 12 seções. A simulação não pode escrever no sistema.
+- [ ] Na VM descartável, rode o fluxo confirmado de otimização e confira ponto de restauração, backup, resultado conhecido
+  por ajuste e diagnóstico depois. Confirme que os três relatórios ficam juntos em `%ProgramData%\NOVAIS boost\relatorios`.
+- [ ] Em modo sem elevação, confirme que a prévia salva em `%LOCALAPPDATA%\NOVAIS boost\reports` quando ProgramData negar
+  acesso e exibe o caminho efetivo sem pedir UAC.
+- [ ] No menu, execute uma aplicação aprovada, um reparo aprovado e uma prova A/B com dados de teste. Cada fluxo deve salvar
+  os três formatos; tente Enter para pular opinião e uma nota com comentário de até 500 caracteres.
+- [ ] Na GUI, aplique somente na VM; confira nota/comentário opcional, botão acessível **Abrir relatório** e que ele abre o
+  HTML salvo. Teste fechar o diálogo de opinião sem salvar.
+- [ ] Confira a seção de opinião, a redação de dados pessoais nas três saídas e o HTML sem script externo. Simulação e
+  cancelamento não pedem opinião; `--json` permanece não interativo. Nenhum relatório é enviado pela rede nesta fase.

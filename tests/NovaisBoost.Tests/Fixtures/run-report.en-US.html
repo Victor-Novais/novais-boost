@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVAIS boost · Run report</title>
+<style>
+:root { --bg: #0f0a1a; --card: #1a1229; --text: #f5f3ff; --muted: #a39cb8; --purple: #a855f7;
+        --gain: #22c55e; --worse: #ef4444; --noise: #eab308; --line: #2e2345; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+.brand { font-size: 34px; font-weight: 900; letter-spacing: 2px; }
+.brand .n { background: linear-gradient(90deg, #7c3aed, #a855f7, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
+.score { font-size: 44px; font-weight: 900; }
+.gain { color: var(--gain); } .worse { color: var(--worse); } .noise { color: var(--noise); }
+.tag { font-weight: 800; }
+ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="n">NOVAIS</span> boost</div>
+<div class="muted">Run report · 12/6/2026 12:00 PM · v1.2.3</div>
+<section class="card"><h2>Identification</h2>
+<ul>
+<li><strong>PC name:</strong> Teste</li>
+<li><strong>Anonymous installation ID:</strong> 11111111-2222-3333-4444-555555555555</li>
+<li><strong>App version:</strong> 1.2.3</li>
+<li><strong>Started at:</strong> 12/6/2026 12:00 PM</li>
+<li><strong>Duration:</strong> 00:01:00</li>
+<li><strong>Mode:</strong> apply</li>
+<li><strong>Selected level:</strong> competitive</li>
+<li><strong>Game:</strong> CS2</li>
+<li><strong>Profile:</strong> competitive</li>
+</ul>
+</section>
+<section class="card"><h2>Hardware and system</h2>
+<ul>
+<li><strong>CPU:</strong> CPU de teste</li>
+<li><strong>GPU:</strong> GPU de teste (driver: 1.2.3)</li>
+<li><strong>RAM:</strong> 32 GB</li>
+<li><strong>Memory speed:</strong> 6000 MT/s</li>
+<li><strong>Memory channels:</strong> 2</li>
+<li><strong>Memory profile:</strong> EXPO</li>
+<li><strong>Storage:</strong> NVMe 1 TB</li>
+<li><strong>Displays:</strong> Monitor de teste (current refresh rate: 240 Hz; maximum: 360 Hz)</li>
+<li><strong>PC form factor:</strong> Desktop</li>
+<li><strong>On battery:</strong> no</li>
+<li><strong>Windows:</strong> Windows 11</li>
+<li><strong>Windows build:</strong> 26100</li>
+<li><strong>Windows edition:</strong> Pro</li>
+<li><strong>Architecture:</strong> x64</li>
+<li><strong>Detected anti-cheats:</strong> Vanguard</li>
+</ul>
+</section>
+<section class="card"><h2>Before diagnosis</h2>
+<ul>
+<li><strong>Health score:</strong> 80/100</li>
+<li><strong>warning:</strong> memory-pressure &#183; Mem&#243;ria alta: Uso de mem&#243;ria elevado. → Feche aplicativos. &#183; estimated cost: 7</li>
+<li><strong>RAM livre:</strong> 4 GB</li>
+</ul>
+</section>
+<section class="card"><h2>Plan</h2>
+<ul>
+<li><strong>Included:</strong> game-mode &#183; Modo de Jogo</li>
+<li><strong>Excluded:</strong> example &#183; Ajuste de exemplo &#183; reason: anti-cheat protection (Bloqueado por anti-cheat.)</li>
+</ul>
+</section>
+<section class="card"><h2>Protection</h2>
+<ul>
+<li><strong>Restore point created:</strong> yes</li>
+<li><strong>Why a restore point was not created:</strong> unavailable</li>
+<li><strong>Backup ID:</strong> backup-123</li>
+<li><strong>Values backed up:</strong> 2</li>
+</ul>
+</section>
+<section class="card"><h2>Results by tweak</h2>
+<ul>
+<li><strong>Status:</strong> game-mode &#183; Modo de Jogo: applied and verified</li>
+<li><strong>registry:value:</strong> before: 0 &#183; expected: 1 &#183; read after: 1 &#183; verified: yes</li>
+<li><strong>Restart required:</strong> no</li>
+</ul>
+</section>
+<section class="card"><h2>Repairs</h2>
+<ul>
+<li><strong>Repair:</strong> repair-clock &#183; Rel&#243;gio: completed</li>
+</ul>
+</section>
+<section class="card"><h2>After diagnosis</h2>
+<ul>
+<li><strong>Health score:</strong> 90/100</li>
+<li><strong>warning:</strong> memory-pressure &#183; Mem&#243;ria alta: Uso de mem&#243;ria elevado. → Feche aplicativos.</li>
+<li><strong>Continuing:</strong> No problems found.</li>
+<li><strong>info:</strong> example-new &#183; Aviso novo: Detalhe. → A&#231;&#227;o.</li>
+</ul>
+</section>
+<section class="card"><h2>Measurement</h2>
+<ul>
+<li><strong>Game:</strong> CS2</li>
+<li><strong>Rounds:</strong> 5</li>
+<li><strong>Average FPS before:</strong> 200</li>
+<li><strong>Average FPS after:</strong> 210</li>
+<li><strong>1% low before:</strong> 120</li>
+<li><strong>1% low after:</strong> 130</li>
+<li><strong>Latency before:</strong> 2.5 ms</li>
+<li><strong>Latency after:</strong> 2.2 ms</li>
+<li><strong>GN-01 index:</strong> 0.05</li>
+<li><strong>95% CI:</strong> 0.01–0.09 (95%)</li>
+<li><strong>GN-02 CV:</strong> 1.5%</li>
+</ul>
+</section>
+<section class="card"><h2>Errors and warnings</h2>
+<ul>
+<li><strong>Error:</strong> apply: Falha de exemplo. (IOException)</li>
+<li><strong>Warning:</strong> Verifica&#231;&#227;o pendente.</li>
+<li><strong>Stage duration:</strong> diagnostic: 00:00:02</li>
+</ul>
+</section>
+<section class="card"><h2>Tester feedback</h2>
+<ul>
+<li><strong>Rating (1 to 5):</strong> 4</li>
+<li><strong>Comment:</strong> Melhorou.</li>
+</ul>
+</section>
+<section class="card"><h2>Consent</h2>
+<ul>
+<li><strong>Consent recorded:</strong> yes</li>
+<li><strong>Data sent:</strong> hardware, results</li>
+<li><strong>Sent at:</strong> 12/6/2026 12:05 PM</li>
+<li><strong>JSON SHA-256 hash:</strong> 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>

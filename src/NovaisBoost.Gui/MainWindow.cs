@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Principal;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -246,21 +248,117 @@ internal sealed class MainWindow : Window
         }
         if (!await Ask(T("gui.confirmApply")))
             return;
+        var startedAt = DateTimeOffset.Now;
+        var timer = Stopwatch.StartNew();
+        var before = await Task.Run(() => Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault));
         var reviewed = selected.ToDictionary(item => item.Tweak.Id, item => item.Changes);
         var results = await Task.Run(() => _app.Engine.ApplyBatch(selected.Select(item => item.Tweak).ToArray(), reviewed));
         var failed = results.Count(result => result.Error is not null);
-        _status.Text = T("gui.applied", results.Count - failed, failed);
         _content.Children.Clear();
         foreach (var result in results)
             _content.Children.Add(Card(result.Tweak.DisplayName, result.Error ?? string.Join("\n", result.Changes.Select(change => $"{change.Target} → {change.Expected}")),
                 result.Error is null ? Brushes.LimeGreen : Brushes.OrangeRed));
-        if (results.Any(result => result.Error is null && result.Tweak.RequiresReboot))
+        string? bootWarning = null;
+        var reboot = results.Any(result => result.Error is null && result.Tweak.RequiresReboot);
+        if (reboot)
         {
-            BootProtection.Arm(_app, _app.Owner);
-            _content.Children.Insert(0, new TextBlock { Text = T("gui.reboot"), Foreground = Brushes.Gold });
+            try
+            {
+                BootProtection.Arm(_app, _app.Owner);
+                _content.Children.Insert(0, new TextBlock { Text = T("gui.reboot"), Foreground = Brushes.Gold });
+            }
+            catch (Exception error) when (error is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+            {
+                bootWarning = T("runReport.warning.bootProtection", error.Message);
+                _app.Log.Warning(bootWarning);
+                _content.Children.Insert(0, new TextBlock { Text = bootWarning, Foreground = Brushes.Gold, TextWrapping = TextWrapping.Wrap });
+            }
         }
         _app.Refresh();
+        var after = reboot ? null : await Task.Run(() => Core.Diagnostics.Evaluate(_app.Pc, DateOnly.FromDateTime(DateTime.Now), _app.Settings.PcOrDefault));
+        timer.Stop();
+        var report = RunReportFactory.Create(_app, startedAt, timer.Elapsed, RunReportMode.Apply,
+            level: TweakLevel.Competitive, before: before, after: after, results: results,
+            warnings: bootWarning is null ? null : [bootWarning]);
+        if (RunReportOpinion.HasAppliedAdjustment(report))
+            report = report with { TesterOpinion = await AskOpinionAsync() };
+        var reportFiles = RunReportFileStore.Save(report, Path.Combine(_app.DataDirectory, "relatorios"),
+            DiagnosticHistoryStore.UserReportsDirectory, _app.Log);
+        _content.Children.Add(new TextBlock { Text = T("runReport.saved", reportFiles.Directory), Foreground = Grey, TextWrapping = TextWrapping.Wrap });
+        _content.Children.Add(CreateOpenReportButton(reportFiles.Html, OpenReport));
+        _status.Text = T("gui.applied", results.Count - failed, failed);
         _recommended.Clear();
+    }
+
+    internal static Button CreateOpenReportButton(string path, Action<string> openReport)
+    {
+        var button = AccessibleButtonFactory.Create(T("gui.openReport"));
+        button.Command = new OpenReportCommand(path, openReport);
+        return button;
+    }
+
+    private async Task<RunReportTesterOpinion> AskOpinionAsync()
+    {
+        var dialog = new Window
+        {
+            Width = 480,
+            SizeToContent = SizeToContent.Height,
+            Title = T("gui.opinion.title"),
+            Background = Night,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            Padding = new Thickness(20)
+        };
+        var rating = new ComboBox { ItemsSource = Enumerable.Range(1, 5).Select(value => value.ToString(CultureInfo.InvariantCulture)).ToArray(), SelectedIndex = -1 };
+        var comment = new TextBox
+        {
+            AcceptsReturn = true,
+            MaxLength = 500,
+            Height = 110,
+            TextWrapping = TextWrapping.Wrap,
+            Watermark = T("runReport.opinion.commentPrompt")
+        };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        var save = new Button { Content = T("gui.opinion.save") };
+        var skip = new Button { Content = T("gui.opinion.skip") };
+        buttons.Children.Add(skip);
+        buttons.Children.Add(save);
+        var panel = new StackPanel { Spacing = 10 };
+        panel.Children.Add(new TextBlock { Text = T("gui.opinion.title"), FontWeight = FontWeight.Bold });
+        panel.Children.Add(new TextBlock { Text = T("gui.opinion.rating") });
+        panel.Children.Add(rating);
+        panel.Children.Add(comment);
+        panel.Children.Add(buttons);
+        dialog.Content = panel;
+        save.Click += (_, _) => dialog.Close(RunReportOpinion.Create(
+            rating.SelectedIndex is >= 0 and < 5 ? rating.SelectedIndex + 1 : null, comment.Text, TextWriter.Null));
+        skip.Click += (_, _) => dialog.Close(new RunReportTesterOpinion(null, null));
+        return await dialog.ShowDialog<RunReportTesterOpinion?>(this) ?? new RunReportTesterOpinion(null, null);
+    }
+
+    private void OpenReport(string path)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))
+            {
+                ArgumentList = { path },
+                UseShellExecute = false
+            });
+            _app.Log.Info(T("gui.reportOpened", path));
+        }
+        catch (System.ComponentModel.Win32Exception error)
+        {
+            _app.Log.Warning(error.Message);
+            _status.Text = T("gui.error", error.Message);
+        }
+    }
+
+    private sealed class OpenReportCommand(string path, Action<string> openReport) : ICommand
+    {
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => openReport(path);
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
     }
 
     private void Prove()

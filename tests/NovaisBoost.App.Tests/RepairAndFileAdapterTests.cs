@@ -321,7 +321,7 @@ public sealed class RepairAndFileAdapterTests
                 [baseline, baseline, baseline], [improved, improved, improved], [fixtureId], ["Ajuste de teste"]);
             File.WriteAllText(statePath, JsonSerializer.Serialize(state, ReportStore.Json));
             var app = AppServices.Create(directory.FullName, new NullLog(), "fixture");
-            var output = Render(new ProofView(app, new ConsoleUi(app)).Run, "C\nN\n");
+            var output = Render(new ProofView(app, new ConsoleUi(app)).Run, "C\n\nN\n");
 
             Assert.Contains("Ganho real", output);
             Assert.False(File.Exists(statePath));
@@ -330,9 +330,12 @@ public sealed class RepairAndFileAdapterTests
             Assert.Equal(Verdict.RealGain, evidence.Verdict);
             var path = Assert.IsType<string>(ProofView.LatestReport(directory.FullName));
             var html = System.Net.WebUtility.HtmlDecode(File.ReadAllText(path));
-            Assert.Contains(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), html);
+            Assert.Contains(Strings.T("runReport.section.identification"), html);
             Assert.Contains("Ajuste de teste", html);
-            Assert.Contains("<svg", html);
+            var benchmarkPath = Assert.Single(Directory.EnumerateFiles(Path.Combine(directory.FullName, "reports"), "benchmark-*.html"));
+            var benchmarkHtml = System.Net.WebUtility.HtmlDecode(File.ReadAllText(benchmarkPath));
+            Assert.Contains(BenchmarkSession.Name(BenchmarkMetric.PointOnePercentLowPercentileFps), benchmarkHtml);
+            Assert.Contains("<svg", benchmarkHtml);
             Assert.Null(app.Snapshots.GetActive());
         }
         finally { directory.Delete(recursive: true); }

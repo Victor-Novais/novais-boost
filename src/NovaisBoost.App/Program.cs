@@ -85,7 +85,8 @@ internal static class Program
             if (optimization && !confirmed)
             {
                 var preview = host.CreateServices(host.PreviewDirectory, new NullLog(), owner, host.DefaultDirectory);
-                return OptimizationView.Run(preview, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: false, readOnly.Json);
+                return OptimizationView.Run(preview, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: false, readOnly.Json,
+                    host.RunReportsDirectory, host.UserReportsDirectory);
             }
 
             if (readOnly.Mode == ReadOnlyMode.Monitor)
@@ -209,15 +210,21 @@ internal static class Program
                 }
                 else
                 {
+                    var startedAt = DateTimeOffset.Now;
+                    var before = Core.Diagnostics.Evaluate(preview.Pc, DateOnly.FromDateTime(DateTime.Now), preview.Settings.PcOrDefault);
                     var scan = RepairView.Scan(preview);
+                    var duration = DateTimeOffset.Now - startedAt;
                     var history = host.CreateServices(host.DefaultDirectory, log, owner, host.DefaultDirectory);
                     var suggestion = RepairView.FindRecentCrashSuggestion(history);
+                    var files = RepairView.SaveRunReport(preview, scan, startedAt, duration, before, before,
+                        host.RunReportsDirectory, host.UserReportsDirectory);
                     if (readOnly.Json)
-                        ReadOnlyCommand.WriteJson(Console.Out, ReadOnlyCommand.RepairReport(scan, suggestion));
+                        ReadOnlyCommand.WriteJson(Console.Out, ReadOnlyCommand.RepairReport(scan, suggestion, files));
                     else
                     {
                         RepairView.Draw(scan, suggestion);
                         AnsiConsole.MarkupLine(global::NovaisBoost.Core.Strings.T("legacy.8651dc1300042a4b"));
+                        RunReportFileStore.ShowSaved(files);
                     }
                 }
                 return 0;
@@ -237,7 +244,8 @@ internal static class Program
 
             var app = host.CreateServices(dataDirectory, log, owner);
             if (optimization)
-                return OptimizationView.Run(app, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: true, readOnly.Json);
+                return OptimizationView.Run(app, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: true, readOnly.Json,
+                    host.RunReportsDirectory, host.UserReportsDirectory);
 
             if (Has("--voltar-versao"))
             {
@@ -440,6 +448,7 @@ internal interface IProgramHost
     string DefaultDirectory { get; }
     string PreviewDirectory { get; }
     string UserReportsDirectory { get; }
+    string RunReportsDirectory => Path.Combine(DefaultDirectory, "relatorios");
     bool Supports(ReadOnlyMode? mode);
     /// <summary>Windows build of this PC; the default keeps hosts without one on the Windows 11 path.</summary>
     int WindowsBuild => WindowsSupport.Windows11Build;

@@ -548,3 +548,11 @@ As fixtures F49 exercitam atribuição por atividade de processo (CPU/I/O) e cor
 ## Decisão F50.2 · piora em qualquer classe retira o ajuste dos níveis (05/12/2026)
 
 Um resultado de laboratório válido com `worseRounds > 0` em qualquer classe marca o ajuste como `individualOnly = true`, ainda que outra classe tenha intervalo de confiança positivo. Os níveis excluem esse ajuste até uma revisão explícita; fonte e evidência medida não são apagadas. `lab-ingest.ps1` grava uma decisão por SHA-256 da evidência e ID do ajuste, faz backup e troca os arquivos atomicamente. A matriz de testes usa somente catálogos e evidências temporários; não há evidência real em `lab/` e nenhum catálogo do produto foi alterado.
+
+## Decisão F52.4 · pasta dos relatórios sem elevação (06/12/2026)
+
+Os relatórios tentam primeiro `%ProgramData%\\NOVAIS boost\\relatorios`. Essa pasta tem ACL restrita a Administradores e SYSTEM; a prévia `--otimizar` é `asInvoker` e deve continuar sem UAC. Quando a gravação compartilhada é negada, JSON, Markdown e HTML são salvos juntos em `%LOCALAPPDATA%\\NOVAIS boost\\reports`, com o caminho efetivo mostrado ao testador e registrado no log. Execuções elevadas continuam usando a pasta do ProgramData. O conteúdo é redigido antes da gravação nos dois destinos.
+
+## Decisão F52.5 · opinião sem bloquear saída JSON (06/12/2026)
+
+A avaliação aparece após uma aplicação com resultado ou após a prova A/B; qualquer pessoa pode pular a nota e o comentário. A nota só aceita 1–5 e o comentário é limitado a 500 caracteres Unicode antes de ser redigido e salvo no relatório. Prévia/cancelamento não perguntam, e `--json` não abre prompts interativos: a seção de opinião fica vazia para manter stdout como JSON válido. A GUI usa campos equivalentes e botão de pular.
