@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `5fa8c1d`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `91d3df1`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -123,7 +123,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 65 regras ou mais — 79 regras (mínimo 65)
 - **✓ ok** · Cada regra com teste — as 79 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: exige as máquinas
-- **✓ ok** · Diagnóstico em menos de 15 s — 7.2 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 7.1 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
