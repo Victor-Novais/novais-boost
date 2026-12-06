@@ -15,7 +15,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | Fase | Estado | Próxima ação |
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
-| F51 | 🛠 em andamento | F51.2 — capturar valores antes, esperado e lido depois. |
+| F51 | 🛠 em andamento | F51.3 — incluir no plano os ajustes excluídos e motivos. |
 | F52 | Pendente | Aguardando F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
@@ -28,12 +28,12 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F51.1 | ✅C | `TweakOutcomeStatus` (6 estados) e `TweakOutcomeReason` (7 motivos) em `NovaisBoost.Core`; 13 testes focados passaram. |
-| F51.2 | 🛠 em andamento | Capturar antes, esperado e depois; verificar divergências. |
-| F51.3 | Pendente | Guardar ajustes excluídos e o motivo no plano. |
+| F51.2 | ✅C | `ApplyWithOutcome` captura valor anterior, esperado e lido por ação; divergência fica `verified: false`, falha de leitura fica `Unreadable`. 2 testes novos; TweakEngine: 255 testes passaram. |
+| F51.3 | 🛠 em andamento | Guardar ajustes excluídos e o motivo no plano. |
 | F51.4 | Pendente | Integrar `--otimizar`/menu com compatibilidade `schemaVersion`. |
 | F51.5 | Pendente | Marcar execução incompleta se faltar resultado. |
 
-**Próxima ação: F51.2.**
+**Próxima ação: F51.3.**
 
 ---
 

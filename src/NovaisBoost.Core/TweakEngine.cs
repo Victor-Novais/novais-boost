@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace NovaisBoost.Core;
 
 public sealed record SettingChange(string Target, string Current, string Expected);
@@ -81,6 +83,15 @@ public sealed class TweakEngine(
             return Detect(tweak);
         }
 
+        var result = ApplyWithOutcome(tweak, reviewedChanges);
+        if (result.Failure is { } failure)
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        return result.Changes;
+    }
+
+    public TweakApplyResult ApplyWithOutcome(TweakDefinition tweak,
+        IReadOnlyList<SettingChange>? reviewedChanges = null)
+    {
         using var lease = snapshots.Acquire();
         var active = snapshots.ReadActive();
         if (active?.State.Pending == true)
@@ -94,7 +105,7 @@ public sealed class TweakEngine(
         if (plan.Length == 0)
         {
             log.Info($"O ajuste {tweak.Id} já está aplicado.");
-            return [];
+            return new(new TweakOutcome(tweak.Id, TweakOutcomeStatus.AlreadySet), []);
         }
 
         var point = _batchPoint ?? snapshots.EnsureRestorePoint();
@@ -104,11 +115,12 @@ public sealed class TweakEngine(
         changes = Describe(plan);
         EnsureReviewed(changes, reviewedChanges);
         if (plan.Length == 0)
-            return [];
+            return new(new TweakOutcome(tweak.Id, TweakOutcomeStatus.AlreadySet), []);
 
         EnsureNotInUse(plan.Select(change => change.Action));
         var backup = new TweakBackup(tweak.Id, plan.Select(change => new SettingBackup(change.Action, change.Current)).ToArray());
         var file = snapshots.Begin(active, backup, point);
+        TweakValueOutcome[] values = [];
         try
         {
             foreach (var change in plan)
@@ -123,10 +135,15 @@ public sealed class TweakEngine(
                 else
                     Write(change.Action, change.Expected);
             }
-            Verify(plan.Select(change => new SettingBackup(change.Action, change.Expected)));
+            values = CaptureValues(plan);
+            if (values.FirstOrDefault(value => value.Verified != true) is { } mismatch)
+                throw new InvalidOperationException(mismatch.Error ??
+                    global::NovaisBoost.Core.Strings.T("legacy.7dd358b822f2647a", mismatch.Target));
         }
         catch (Exception error)
         {
+            if (values.Length != plan.Length)
+                values = CaptureValues(plan);
             log.Error($"Falha ao aplicar {tweak.Id}: {error.Message}");
             try
             {
@@ -136,16 +153,35 @@ public sealed class TweakEngine(
             }
             catch (Exception rollbackError)
             {
-                throw new AggregateException(global::NovaisBoost.Core.Strings.T("legacy.8c81d0d75724307b"),
+                var aggregate = new AggregateException(global::NovaisBoost.Core.Strings.T("legacy.8c81d0d75724307b"),
                     error, rollbackError);
+                return new(new TweakOutcome(tweak.Id, TweakOutcomeStatus.Failed, Values: values,
+                    Error: aggregate.Message), changes, aggregate);
             }
-            throw;
+            return new(new TweakOutcome(tweak.Id, TweakOutcomeStatus.Failed, Values: values,
+                Error: error.Message), changes, error);
         }
 
         snapshots.Save(file with { State = file.State with { Pending = false } });
         log.Info($"Ajuste aplicado: {tweak.Id}.");
-        return changes;
+        return new(new TweakOutcome(tweak.Id, TweakOutcomeStatus.AppliedVerified, Values: values), changes);
     }
+
+    private TweakValueOutcome[] CaptureValues(IEnumerable<PlannedChange> plan) => plan.Select(change =>
+    {
+        try
+        {
+            var after = Read(change.Action);
+            var verified = after.Matches(change.Expected);
+            return new TweakValueOutcome(change.Action.Target, change.Current.Display, change.Expected.Display,
+                after.Display, verified);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return new TweakValueOutcome(change.Action.Target, change.Current.Display, change.Expected.Display,
+                null, null, TweakOutcomeReason.Unreadable, error.Message);
+        }
+    }).ToArray();
 
     public IReadOnlyList<SettingChange> Revert(string tweakId, bool dryRun = true) =>
         RevertInternal([tweakId], dryRun, null);
