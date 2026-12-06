@@ -8,14 +8,14 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: fechamento F51 (auditoria, documentação e CI).
+**Parte 6 — estado:** P6.0 ✅C · F51 🛠 em andamento · Próxima ação: PR e CI do F51.
 
 ## F51–F57 — tarefas
 
 | Fase | Estado | Próxima ação |
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
-| F51 | 🛠 em andamento | Fechamento F51 — auditoria, documentação, métricas e CI. |
+| F51 | 🛠 em andamento | PR e CI — suíte local 1.059 Core + 681 App; cobertura 92,47% / 78,50%; mutação 83,25% (última CI); 0 avisos; auditoria 7,9. |
 | F52 | Pendente | Aguardando F51. |
 | F53 | Pendente | Aguardando F52. |
 | F54 | Pendente | Aguardando F53. |
@@ -33,7 +33,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F51.4 | ✅C | Menu usa `TweakOutcome` nas aplicações em lote. `--otimizar` grava schema 2 com resultado tipado por ajuste; o leitor aceita JSON da Parte 5 sem versão como schema 1 e rejeita versões futuras. Testes de compatibilidade e fluxo; suíte completa: 1.056 Core + 681 App, Release sem avisos. |
 | F51.5 | ✅C | `TweakOutcomeCoverage` calcula percentual por IDs únicos, trata falha como resultado conhecido e marca execução incompleta com IDs faltantes. Testes para ausência, falha e plano vazio. Suíte completa: 1.059 Core + 681 App, Release sem avisos. |
 
-**Próxima ação: fechamento F51 — auditoria, documentação e CI.**
+**Próxima ação: PR e CI do F51.**
 
 ---
 
