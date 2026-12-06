@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F40)
 
-Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `91d3df1`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
+Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `28f6493`. Critérios: `data/audit.json` (seção 9 do `PLANO_9_5.md`).
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,8** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -11,8 +11,8 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 |---|---|
 | Avisos do build | 0 |
 | Testes (Core + App) | 1612 |
-| Cobertura do Core / App (local) | 92.55% / 78.3% |
-| Mutação (última execução na CI) | 83.76% (GitHub Actions CI mutation-gate run 47586107438) |
+| Cobertura do Core / App (local) | 92.46% / 78.3% |
+| Mutação (última execução na CI) | 83.25% (GitHub Actions CI mutation-gate run 47610374920) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 79 |
 | Reparos | 16 |
@@ -136,7 +136,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 
 - **⛔ pendente** · Diff vazio após aplicar tudo e reverter em todas as edições — P-01: vm-test.ps1 na VM
 - **⛔ pendente** · Queda de energia em 3 pontos recuperada — P-01: exige a VM
-- **✓ ok** · Mutação ≥ 75% no motor — 83.76% (GitHub Actions CI mutation-gate run 47586107438, 2026-12-05)
+- **✓ ok** · Mutação ≥ 75% no motor — 83.25% (GitHub Actions CI mutation-gate run 47610374920, 2026-12-06)
 
 ### A12 · Anti-cheat · 9,2
 
@@ -198,8 +198,8 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.55% (mínimo 90), App 78.3% (mínimo 75)
-- **✓ ok** · Mutação ≥ 83% — 83.76% (GitHub Actions CI mutation-gate run 47586107438, 2026-12-05)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.46% (mínimo 90), App 78.3% (mínimo 75)
+- **✓ ok** · Mutação ≥ 83% — 83.25% (GitHub Actions CI mutation-gate run 47610374920, 2026-12-06)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
