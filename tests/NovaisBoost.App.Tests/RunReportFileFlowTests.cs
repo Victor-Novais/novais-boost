@@ -34,6 +34,8 @@ public sealed class RunReportFileFlowTests
         var outcome = document.RootElement.GetProperty("tweakResults")[0].GetProperty("outcome");
         Assert.Equal("skipped", outcome.GetProperty("status").GetString());
         Assert.Equal(Strings.T("runReport.value.simulationSkipped"), outcome.GetProperty("error").GetString());
+        Assert.Equal(Strings.T("runReport.protection.simulation"),
+            document.RootElement.GetProperty("protection").GetProperty("restorePointSkipReason").GetString());
     }
 
     [Fact]
@@ -80,5 +82,23 @@ public sealed class RunReportFileFlowTests
         using var json = JsonDocument.Parse(File.ReadAllText(files.Json));
         Assert.Equal("repair-fixture", json.RootElement.GetProperty("repairs").GetProperty("results")[0].GetProperty("id").GetString());
         Assert.Equal(Strings.T("runReport.value.detected"), json.RootElement.GetProperty("repairs").GetProperty("results")[0].GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public void AlreadySetAdjustmentIsOutsideThePlanAndHasAKnownResult()
+    {
+        using var fixture = new MenuFixture();
+        var tweak = MenuFixture.Tweak("already-set-report", "Ajuste já aplicado");
+        fixture.Values[tweak.Id] = RegistryValue.From(RegistryValueType.Dword, 1);
+        var app = fixture.Create([tweak]);
+
+        ConsoleReviewTests.Draw(ui => ui.ReviewAndApply([tweak]), app, "");
+
+        var path = Assert.Single(Directory.GetFiles(Path.Combine(fixture.Directory, "relatorios"), "*.json"));
+        using var json = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.Empty(json.RootElement.GetProperty("plan").GetProperty("included").EnumerateArray());
+        var excluded = Assert.Single(json.RootElement.GetProperty("plan").GetProperty("excluded").EnumerateArray());
+        Assert.Equal(Strings.T("tweakOutcome.status.alreadySet"), excluded.GetProperty("reasonDetail").GetString());
+        Assert.Equal("alreadySet", json.RootElement.GetProperty("tweakResults")[0].GetProperty("outcome").GetProperty("status").GetString());
     }
 }

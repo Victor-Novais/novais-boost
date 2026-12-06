@@ -1841,6 +1841,8 @@
   "runReport.metric.topProcessEntries": "Background process entries",
   "runReport.stage.run": "run",
   "runReport.stage.apply": "apply",
+  "runReport.protection.simulation": "restore point not created: simulated run",
+  "runReport.protection.noChange": "no adjustment changed the system in this run",
   "runReport.warning.backupReadFailed": "Could not read the active backup: {0}",
   "runReport.saved": "Run reports saved to {0}.",
   "runReport.saveFallback": "The shared folder is unavailable; saving reports to the private folder {0}."

@@ -4,6 +4,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App.Tests;
 
+[Collection("Console")]
 public sealed class RunReportOpinionTests
 {
     [Fact]

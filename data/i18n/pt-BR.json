@@ -1841,6 +1841,8 @@
   "runReport.metric.topProcessEntries": "Entradas de processos em segundo plano",
   "runReport.stage.run": "execução",
   "runReport.stage.apply": "aplicação",
+  "runReport.protection.simulation": "ponto de restauração não criado: execução simulada",
+  "runReport.protection.noChange": "nenhum ajuste alterou o sistema nesta execução",
   "runReport.warning.backupReadFailed": "Não foi possível ler o backup ativo: {0}",
   "runReport.saved": "Relatórios da execução salvos em {0}.",
   "runReport.saveFallback": "A pasta compartilhada não está acessível; salvando os relatórios na pasta privada {0}."

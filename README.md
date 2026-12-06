@@ -95,6 +95,12 @@ O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou L
   mesmo para o diagnóstico. Sem scripts, sem internet, sem nome, e-mail, IP ou nome do PC.
 - **Manual completo:** [docs/MANUAL.md](docs/MANUAL.md) · [docs/MANUAL.en.md](docs/MANUAL.en.md).
 
+## Relatório da execução (F52)
+
+`--otimizar`, aplicações pelo menu ou pela GUI, Modo Reparar e a prova A/B salvam o mesmo relatório de 12 seções em JSON, Markdown e HTML. O destino padrão é `%ProgramData%\NOVAIS boost\relatorios`; se a prévia sem elevação não tiver acesso, os três arquivos vão juntos para `%LOCALAPPDATA%\NOVAIS boost\reports`. O app mostra o caminho efetivo. Na GUI, a tela de resultado tem o botão **Abrir relatório**.
+
+O relatório remove usuário, nome real do computador, caminhos pessoais, serial, MAC, IP e e-mail antes da gravação. Ele fica local; o app não envia esse arquivo. Depois de uma aplicação ou prova A/B, a opinião é opcional: nota de 1 a 5 e comentário de até 500 caracteres, com Enter/**Pular** para recusar. `--json` continua sem perguntas interativas.
+
 ## Auditoria
 
 `pwsh scripts/audit.ps1` mede o que dá para medir e escreve [docs/AUDITORIA.md](docs/AUDITORIA.md): nota das 26 áreas, evidência de cada critério e a pendência (P-xx) que falta.

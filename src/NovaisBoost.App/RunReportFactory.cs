@@ -26,8 +26,7 @@ internal static class RunReportFactory
         var included = scan is null
             ? results.Select(result => result.Tweak).Where(tweak => !deselectedIds.Contains(tweak.Id)).ToArray()
             : scan.Pending.Select(item => item.Tweak).Where(tweak => !deselectedIds.Contains(tweak.Id))
-                .Concat(scan.AlreadySet.Select(outcome => app.AllTweaks.FirstOrDefault(tweak => tweak.Id == outcome.TweakId))
-                    .OfType<TweakDefinition>()).DistinctBy(tweak => tweak.Id, StringComparer.Ordinal).ToArray();
+                .DistinctBy(tweak => tweak.Id, StringComparer.Ordinal).ToArray();
         var outcomeResults = scan is null ? [] : scan.Excluded.Select(item =>
                 new RunReportTweakResult(item.Tweak.DisplayName, item.Outcome, item.Tweak.RequiresReboot))
             .Concat(scan.AlreadySet.Select(outcome =>
@@ -49,14 +48,20 @@ internal static class RunReportFactory
         var plan = planOverride ?? new RunReportPlan(
             included.Select(tweak => new RunReportPlannedTweak(tweak.Id, tweak.DisplayName)).ToArray(),
             excluded.Select(item => new RunReportPlannedTweak(item.Tweak.Id, item.Tweak.DisplayName,
-                item.Outcome.Reason, item.Outcome.Error)).ToArray());
+                    item.Outcome.Reason, item.Outcome.Error))
+                .Concat((scan?.AlreadySet ?? []).Select(outcome =>
+                {
+                    var tweak = app.AllTweaks.FirstOrDefault(item => item.Id == outcome.TweakId);
+                    return new RunReportPlannedTweak(outcome.TweakId, tweak?.DisplayName ?? outcome.TweakId,
+                        null, TweakOutcomeText.Status(TweakOutcomeStatus.AlreadySet));
+                })).ToArray());
         var noteWarnings = (warnings ?? []).ToList();
         if (mode == RunReportMode.Simulation && included.Length > 0)
             noteWarnings.Add(Strings.T("runReport.warning.simulation"));
 
         var applied = results.Any(result => result.Error is null && result.Changes.Count > 0);
         SnapshotInfo? backup = null;
-        if (applied)
+        if (mode == RunReportMode.Apply)
         {
             try { backup = app.Snapshots.GetActive(); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
@@ -77,6 +82,11 @@ internal static class RunReportFactory
                         result.Error is null ? Strings.T("runReport.value.detected") : Strings.T("tweakOutcome.status.failed"),
                     result.Error);
         var reportRepairs = reportRepairsById.Values.ToArray();
+        bool? restorePointCreated = mode == RunReportMode.Simulation ? null : backup is null ? null : backup.RestorePointNumber > 0;
+        var restorePointSkipReason = mode == RunReportMode.Simulation
+            ? Strings.T("runReport.protection.simulation")
+            : restorePointCreated == true ? null
+            : results.FirstOrDefault(result => result.Error is not null)?.Error ?? Strings.T("runReport.protection.noChange");
 
         return new RunReport
         {
@@ -85,8 +95,8 @@ internal static class RunReportFactory
             HardwareAndSystem = Hardware(app, pc),
             DiagnosisBefore = Diagnosis(before, app, pc, [], [], []),
             Plan = plan,
-            Protection = new RunReportProtection(applied ? backup?.RestorePointNumber > 0 : null,
-                null, backup is null ? null : backup.RestorePointNumber.ToString(CultureInfo.InvariantCulture),
+            Protection = new RunReportProtection(restorePointCreated,
+                restorePointSkipReason, backup is null ? null : backup.RestorePointNumber.ToString(CultureInfo.InvariantCulture),
                 applied ? results.Sum(result => result.Changes.Count) : null),
             TweakResults = allResults,
             Repairs = new RunReportRepairs(reportRepairs),

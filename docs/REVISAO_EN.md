@@ -1694,6 +1694,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `runReport.opinion.commentTruncated` | O comentário passou de {0} caracteres e foi limitado a esse tamanho. | The comment exceeded {0} characters and was shortened to that limit. |
 | `runReport.opinion.prompt` | Seu PC ficou melhor? Dê uma nota de 1 a 5 (Enter para pular): | Did your PC feel better? Rate it from 1 to 5 (press Enter to skip): |
 | `runReport.opinion.ratingInvalid` | Digite um número de 1 a 5 ou pressione Enter para pular. | Enter a number from 1 to 5 or press Enter to skip. |
+| `runReport.protection.noChange` | nenhum ajuste alterou o sistema nesta execução | no adjustment changed the system in this run |
+| `runReport.protection.simulation` | ponto de restauração não criado: execução simulada | restore point not created: simulated run |
 | `runReport.saved` | Relatórios da execução salvos em {0}. | Run reports saved to {0}. |
 | `runReport.saveFallback` | A pasta compartilhada não está acessível; salvando os relatórios na pasta privada {0}. | The shared folder is unavailable; saving reports to the private folder {0}. |
 | `runReport.section.consent` | Consentimento | Consent |

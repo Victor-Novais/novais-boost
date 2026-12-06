@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 🛠 em andamento · Próxima ação: F52.6 — abrir o relatório salvo na tela de resultado da GUI.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 🛠 em andamento · Próxima ação: fechar F52 com cobertura, auditoria e CI; depois iniciar F53.1.
 
 ## F51–F57 — tarefas
 
@@ -41,12 +41,12 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F52.2 | ✅C | `RunReportRenderer` gera Markdown e HTML dos mesmos dados, com rótulos pt-BR/en-US; HTML usa documento/estilos compartilhados de `DiagnosticHtml`, inline e sem script externo. Snapshots nos dois idiomas e teste de escape passaram; 15 testes focados (incluindo `DiagnosticHtml`) passaram em Release `-warnaserror`. |
 | F52.3 | ✅C | `RunReportPrivacyRedactor` clona e percorre recursivamente todas as strings; remove caminhos de usuário, nomes de usuário/computador explícitos e informados, serial, MAC, IPv4/IPv6 e e-mail. Teste contaminado distribui identificadores pelas 12 seções. 20 testes focados (relatório, idiomas e HTML diagnóstico) passaram em Release `-warnaserror`. |
 | F52.4 | ✅C | JSON/Markdown/HTML integrados a `--otimizar`, aplicação/revisão do menu (inclusive assistente), reparos e prova A/B; simulações e cancelamentos deixam resultado explícito por ajuste. Os caminhos compartilhados preservam `asInvoker` e usam `%LOCALAPPDATA%` se a ACL do ProgramData impedir a gravação. Testes com fakes cobrem os formatos, privacidade, prévia sem escrita, reparos e A/B; build Release `-warnaserror` sem avisos; 11 Core e 55 App focados aprovados. Decisão registrada em `docs/DECISOES.md`. |
-| F52.5 | ✅C | Após uma aplicação concluída ou prova A/B, a opinião é opcional: nota de 1 a 5, comentário até 500 caracteres Unicode ou Enter para pular. A redação de privacidade também se aplica à opinião; cancelamentos/simulações não pedem avaliação. `--json` continua não interativo. Testes validam pulo, faixa, truncamento e persistência. Suítes completas pt-BR/en-US: 1.066 Core + 688 App aprovados em cada idioma. |
-| F52.6 | 🛠 em andamento | A GUI salva o relatório após aplicar, coleta opinião no diálogo e mostra botão acessível para abrir o HTML. Teste confirma nome acessível e comando de abertura; fechar build/testes e documentação. |
+| F52.5 | ✅C | Após uma aplicação concluída ou prova A/B, a opinião é opcional: nota de 1 a 5, comentário até 500 caracteres Unicode ou Enter para pular. A redação de privacidade também se aplica à opinião; cancelamentos/simulações não pedem avaliação. `--json` continua não interativo. Testes validam pulo, faixa, truncamento e persistência. Suítes completas pt-BR/en-US: 1.066 Core + 689 App aprovados em cada idioma. |
+| F52.6 | ✅C | A GUI salva o relatório após aplicar, coleta opinião no diálogo e mostra botão acessível para abrir o HTML. Teste confirma nome acessível e comando de abertura. Build Release `-warnaserror`: 0 avisos; testes completos pt-BR/en-US: 1.066 Core + 689 App; auditoria 7,9, cobertura local 92,69%/79,03%. Aguardando CI do PR da F52 para marcar a fase `✅C`. |
 
 **Baseline F52:** 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47700917953); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F52.6 — finalizar o botão "Abrir relatório" na tela de resultado da GUI.**
+**Próxima ação: fechar F52: abrir PR, aguardar CI verde, mesclar e então iniciar F53.1.**
 
 ---
 

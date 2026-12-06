@@ -1,6 +1,7 @@
 using NovaisBoost.App;
 using NovaisBoost.Core;
 using NovaisBoost.Gui;
+using Avalonia.Automation;
 
 namespace NovaisBoost.App.Tests;
 
@@ -64,6 +65,19 @@ public sealed class GuiScreensTests : IDisposable
         Assert.Contains(item.Action, text);
         LocalizedAssert.Contains("Ação sugerida", "Suggested action", text);
         LocalizedAssert.Contains("Ganho não medido neste PC", "Gain not measured on this PC", text);
+    }
+
+    [Fact]
+    public void ReportResultButtonHasAnAccessibleNameAndOpensTheSavedHtml()
+    {
+        string? openedPath = null;
+        var button = MainWindow.CreateOpenReportButton("fixture-report.html", path => openedPath = path);
+
+        Assert.Equal(Strings.T("gui.openReport"), button.Content);
+        Assert.Equal(Strings.T("gui.openReport"), AutomationProperties.GetName(button));
+        Assert.True(button.Command!.CanExecute(null));
+        button.Command.Execute(null);
+        Assert.Equal("fixture-report.html", openedPath);
     }
 
     [Fact]
