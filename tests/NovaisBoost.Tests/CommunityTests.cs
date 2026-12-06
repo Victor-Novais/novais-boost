@@ -152,6 +152,8 @@ public sealed class CommunityTests
         var sample = Community.ExpectedGainSample(estimate, DateTimeOffset.UnixEpoch);
         Assert.Equal("GN-03", sample?.MetricId);
         Assert.Equal(MetricQuality.Estimated, sample?.Quality);
+        Assert.Equal("Anonymous community 1% low evidence for a coarse CPU/GPU vendor class; N >= 30 and 95% CI lower bound > 0", sample?.Source);
+        Assert.Equal("community-gain-evidence", sample?.Dimension);
         Assert.Contains("evidência coletiva", sample?.Text, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("não medida neste PC", sample?.Text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("RTX 4070", sample?.Text, StringComparison.OrdinalIgnoreCase);
@@ -192,6 +194,27 @@ public sealed class CommunityTests
         Assert.Equal(40, summary.Results);
         Assert.Equal(35, Assert.Single(summary.Tweaks).Samples);
         Assert.Equal("Outro CPU + Outro GPU", Community.HardwareClass(null, null));
+        Assert.Empty(Community.ParseClassSummaries("null"));
+    }
+
+    [Theory]
+    [InlineData("Intel Core i7-14700K", "NVIDIA GeForce RTX 4070", "Intel CPU + NVIDIA GPU")]
+    [InlineData("AMD Ryzen 7 7800X3D", "AMD Radeon RX 7900 XTX", "AMD CPU + AMD GPU")]
+    [InlineData("Qualcomm Snapdragon X Elite", "Intel Arc A770", "Qualcomm CPU + Intel GPU")]
+    [InlineData("Unknown processor", "Unknown graphics adapter", "Outro CPU + Outro GPU")]
+    public void HardwareClassesKeepTheVendorLabelsAndSeparators(string cpu, string gpu, string expected)
+    {
+        Assert.Equal(expected, Community.HardwareClass(cpu, gpu));
+    }
+
+    [Fact]
+    public void PositiveDegenerateConfidenceIntervalStillProvesCollectiveGain()
+    {
+        var estimate = Community.ExpectedGain(
+            [Summary("AMD CPU + NVIDIA GPU", 30, 2, 1, 1)], "AMD Ryzen", "NVIDIA RTX", "game-mode");
+
+        Assert.NotNull(estimate);
+        Assert.Equal((1, 1), (estimate.CiLowPercent, estimate.CiHighPercent));
     }
 
     private static CommunityClassSummary Summary(string hardwareClass, int samples, double change,

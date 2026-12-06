@@ -111,4 +111,14 @@ public sealed class DiagnosticHtmlTests
         Assert.Contains("N=35", html);
         Assert.Contains(System.Net.WebUtility.HtmlEncode("não medida neste PC"), html, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void ProblemsFoundHtmlOmitsTheCommunitySectionWhenThereAreNoEstimates()
+    {
+        var diagnostic = Report(70, new Finding("local", Severity.Warning, "Local finding", "Detail", "Action"));
+        var html = DiagnosticHtml.Html(diagnostic, [], "1.0.0", Now, ProblemsFound.Build(diagnostic));
+
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Strings.T("problems.title")), html);
+        Assert.DoesNotContain(System.Net.WebUtility.HtmlEncode(Strings.T("problems.communityTitle")), html);
+    }
 }
