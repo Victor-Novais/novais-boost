@@ -63,6 +63,34 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void OptInMonitorEvaluatesEncoderStreamAndSharedGpuRulesWithFakes()
+    {
+        var terminal = new TestConsole().Width(180);
+        var previous = AnsiConsole.Console;
+        AnsiConsole.Console = terminal;
+        try
+        {
+            var clock = new StepClock();
+            var encoder = new FixtureEncoderSource();
+            var obs = new FixtureObsStatusSource();
+            var gpuReader = new FixtureStreamingGpuReader();
+            var gameExecutable = DataCatalog.Games().Single(game => game.Id == "cs2").Executables[0];
+            var exit = MonitorView.Run(new(TimeSpan.FromSeconds(3), null, null, ObsWebSocketEnabled: true),
+                MetricCatalog.LoadEmbedded(), [encoder, obs], new NullLog(), clock, () => false, clock.Advance,
+                live: false, batteryReader: new FixtureBatteryReader(new(PowerSource.Unknown, null, null, null, "fixture")),
+                frameRateSampler: new FixtureFrameRateSampler(new(null, null)), streamingGpuProcessReaderFactory: () => gpuReader);
+
+            Assert.Equal(0, exit);
+            Assert.Contains(Strings.T("streaming.encoderSaturated.title"), terminal.Output);
+            Assert.Contains(Strings.T("streaming.outputCongestion.title"), terminal.Output);
+            Assert.Contains(Strings.T("streaming.sharedGpu.title"), terminal.Output);
+            Assert.Equal(3, gpuReader.ReadCalls);
+            Assert.Equal(1, gpuReader.Disposed);
+        }
+        finally { AnsiConsole.Console = previous; }
+    }
+
+    [Fact]
     public void MonitorRunsForTheDurationWritesEveryReadingAndShowsTheTable()
     {
         var directory = Directory.CreateTempSubdirectory();
@@ -243,6 +271,48 @@ public sealed class MonitorTests : IDisposable
     {
         public int Disposed { get; private set; }
         public LiveFrameRateReading Sample() => reading;
+        public void Dispose() => Disposed++;
+    }
+
+    private sealed class FixtureEncoderSource : ITelemetrySource
+    {
+        public static readonly TelemetrySourceDescriptor SourceDescription = new("fixture-encoder", ["ST-01"],
+            new(TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(1)));
+        public TelemetrySourceDescriptor Descriptor => SourceDescription;
+        public bool Start() => true;
+        public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp) =>
+            [new("ST-01", timestamp, 97, "fixture VideoEncode", MetricQuality.Measured, "adapter-1")];
+        public void Stop() { }
+    }
+
+    private sealed class FixtureObsStatusSource : ITelemetrySource, IObsStreamStatusProvider
+    {
+        public static readonly TelemetrySourceDescriptor SourceDescription = new("fixture-obs", ["ST-02"],
+            new(TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(1)));
+        private int _ticks;
+        public TelemetrySourceDescriptor Descriptor => SourceDescription;
+        public ObsStreamStatus? LatestStreamStatus { get; private set; }
+        public bool Start() => true;
+        public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp)
+        {
+            var skipped = 5 + ++_ticks;
+            LatestStreamStatus = new(timestamp, true, false, 0.2, skipped, 100);
+            return ObsWebSocketMetrics.Samples(new(0, skipped), timestamp);
+        }
+        public void Stop() { }
+    }
+
+    private sealed class FixtureStreamingGpuReader : IStreamingGpuProcessReader
+    {
+        public int ReadCalls { get; private set; }
+        public int Disposed { get; private set; }
+        public bool Start() => true;
+        public IReadOnlyList<StreamingGpuProcessReading> Read()
+        {
+            ReadCalls++;
+            return [new(1, "obs64", "0x0_0x1", 15, PriorityLevel.Normal),
+                new(2, "cs2", "0x0_0x1", 60, PriorityLevel.Normal)];
+        }
         public void Dispose() => Disposed++;
     }
 }

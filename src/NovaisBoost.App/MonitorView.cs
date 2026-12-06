@@ -55,7 +55,7 @@ internal static class MonitorView
         ILiveFrameRateSampler? frameRateSampler = null, Func<IStreamingGpuProcessReader>? streamingGpuProcessReaderFactory = null)
     {
         var sourceList = sources.ToArray();
-        var obsSource = sourceList.OfType<ObsWebSocketSource>().SingleOrDefault();
+        var obsSource = sourceList.OfType<IObsStreamStatusProvider>().SingleOrDefault();
         using var host = new TelemetryHost(catalog, sourceList, TelemetryHost.MonitorBudget, log, clock, capacity: 600);
         using var battery = new BatteryTelemetryMonitor(batteryReader ?? new WindowsBatteryTelemetryReader());
         using var frameRate = frameRateSampler ?? new UnavailableFrameRateSampler();

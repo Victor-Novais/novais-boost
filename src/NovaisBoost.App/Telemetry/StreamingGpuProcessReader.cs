@@ -11,7 +11,8 @@ internal interface IStreamingGpuProcessReader : IDisposable
 }
 
 /// <summary>Read-only PID/adapter GPU engine attribution for OBS and catalogued games.</summary>
-internal sealed class StreamingGpuProcessReader(IReadOnlyCollection<string> gameExecutables, IPdhApi? api = null)
+internal sealed class StreamingGpuProcessReader(IReadOnlyCollection<string> gameExecutables, IPdhApi? api = null,
+    Func<IReadOnlyList<StreamingProcessInfo>>? processSnapshot = null)
     : IStreamingGpuProcessReader
 {
     internal const string Engines = @"\GPU Engine(*)\Utilization Percentage";
@@ -29,7 +30,7 @@ internal sealed class StreamingGpuProcessReader(IReadOnlyCollection<string> game
         if (_query?.Collect() != true)
             return [];
         var counters = _query.ReadArray(Engines);
-        return StreamingDiagnostics.MapGpuProcesses(counters, Processes(), gameExecutables);
+        return StreamingDiagnostics.MapGpuProcesses(counters, processSnapshot?.Invoke() ?? Processes(), gameExecutables);
     }
 
     public void Dispose() => Stop();

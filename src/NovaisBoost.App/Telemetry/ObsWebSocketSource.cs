@@ -189,8 +189,13 @@ internal static class ObsWebSocketAuthentication
     }
 }
 
+internal interface IObsStreamStatusProvider
+{
+    ObsStreamStatus? LatestStreamStatus { get; }
+}
+
 internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecretStore? secretStore = null,
-    Func<IObsWebSocket>? createSocket = null) : ITelemetrySource, IDisposable
+    Func<IObsWebSocket>? createSocket = null) : ITelemetrySource, IObsStreamStatusProvider, IDisposable
 {
     public static readonly TelemetrySourceDescriptor Description = new("obs-websocket", ["ST-02"],
         new(TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(1)));
@@ -223,7 +228,7 @@ internal sealed class ObsWebSocketSource(bool enabled, int port = 4455, ObsSecre
     public IEnumerable<MetricSample> Sample(DateTimeOffset timestamp) => ObsWebSocketMetrics.Samples(
         Volatile.Read(ref _latest), timestamp);
 
-    internal ObsStreamStatus? LatestStreamStatus => Volatile.Read(ref _latestStreamStatus);
+    public ObsStreamStatus? LatestStreamStatus => Volatile.Read(ref _latestStreamStatus);
 
     public void Stop()
     {
