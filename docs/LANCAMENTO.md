@@ -507,3 +507,13 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
   mostra as categorias e o endpoint antes do opt-in, que fica vinculado ao destino.
 - [ ] Em Configurações, recuse a exclusão e confirme zero chamadas; depois confirme usando receptor falso e valide que o
   POST contém só a ação `delete`, o ID e o código. Não siga redirecionamentos e não use convite/código reais neste teste.
+
+## 10. Aplicação completa em VM (F54)
+
+- [ ] Use somente uma VM Windows descartável compatível (Hyper-V, Windows Sandbox, VMware ou VirtualBox) com snapshot
+  recuperável. Não rode o kit nem `--teste-aplicacao` no PC físico de desenvolvimento.
+- [ ] Confira a prévia do kit com `pwsh .\scripts\kit-vm.ps1 -WhatIf -VmFingerprintForTest 'Microsoft Corporation Virtual Machine' -IUnderstandThisIsAVm -SnapshotConfirmed`. A prévia não compila, executa o app nem grava evidência.
+- [ ] Dentro da VM, no diretório do repositório, rode `pwsh .\scripts\kit-vm.ps1 -IUnderstandThisIsAVm -SnapshotConfirmed` e confirme as operações do kit. Ele compila duas vezes, roda `--teste-aplicacao --confirmar --json`, valida resultados e reversões e salva os relatórios em `lab/vm/<data>/application-test/`.
+- [ ] Confira `application-test/report.json`, `.md` e `.html`: 12 seções, todos os ajustes individuais com resultado conhecido, leitura verificada e reversão limpa. `resultado.json` guarda os SHA-256 dos três arquivos.
+- [ ] Complete a restauração e os checkpoints de energia do kit. Rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` para revisar; P-01 só fica validado quando todo o kit passar. A parcela da VM em A11/A13 não substitui os três PCs físicos exigidos por A13.
+- [ ] Confirme que a máquina de desenvolvimento não recebeu alterações reais e que os relatórios não incluem nome de usuário, nome do computador, serial, MAC, IP, e-mail ou caminho pessoal.

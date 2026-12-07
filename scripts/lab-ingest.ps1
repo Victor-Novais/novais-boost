@@ -30,12 +30,65 @@ foreach ($file in Get-LabResultFiles -LabRoot $LabRoot) {
     try {
         $result = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
         $validation = Test-LabResult $result
+        if ($validation.Valid -and $validation.EvidenceId -eq 'P-01') {
+            $applicationTestValidation = Test-ApplicationTestEvidence -Result $result -ResultPath $file.FullName -LabRoot $LabRoot
+            if (-not $applicationTestValidation.Valid) {
+                $validation.Valid = $false
+                $validation.Reason = $applicationTestValidation.Reason
+            }
+        }
         if ($validation.Valid) {
             $accepted.Add([pscustomobject]@{ path = [IO.Path]::GetFullPath($file.FullName); sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash; evidenceId = $validation.EvidenceId; createdAt = $result.createdAt; result = $result })
         }
         else { $rejected.Add([ordered]@{ path = [IO.Path]::GetFullPath($file.FullName); evidenceId = $validation.EvidenceId; reason = $validation.Reason }) }
     }
     catch { $rejected.Add([ordered]@{ path = [IO.Path]::GetFullPath($file.FullName); evidenceId = $null; reason = "JSON/schema inválido: $($_.Exception.Message)" }) }
+}
+
+$applicationTestRuns = [Collections.Generic.List[object]]::new()
+$applicationTestRejected = [Collections.Generic.List[object]]::new()
+foreach ($file in Get-LabResultFiles -LabRoot $LabRoot) {
+    try {
+        $result = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+        $validation = Test-ApplicationTestEvidence -Result $result -ResultPath $file.FullName -LabRoot $LabRoot
+        if ($validation.Valid) {
+            $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char]'\')
+            $relativeResult = [IO.Path]::GetFullPath($file.FullName).Substring($labRootFull.Length).TrimStart([char]'\', [char]'/')
+            $applicationTestRuns.Add([ordered]@{
+                path = $relativeResult
+                sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                createdAt = $result.createdAt
+                totalAdjustments = [int]$validation.TotalAdjustments
+                individualResultsKnown = [int]$validation.IndividualResultsKnown
+                individuallyRevertedClean = [int]$validation.IndividuallyRevertedClean
+            })
+        }
+        elseif ($result.evidenceId -eq 'P-01' -or $null -ne $result.applicationTest) {
+            $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char[]]@('\', '/'))
+            $relativeResult = [IO.Path]::GetFullPath($file.FullName).Substring($labRootFull.Length).TrimStart([char[]]@('\', '/'))
+            $applicationTestRejected.Add([ordered]@{ path = $relativeResult; reason = $validation.Reason })
+        }
+    }
+    catch {
+        $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char[]]@('\', '/'))
+        $relativeResult = [IO.Path]::GetFullPath($file.FullName).Substring($labRootFull.Length).TrimStart([char[]]@('\', '/'))
+        $applicationTestRejected.Add([ordered]@{ path = $relativeResult; reason = "JSON/schema inválido: $($_.Exception.Message)" })
+    }
+}
+$applicationTestTotal = [int](($applicationTestRuns | ForEach-Object { $_.totalAdjustments } | Measure-Object -Sum).Sum)
+$applicationTestKnown = [int](($applicationTestRuns | ForEach-Object { $_.individualResultsKnown } | Measure-Object -Sum).Sum)
+$applicationTestClean = [int](($applicationTestRuns | ForEach-Object { $_.individuallyRevertedClean } | Measure-Object -Sum).Sum)
+$applicationTestEvidence = [ordered]@{
+    validRuns = $applicationTestRuns.Count
+    totalAdjustments = $applicationTestTotal
+    individualResultsKnown = $applicationTestKnown
+    individuallyRevertedClean = $applicationTestClean
+    results = @($applicationTestRuns)
+    rejectedRuns = @($applicationTestRejected)
+}
+$areaEvidence = [ordered]@{
+    A11 = [ordered]@{ vmApplicationTestRuns = $applicationTestRuns.Count; totalAdjustments = $applicationTestTotal; resultsKnown = $applicationTestKnown; revertedClean = $applicationTestClean }
+    A13 = [ordered]@{ vmApplicationTestRuns = $applicationTestRuns.Count; physicalPcRuns = 0; scope = 'VM application test only; three physical PCs remain pending' }
 }
 
 $promotions = [Collections.Generic.List[object]]::new()
@@ -129,7 +182,7 @@ foreach ($group in $outcomes | Where-Object promoted | Group-Object tweakId) {
     $measuredMap[$group.Name] = [ordered]@{ tweakId = $group.Name; status = 'measured'; classes = @($latest.classes); source = $latest.source }
 }
 $evidenceMap['measuredTweaks'] = @($measuredMap.Values)
-$evidenceMap['labIngest'] = [ordered]@{ scannedAt = [datetimeoffset]::UtcNow.ToString('o'); labRoot = [IO.Path]::GetFullPath($LabRoot); accepted = $accepted.Count; rejected = $rejected.Count; promoted = $promotions.Count; demoted = $demotedTweakIds.Count; rejectedFiles = @($rejected); tweakOutcomes = @($outcomes) }
+$evidenceMap['labIngest'] = [ordered]@{ scannedAt = [datetimeoffset]::UtcNow.ToString('o'); labRoot = [IO.Path]::GetFullPath($LabRoot); accepted = $accepted.Count; rejected = $rejected.Count; promoted = $promotions.Count; demoted = $demotedTweakIds.Count; rejectedFiles = @($rejected); tweakOutcomes = @($outcomes); applicationTest = $applicationTestEvidence; areas = $areaEvidence }
 $evidenceJson = $evidenceMap | ConvertTo-Json -Depth 24
 
 $decisionText = if (Test-Path -LiteralPath $DecisionPath -PathType Leaf) { Get-Content -LiteralPath $DecisionPath -Raw -Encoding UTF8 } else { "# Decisões`r`n" }
@@ -148,6 +201,8 @@ foreach ($demotion in $demotions) {
 }
 
 Write-Output "Resultados aceitos: $($accepted.Count); rejeitados: $($rejected.Count); ajustes elegíveis a promoção: $($promotions.Count)."
+Write-Output "Aplicação completa em VM: $($applicationTestRuns.Count) execução(ões); $applicationTestClean/$applicationTestTotal reversões limpas (A11); $($applicationTestRuns.Count) execução(ões) da parte VM contadas (A13; três PCs físicos ainda não validados)."
+foreach ($item in $applicationTestRejected) { Write-Warning "Relatório de aplicação não contado ($($item.path)): $($item.reason)" }
 if ($demotedTweakIds.Count) { Write-Output "Ajustes com rodada pior em alguma classe: $($demotedTweakIds.Count)." }
 foreach ($item in $rejected) { Write-Warning "$($item.path): $($item.reason)" }
 foreach ($item in $outcomes | Where-Object { -not $_.promoted }) { Write-Warning "$($item.tweakId): $($item.reason)" }

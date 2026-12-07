@@ -65,6 +65,7 @@ NOVAIS boost.exe --doctor [--json]                     ambiente, dependências e
 NOVAIS boost.exe --diagnostico [--json]                diagnóstico somente leitura (sem administrador)
 NOVAIS boost.exe --simular [--extremo] [--json]        mostra o que seria alterado, sem alterar nada
 NOVAIS boost.exe --reparar [--json]                    procura alterações de outros otimizadores, sem alterar nada
+NOVAIS boost.exe --teste-aplicacao [--confirmar]       prova reversões em uma VM descartável (kit interno)
 NOVAIS boost.exe --guardian            Process Guardian (usado pela tarefa de logon)
 NOVAIS boost.exe --tarefa <id>         reaplicar | limpeza | ssd | saude | drivers | rede
 NOVAIS boost.exe --aplicar <1|2|3> --confirmar   aplica um nível sem perguntas (testes em VM; com backup)
@@ -77,6 +78,9 @@ NOVAIS boost.exe --versao
 Na primeira vez, o menu mostra o **termo de uso**; sem aceite, só os modos somente leitura funcionam.
 `--json` escreve um único documento no stdout. O `--doctor` verifica Windows, arquitetura, elevação, WMI, APIs da GPU,
 SHA256 do PresentMon, disco, antivírus de terceiros, domínio, MDM e otimizadores conhecidos.
+`--teste-aplicacao` só continua em Hyper-V, Windows Sandbox, VMware ou VirtualBox reconhecido. Sem `--confirmar`, apenas
+mostra a prévia. O fluxo confirmado aplica e reverte os níveis e cada ajuste, e grava relatório JSON, Markdown e HTML;
+use-o somente dentro de uma VM descartável com snapshot, pelo procedimento de `scripts/kit-vm.ps1`.
 O diagnóstico e o `--doctor` procuram os mesmos vestígios de otimizadores. Quando há uma captura anterior,
 o diagnóstico informa quais achados apareceram, sumiram ou mudaram em `report.changes` e na tela.
 Se as mitigações do processador estiverem desativadas, o diagnóstico mostra o aviso `cpu-mitigations-off` e indica o Modo Reparar.

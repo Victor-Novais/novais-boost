@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 🛠 em andamento · Próxima ação: F54.4 — integrar o kit de VM e o ingest.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 🛠 em andamento · Próxima ação: fechar validação local e abrir PR da F54.
 
 ## F51–F57 — tarefas
 
@@ -18,7 +18,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
-| F54 | 🛠 em andamento | Branch `parte6-f54`, base `main` `ff6780c`. Baseline auditada: 1.098 Core + 707 App; cobertura Core/App 92,71%/78,88%; mutação 83,04% (run 47721751287); 0 avisos; auditoria 7,9. F54.1–F54.3 concluídas; próxima: F54.4. |
+| F54 | 🛠 em andamento | Branch `parte6-f54`, base `main` `ff6780c`. Baseline: 1.098 Core + 707 App; cobertura 92,71%/78,88%; mutação 83,04% (run 47721751287). Resultado local: 1.098 Core + 731 App em pt-BR/en-US; cobertura 92,72%/78,98%; build `-warnaserror` com 0 avisos; auditoria 7,9. F54.1–F54.4 implementadas; 94 testes do kit/ingest focados passaram. Próximo: PR e CI verde. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
@@ -72,7 +72,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F54.1 | ✅C | `--teste-aplicacao` identifica Hyper-V/Windows Sandbox, VMware e VirtualBox pela assinatura WMI fabricante/modelo; WMI falhando recusa por segurança. A checagem acontece antes de identidade, elevação, serviços ou alterações; sem `--confirmar` fica em prévia. Testes de 5 assinaturas, 6 falsos positivos/incompletos, conflito de comando e fluxos físico/VM; build Release `-warnaserror`: 0 avisos; 14 testes focados passaram. |
 | F54.2 | ✅C | `--teste-aplicacao --confirmar` passa pela elevação e executa três níveis cumulativos e cada ajuste individual. Reutiliza `TweakEngine` para backup/ponto de restauração, escrita, leitura, reversão e comparação; bloqueia um backup pré-existente e para se a comparação detectar diferença. Fakes percorrem as 74 definições dos catálogos estático, dinâmico e Radeon e validam a ordem backup → aplicação → leitura → reversão → comparação. Integração com registro falso prova que o estado inicial volta. Build Release `-warnaserror`: 0 avisos; 18 testes focados passaram. |
 | F54.3 | ✅C | Cada execução grava JSON, Markdown e HTML localmente. Cada formato traz as 12 seções padrão e a tabela especial por escopo/ajuste, resultado, backup, leitura e reversão limpa, com totais. O redator de privacidade sanitiza nomes/erros e o `RunReport` incluído. Testes validam arquivos, seções, escape HTML e dados contaminados com usuário, PC, serial, MAC, IP, e-mail e caminho; build Release `-warnaserror`: 0 avisos; 20 testes focados passaram. |
-| F54.4 | Pendente | Integrar o comando a `kit-vm.ps1` e `lab-ingest.ps1`. |
+| F54.4 | ✅C | `kit-vm.ps1` exige uma VM que o app também reconhece, inclui `--teste-aplicacao --confirmar --json` e arquiva os três relatórios com SHA-256. `lab-ingest.ps1` confere hashes, 12 seções e resultado/reversão por ajuste antes de contar a parte VM de A11/A13; P-01 e os três PCs físicos continuam pendentes. Auditoria e testes do fluxo `-WhatIf`; 93 testes focados passaram. Nenhuma VM real foi alterada. |
 
 **Baseline F54:** 1.098 Core + 707 App; cobertura Core/App 92,71%/78,88%; mutação 83,04% (CI run 47721751287); build Release com 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
@@ -82,7 +82,11 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **F54.3 concluída:** cada execução salva um único pacote JSON, Markdown e HTML autocontido com o `RunReport` de 12 seções e a tabela da aplicação completa. A tabela mostra resultado, backup, leitura verificada e reversão limpa por tentativa, com totais. O redator de privacidade cobre o `RunReport` e nomes/erros da tabela; esta execução não envia dados pela rede. Testes de formatos, escape e dados contaminados passaram.
 
-**Próxima ação: F54.4 — integrar o `--teste-aplicacao` ao kit de VM e ao ingest.**
+**F54.4 concluída:** `kit-vm.ps1` executa o comando confirmado no convidado descartável, confere todas as linhas e as 12 seções e copia JSON/Markdown/HTML com hashes para `lab/vm/`. `lab-ingest.ps1` valida conteúdo e hashes e conta os resultados limpos de VM separadamente; o critério completo P-01 só aceita um resultado após as outras validações. A auditoria separa a parcela VM de A11/A13 e mantém explícitos os três PCs físicos pendentes. 93 testes de script passaram com `-WhatIf`; nenhum ajuste real foi executado.
+
+**Validação local F54:** 1.098 Core + 731 App passaram em pt-BR e en-US; cobertura Core/App 92,72%/78,98%; `dotnet build -warnaserror` sem avisos; auditoria 7,9. Os 94 testes de `LabIngestScriptTests`/`VmKitScriptTests` passaram com fixtures e `-WhatIf`, inclusive rejeição de relatório com hash alterado. Mutação aguarda CI da F54. Nenhum ajuste real foi executado nesta máquina.
+
+**Próxima ação: abrir o PR da F54 e aguardar CI verde.**
 
 ---
 

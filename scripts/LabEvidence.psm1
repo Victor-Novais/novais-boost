@@ -32,12 +32,18 @@ function Test-LabResult {
     else {
         switch ($id) {
             'P-01' {
-                $requiredSteps = @('reproducible-build-1', 'reproducible-build-2', 'vm-smoke', 'vm-test', 'vm-matrix', 'vm-damage')
+                $requiredSteps = @('reproducible-build-1', 'reproducible-build-2', 'application-test', 'vm-smoke', 'vm-test', 'vm-matrix', 'vm-damage')
                 $steps = @($Result.steps)
                 $missing = @($requiredSteps | Where-Object { $stepId = $_; -not @($steps | Where-Object { $_.id -eq $stepId -and $_.status -eq 'passed' }).Count })
                 $checkpoints = @($Result.validation.powerLossCheckpoints)
                 if ($missing.Count) { $reason = 'Etapas P-01 ausentes ou sem status passed: ' + ($missing -join ', ') }
                 elseif ($Result.reproducibleBuild.matches -ne $true) { $reason = 'Builds reproduzíveis não têm hash idêntico.' }
+                elseif ($Result.applicationTest.status -cne 'passed' -or $Result.applicationTest.complete -ne $true -or
+                    $Result.applicationTest.totalAdjustments -le 0 -or
+                    $Result.applicationTest.individualResultsKnown -ne $Result.applicationTest.totalAdjustments -or
+                    $Result.applicationTest.individuallyRevertedClean -ne $Result.applicationTest.totalAdjustments) {
+                    $reason = 'Aplicação completa em VM não comprova resultados e reversões limpas para todos os ajustes.'
+                }
                 elseif ($Result.validation.repairAfterDamagePassed -ne $true) { $reason = 'A restauração após vm-damage não foi confirmada.' }
                 elseif ($checkpoints.Count -ne 3 -or @($checkpoints | Where-Object { $_.status -ne 'passed' }).Count) { $reason = 'P-01 exige três checkpoints de queda de energia passados.' }
             }
@@ -59,6 +65,80 @@ function Test-LabResult {
     }
 
     [pscustomobject]@{ Valid = [string]::IsNullOrEmpty($reason); EvidenceId = $id; Status = [string]$Result.status; Reason = $reason; Result = $Result }
+}
+
+function Test-ApplicationTestEvidence {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] $Result,
+        [Parameter(Mandatory)][string] $ResultPath,
+        [Parameter(Mandatory)][string] $LabRoot
+    )
+
+    $reason = $null
+    $test = $Result.applicationTest
+    if ($Result.schemaVersion -isnot [long] -or $Result.schemaVersion -ne 1 -or
+        $Result.evidenceId -cne 'P-01' -or $Result.kitId -cne 'vm') { $reason = 'A execução precisa pertencer ao kit P-01.' }
+    elseif ($Result.machine -isnot [pscustomobject] -or $test -isnot [pscustomobject] -or
+        $test.schemaVersion -isnot [long] -or $test.schemaVersion -ne 1 -or $test.status -cne 'passed' -or
+        $test.vmDetected -ne $true -or $test.complete -ne $true) { $reason = 'Cabeçalho de aplicação completa inválido ou sem VM detectada.' }
+    elseif ($test.totalAdjustments -isnot [long] -or $test.totalAdjustments -le 0 -or
+        $test.individualResultsKnown -isnot [long] -or $test.individuallyRevertedClean -isnot [long] -or
+        $test.individualResultsKnown -ne $test.totalAdjustments -or
+        $test.individuallyRevertedClean -ne $test.totalAdjustments) { $reason = 'Resultados conhecidos ou reversões limpas não cobrem o catálogo inteiro.' }
+    else {
+        $baseDirectory = [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($ResultPath))
+        $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char[]]@('\', '/'))
+        $labPrefix = $labRootFull + [IO.Path]::DirectorySeparatorChar
+        $reportFiles = [ordered]@{}
+        foreach ($format in @('json', 'markdown', 'html')) {
+            $entry = $test.files.$format
+            if ($entry -isnot [pscustomobject] -or $entry.path -isnot [string] -or
+                $entry.sha256 -isnot [string] -or $entry.sha256 -cnotmatch '^[A-Fa-f0-9]{64}$') {
+                $reason = "Arquivo de relatório $format inválido."
+                break
+            }
+            try { $path = [IO.Path]::GetFullPath((Join-Path $baseDirectory $entry.path)) }
+            catch { $reason = "Caminho do relatório $format inválido."; break }
+            if (-not $path.StartsWith($labPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                $reason = "Relatório $format ausente ou fora de lab/."
+                break
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ine $entry.sha256) { $reason = "Hash do relatório $format mudou."; break }
+            $reportFiles[$format] = $path
+        }
+
+        if ([string]::IsNullOrEmpty($reason)) {
+            try { $archive = Get-Content -LiteralPath $reportFiles.json -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop }
+            catch { $reason = 'JSON do relatório de aplicação inválido.' }
+        }
+        if ([string]::IsNullOrEmpty($reason)) {
+            $appReport = $archive.applicationTest
+            $requiredSections = @('identification', 'hardwareAndSystem', 'diagnosisBefore', 'plan', 'protection', 'tweakResults',
+                'repairs', 'diagnosisAfter', 'measurement', 'errorsAndWarnings', 'testerOpinion', 'consent')
+            $sectionNames = @($archive.runReport.PSObject.Properties.Name)
+            $individual = @($appReport.results | Where-Object scope -eq 'individual')
+            if ($archive.schemaVersion -ne 1 -or $appReport.complete -ne $true -or
+                $appReport.catalogAdjustments -ne $test.totalAdjustments -or
+                $appReport.individualResultsKnown -ne $test.individualResultsKnown -or
+                $appReport.individuallyRevertedClean -ne $test.individuallyRevertedClean -or
+                @($requiredSections | Where-Object { $_ -notin $sectionNames }).Count -or
+                $individual.Count -ne $test.totalAdjustments -or
+                @($individual | Where-Object { $_.readVerified -ne $true -or $_.revertedClean -ne $true -or $_.applyStatus -notin @('appliedVerified', 'alreadySet') }).Count) {
+                $reason = 'JSON não comprova os totais, as 12 seções ou a reversão limpa de cada ajuste.'
+            }
+        }
+    }
+
+    [pscustomobject]@{
+        Valid = [string]::IsNullOrEmpty($reason)
+        Reason = $reason
+        TotalAdjustments = if ($null -ne $test) { $test.totalAdjustments } else { 0 }
+        IndividualResultsKnown = if ($null -ne $test) { $test.individualResultsKnown } else { 0 }
+        IndividuallyRevertedClean = if ($null -ne $test) { $test.individuallyRevertedClean } else { 0 }
+    }
 }
 
 function Test-TweakResults {
@@ -99,4 +179,4 @@ function Get-LabResultFiles {
     @(Get-ChildItem -LiteralPath $LabRoot -Filter 'resultado.json' -File -Recurse -ErrorAction SilentlyContinue)
 }
 
-Export-ModuleMember -Function Test-LabResult, Test-TweakResults, Get-LabResultFiles
+Export-ModuleMember -Function Test-LabResult, Test-ApplicationTestEvidence, Test-TweakResults, Get-LabResultFiles

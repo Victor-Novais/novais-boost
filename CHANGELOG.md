@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F54.1–F54.4: `--teste-aplicacao` falha fechado fora de Hyper-V, Windows Sandbox, VMware ou VirtualBox reconhecido; em VM, verifica níveis e ajustes individuais com reversão, e gera relatórios JSON/Markdown/HTML redigidos. `kit-vm.ps1` arquiva os relatórios com hashes e `lab-ingest.ps1` só conta evidência completa para a parcela VM de A11/A13; o restante de P-01 e os três PCs físicos seguem pendentes.
 - F53.1–F53.4: primeiro uso pede um nome de PC escolhido pelo testador e cria um GUID aleatório local; convite beta estrito importa endpoint HTTPS e código sem ativar envio. Consentimento é opt-in, vinculado ao destino e revogável. Configurações permite renomear sem trocar o ID e pedir exclusão após confirmação explícita; teste de transporte usa receptor falso.
 - F52.1–F52.6: relatório local de execução com 12 seções em JSON, Markdown e HTML, redação de dados pessoais e saída integrada a otimização, aplicação, reparos, GUI e prova A/B. A tela de resultado da GUI abre o HTML; depois da aplicação, o testador pode deixar nota 1–5 e comentário de até 500 caracteres ou pular. Prévia mantém-se sem escrita do sistema e `--json` sem prompts.
 - F51.1–F51.5: resultados tipados por ajuste, com leitura antes/esperado/depois, exclusões com motivo, relatório `--otimizar` schema 2 e compatibilidade de leitura com JSON da Parte 5. O menu mostra o estado verificado; relatórios informam percentual e IDs sem resultado, sem contar falha como sucesso.
