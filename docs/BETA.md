@@ -35,5 +35,13 @@ Só entram aqui comentários que identificam a regra pelo ID e usam “falso pos
 |---|---:|
 | SY-08 | 1 |
 
+## Falhas repetidas a acompanhar como BUG
+
+Um ajuste recebe um `BUG-xx` neste relatório quando falha em duas ou mais instalações distintas. Isso não abre issue nem altera o plano ou o catálogo.
+
+| Registro | Ajuste | PCs distintos | Falhas |
+|---|---|---:|---:|
+| BUG-32 | game-mode | 2 | 2 |
+
 Arquivos válidos agregados: 3. Dados insuficientes e classes pequenas não são tratados como prova de ganho, e nenhum ajuste é promovido automaticamente.
 

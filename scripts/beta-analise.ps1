@@ -214,6 +214,18 @@ function Format-Number {
     ([double]$Value).ToString('0.##', [Globalization.CultureInfo]::InvariantCulture)
 }
 
+function Get-NextBugNumber {
+    $planPath = Join-Path $script:AnalysisRoot 'PLANO_9_5.md'
+    if (-not (Test-Path -LiteralPath $planPath -PathType Leaf)) { return 1 }
+    $highest = 0
+    $text = Get-Content -LiteralPath $planPath -Raw -Encoding UTF8
+    foreach ($match in [regex]::Matches($text, 'BUG-(\d+)')) {
+        $value = 0
+        if ([int]::TryParse($match.Groups[1].Value, [ref]$value) -and $value -gt $highest) { $highest = $value }
+    }
+    $highest + 1
+}
+
 function Escape-Markdown {
     param([string] $Text)
     $Text -replace '\|', '\|' -replace '[\r\n]+', ' '
@@ -256,6 +268,15 @@ $failures = @($script:TweakRows | Where-Object Status -eq 'failed' | Group-Objec
     Sort-Object @{ Expression = 'Count'; Descending = $true }, @{ Expression = 'Name'; Ascending = $true })
 $alreadySet = @($script:TweakRows | Where-Object Status -eq 'alreadySet' | Group-Object TweakId |
     Sort-Object @{ Expression = 'Count'; Descending = $true }, @{ Expression = 'Name'; Ascending = $true })
+$bugs = [Collections.Generic.List[object]]::new()
+$nextBug = Get-NextBugNumber
+foreach ($group in $failures) {
+    $pcIds = @($group.Group | Where-Object { $_.InstallationId } | Select-Object -ExpandProperty InstallationId -Unique)
+    if ($pcIds.Count -ge 2) {
+        $bugs.Add([pscustomobject]@{ Id = ('BUG-{0:D2}' -f $nextBug); TweakId = $group.Name; PcCount = $pcIds.Count; FailureCount = $group.Count })
+        $nextBug++
+    }
+}
 $falsePositives = @($script:FalsePositiveNotes | Group-Object RuleId |
     Sort-Object @{ Expression = 'Count'; Descending = $true }, @{ Expression = 'Name'; Ascending = $true } | ForEach-Object {
     $pcIds = @($_.Group | Where-Object { $_.InstallationId } | Select-Object -ExpandProperty InstallationId -Unique)
@@ -326,6 +347,17 @@ if ($falsePositives.Count) {
     foreach ($item in $falsePositives) { $lines.Add(('| {0} | {1} |' -f $item.RuleId, $item.PcCount)) }
 }
 else { $lines.Add('| — | 0 |') }
+$lines.Add('')
+$lines.Add('## Falhas repetidas a acompanhar como BUG')
+$lines.Add('')
+$lines.Add('Um ajuste recebe um `BUG-xx` neste relatório quando falha em duas ou mais instalações distintas. Isso não abre issue nem altera o plano ou o catálogo.')
+$lines.Add('')
+$lines.Add('| Registro | Ajuste | PCs distintos | Falhas |')
+$lines.Add('|---|---|---:|---:|')
+if ($bugs.Count) {
+    foreach ($bug in $bugs) { $lines.Add(('| {0} | {1} | {2} | {3} |' -f $bug.Id, (Escape-Markdown $bug.TweakId), $bug.PcCount, $bug.FailureCount)) }
+}
+else { $lines.Add('| — | — | 0 | 0 |') }
 $lines.Add('')
 $lines.Add(('Arquivos válidos agregados: {0}. Dados insuficientes e classes pequenas não são tratados como prova de ganho, e nenhum ajuste é promovido automaticamente.' -f $validFileCount))
 $lines.Add('')

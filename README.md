@@ -113,7 +113,7 @@ Com o consentimento beta ativado, relatórios redigidos aguardam localmente em `
 
 ## Análise agregada do beta (F56)
 
-`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados -OutputPath .\docs\BETA.md` lê relatórios JSON exportados para `dados/`. Também aceita CSVs das duas abas da planilha (`Execuções` e `Ajustes`) juntos na mesma pasta. O relatório agrega falhas, estados “já estava”, GN-01 por classe ampla de hardware e comentários que marcam explicitamente um ID de regra como falso positivo; ele não publica nomes, IDs de instalação ou comentários.
+`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados -OutputPath .\docs\BETA.md` lê relatórios JSON exportados para `dados/`. Também aceita CSVs das duas abas da planilha (`Execuções` e `Ajustes`) juntos na mesma pasta. O relatório agrega falhas, estados “já estava”, GN-01 por classe ampla de hardware e comentários que marcam explicitamente um ID de regra como falso positivo; duas instalações diferentes com falha no mesmo ajuste recebem um `BUG-xx` no relatório. A análise não abre issue e não publica nomes, IDs de instalação ou comentários.
 
 ## Auditoria
 

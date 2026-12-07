@@ -592,3 +592,7 @@ A planilha mantém `Execuções` com as colunas fixas da Parte 6 e acrescenta `A
 ## Decisão F56.2 · análise agregada e minimização de dados (07/12/2026)
 
 O analisador aceita JSONs brutos em `dados/` ou exportações CSV das duas abas. A classe de hardware usa somente fator de forma e fabricante da CPU/GPU; GN-01 é apresentado como média descritiva da execução A/B e nunca atribuído a cada ajuste do plano. Um falso positivo só é listado quando o comentário opcional contém explicitamente o ID da regra e a expressão “falso positivo”; o comentário nunca é copiado. O relatório omite nome do PC, ID de instalação, caminho e arquivo de origem. As fixtures `beta/samples` são identificadas no resultado como fictícias.
+
+## Decisão F56.3 · falhas recorrentes no relatório (07/12/2026)
+
+Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falhou em pelo menos duas instalações distintas; várias execuções com o mesmo GUID contam como uma instalação. O próximo número é calculado acima do maior `BUG-xx` em `PLANO_9_5.md`. O script não abre issue, não edita o plano e não muda catálogo algum.
