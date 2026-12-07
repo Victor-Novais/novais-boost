@@ -16,21 +16,34 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
    confiança). A tela de consentimento mostra o envio exato antes de você decidir.
 2. **Relatório de erros.** Tipo da exceção, mensagem sem caminhos, nomes, e-mails ou IPs, linhas do código onde aconteceu,
    versão do app e build do Windows.
-3. **Relatório do programa beta.** Só com convite importado, consentimento ativado e confirmação antes de cada envio. O app
-   mostra o destino HTTPS, um resumo e o JSON exato. Relatórios redigidos aguardam localmente em
-   `%ProgramData%\NOVAIS boost\beta\fila`; na próxima abertura interativa, cada envio precisa de nova confirmação e a rede
-   roda em segundo plano. Falhas de conexão ficam na fila por até sete dias. O relatório pode incluir o nome que você
-   escolheu para o PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. O
-   endpoint e o código do convite ficam em `settings.json`; o código não vai na URL. O receptor pode ser o Apps Script no
-   Drive ou, se o responsável o configurar, a alternativa Worker em `/v1/beta-report`, que guarda o JSON em D1. A alternativa
-   Worker também aceita exclusão por ID; sua implantação e retenção dependem da revisão P-07. Importar convite ou ativar
-   consentimento não envia nada.
-   Em [11] Configurações, você pode pedir a exclusão dos dados; só após confirmar o app envia ao mesmo destino o ID aleatório
-   e o código do convite, sem incluir um relatório.
+3. **Relatório do programa beta.** O envio exige convite, consentimento e confirmação de cada relatório. Os dados, a fila,
+   os destinos e a exclusão estão descritos em [Programa beta](#programa-beta).
 
-**Nunca** são enviados: `MachineName`, nome de usuário, e-mail, número de série, endereço MAC, endereço IP ou caminho
-pessoal. O nome do PC que pode aparecer em um relatório beta é escolhido pelo testador; o app nunca o preenche a partir do
-nome do computador no Windows. A lista de programas instalados também não é enviada.
+## Programa beta
+
+O programa beta é opcional. O envio requer um convite importado, consentimento ativado para o mesmo destino e confirmação
+explícita antes de cada envio. A tela mostra o destino HTTPS, um resumo e o JSON exato. Importar um convite ou ativar o
+consentimento, por si só, não faz chamadas de rede. Você pode retirar o consentimento em [11] Configurações.
+
+O relatório pode incluir o nome do PC escolhido pelo testador, um ID aleatório da instalação, modelos de hardware, versão
+do Windows, ajustes e resultados. O aplicativo nunca preenche o nome escolhido com `MachineName`. Esses dados são
+pseudonimizados, não anônimos: o ID aleatório agrupa envios da mesma instalação e o nome escolhido pode identificar você.
+**Nunca** são enviados `MachineName`, nome de usuário, e-mail, número de série, endereço MAC, endereço IP, caminho pessoal
+ou lista de programas instalados.
+
+O endpoint e o código do convite ficam em `settings.json`; o código não vai na URL nem nos relatórios. Relatórios redigidos
+aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila`. Na próxima abertura interativa, cada envio exige nova
+confirmação; a rede roda em segundo plano. Recusar mantém o item local. Falhas de conexão ficam na fila por até sete dias,
+e itens expirados são removidos. Os relatórios completos continuam no PC em `%ProgramData%\NOVAIS boost\relatorios`.
+
+O receptor Apps Script, quando implantado pelo responsável, grava os dados em `NovaisBoost_beta`, com documento por PC,
+arquivo JSON por execução em `dados/<id>` e linha no índice. A alternativa Worker em `/v1/beta-report` pode guardar os dados
+em D1; implantação e retenção dependem da revisão P-07. Não há receptor habilitado por este texto.
+
+Para pedir exclusão, use [11] Configurações e confirme. O aplicativo envia ao mesmo destino apenas o ID aleatório e o código
+do convite, sem incluir relatório. O Apps Script remove as linhas de `Execuções` e `Ajustes` e move a pasta/arquivos e o
+documento do PC para a Lixeira do Drive; somente o proprietário pode esvaziá-la para tornar a remoção permanente. O Worker
+remove os registros correspondentes do D1. A exclusão depende de o receptor aceitar e processar o pedido.
 
 ## Base legal e finalidade
 
@@ -41,12 +54,9 @@ coletiva não incluem esse ID de instalação.
 
 ## Seus direitos
 
-Você pode retirar o consentimento a qualquer momento (desligando a opção). Para apagar os relatórios beta de uma instalação,
-use [11] Configurações e confirme o pedido de exclusão; o app envia ao receptor beta o ID aleatório e o código do convite,
-sem enviar relatório. O Apps Script remove as linhas das abas `Execuções` e `Ajustes` e move a pasta e o documento para a Lixeira do Drive; somente
-o proprietário pode esvaziá-la para tornar a remoção permanente. O Worker remove os registros correspondentes do D1. Em
-ambos os casos, a exclusão depende de o receptor aceitar e processar o pedido. Os resultados enviados à base coletiva são
-agregados sem ID de instalação e não podem ser localizados individualmente depois do envio.
+Você pode retirar o consentimento a qualquer momento, desligando a opção. Para os detalhes do pedido de exclusão beta, veja
+a seção acima. Os resultados enviados à base coletiva são agregados sem ID de instalação e não podem ser localizados
+individualmente depois do envio.
 
 ## Contato
 
