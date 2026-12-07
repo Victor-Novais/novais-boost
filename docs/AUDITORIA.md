@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `efc19a6`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `b619e84`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -11,7 +11,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 |---|---|
 | Avisos do build | 0 |
 | Testes (Core + App) | 1829 |
-| Cobertura do Core / App (local) | 92.7% / 78.98% |
+| Cobertura do Core / App (local) | 92.72% / 78.98% |
 | Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
@@ -207,7 +207,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.7% (mínimo 90), App 78.98% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.72% (mínimo 90), App 78.98% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
