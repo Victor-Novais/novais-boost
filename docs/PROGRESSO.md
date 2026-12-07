@@ -122,11 +122,11 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F57.1 | ✅ (local) | `docs/BETA_TESTADOR.md` orienta distribuição privada com hash verificável, ponto de restauração, comandos somente leitura, nome escolhido, convite/consentimento, confirmação de cada JSON, local de relatórios/fila, reversão e exclusão. README e checklist de lançamento apontam para o guia. |
-| F57.2 | Pendente | Adicionar a seção explícita “Programa beta” à política e teste de palavras-chave. |
-| F57.3 | Pendente | Adicionar critérios beta em `data/audit.json` sem converter a validação de VM em evidência P-01; rodar `scripts/audit.ps1`. |
+| F57.2 | ✅C (local) | `docs/PRIVACIDADE.md` tem seção explícita “Programa beta” com consentimento por destino e envio, campos incluídos/excluídos, pseudonimização, HTTPS, fila de sete dias, exclusão e destino. `PrivacyPolicyTests` verifica as palavras-chave da seção; teste focado passou. |
+| F57.3 | ✅C (local) | `data/audit.json` verifica relatório de 12 seções, consentimento sem transporte, redação de relatório sujo, aplicação dos níveis/74 ajustes com fakes, recusa de host físico e palavras-chave da política. `scripts/audit.ps1` passou e gerou nota média 7,9; P-01 continua pendente nas áreas A11/A13. |
 | F57.4 | Pendente | Fechar P6.2 e registrar a conclusão em código; P-12/P-13 continuam ações do usuário. |
 
-**Próxima ação: F57.2 — política de privacidade e teste de texto.**
+**Próxima ação: F57.4 — fechamento local com build, suítes em pt-BR/en-US e registro das pendências do usuário.**
 ---
 
 # Progresso da Parte 5
