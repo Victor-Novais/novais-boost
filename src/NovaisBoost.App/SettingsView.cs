@@ -66,11 +66,28 @@ internal static class FirstRun
     /// <summary>F53.3: asks for consent only after an invitation has supplied the exact receiver.</summary>
     public static bool OfferBeta(AppServices app) => OfferBeta(app, Console.IsInputRedirected, AskBetaConsent);
 
+    /// <summary>True when a receiver is configured (built in or imported) and the one-time consent was never asked.</summary>
+    internal static bool NeedsBetaConsent(AppSettings settings)
+    {
+        var beta = settings.BetaOrDefault;
+        return !beta.Prompted && BetaInvitation.IsValidEndpoint(beta.Endpoint) && BetaInvitation.IsValidCode(beta.Code);
+    }
+
+    /// <summary>Records the tester's single answer; after a yes, every report is sent automatically.</summary>
+    internal static void SaveBetaConsent(AppServices app, bool enabled)
+    {
+        var settings = app.Settings;
+        var beta = settings.BetaOrDefault;
+        (settings with { Beta = beta with { Enabled = enabled, Prompted = true, ConsentEndpoint = enabled ? beta.Endpoint : null } })
+            .Save(app.DataDirectory);
+        app.Log.Info(Strings.T(enabled ? "beta.consentEnabled" : "beta.consentDeclined"));
+    }
+
     internal static bool OfferBeta(AppServices app, bool redirected, Func<bool> askConsent)
     {
         var settings = app.Settings;
         var beta = settings.BetaOrDefault;
-        if (redirected || beta.Prompted || !BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code))
+        if (redirected || !NeedsBetaConsent(settings))
             return false;
 
         var grid = new Grid().AddColumn();
@@ -79,14 +96,7 @@ internal static class FirstRun
         AnsiConsole.Write(new Panel(grid).Header($"[bold]{Markup.Escape(Strings.T("beta.consent.title"))}[/]")
             .Border(BoxBorder.Rounded).BorderColor(new Color(168, 85, 247)));
         var enabled = askConsent();
-        var updatedBeta = beta with
-        {
-            Enabled = enabled,
-            Prompted = true,
-            ConsentEndpoint = enabled ? beta.Endpoint : null
-        };
-        (settings with { Beta = updatedBeta }).Save(app.DataDirectory);
-        app.Log.Info(Strings.T(enabled ? "beta.consentEnabled" : "beta.consentDeclined"));
+        SaveBetaConsent(app, enabled);
         return enabled;
     }
 

@@ -24,6 +24,18 @@
     <PackageReference Include="Spectre.Console" Version="0.54.0" />
     <PackageReference Include="System.Management" Version="10.0.9" />
   </ItemGroup>
+  <!-- Beta receiver for the official release: CI passes the secrets NOVAIS_BETA_ENDPOINT and NOVAIS_BETA_CODE as environment
+       variables. Builds from source without them embed nothing, so a clone only sends after importing an invitation. -->
+  <ItemGroup Condition="'$(NOVAIS_BETA_ENDPOINT)' != '' And '$(NOVAIS_BETA_CODE)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>NovaisBetaEndpoint</_Parameter1>
+      <_Parameter2>$(NOVAIS_BETA_ENDPOINT)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>NovaisBetaCode</_Parameter1>
+      <_Parameter2>$(NOVAIS_BETA_CODE)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
   <PropertyGroup>
     <PresentMonCacheDirectory Condition="'$(PresentMonCacheDirectory)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cache</PresentMonCacheDirectory>
     <PresentMonFileName>PresentMon-2.6.0-x64.exe</PresentMonFileName>

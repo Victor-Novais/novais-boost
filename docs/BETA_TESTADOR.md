@@ -50,17 +50,21 @@ Leia os avisos e a simulação. Na primeira abertura interativa, escolha um nome
 
 O padrão é simular. Não use `--confirmar` sem compreender que ele autoriza escrita no sistema.
 
-## 5. Importe o convite e decida sobre o envio
+## 5. Decida sobre o envio
 
-O organizador fornece um arquivo JSON individual com um endpoint HTTPS e um código. Mantenha esse arquivo privado. Para importá-lo:
+A versão oficial já vem com o destino do beta. Na primeira abertura, o app mostra o que é enviado e pergunta uma única vez se pode enviar. Com "sim", cada relatório vai sozinho ao Drive do beta no fim da execução, e o app mostra o link ou o erro. Para parar, desligue o envio em **11 — Configurações**.
+
+Se você compilou o código-fonte sem o destino embutido, o organizador fornece um arquivo JSON com um endpoint HTTPS e um código. Mantenha esse arquivo privado. Para importá-lo:
 
 ```powershell
 & ".\NOVAIS boost.exe" --beta-convite "$env:USERPROFILE\Downloads\convite.json"
 ```
 
-Importar o convite apenas configura o destino e o código; não envia relatório nem ativa o consentimento. Em **11 — Configurações**, leia os dados e ative o consentimento somente se concordar. Antes de cada envio, confira na tela o endereço HTTPS, o resumo e o JSON exato e confirme explicitamente. Recusar mantém o item local; a fila é tentada novamente numa próxima abertura interativa e itens expirados são removidos após sete dias.
+Importar o convite configura o destino e o código e mostra a mesma pergunta de consentimento. Depois do "sim", o envio é automático ao fim de cada execução (otimizar, aplicar, reparar ou provar). Se falhar, o relatório fica na fila e é reenviado na próxima abertura; itens expirados são removidos após sete dias.
 
-O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O envio, quando habilitado pelo responsável, cria ou atualiza no Drive os dados associados ao PC escolhido e acrescenta a execução à planilha-índice. Não há envio sem consentimento e confirmação individual. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
+Se nada chegar ao Drive, rode `& ".\NOVAIS boost.exe" --beta-status`. Ele mostra, sem usar a rede, o receptor, se há código, consentimento, nome do PC, ID da instalação, quantos relatórios estão na fila e o que falta.
+
+O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O envio, quando habilitado pelo responsável, cria ou atualiza no Drive os dados associados ao PC escolhido e acrescenta a execução à planilha-índice. Não há envio sem o seu consentimento. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
 
 ## 6. Desfaça os ajustes
 

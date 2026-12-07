@@ -34,6 +34,8 @@ jobs:
         env:
           SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
           SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+          NOVAIS_BETA_ENDPOINT: ${{ secrets.NOVAIS_BETA_ENDPOINT }}
+          NOVAIS_BETA_CODE: ${{ secrets.NOVAIS_BETA_CODE }}
         run: ./scripts/build.ps1 -Version ${{ steps.version.outputs.value }} -PfxBase64Variable SIGNING_PFX_BASE64 -PfxPasswordVariable SIGNING_PFX_PASSWORD
       - name: Arquivos da release (SHA256, latest.json, SBOM, winget e Scoop)
         shell: pwsh

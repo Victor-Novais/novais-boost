@@ -89,8 +89,32 @@ O testador importa o arquivo assim:
 & '.\NOVAIS boost.exe' --beta-convite 'C:\caminho\NOVAIS-beta-convite.json'
 ```
 
-Importar o convite apenas guarda as configurações. O envio continua desligado até o testador dar consentimento e confirmar
-cada relatório na tela do app. Para conferir as chamadas e o redator de privacidade sem uma conta Google, rode os testes
+Importar o convite guarda as configurações e mostra a pergunta de consentimento. Depois do "sim", cada relatório é enviado
+automaticamente ao fim da execução.
+
+## Envio automático na versão oficial
+
+Para que todo mundo que baixar a release envie sem convite, cadastre os dois valores como segredos do repositório no GitHub
+(**Settings → Secrets and variables → Actions → New repository secret**), ou rode no seu terminal:
+
+```powershell
+gh secret set NOVAIS_BETA_ENDPOINT   # cole a URL /exec do P-12
+gh secret set NOVAIS_BETA_CODE       # cole o mesmo valor de BETA_CODE
+```
+
+O workflow `release.yml` passa os segredos ao `scripts/build.ps1`, e o `NovaisBoost.App.csproj` grava os dois valores no
+exe. Na primeira abertura, o app pede o consentimento uma única vez; depois disso, envia sozinho. Quem clona e compila o
+código-fonte não tem os segredos e só envia depois de importar um convite. O código embutido pode ser extraído do exe: ele
+filtra envios aleatórios, e o receptor também valida formato, tamanho e limite diário por instalação. Para trocar o código,
+atualize `BETA_CODE`, o segredo e publique uma release nova.
+
+Para testar localmente com o receptor real, defina as variáveis só na sessão do terminal antes de compilar:
+
+```powershell
+$env:NOVAIS_BETA_ENDPOINT = Read-Host 'URL /exec'
+$env:NOVAIS_BETA_CODE = Read-Host 'Código do beta'
+dotnet build src/NovaisBoost.App
+``` Para conferir as chamadas e o redator de privacidade sem uma conta Google, rode os testes
 com mocks da primeira seção. Não envie um relatório de um PC real como teste de implantação.
 
 ## Arquivos e exclusão

@@ -341,7 +341,7 @@ internal sealed class ConsoleUi
         var directory = Path.Combine(_app.DataDirectory, "relatorios");
         var files = RunReportFileStore.SaveForApp(report: report, app: _app, preferredDirectory: directory,
             fallbackDirectory: DiagnosticHistoryStore.UserReportsDirectory);
-        RunReportFileStore.ShowSaved(files);
+        RunReportFileStore.ShowSavedAndOfferBeta(_app, files);
         return files;
     }
 
