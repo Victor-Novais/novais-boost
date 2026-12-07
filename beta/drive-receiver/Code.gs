@@ -13,6 +13,17 @@ var BETA_RECEIVER = {
     "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"]
 };
 
+/** Run once from the editor to authorize Drive, Docs, and Sheets before deployment. */
+function authorizeReceiver() {
+  var properties = PropertiesService.getScriptProperties();
+  var code = properties.getProperty("BETA_CODE");
+  if (typeof code !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(code))
+    throw new Error("Configure BETA_CODE in Script Properties before authorization.");
+  var root = getRootFolder(properties);
+  getIndexSheet(root, properties);
+  return "receiver_ready";
+}
+
 /** Receives an opt-in beta report. The invitation code is never written to Drive or Sheets. */
 function doPost(event) {
   var lock = null;

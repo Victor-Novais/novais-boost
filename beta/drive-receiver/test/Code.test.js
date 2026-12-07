@@ -177,6 +177,15 @@ function requestFor(report = fixture) {
   };
 }
 
+test("authorization setup prepares the root folder and index without saving a report", () => {
+  const receiver = createReceiver();
+  assert.equal(receiver.sandbox.authorizeReceiver(), "receiver_ready");
+  assert.equal(receiver.rootFolders[0].name, "NovaisBoost_beta");
+  assert.equal(receiver.spreadsheets.size, 1);
+  assert.equal(receiver.documents.size, 0);
+  assert.equal([...receiver.files.values()].some((file) => file.content.includes(betaCode)), false);
+});
+
 test("rejects invalid JSON, oversized requests, unknown fields, bad codes, and invalid schemas", () => {
   const receiver = createReceiver();
   assert.equal(send(receiver, "{").json.error, "invalid_json");
