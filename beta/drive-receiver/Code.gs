@@ -3,6 +3,7 @@ var BETA_RECEIVER = {
   spreadsheetName: "NovaisBoost_beta - Índice",
   dataFolderName: "dados",
   sheetName: "Execuções",
+  adjustmentsSheetName: "Ajustes",
   maxBytes: 256 * 1024,
   dailyLimit: 20,
   requestKeys: ["action", "schemaVersion", "installationId", "pcName", "code", "report"],
@@ -10,7 +11,8 @@ var BETA_RECEIVER = {
     "tweakResults", "repairs", "diagnosisAfter", "measurement", "errorsAndWarnings", "testerOpinion", "consent"],
   headers: ["data", "ID", "nome", "versão", "CPU", "GPU", "RAM", "Windows", "notebook", "nível",
     "ajustes no plano", "aplicados", "verificados", "já estavam", "pulados", "falhas", "saúde antes",
-    "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"]
+    "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"],
+  adjustmentsHeaders: ["data", "ID", "PC", "ID execução", "ajuste", "resultado", "motivo"]
 };
 var BETA_DELETE_KEYS = ["action", "installationId", "code"];
 
@@ -22,6 +24,7 @@ function authorizeReceiver() {
     throw new Error("Configure BETA_CODE in Script Properties before authorization.");
   var root = getRootFolder(properties);
   getIndexSheet(root, properties);
+  getAdjustmentsSheet(root, properties);
   return "receiver_ready";
 }
 
@@ -110,12 +113,10 @@ function deleteInstallationData(installationId, properties) {
       properties.deleteProperty(documentKey);
     }
 
-    var sheet = findIndexSheet(root, properties);
-    if (sheet) {
-      var rows = sheet.getDataRange().getValues();
-      for (var row = rows.length; row >= 2; row--) {
-        if (String(rows[row - 1][1] || "").toLowerCase() === normalizedId) sheet.deleteRow(row);
-      }
+    var spreadsheet = findIndexSpreadsheet(root, properties);
+    if (spreadsheet) {
+      deleteInstallationRows(spreadsheet.getSheetByName(BETA_RECEIVER.sheetName), normalizedId);
+      deleteInstallationRows(spreadsheet.getSheetByName(BETA_RECEIVER.adjustmentsSheetName), normalizedId);
     }
   }
 
@@ -140,7 +141,7 @@ function findRootFolder(properties) {
   return folders.hasNext() ? folders.next() : null;
 }
 
-function findIndexSheet(root, properties) {
+function findIndexSpreadsheet(root, properties) {
   var spreadsheet = null;
   var savedId = properties.getProperty("BETA_SPREADSHEET_ID");
   if (savedId) {
@@ -155,7 +156,15 @@ function findIndexSheet(root, properties) {
     if (!files.hasNext()) return null;
     spreadsheet = SpreadsheetApp.openById(files.next().getId());
   }
-  return spreadsheet.getSheetByName(BETA_RECEIVER.sheetName);
+  return spreadsheet;
+}
+
+function deleteInstallationRows(sheet, installationId) {
+  if (!sheet) return;
+  var rows = sheet.getDataRange().getValues();
+  for (var row = rows.length; row >= 2; row--) {
+    if (String(rows[row - 1][1] || "").toLowerCase() === installationId) sheet.deleteRow(row);
+  }
 }
 
 function validateReportRequest(request) {
@@ -204,7 +213,8 @@ function storeReport(request, properties) {
   var document = getPcDocument(root, request.pcName, installationId, properties);
   var dataFolder = getOrCreateFolder(root, BETA_RECEIVER.dataFolderName);
   var installationFolder = getOrCreateFolder(dataFolder, installationId);
-  var spreadsheet = getIndexSheet(root, properties);
+  var sheet = getIndexSheet(root, properties);
+  var adjustmentsSheet = getAdjustmentsSheet(root, properties);
   var runId = report.identification.startedAt;
   var fileName = safeTimestamp(runId) + ".json";
   if (installationFolder.getFilesByName(fileName).hasNext()) {
@@ -214,7 +224,8 @@ function storeReport(request, properties) {
   var reportJson = JSON.stringify(report, null, 2);
   installationFolder.createFile(fileName, reportJson, "application/json");
   prependRun(document, report, runId);
-  spreadsheet.appendRow(reportToRow(request, report));
+  sheet.appendRow(reportToRow(request, report));
+  reportToAdjustmentRows(request, report).forEach(function (row) { adjustmentsSheet.appendRow(row); });
   return { documentUrl: document.getUrl(), runId: runId };
 }
 
@@ -261,33 +272,51 @@ function getPcDocument(root, pcName, installationId, properties) {
   return document;
 }
 
-function getIndexSheet(root, properties) {
-  var spreadsheet = null;
-  var savedId = properties.getProperty("BETA_SPREADSHEET_ID");
-  if (savedId) {
-    try {
-      spreadsheet = SpreadsheetApp.openById(savedId);
-    } catch (error) {
-      spreadsheet = null;
-    }
-  }
-  if (!spreadsheet) {
-    var files = root.getFilesByName(BETA_RECEIVER.spreadsheetName);
-    if (files.hasNext()) {
-      spreadsheet = SpreadsheetApp.openById(files.next().getId());
-    } else {
-      spreadsheet = SpreadsheetApp.create(BETA_RECEIVER.spreadsheetName);
-      DriveApp.getFileById(spreadsheet.getId()).moveTo(root);
-    }
+function getIndexSpreadsheet(root, properties) {
+  var spreadsheet = findIndexSpreadsheet(root, properties);
+  if (spreadsheet) {
     properties.setProperty("BETA_SPREADSHEET_ID", spreadsheet.getId());
+    return spreadsheet;
   }
-  var sheet = spreadsheet.getSheetByName(BETA_RECEIVER.sheetName);
+
+  var files = root.getFilesByName(BETA_RECEIVER.spreadsheetName);
+  if (files.hasNext()) spreadsheet = SpreadsheetApp.openById(files.next().getId());
+  else {
+    spreadsheet = SpreadsheetApp.create(BETA_RECEIVER.spreadsheetName);
+    DriveApp.getFileById(spreadsheet.getId()).moveTo(root);
+  }
+  properties.setProperty("BETA_SPREADSHEET_ID", spreadsheet.getId());
+  return spreadsheet;
+}
+
+function getIndexSheet(root, properties) {
+  return getOrCreateIndexSheet(getIndexSpreadsheet(root, properties), BETA_RECEIVER.sheetName, BETA_RECEIVER.headers);
+}
+
+function getAdjustmentsSheet(root, properties) {
+  return getOrCreateIndexSheet(getIndexSpreadsheet(root, properties), BETA_RECEIVER.adjustmentsSheetName,
+    BETA_RECEIVER.adjustmentsHeaders);
+}
+
+function getOrCreateIndexSheet(spreadsheet, name, headers) {
+  var sheet = spreadsheet.getSheetByName(name);
   if (!sheet) {
-    sheet = spreadsheet.getSheets()[0];
-    if (sheet) sheet.setName(BETA_RECEIVER.sheetName);
-    else sheet = spreadsheet.insertSheet(BETA_RECEIVER.sheetName);
+    var sheets = spreadsheet.getSheets();
+    var defaultSheet = sheets.filter(function (candidate) {
+      return candidate.getName() === "Sheet1" && candidate.getLastRow() === 0;
+    })[0];
+    if (defaultSheet) {
+      defaultSheet.setName(name);
+      sheet = defaultSheet;
+    } else sheet = spreadsheet.insertSheet(name);
   }
-  if (sheet.getLastRow() === 0) sheet.appendRow(BETA_RECEIVER.headers);
+  if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  else {
+    var actualHeaders = sheet.getDataRange().getValues()[0] || [];
+    if (actualHeaders.length !== headers.length || headers.some(function (header, index) {
+      return actualHeaders[index] !== header;
+    })) throw new Error("Cabeçalhos incompatíveis na aba " + name + ".");
+  }
   return sheet;
 }
 
@@ -339,6 +368,48 @@ function reportToRow(request, report) {
     identity.duration || ""
   ];
   return row.map(safeSheetValue);
+}
+
+function reportToAdjustmentRows(request, report) {
+  var identity = report.identification;
+  var installationId = request.installationId.toLowerCase();
+  var outcomes = Object.create(null);
+  (report.tweakResults || []).forEach(function (result) {
+    var outcome = result && result.outcome;
+    var tweakId = outcome && outcome.tweakId;
+    if (!isTweakId(tweakId)) return;
+    outcomes[tweakId] = {
+      status: typeof outcome.status === "string" ? outcome.status : "unknown",
+      reason: adjustmentReason(outcome)
+    };
+  });
+  (report.plan.included || []).forEach(function (tweak) {
+    if (tweak && isTweakId(tweak.id) && !Object.prototype.hasOwnProperty.call(outcomes, tweak.id))
+      outcomes[tweak.id] = { status: "unknown", reason: "missingOutcome" };
+  });
+  (report.plan.excluded || []).forEach(function (tweak) {
+    if (tweak && isTweakId(tweak.id) && !Object.prototype.hasOwnProperty.call(outcomes, tweak.id))
+      outcomes[tweak.id] = { status: "skipped", reason: typeof tweak.exclusionReason === "string" ? tweak.exclusionReason : "excluded" };
+  });
+
+  return Object.keys(outcomes).sort().map(function (tweakId) {
+    var outcome = outcomes[tweakId];
+    return [identity.startedAt, installationId, request.pcName, identity.startedAt, tweakId, outcome.status, outcome.reason]
+      .map(safeSheetValue);
+  });
+}
+
+function adjustmentReason(outcome) {
+  if (typeof outcome.reason === "string" && outcome.reason) return outcome.reason;
+  if (outcome.status === "failed" && outcome.error) return "error";
+  var valueReasons = (outcome.values || []).map(function (value) {
+    return value && typeof value.reason === "string" ? value.reason : null;
+  }).filter(Boolean);
+  return [...new Set(valueReasons)].join(", ");
+}
+
+function isTweakId(value) {
+  return typeof value === "string" && /^[a-z0-9]+(?:[-.][a-z0-9_]+)*$/.test(value);
 }
 
 function safeSheetValue(value) {

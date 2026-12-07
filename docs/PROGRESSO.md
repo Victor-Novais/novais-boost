@@ -1,6 +1,6 @@
 # Progresso da Parte 6
 
-Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 mesclada em `b90a4a3` (PR #37; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913)). Branch atual `parte6-f55`, criado da `main` atualizada `b90a4a3`.
+Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 mesclada em `b90a4a3` (PR #37; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913)). F55 está no PR #38, com o gate de código verde e a rodada documental de CI em andamento; branch local `parte6-f56` parte do topo `4997444` de F55 e será alinhada à `main` após o merge.
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
@@ -10,7 +10,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F55:** 1.098 Core + 731 App; cobertura Core/App 92,72%/78,98%; mutação 83,04% (CI run 47745254913); 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F55.1–F55.6 concluídas; PR #38 e CI run 47756686183 verdes, mutação 83,04%. Próxima ação: mesclar PR #38 e iniciar F56.1.
+**Baseline F56:** 1.099 Core + 750 App; cobertura local Core 92,63% / App 79,16%; Stryker 83,04% (run 47756686183); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado nesta máquina.
+
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 🛠 em andamento · F56.1 implementada localmente com os testes do receptor verdes. O PR #38 aguarda a CI do commit documental mais recente. Próxima ação: F56.2 — análise de CSV/JSON do beta.
 
 ## F51–F57 — tarefas
 
@@ -22,7 +24,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
 | F55 | ✅C | Branch `parte6-f55`, base `main` `b90a4a3`; [PR #38](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47756686183); merge pendente. Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,63%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. Próxima ação: mesclar PR #38 e iniciar F56.1. |
-| F56 | Pendente | Aguardando F55. |
+| F56 | 🛠 em andamento | Branch `parte6-f56` sobre o topo de F55 `4997444`; F56.1 pronta localmente, 25 testes `npm test` aprovados. Base será atualizada para a `main` após o merge do PR #38. Próxima ação: F56.2. |
 | F57 | Pendente | Aguardando F56. |
 
 ### F51 — tarefas
@@ -101,7 +103,15 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F55.5 | ✅ (local; CI da fase pendente) | Apps Script aceita a requisição estrita `action: delete`, valida código e GUID, move `dados/<ID>` e documento do PC para a Lixeira, remove linhas desse ID no índice e limpa a cota diária; outros IDs e a planilha compartilhada permanecem. Cliente só confirma sucesso após JSON `{ok:true,deleted:true}`. 2 testes do receptor e 3 do cliente cobrem exclusão isolada, validação, consentimento do usuário e resposta de erro. |
 | F55.6 | ✅ (local; CI da fase pendente) | Worker `/v1/beta-report` usa `env.BETA_CODE`, valida envelope/schema v1, consentimento, IDs, campos proibidos e corpo de até 256 KiB; D1 guarda o JSON do relatório sem convite/IP e limita a 20 envios por instalação/dia UTC. Ação `delete` remove por ID. A aplicação recebe erros conhecidos em respostas HTTP não 2xx. 4 testes novos do Worker cobrem gravação, validação, cota e exclusão. Implantação e revisão de retenção seguem P-07. |
 
-**Próxima ação: F55.4 — fila local com reenvio e expiração.**
+**F55 concluída localmente:** PR #38 tem CI de código verde, 83,04% de mutação; a CI do commit documental atual está em andamento. Nenhum receptor foi implantado.
+
+### F56 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F56.1 | ✅ (local; CI da fase pendente) | A planilha ganha a aba `Ajustes` com cabeçalhos fixos e uma linha por ajuste incluído, excluído ou com resultado. Valores ausentes aparecem como `unknown`, erro técnico vira apenas `error`, e a exclusão por ID limpa as duas abas. `cd backend && npm test`: 25 testes passaram, incluindo gravação, cabeçalhos e exclusão com mocks. |
+
+**Próxima ação: F56.2 — análise de CSV/JSON para `docs/BETA.md`.**
 
 ---
 

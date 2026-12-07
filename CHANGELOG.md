@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- F56.1: a planilha de índice ganha a aba `Ajustes`, com linha por tweak e execução, resultado e motivo tipado. Resultados ausentes ficam explícitos como `unknown`; mensagens de exceção não são copiadas para a planilha, e a exclusão por ID remove as linhas das duas abas.
 - F55.1–F55.6: receptor beta Apps Script e alternativa Worker/D1 validam convite, consentimento, schema e limite diário; relatórios redigidos usam fila local com revisão exata e expiração em sete dias. Exclusão é por ID e não toca dados de outras instalações. O código do convite é segredo de configuração e não foi implantado. Idioma de interface agora é isolado por fluxo de execução para evitar interferência entre tarefas paralelas.
 - F54.1–F54.4: `--teste-aplicacao` falha fechado fora de Hyper-V, Windows Sandbox, VMware ou VirtualBox reconhecido; em VM, verifica níveis e ajustes individuais com reversão, e gera relatórios JSON/Markdown/HTML redigidos. `kit-vm.ps1` arquiva os relatórios com hashes e `lab-ingest.ps1` só conta evidência completa para a parcela VM de A11/A13; o restante de P-01 e os três PCs físicos seguem pendentes.
 - F53.1–F53.4: primeiro uso pede um nome de PC escolhido pelo testador e cria um GUID aleatório local; convite beta estrito importa endpoint HTTPS e código sem ativar envio. Consentimento é opt-in, vinculado ao destino e revogável. Configurações permite renomear sem trocar o ID e pedir exclusão após confirmação explícita; teste de transporte usa receptor falso.

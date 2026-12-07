@@ -1,8 +1,9 @@
 # Receptor beta no Google Drive
 
 Este receptor recebe relatórios de execução do NOVAIS boost por HTTPS e grava os dados na pasta privada `NovaisBoost_beta`
-da conta que implantou o Apps Script. Ele cria a planilha de índice e, no primeiro relatório de cada instalação, um documento
-com o nome escolhido para o PC e os seis primeiros caracteres do ID. O JSON recebido também é guardado em `dados/<ID>`.
+da conta que implantou o Apps Script. Ele cria uma planilha de índice com as abas `Execuções` e `Ajustes` e, no primeiro
+relatório de cada instalação, um documento com o nome escolhido para o PC e os seis primeiros caracteres do ID. O JSON
+recebido também é guardado em `dados/<ID>`.
 
 O receptor aceita o esquema v1 do `RunReport`, exige `consent.userConsentGiven: true`, limita o corpo a 256 KiB e aceita até
 20 relatórios por ID de instalação por dia. O código do convite é comparado no servidor e nunca é gravado nos documentos,
@@ -19,8 +20,8 @@ npm test
 ```
 
 Os testes executam o `Code.gs` em Node e substituem `DriveApp`, `DocumentApp` e `SpreadsheetApp` por mocks. Eles cobrem o
-limite de tamanho, a validação, o limite diário, a criação da pasta/planilha/documento e a gravação por instalação. Isso não
-implanta o script nem acessa uma conta real.
+limite de tamanho, a validação, o limite diário, a criação da pasta/planilha/abas/documento, as duas tabelas e a exclusão
+isolada de linhas por instalação. Isso não implanta o script nem acessa uma conta real.
 
 ## P-12 — implantar e autorizar o receptor
 
@@ -34,8 +35,8 @@ Faça estes passos na conta Google que será dona dos dados do beta:
    depois de `/folders/` na URL do Drive). Essa propriedade é opcional: sem ela o script procura a pasta pelo nome e, se não
    encontrar, cria uma. Não compartilhe a pasta do Drive com os testadores.
 4. No seletor de funções, escolha `authorizeReceiver` e clique em **Executar**. Revise a tela de permissões e autorize o
-   acesso do script ao Drive, Documentos e Planilhas da sua conta. Essa função prepara a pasta e a planilha de índice; ela
-   não cria um documento de PC nem envia um relatório.
+    acesso do script ao Drive, Documentos e Planilhas da sua conta. Essa função prepara a pasta e as duas abas com cabeçalhos
+    fixos; ela não cria um documento de PC nem envia um relatório.
 5. Clique em **Implantar → Nova implantação** e escolha **App da Web**. Use a descrição `NOVAIS boost beta receiver`,
    configure **Executar como: eu** e **Quem pode acessar: qualquer pessoa**, inclusive sem login, e clique em **Implantar**.
    O acesso público é necessário para que o app de um testador consiga enviar o POST sem uma sessão Google; o código do
@@ -94,11 +95,16 @@ com mocks da primeira seção. Não envie um relatório de um PC real como teste
 
 ## Arquivos e exclusão
 
-- `NovaisBoost_beta - Índice`: uma linha por execução, com as colunas fixas da Parte 6.
+- `NovaisBoost_beta - Índice`, aba `Execuções`: uma linha por execução. Colunas fixas: data, ID, nome, versão, CPU, GPU,
+  RAM, Windows, notebook, nível, ajustes no plano, aplicados, verificados, já estavam, pulados, falhas, saúde antes, saúde
+  depois, problemas resolvidos, GN-01, IC, opinião e duração.
+- Aba `Ajustes`: uma linha por ajuste de cada execução, com data, ID da instalação, PC escolhido, ID da execução, ID do
+  ajuste, resultado e motivo. Resultados ausentes aparecem como `unknown`; ajustes excluídos aparecem como `skipped` com o
+  motivo tipado. Texto de exceção não é copiado para esta aba.
 - Um documento por instalação, nomeado `<nome escolhido> - <6 caracteres do ID>`, com a execução mais recente no topo.
 - `dados/<ID>/<data>.json`: cópia JSON do relatório, sem o código do convite.
 - A ação `delete` valida o código e o ID, move para a Lixeira do Drive a pasta `dados/<ID>` e o documento daquele PC,
-  remove as linhas correspondentes do índice e limpa os contadores diários. Os itens de outros IDs e a planilha compartilhada
+  remove as linhas correspondentes das abas `Execuções` e `Ajustes` e limpa os contadores diários. Os itens de outros IDs e a planilha compartilhada
   permanecem. Só o proprietário da conta pode esvaziar a Lixeira para tornar a remoção permanente; não apague a pasta
   compartilhada manualmente enquanto houver relatórios ativos.
 

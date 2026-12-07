@@ -43,7 +43,7 @@ coletiva não incluem esse ID de instalação.
 
 Você pode retirar o consentimento a qualquer momento (desligando a opção). Para apagar os relatórios beta de uma instalação,
 use [11] Configurações e confirme o pedido de exclusão; o app envia ao receptor beta o ID aleatório e o código do convite,
-sem enviar relatório. O Apps Script remove as linhas do índice e move a pasta e o documento para a Lixeira do Drive; somente
+sem enviar relatório. O Apps Script remove as linhas das abas `Execuções` e `Ajustes` e move a pasta e o documento para a Lixeira do Drive; somente
 o proprietário pode esvaziá-la para tornar a remoção permanente. O Worker remove os registros correspondentes do D1. Em
 ambos os casos, a exclusão depende de o receptor aceitar e processar o pedido. Os resultados enviados à base coletiva são
 agregados sem ID de instalação e não podem ser localizados individualmente depois do envio.

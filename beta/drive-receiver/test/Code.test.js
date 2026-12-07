@@ -96,21 +96,26 @@ function createReceiver() {
 
   function makeSpreadsheet(name) {
     const file = new FakeFile(name, "", "application/vnd.google-apps.spreadsheet");
-    const sheet = {
-      name: "Sheet1",
+    const sheets = [];
+    const makeSheet = (sheetName) => ({
+      name: sheetName,
       rows: [],
       appendRow(row) { this.rows.push([...row]); return this; },
       getLastRow() { return this.rows.length; },
+      getName() { return this.name; },
       setName(value) { this.name = value; },
       getDataRange() { return { getValues: () => this.rows.map((row) => [...row]) }; },
       deleteRow(index) { this.rows.splice(index - 1, 1); },
-    };
+    });
+    const sheet = makeSheet("Sheet1");
+    sheets.push(sheet);
     const spreadsheet = {
       getId: () => file.getId(),
-      getSheetByName: (nameToFind) => sheet.name === nameToFind ? sheet : null,
-      getSheets: () => [sheet],
-      insertSheet(nameToCreate) { sheet.setName(nameToCreate); return sheet; },
+      getSheetByName: (nameToFind) => sheets.find((item) => item.name === nameToFind) ?? null,
+      getSheets: () => sheets,
+      insertSheet(nameToCreate) { const created = makeSheet(nameToCreate); sheets.push(created); return created; },
       sheet,
+      sheets,
       file
     };
     spreadsheets.set(file.getId(), spreadsheet);
@@ -188,6 +193,12 @@ test("authorization setup prepares the root folder and index without saving a re
   assert.equal(receiver.sandbox.authorizeReceiver(), "receiver_ready");
   assert.equal(receiver.rootFolders[0].name, "NovaisBoost_beta");
   assert.equal(receiver.spreadsheets.size, 1);
+  const spreadsheet = [...receiver.spreadsheets.values()][0];
+  assert.deepEqual(spreadsheet.sheet.rows[0], ["data", "ID", "nome", "versão", "CPU", "GPU", "RAM", "Windows", "notebook", "nível",
+    "ajustes no plano", "aplicados", "verificados", "já estavam", "pulados", "falhas", "saúde antes",
+    "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"]);
+  assert.deepEqual(spreadsheet.getSheetByName("Ajustes").rows[0],
+    ["data", "ID", "PC", "ID execução", "ajuste", "resultado", "motivo"]);
   assert.equal(receiver.documents.size, 0);
   assert.equal([...receiver.files.values()].some((file) => file.content.includes(betaCode)), false);
 });
@@ -242,7 +253,30 @@ test("stores the report in Drive, prepends it to one PC document, and appends th
   assert.equal(spreadsheet.sheet.rows[1].length, 23);
   assert.equal(spreadsheet.sheet.rows[1][1], fixture.identification.installationId);
   assert.equal(spreadsheet.sheet.rows[1][2], "Teste");
+  const adjustments = spreadsheet.getSheetByName("Ajustes");
+  assert.deepEqual([...adjustments.rows[0]], [...receiver.sandbox.BETA_RECEIVER.adjustmentsHeaders]);
+  assert.equal(adjustments.rows.length, 3);
+  assert.deepEqual(adjustments.rows.slice(1).map((row) => row.slice(4)), [
+    ["example", "skipped", "antiCheat"],
+    ["game-mode", "appliedVerified", ""]
+  ]);
   assert.ok(root.files.includes(spreadsheet.file));
+});
+
+test("records missing outcomes and failures without copying exception text to the adjustments sheet", () => {
+  const receiver = createReceiver();
+  const report = structuredClone(fixture);
+  report.plan.included.push({ id: "missing-outcome", name: "Sem resultado" });
+  report.tweakResults[0].outcome.status = "failed";
+  report.tweakResults[0].outcome.error = "Falha em C:\\Users\\private\\profile";
+  assert.equal(send(receiver, requestFor(report)).json.ok, true);
+
+  const sheet = [...receiver.spreadsheets.values()][0].getSheetByName("Ajustes");
+  const failed = sheet.rows.find((row) => row[4] === "game-mode");
+  const missing = sheet.rows.find((row) => row[4] === "missing-outcome");
+  assert.deepEqual(failed.slice(5), ["failed", "error"]);
+  assert.deepEqual(missing.slice(5), ["unknown", "missingOutcome"]);
+  assert.doesNotMatch(JSON.stringify(sheet.rows), /private|Users/);
 });
 
 test("reuses the same PC document and places the newest run first", () => {
@@ -257,6 +291,7 @@ test("reuses the same PC document and places the newest run first", () => {
   assert.match(document.body.paragraphs[0], /16:00:00/);
   assert.match(document.body.paragraphs[3], /12:00:00-03:00/);
   assert.equal([...receiver.spreadsheets.values()][0].sheet.rows.length, 3);
+  assert.equal([...receiver.spreadsheets.values()][0].getSheetByName("Ajustes").rows.length, 5);
 });
 
 test("enforces the daily per-installation limit of twenty accepted reports", () => {
@@ -264,6 +299,7 @@ test("enforces the daily per-installation limit of twenty accepted reports", () 
   for (let index = 0; index < 20; index++) assert.equal(send(receiver, requestFor()).json.ok, true);
   assert.equal(send(receiver, requestFor()).json.error, "daily_limit_reached");
   assert.equal([...receiver.spreadsheets.values()][0].sheet.rows.length, 21);
+  assert.equal([...receiver.spreadsheets.values()][0].getSheetByName("Ajustes").rows.length, 41);
 });
 
 test("rejects reports that contain forbidden identifying field names", () => {
@@ -302,6 +338,9 @@ test("deletes only one installation's JSON, PC document, index rows, and quota p
   const index = [...receiver.spreadsheets.values()][0].sheet;
   assert.equal(index.rows.length, 2);
   assert.equal(index.rows[1][1], secondId);
+  const adjustments = [...receiver.spreadsheets.values()][0].getSheetByName("Ajustes");
+  assert.equal(adjustments.rows.length, 3);
+  assert.ok(adjustments.rows.slice(1).every((row) => row[1] === secondId));
   assert.equal(receiver.properties.has(`BETA_DOC_${firstId}`), false);
   assert.equal(receiver.properties.has(`BETA_USAGE_20261207_${firstId}`), false);
   assert.equal(receiver.properties.has(`BETA_USAGE_20261207_${secondId}`), true);

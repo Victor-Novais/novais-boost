@@ -584,3 +584,7 @@ O relatório de `--teste-aplicacao` só é contado depois que `lab-ingest.ps1` c
 - O Worker alternativo grava relatórios em tabela D1 separada, valida o segredo `BETA_CODE` e usa a mesma cota diária. `action: delete` elimina apenas os registros do ID solicitado. Retenção, conta e implantação ficam com o responsável por P-07; nenhum Worker foi publicado e nenhum segredo real foi criado.
 - O cliente segue somente o redirect de resposta do ContentService para HTTPS em `script.googleusercontent.com`; nunca reenvia o corpo do relatório ou da exclusão nesse GET. O Worker responde diretamente.
 - `Strings.Language` usa `AsyncLocal` para que tarefas paralelas não troquem o idioma umas das outras. Testes de texto fixo declaram explicitamente o idioma esperado; isso elimina falhas dependentes da ordem em pt-BR/en-US.
+
+## Decisão F56.1 · aba de resultados por ajuste (07/12/2026)
+
+A planilha mantém `Execuções` com as colunas fixas da Parte 6 e acrescenta `Ajustes`, com uma linha por ajuste planejado em cada execução. O ID da instalação e o ID/data da execução permitem agrupar e deduplicar sem depender do nome do PC. Ajustes sem resultado explícito ficam como `unknown`; exclusões usam o motivo tipado. Mensagens de exceção não são replicadas nessa aba. O pedido de exclusão remove as linhas do ID nas duas abas e mantém linhas de outras instalações.
