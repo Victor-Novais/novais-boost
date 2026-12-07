@@ -298,6 +298,7 @@ internal static class Program
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
             FirstRun.OfferBeta(app);
+            BetaReportQueue.RetryPendingAsync(app, BetaReportQueue.ConfirmInConsole).GetAwaiter().GetResult();
             HardwareCard.Draw(app.HardwareSummary());
             var ui = new ConsoleUi(app);
             GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));

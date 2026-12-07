@@ -59,9 +59,9 @@ internal static class OptimizationView
             timer.Stop();
             var simulationRunReport = RunReportFactory.Create(app, startedAt, timer.Elapsed, RunReportMode.Simulation,
                 game?.Id, TweakLevel.Competitive, before, scan: scan);
-            var files = RunReportFileStore.Save(simulationRunReport,
+            var files = RunReportFileStore.SaveForApp(app, simulationRunReport,
                 reportsDirectory ?? Path.Combine(app.DataDirectory, "relatorios"),
-                fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory, app.Log);
+                fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory);
             if (json)
                 ReadOnlyCommand.WriteJson(Console.Out, new OptimizationReport
                 {
@@ -133,9 +133,9 @@ internal static class OptimizationView
             game?.Id, TweakLevel.Competitive, before, after, scan, results);
         if (!json && RunReportOpinion.HasAppliedAdjustment(runReport))
             runReport = RunReportOpinion.Collect(runReport);
-        var runFiles = RunReportFileStore.Save(runReport,
+        var runFiles = RunReportFileStore.SaveForApp(app, runReport,
             reportsDirectory ?? Path.Combine(app.DataDirectory, "relatorios"),
-            fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory, app.Log);
+            fallbackReportsDirectory ?? DiagnosticHistoryStore.UserReportsDirectory);
         report = report with { RunReportFiles = runFiles };
         var directory = Directory.CreateDirectory(Path.Combine(app.DataDirectory, "reports"));
         var path = Path.Combine(directory.FullName, $"otimizacao-{Guid.NewGuid():N}.json");

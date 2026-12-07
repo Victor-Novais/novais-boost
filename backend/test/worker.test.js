@@ -3,17 +3,41 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/index.js";
 import { hardwareClass, isProven, summarize } from "../src/logic.js";
+const runReport = JSON.parse(readFileSync(new URL("../../tests/NovaisBoost.Tests/Fixtures/run-report.json", import.meta.url), "utf8"));
 
 /** A D1 stand-in: records what is written and answers reads with the rows it was given. */
 function fakeEnv(rows = []) {
   const written = [];
   const statements = [];
+  const betaReports = [];
   const env = {
-    written, statements,
+    written, statements, betaReports, BETA_CODE: "example-beta-code-only",
     DB: {
       prepare(sql) {
         statements.push(sql);
-        return { bind: (...values) => ({ sql, values, all: async () => ({ results: rows }) }), all: async () => ({ results: rows }) };
+        return {
+          bind: (...values) => ({
+            sql, values,
+            all: async () => ({ results: rows }),
+            run: async () => {
+              if (sql.startsWith("INSERT INTO beta_reports")) {
+                const [installationId, pcName, runId, createdAt, reportJson, countId, start, end, limit] = values;
+                const count = betaReports.filter((row) => row[0] === countId && row[3] >= start && row[3] < end).length;
+                if (count >= limit) return { meta: { changes: 0 } };
+                betaReports.push([installationId, pcName, runId, createdAt, reportJson]);
+                return { meta: { changes: 1 } };
+              }
+              if (sql.startsWith("DELETE FROM beta_reports")) {
+                const before = betaReports.length;
+                for (let index = betaReports.length - 1; index >= 0; index--)
+                  if (betaReports[index][0] === values[0]) betaReports.splice(index, 1);
+                return { meta: { changes: before - betaReports.length } };
+              }
+              throw new Error(`Unexpected D1 statement: ${sql}`);
+            }
+          }),
+          all: async () => ({ results: rows })
+        };
       },
       batch: async (items) => { written.push(...items.map((item) => item.values)); },
     },
@@ -27,6 +51,13 @@ const valid = {
   averageFpsChange: 3.2, onePercentLowChange: 4.1, ciLowPercent: 1.5, ciHighPercent: 6.8, appVersion: "1.3.0",
 };
 const post = (body, headers = {}) => new Request("https://x.test/v1/results", { method: "POST", body: JSON.stringify(body), headers });
+const betaPost = (body, headers = {}) => new Request("https://x.test/v1/beta-report", {
+  method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", ...headers }
+});
+const betaRequest = (report = runReport) => ({
+  action: "report", schemaVersion: 1, installationId: report.identification.installationId,
+  pcName: report.identification.pcName, code: "example-beta-code-only", report
+});
 
 test("stores a valid result and never sees the client address", async () => {
   const env = fakeEnv();
@@ -34,6 +65,60 @@ test("stores a valid result and never sees the client address", async () => {
   assert.equal(response.status, 201);
   assert.equal(env.written.length, 1);
   assert.ok(!JSON.stringify(env.written).includes("203.0.113.9"));
+});
+
+test("stores the exact validated beta report in D1 without the invitation code or client address", async () => {
+  const env = fakeEnv();
+  const response = await worker.fetch(betaPost(betaRequest(), { "cf-connecting-ip": "203.0.113.9" }), env);
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { ok: true, runId: runReport.identification.startedAt });
+  assert.equal(env.betaReports.length, 1);
+  assert.equal(env.betaReports[0][0], runReport.identification.installationId.toLowerCase());
+  assert.equal(env.betaReports[0][1], runReport.identification.pcName);
+  assert.deepEqual(JSON.parse(env.betaReports[0][4]), runReport);
+  assert.ok(!JSON.stringify(env.betaReports).includes(env.BETA_CODE));
+  assert.ok(!JSON.stringify(env.betaReports).includes("203.0.113.9"));
+});
+
+test("validates beta code, exact envelope, schema, consent, and the 256 KiB body limit", async () => {
+  const env = fakeEnv();
+  assert.equal((await worker.fetch(betaPost({ ...betaRequest(), code: "wrong" }), env)).status, 400);
+  assert.equal((await worker.fetch(betaPost({ ...betaRequest(), extra: true }), env)).status, 400);
+  assert.equal((await worker.fetch(betaPost({ ...betaRequest(), report: { ...runReport, schemaVersion: 2 } }), env)).status, 400);
+  assert.equal((await worker.fetch(betaPost({ ...betaRequest(), report: {
+    ...runReport, consent: { ...runReport.consent, userConsentGiven: false }
+  } }), env)).status, 400);
+  assert.equal((await worker.fetch(new Request("https://x.test/v1/beta-report", { method: "POST", body: "{" }), env)).status, 400);
+  assert.equal((await worker.fetch(new Request("https://x.test/v1/beta-report", {
+    method: "POST", body: " ".repeat(256 * 1024 + 1)
+  }), env)).status, 413);
+  assert.equal(env.betaReports.length, 0);
+});
+
+test("caps accepted beta reports at twenty per installation per UTC day", async () => {
+  const env = fakeEnv();
+  for (let index = 0; index < 20; index++)
+    assert.equal((await worker.fetch(betaPost(betaRequest()), env)).status, 201);
+  const limited = await worker.fetch(betaPost(betaRequest()), env);
+  assert.equal(limited.status, 429);
+  assert.deepEqual(await limited.json(), { ok: false, error: "daily_limit_reached" });
+  assert.equal(env.betaReports.length, 20);
+});
+
+test("deletes beta reports only for the requested installation ID", async () => {
+  const env = fakeEnv();
+  const firstId = runReport.identification.installationId.toLowerCase();
+  const secondReport = structuredClone(runReport);
+  secondReport.identification.installationId = "22222222-2222-4222-8222-222222222222";
+  secondReport.identification.pcName = "Segundo PC";
+  assert.equal((await worker.fetch(betaPost(betaRequest()), env)).status, 201);
+  assert.equal((await worker.fetch(betaPost(betaRequest(secondReport)), env)).status, 201);
+
+  const response = await worker.fetch(betaPost({ action: "delete", installationId: firstId, code: env.BETA_CODE }), env);
+  assert.deepEqual(await response.json(), { ok: true, deleted: true });
+  assert.equal(env.betaReports.length, 1);
+  assert.equal(env.betaReports[0][0], secondReport.identification.installationId);
+  assert.equal((await worker.fetch(betaPost({ action: "delete", installationId: "bad", code: env.BETA_CODE }), env)).status, 400);
 });
 
 test("refuses bad bodies, extra fields and oversized posts", async () => {

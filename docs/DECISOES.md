@@ -576,3 +576,11 @@ O nome escolhido pode ser alterado em [11] Configurações sem mudar o ID aleat�
 ## Decisão F54.4 · evidência parcial do teste em VM (06/12/2026)
 
 O relatório de `--teste-aplicacao` só é contado depois que `lab-ingest.ps1` confere os hashes dos três arquivos, as 12 seções e cada resultado/reversão individual. A evidência alimenta separadamente a parcela VM dos critérios A11 e A13, sem marcar P-01 concluído: restam os testes de recuperação, os três checkpoints de energia e a validação em três PCs físicos. O kit só aceita assinaturas de VM que o próprio aplicativo reconhece. Os testes locais usam `-WhatIf` e fakes; nenhum ajuste real foi executado nesta máquina.
+
+## Decisões F55 · fila e receptores beta (07/12/2026)
+
+- A fila local só é criada com consentimento ativo e contém relatórios redigidos, sem o código do convite. Na próxima abertura interativa, cada item mostra o destino e o JSON exato e requer nova confirmação; a rede roda em segundo plano. Recusa mantém o item, falha de rede/servidor mantém para tentativa futura e itens com sete dias são removidos.
+- O Apps Script limita a 20 relatórios por instalação/dia. A ação `delete` remove as linhas de índice e move a pasta JSON e o documento daquele PC para a Lixeira; os dados de outros IDs e a planilha compartilhada ficam intactos. Como é a Lixeira do Drive, a remoção permanente depende de o proprietário esvaziá-la.
+- O Worker alternativo grava relatórios em tabela D1 separada, valida o segredo `BETA_CODE` e usa a mesma cota diária. `action: delete` elimina apenas os registros do ID solicitado. Retenção, conta e implantação ficam com o responsável por P-07; nenhum Worker foi publicado e nenhum segredo real foi criado.
+- O cliente segue somente o redirect de resposta do ContentService para HTTPS em `script.googleusercontent.com`; nunca reenvia o corpo do relatório ou da exclusão nesse GET. O Worker responde diretamente.
+- `Strings.Language` usa `AsyncLocal` para que tarefas paralelas não troquem o idioma umas das outras. Testes de texto fixo declaram explicitamente o idioma esperado; isso elimina falhas dependentes da ordem em pt-BR/en-US.

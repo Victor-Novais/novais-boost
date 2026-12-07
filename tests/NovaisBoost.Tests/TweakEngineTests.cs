@@ -4,12 +4,15 @@ namespace NovaisBoost.Tests;
 
 public sealed partial class TweakEngineTests : IDisposable
 {
+    private readonly string _previousLanguage = Strings.Language;
     private const string Owner = "test-account";
     private const string RegistryPath = @"Software\Example";
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "NovaisBoost.Tests", Guid.NewGuid().ToString("N"));
     private readonly FakeWindows _windows = new();
     private readonly FakeRestorePoints _points = new();
     private readonly RecordingLog _log = new();
+
+    public TweakEngineTests() => Strings.Use(Strings.Portuguese);
 
     private SnapshotManager Snapshots => CreateSnapshots(Owner);
     private TweakEngine Engine => CreateEngine(Owner);
@@ -639,6 +642,7 @@ public sealed partial class TweakEngineTests : IDisposable
     {
         if (Directory.Exists(_directory))
             Directory.Delete(_directory, recursive: true);
+        Strings.Use(_previousLanguage);
     }
 
     private sealed class FakeWindows : IRegistry, IServiceController, IPowerConfig, IScheduledTasks, IPowerPlans, INvidiaSettings, IDnsSettings,

@@ -107,7 +107,9 @@ O relatório remove usuário, nome real do computador, caminhos pessoais, serial
 
 ## Programa beta (F53)
 
-O convite beta é importado com `--beta-convite <arquivo.json>` e contém somente o endpoint HTTPS e o código fornecido pelo responsável pelo beta. Importar o convite não envia dados nem ativa consentimento. O app pede consentimento explícito, mostra o destino, e permite revogar em [11] Configurações. O nome do PC é escolhido pelo testador; o ID aleatório fica em `settings.json`. Em Configurações, o nome pode ser alterado sem trocar o ID e o testador pode confirmar um pedido de exclusão dos dados enviados. Detalhes e limites estão em [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md). Nenhuma URL ou código real de beta faz parte deste repositório.
+O convite beta é importado com `--beta-convite <arquivo.json>` e contém somente o endpoint HTTPS e o código fornecido pelo responsável pelo beta. O destino pode ser o Apps Script no Drive ou o Worker alternativo `/v1/beta-report` descrito em [backend/README.md](backend/README.md). Importar o convite não envia dados nem ativa consentimento. O app pede consentimento explícito, mostra o destino, e permite revogar em [11] Configurações. O nome do PC é escolhido pelo testador; o ID aleatório fica em `settings.json`. Em Configurações, o nome pode ser alterado sem trocar o ID e o testador pode confirmar um pedido de exclusão dos dados enviados. Detalhes e limites estão em [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md). Nenhuma URL ou código real de beta faz parte deste repositório.
+
+Com o consentimento beta ativado, relatórios redigidos aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila`. Na próxima abertura interativa, o app mostra o destino, um resumo e o JSON exato; cada envio exige confirmação. A rede roda em segundo plano. Itens sem sucesso ficam na fila para a próxima abertura e são removidos após sete dias.
 
 ## Auditoria
 

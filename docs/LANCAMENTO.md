@@ -517,3 +517,12 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
 - [ ] Confira `application-test/report.json`, `.md` e `.html`: 12 seções, todos os ajustes individuais com resultado conhecido, leitura verificada e reversão limpa. `resultado.json` guarda os SHA-256 dos três arquivos.
 - [ ] Complete a restauração e os checkpoints de energia do kit. Rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` para revisar; P-01 só fica validado quando todo o kit passar. A parcela da VM em A11/A13 não substitui os três PCs físicos exigidos por A13.
 - [ ] Confirme que a máquina de desenvolvimento não recebeu alterações reais e que os relatórios não incluem nome de usuário, nome do computador, serial, MAC, IP, e-mail ou caminho pessoal.
+
+## 11. Receptor e fila de relatórios beta (F55)
+
+- [ ] Rode `cd backend; npm test`. Os testes com D1 falso e mocks Drive/Docs/Sheets devem cobrir validação do envelope, limite de 256 KiB, limite diário de 20, gravação e exclusão isolada por ID. Nenhum teste acessa uma conta Google, Cloudflare ou endpoint real.
+- [ ] Com transporte falso no App, confira que consentimento desligado não cria fila nem chama a rede; com consentimento ligado, a fila contém somente relatório redigido e nunca o código do convite.
+- [ ] Confira que a próxima abertura interativa mostra o destino e o JSON exato por item, exige confirmação individual, mantém itens recusados e falhas offline/5xx, remove sucesso e descarta item após sete dias. A tela não espera a rede.
+- [ ] Confirme que `action: delete` envia somente ação, GUID e código no corpo; sem confirmação não há chamada. No Apps Script, outros IDs e a planilha compartilhada ficam intactos; os arquivos desse ID vão para a Lixeira e o proprietário é responsável por esvaziá-la.
+- [ ] Para o Worker alternativo, configure o segredo somente por `wrangler secret put BETA_CODE` na conta aprovada e use endpoint terminado em `/v1/beta-report`. Antes de P-07 não crie conta, segredo, banco ou deploy. Aprove formalmente a retenção antes de colocar dados beta em D1.
+- [ ] Confirme que nenhuma URL real, código de convite, conteúdo de relatório ou dado identificador foi gravado no repositório, testes, logs ou screenshots. Nunca envie relatório real como teste de implantação.

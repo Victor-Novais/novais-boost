@@ -12,15 +12,16 @@ public static class Strings
     public const string Portuguese = "pt-BR";
     public const string English = "en-US";
     public static readonly string[] Languages = [Portuguese, English];
+    private static readonly AsyncLocal<string?> CurrentLanguage = new();
 
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> Tables = new(() =>
         Languages.ToDictionary(language => language, Load, StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>Current language. Set from settings.json ("language"); "auto" follows Windows.</summary>
-    public static string Language { get; private set; } = Detect(CultureInfo.CurrentUICulture);
+    /// <summary>Current logical flow language. Set from settings.json ("language"); "auto" follows Windows.</summary>
+    public static string Language => CurrentLanguage.Value ?? Detect(CultureInfo.CurrentUICulture);
 
     public static void Use(string? setting) =>
-        Language = setting is null or "auto" ? Detect(CultureInfo.CurrentUICulture)
+        CurrentLanguage.Value = setting is null or "auto" ? Detect(CultureInfo.CurrentUICulture)
             : Languages.FirstOrDefault(language => language.Equals(setting, StringComparison.OrdinalIgnoreCase)) ?? Portuguese;
 
     /// <summary>Portuguese for pt-*, English for everything else.</summary>

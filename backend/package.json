@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test \"test/*.test.js\" \"../beta/drive-receiver/test/*.test.js\"",
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute novais-boost-results --remote --file=schema.sql"
   },

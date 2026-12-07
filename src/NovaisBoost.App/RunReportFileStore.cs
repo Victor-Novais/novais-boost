@@ -11,6 +11,20 @@ internal static class RunReportFileStore
 {
     private static readonly string[] Extensions = [".json", ".md", ".html"];
 
+    internal static RunReportFileSet SaveForApp(AppServices app, RunReport report, string preferredDirectory,
+        string fallbackDirectory)
+    {
+        var files = Save(report, preferredDirectory, fallbackDirectory, app.Log);
+        BetaReportQueue.Enqueue(app, report);
+        return files;
+    }
+
+    internal static void UpdateForApp(AppServices app, RunReportFileSet files, RunReport report)
+    {
+        Update(files, report, app.Log);
+        BetaReportQueue.UpdatePending(app, report);
+    }
+
     public static RunReportFileSet Save(RunReport report, string preferredDirectory, string fallbackDirectory, IActionLog log)
     {
         var privateValues = new[]
