@@ -21,8 +21,10 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
    `%ProgramData%\NOVAIS boost\beta\fila`; na próxima abertura interativa, cada envio precisa de nova confirmação e a rede
    roda em segundo plano. Falhas de conexão ficam na fila por até sete dias. O relatório pode incluir o nome que você
    escolheu para o PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. O
-   endpoint e o código do convite ficam em `settings.json`; o código não vai na URL. Importar convite ou ativar consentimento
-   não envia nada.
+   endpoint e o código do convite ficam em `settings.json`; o código não vai na URL. O receptor pode ser o Apps Script no
+   Drive ou, se o responsável o configurar, a alternativa Worker em `/v1/beta-report`, que guarda o JSON em D1. A alternativa
+   Worker também aceita exclusão por ID; sua implantação e retenção dependem da revisão P-07. Importar convite ou ativar
+   consentimento não envia nada.
    Em [11] Configurações, você pode pedir a exclusão dos dados; só após confirmar o app envia ao mesmo destino o ID aleatório
    e o código do convite, sem incluir um relatório.
 
@@ -41,8 +43,10 @@ coletiva não incluem esse ID de instalação.
 
 Você pode retirar o consentimento a qualquer momento (desligando a opção). Para apagar os relatórios beta de uma instalação,
 use [11] Configurações e confirme o pedido de exclusão; o app envia ao receptor beta o ID aleatório e o código do convite,
-sem enviar relatório. A exclusão depende de o receptor aceitar e processar o pedido. Os resultados enviados à base coletiva
-são agregados sem ID de instalação e não podem ser localizados individualmente depois do envio.
+sem enviar relatório. O Apps Script remove as linhas do índice e move a pasta e o documento para a Lixeira do Drive; somente
+o proprietário pode esvaziá-la para tornar a remoção permanente. O Worker remove os registros correspondentes do D1. Em
+ambos os casos, a exclusão depende de o receptor aceitar e processar o pedido. Os resultados enviados à base coletiva são
+agregados sem ID de instalação e não podem ser localizados individualmente depois do envio.
 
 ## Contato
 

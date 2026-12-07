@@ -168,6 +168,21 @@ public sealed class BetaReportClientTests
     }
 
     [Fact]
+    public void ReturnsWhitelistedWorkerErrorCodesFromNonSuccessResponses()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/v1/beta-report", Guid.NewGuid().ToString("D"));
+        using var handler = new RecordingHandler(Json(HttpStatusCode.TooManyRequests,
+            "{\"ok\":false,\"error\":\"daily_limit_reached\"}"));
+
+        var result = BetaReportClient.Send(app, CreateReport(app), handler);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("daily_limit_reached", result.ErrorCode);
+    }
+
+    [Fact]
     public void RejectsDocumentLinksOutsideGoogleDocs()
     {
         using var fixture = new MenuFixture();

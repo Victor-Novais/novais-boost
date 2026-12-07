@@ -24,6 +24,14 @@ npm run deploy
 
 Antes desses dois comandos, entre na conta aprovada com `npx wrangler login`, crie o banco com `npx wrangler d1 create novais-boost-results` e copie o `database_id` retornado para `wrangler.toml`. Não copie tokens de acesso para esse arquivo. Revise nome, conta, permissões, retenção e endpoint antes de continuar.
 
+Para habilitar o receptor beta alternativo, cadastre o código do beta como segredo sem argumento na linha de comando; o Wrangler solicita o valor interativamente:
+
+```powershell
+npx wrangler secret put BETA_CODE
+```
+
+Use em cada convite o endpoint HTTPS `/v1/beta-report` e o mesmo código. Não compartilhe o D1 com testadores. A configuração e o deploy desse segredo são parte de P-07 e não são feitos pelo agente.
+
 ## 3. Inicializar e publicar
 
 `npm run db:init` aplica `schema.sql` no D1 remoto e `npm run deploy` publica o Worker e os assets estáticos. São operações remotas; não rode sem aprovação do proprietário da conta e revisão do conteúdo:

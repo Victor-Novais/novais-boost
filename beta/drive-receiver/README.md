@@ -77,8 +77,10 @@ Crie um arquivo UTF-8 fora do repositório para cada testador. O formato aceito 
 ```
 
 Substitua os dois exemplos pelos valores reais fora do repositório. O arquivo real deve ficar acessível somente ao
-testador escolhido e ser enviado por um canal privado. O endpoint deve ser a URL `/exec` copiada no P-12; o código vai no
-corpo das requisições, nunca na URL. Não cole nenhum dos valores reais em issues, commits, screenshots ou logs.
+testador escolhido e ser enviado por um canal privado. Para o receptor Apps Script, o endpoint deve ser a URL `/exec`
+copiada no P-12. Se o responsável provisionou o Worker alternativo conforme `backend/README.md`, use a URL HTTPS
+terminada em `/v1/beta-report`. O código vai no corpo das requisições, nunca na URL. Não cole nenhum dos valores reais em
+issues, commits, screenshots ou logs.
 
 O testador importa o arquivo assim:
 

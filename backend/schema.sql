@@ -18,3 +18,14 @@ CREATE TABLE IF NOT EXISTS results (
   app_version TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS results_class ON results (cpu, gpu, tweak);
+
+-- Beta reports are pseudonymous and are stored separately from public aggregate results.
+CREATE TABLE IF NOT EXISTS beta_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  installation_id TEXT NOT NULL,
+  pc_name TEXT NOT NULL,
+  run_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  report_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS beta_reports_installation_day ON beta_reports (installation_id, created_at);

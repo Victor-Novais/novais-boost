@@ -29,7 +29,7 @@ internal static class BetaReportClient
     private static readonly JsonSerializerOptions ResponseJson = new(JsonSerializerDefaults.Web);
     private static readonly HashSet<string> ReceiverErrors =
     [
-        "invalid_request", "payload_too_large", "receiver_not_configured", "invalid_report",
+        "invalid_request", "invalid_json", "payload_too_large", "receiver_not_configured", "invalid_report",
         "invalid_report_schema", "receiver_busy", "daily_limit_reached", "receiver_error"
     ];
 
@@ -120,13 +120,17 @@ internal static class BetaReportClient
 
             using (received)
             {
+                var responseText = received.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                 if (!received.IsSuccessStatusCode)
                 {
-                    app.Log.Warning(Strings.T("beta.report.failed", $"HTTP {(int)received.StatusCode}"));
-                    return new(false, ErrorCode: "receiver_rejected");
+                    BetaReportResponse? rejectedResponse = null;
+                    try { rejectedResponse = JsonSerializer.Deserialize<BetaReportResponse>(responseText, ResponseJson); }
+                    catch (JsonException) { }
+                    var errorCode = rejectedResponse?.Error is { } receivedError && ReceiverErrors.Contains(receivedError)
+                        ? receivedError : "receiver_rejected";
+                    app.Log.Warning(Strings.T("beta.report.failed", errorCode));
+                    return new(false, ErrorCode: errorCode);
                 }
-
-                var responseText = received.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                 var response = JsonSerializer.Deserialize<BetaReportResponse>(responseText, ResponseJson);
                 if (response?.Ok != true || response.DocumentUrl is { } documentUrl && !IsSafeDocumentUrl(documentUrl))
                 {
