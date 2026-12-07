@@ -10,6 +10,8 @@ namespace NovaisBoost.App;
 
 internal sealed record BetaReportSendResult(bool Succeeded, string? DocumentUrl = null, string? RunId = null,
     string? ErrorCode = null);
+internal sealed record PreparedBetaReport(string Endpoint, string Code, string PcName, Guid InstallationId,
+    string Json, RunReport Report);
 
 /// <summary>Sends an opted-in, redacted run report to the receiver in the current beta invitation.</summary>
 internal static class BetaReportClient
@@ -37,38 +39,82 @@ internal static class BetaReportClient
         ArgumentNullException.ThrowIfNull(report);
 
         var settings = app.Settings;
-        var beta = settings.BetaOrDefault;
         if (!BetaConsentGate.IsAllowed(settings))
             return new(false, ErrorCode: "consent_required");
-        if (!PcNamePolicy.IsValid(beta.PcName) || !Guid.TryParseExact(beta.InstallationId, "D", out var installationId) ||
-            installationId == Guid.Empty)
-            return new(false, ErrorCode: "identity_unavailable");
+        var prepared = PrepareRequest(settings, report);
+        return prepared is null
+            ? new(false, ErrorCode: "identity_unavailable")
+            : SendPrepared(app, prepared, transport);
+    }
+
+    internal static RunReport? PrepareForQueue(AppSettings settings, RunReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        var beta = settings.BetaOrDefault;
+        if (!BetaConsentGate.IsAllowed(settings) || !TryIdentity(beta, out var pcName, out var installationId) ||
+            report.Identification.InstallationId is { } existingId && existingId != installationId)
+            return null;
+        return RedactReport(report, pcName, installationId, queued: true);
+    }
+
+    internal static PreparedBetaReport? PrepareRequest(AppSettings settings, RunReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        var beta = settings.BetaOrDefault;
+        if (!BetaConsentGate.IsAllowed(settings) || !TryIdentity(beta, out var pcName, out var installationId) ||
+            report.Identification.InstallationId is { } existingId && existingId != installationId)
+            return null;
 
         try
         {
-            var reportToSend = PrepareReport(report, beta.PcName!, installationId);
+            var reportToSend = RedactReport(report, pcName, installationId, queued: false);
             var requestBody = JsonSerializer.Serialize(new
             {
                 action = "report",
                 schemaVersion = RunReport.CurrentSchemaVersion,
                 installationId = installationId.ToString("D"),
-                pcName = beta.PcName,
+                pcName,
                 code = beta.Code,
                 report = reportToSend
             }, RequestJson);
+            return new PreparedBetaReport(beta.Endpoint!, beta.Code!, pcName, installationId, requestBody, reportToSend);
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    }
 
+    internal static BetaReportSendResult SendPrepared(AppServices app, PreparedBetaReport prepared,
+        HttpMessageHandler? transport = null)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ArgumentNullException.ThrowIfNull(prepared);
+
+        var settings = app.Settings;
+        var beta = settings.BetaOrDefault;
+        if (!BetaConsentGate.IsAllowed(settings))
+            return new(false, ErrorCode: "consent_required");
+        if (!string.Equals(beta.Endpoint, prepared.Endpoint, StringComparison.Ordinal) ||
+            !string.Equals(beta.Code, prepared.Code, StringComparison.Ordinal) ||
+            !string.Equals(beta.PcName, prepared.PcName, StringComparison.Ordinal) ||
+            !Guid.TryParseExact(beta.InstallationId, "D", out var currentId) || currentId != prepared.InstallationId)
+            return new(false, ErrorCode: "consent_changed");
+
+        try
+        {
             using var client = transport is null
                 ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
                 : new HttpClient(transport, disposeHandler: false);
             client.Timeout = RequestTimeout;
-            using var request = new HttpRequestMessage(HttpMethod.Post, beta.Endpoint)
+            using var request = new HttpRequestMessage(HttpMethod.Post, prepared.Endpoint)
             {
-                Content = new StringContent(requestBody, Encoding.UTF8, new MediaTypeHeaderValue("application/json"))
+                Content = new StringContent(prepared.Json, Encoding.UTF8, new MediaTypeHeaderValue("application/json"))
             };
 
             HttpResponseMessage? received = null;
             var madeRequest = BetaConsentGate.RunIfAllowed(settings, () =>
-                received = BetaReportHttp.SendWithAppsScriptRedirect(client, request, new Uri(beta.Endpoint!, UriKind.Absolute)));
+                received = BetaReportHttp.SendWithAppsScriptRedirect(client, request, new Uri(prepared.Endpoint, UriKind.Absolute)));
             if (!madeRequest || received is null)
                 return new(false, ErrorCode: "consent_required");
 
@@ -102,7 +148,7 @@ internal static class BetaReportClient
         }
     }
 
-    private static RunReport PrepareReport(RunReport report, string pcName, Guid installationId)
+    private static RunReport RedactReport(RunReport report, string pcName, Guid installationId, bool queued)
     {
         var stamped = report with
         {
@@ -111,7 +157,9 @@ internal static class BetaReportClient
                 PcName = pcName,
                 InstallationId = installationId
             },
-            Consent = new RunReportConsent(true, DataSent, DateTimeOffset.UtcNow, null)
+            Consent = queued
+                ? new RunReportConsent(true, [], null, null)
+                : new RunReportConsent(true, DataSent, DateTimeOffset.UtcNow, null)
         };
         var safe = RunReportPrivacyRedactor.Redact(stamped,
         [
@@ -130,6 +178,16 @@ internal static class BetaReportClient
                 InstallationId = installationId
             }
         };
+    }
+
+    private static bool TryIdentity(BetaSettings beta, out string pcName, out Guid installationId)
+    {
+        pcName = beta.PcName ?? "";
+        if (PcNamePolicy.IsValid(pcName) && Guid.TryParseExact(beta.InstallationId, "D", out installationId) &&
+            installationId != Guid.Empty)
+            return true;
+        installationId = Guid.Empty;
+        return false;
     }
 
     private static bool IsSafeDocumentUrl(string value) =>

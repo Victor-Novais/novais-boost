@@ -79,7 +79,7 @@ internal static class RepairView
     {
         var report = RunReportFactory.Create(app, startedAt, duration, RunReportMode.Simulation,
             before: before, after: after, repairs: RunReportFactory.RepairScanResults(scan));
-        var files = RunReportFileStore.Save(report, preferredDirectory, fallbackDirectory, app.Log);
+        var files = RunReportFileStore.SaveForApp(app, report, preferredDirectory, fallbackDirectory);
         return files;
     }
 

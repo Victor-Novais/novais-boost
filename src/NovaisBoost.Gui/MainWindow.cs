@@ -58,7 +58,11 @@ internal sealed class MainWindow : Window
             if (installation.Created)
                 _app.Log.Info(T("beta.installationIdCreated"));
         }
-        Opened += async (_, _) => await EnsurePcNameAsync();
+        Opened += async (_, _) =>
+        {
+            await EnsurePcNameAsync();
+            await BetaReportQueue.RetryPendingAsync(_app, ReviewBetaReportAsync);
+        };
 
         var steps = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
         steps.Children.Add(Step(T("gui.guided"), GuidedAsync));
@@ -151,6 +155,9 @@ internal sealed class MainWindow : Window
         if (_pcName is not null && !_isAdmin)
             _status.Text = T("beta.pcNameSessionOnly");
     }
+
+    private Task<bool> ReviewBetaReportAsync(string summary, string json) =>
+        BetaReportReviewWindow.Show(this, summary, json);
 
     internal static bool IsValidPcName(string? value) => PcNamePolicy.IsValid(PcNamePolicy.Normalize(value));
 
@@ -341,8 +348,8 @@ internal sealed class MainWindow : Window
             warnings: bootWarning is null ? null : [bootWarning]);
         if (RunReportOpinion.HasAppliedAdjustment(report))
             report = report with { TesterOpinion = await AskOpinionAsync() };
-        var reportFiles = RunReportFileStore.Save(report, Path.Combine(_app.DataDirectory, "relatorios"),
-            DiagnosticHistoryStore.UserReportsDirectory, _app.Log);
+        var reportFiles = RunReportFileStore.SaveForApp(_app, report, Path.Combine(_app.DataDirectory, "relatorios"),
+            DiagnosticHistoryStore.UserReportsDirectory);
         _content.Children.Add(new TextBlock { Text = T("runReport.saved", reportFiles.Directory), Foreground = Grey, TextWrapping = TextWrapping.Wrap });
         _content.Children.Add(CreateOpenReportButton(reportFiles.Html, OpenReport));
         _status.Text = T("gui.applied", results.Count - failed, failed);

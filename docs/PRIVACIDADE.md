@@ -17,9 +17,12 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
 2. **Relatório de erros.** Tipo da exceção, mensagem sem caminhos, nomes, e-mails ou IPs, linhas do código onde aconteceu,
    versão do app e build do Windows.
 3. **Relatório do programa beta.** Só com convite importado, consentimento ativado e confirmação antes de cada envio. O app
-   mostra o destino HTTPS e permite revisar o JSON exato. O relatório pode incluir o nome que você escolheu para o PC, um ID
-   aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. O endpoint e o código do convite
-   ficam em `settings.json`; o código não vai na URL. Importar convite ou ativar consentimento não envia nada.
+   mostra o destino HTTPS, um resumo e o JSON exato. Relatórios redigidos aguardam localmente em
+   `%ProgramData%\NOVAIS boost\beta\fila`; na próxima abertura interativa, cada envio precisa de nova confirmação e a rede
+   roda em segundo plano. Falhas de conexão ficam na fila por até sete dias. O relatório pode incluir o nome que você
+   escolheu para o PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. O
+   endpoint e o código do convite ficam em `settings.json`; o código não vai na URL. Importar convite ou ativar consentimento
+   não envia nada.
    Em [11] Configurações, você pode pedir a exclusão dos dados; só após confirmar o app envia ao mesmo destino o ID aleatório
    e o código do convite, sem incluir um relatório.
 

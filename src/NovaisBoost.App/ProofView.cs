@@ -223,7 +223,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         if (RunReportOpinion.HasAppliedAdjustment(runReport))
         {
             runReport = runReport with { TesterOpinion = RunReportOpinion.Ask() };
-            RunReportFileStore.Update(reportFiles, runReport, app.Log);
+            RunReportFileStore.UpdateForApp(app, reportFiles, runReport);
         }
         if (ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.4a5ae11110a2f745")))
             OpenReport(reportFiles.Html, app.Log);
@@ -330,8 +330,8 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         var runReport = RunReportFactory.Create(app, state.CreatedAt, DateTimeOffset.Now - state.CreatedAt,
             RunReportMode.Apply, state.Game, before: diagnosisBefore, after: diagnosisAfter,
             planOverride: plan, tweakResultsOverride: appliedResults, measurement: measurement);
-        var files = RunReportFileStore.Save(runReport, Path.Combine(app.DataDirectory, "relatorios"),
-            DiagnosticHistoryStore.UserReportsDirectory, app.Log);
+        var files = RunReportFileStore.SaveForApp(app, runReport, Path.Combine(app.DataDirectory, "relatorios"),
+            DiagnosticHistoryStore.UserReportsDirectory);
         RunReportFileStore.ShowSaved(files);
         return (runReport, files);
     }

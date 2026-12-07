@@ -339,7 +339,8 @@ internal sealed class ConsoleUi
         if (collectOpinion && RunReportOpinion.HasAppliedAdjustment(report))
             report = RunReportOpinion.Collect(report);
         var directory = Path.Combine(_app.DataDirectory, "relatorios");
-        var files = RunReportFileStore.Save(report, directory, DiagnosticHistoryStore.UserReportsDirectory, _app.Log);
+        var files = RunReportFileStore.SaveForApp(report: report, app: _app, preferredDirectory: directory,
+            fallbackDirectory: DiagnosticHistoryStore.UserReportsDirectory);
         RunReportFileStore.ShowSaved(files);
         return files;
     }

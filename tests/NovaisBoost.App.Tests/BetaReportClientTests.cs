@@ -133,6 +133,25 @@ public sealed class BetaReportClientTests
     }
 
     [Fact]
+    public void RevokedConsentAfterReviewStopsThePreparedRequest()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        const string endpoint = "https://example.invalid/receiver";
+        ConfigureConsent(fixture, endpoint, Guid.NewGuid().ToString("D"));
+        var prepared = Assert.IsType<PreparedBetaReport>(BetaReportClient.PrepareRequest(app.Settings, CreateReport(app)));
+        var settings = app.Settings;
+        (settings with { Beta = settings.BetaOrDefault with { Enabled = false, ConsentEndpoint = null } }).Save(fixture.Directory);
+        using var handler = new RecordingHandler(Json(HttpStatusCode.Created, "{\"ok\":true}"));
+
+        var result = BetaReportClient.SendPrepared(app, prepared, handler);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("consent_required", result.ErrorCode);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
     public void ReturnsReceiverErrorCodesFromJsonEvenWhenAppsScriptUsesHttp200()
     {
         using var fixture = new MenuFixture();

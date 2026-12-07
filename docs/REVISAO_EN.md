@@ -113,6 +113,16 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.pcNameSessionOnly` | Nome válido nesta sessão. Execute o aplicativo de terminal como administrador para salvá-lo. | Name is available for this session. Run the terminal app as administrator to save it. |
 | `beta.pcNameSuggested` | Meu PC | My PC |
 | `beta.pcNameTitle` | Dê um nome a este PC | Name this PC |
+| `beta.queue.confirm` | Confira o JSON e escolha se deseja enviar este relatório beta agora. | Review the JSON and choose whether to send this beta report now. |
+| `beta.queue.expired` | Um relatório beta local expirou após sete dias e foi removido. | A local beta report expired after seven days and was removed. |
+| `beta.queue.failed` | Não foi possível guardar ou ler a fila beta ({0}). | Could not save or read the beta queue ({0}). |
+| `beta.queue.invalidRemoved` | Um item inválido da fila beta foi removido. | An invalid beta queue item was removed. |
+| `beta.queue.keep` | Manter na fila | Keep in queue |
+| `beta.queue.queued` | Relatório beta redigido e mantido na fila local para revisão. | The redacted beta report was kept in the local queue for review. |
+| `beta.queue.removeFailed` | O envio terminou, mas não foi possível remover o item local ({0}). | The report was sent, but its local queue item could not be removed ({0}). |
+| `beta.queue.reviewTitle` | JSON exato do relatório beta | Exact beta report JSON |
+| `beta.queue.send` | Enviar agora | Send now |
+| `beta.queue.summary` | {0} · {1} · {2} ajustes · modo {3} · destino {4} | {0} · {1} · {2} adjustments · mode {3} · destination {4} |
 | `beta.report.failed` | Envio do relatório beta não concluído ({0}). | Beta report was not sent ({0}). |
 | `beta.report.sent` | Relatório beta enviado. | Beta report sent. |
 | `bios.guide.above4g` | Above 4G Decoding | Above 4G Decoding |
