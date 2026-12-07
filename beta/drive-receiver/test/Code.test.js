@@ -48,6 +48,7 @@ function createReceiver() {
       this.id = makeId();
       this.name = name;
       this.parent = parent;
+      this.trashed = false;
       this.folders = [];
       this.files = [];
       folders.set(this.id, this);
@@ -55,15 +56,18 @@ function createReceiver() {
     }
     getId() { return this.id; }
     getName() { return this.name; }
-    getFoldersByName(name) { return iterator(this.folders.filter((folder) => folder.name === name)); }
+    getFoldersByName(name) { return iterator(this.folders.filter((folder) => folder.name === name && !folder.trashed)); }
     getFilesByName(name) { return iterator(this.files.filter((file) => file.name === name && !file.trashed)); }
     createFolder(name) { return new FakeFolder(name, this); }
     createFile(name, content, mimeType) { return new FakeFile(name, content, mimeType, this); }
+    setTrashed(value) { this.trashed = value; }
   }
 
   const rootFolders = [];
   const root = {
+    files: [],
     getFoldersByName: (name) => iterator(rootFolders.filter((folder) => folder.name === name)),
+    getFilesByName(name) { return iterator(this.files.filter((file) => file.name === name && !file.trashed)); },
     createFolder(name) {
       const folder = new FakeFolder(name);
       rootFolders.push(folder);
@@ -98,6 +102,8 @@ function createReceiver() {
       appendRow(row) { this.rows.push([...row]); return this; },
       getLastRow() { return this.rows.length; },
       setName(value) { this.name = value; },
+      getDataRange() { return { getValues: () => this.rows.map((row) => [...row]) }; },
+      deleteRow(index) { this.rows.splice(index - 1, 1); },
     };
     const spreadsheet = {
       getId: () => file.getId(),
@@ -265,5 +271,49 @@ test("rejects reports that contain forbidden identifying field names", () => {
   const report = structuredClone(fixture);
   report.identification.machineName = "PRIVATE-HOST";
   assert.equal(send(receiver, requestFor(report)).json.error, "invalid_report");
+  assert.equal(receiver.files.size, 0);
+});
+
+test("deletes only one installation's JSON, PC document, index rows, and quota properties", () => {
+  const receiver = createReceiver();
+  const first = structuredClone(fixture);
+  const second = structuredClone(fixture);
+  second.identification.installationId = "22222222-2222-4222-8222-222222222222";
+  second.identification.pcName = "Segundo PC";
+  const firstId = first.identification.installationId.toLowerCase();
+  const secondId = second.identification.installationId.toLowerCase();
+
+  assert.equal(send(receiver, requestFor(first)).json.ok, true);
+  assert.equal(send(receiver, requestFor(second)).json.ok, true);
+  receiver.properties.set(`BETA_USAGE_20261207_${firstId}`, "2");
+  receiver.properties.set(`BETA_USAGE_20261207_${secondId}`, "3");
+
+  const result = send(receiver, { action: "delete", installationId: firstId, code: betaCode });
+
+  assert.deepEqual(result.json, { ok: true, deleted: true });
+  const root = receiver.rootFolders[0];
+  const dataFolder = root.folders.find((folder) => folder.name === "dados");
+  assert.deepEqual(dataFolder.folders.map((folder) => folder.name), [firstId, secondId]);
+  assert.equal(dataFolder.folders.find((folder) => folder.name === firstId).trashed, true);
+  assert.equal(dataFolder.folders.find((folder) => folder.name === secondId).trashed, false);
+  const docs = [...receiver.documents.values()];
+  assert.equal(docs.find((document) => document.file.name === "Teste - 111111").file.trashed, true);
+  assert.equal(docs.find((document) => document.file.name === "Segundo PC - 222222").file.trashed, false);
+  const index = [...receiver.spreadsheets.values()][0].sheet;
+  assert.equal(index.rows.length, 2);
+  assert.equal(index.rows[1][1], secondId);
+  assert.equal(receiver.properties.has(`BETA_DOC_${firstId}`), false);
+  assert.equal(receiver.properties.has(`BETA_USAGE_20261207_${firstId}`), false);
+  assert.equal(receiver.properties.has(`BETA_USAGE_20261207_${secondId}`), true);
+});
+
+test("deletion validates the exact request and does not touch Drive for invalid input", () => {
+  const receiver = createReceiver();
+  const request = { action: "delete", installationId: fixture.identification.installationId, code: betaCode };
+
+  assert.equal(send(receiver, { ...request, code: "wrong" }).json.error, "invalid_request");
+  assert.equal(send(receiver, { ...request, extra: true }).json.error, "invalid_request");
+  assert.equal(send(receiver, { ...request, installationId: "not-a-guid" }).json.error, "invalid_request");
+  assert.equal(receiver.rootFolders.length, 0);
   assert.equal(receiver.files.size, 0);
 });

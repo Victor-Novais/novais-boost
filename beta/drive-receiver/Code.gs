@@ -12,6 +12,7 @@ var BETA_RECEIVER = {
     "ajustes no plano", "aplicados", "verificados", "já estavam", "pulados", "falhas", "saúde antes",
     "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"]
 };
+var BETA_DELETE_KEYS = ["action", "installationId", "code"];
 
 /** Run once from the editor to authorize Drive, Docs, and Sheets before deployment. */
 function authorizeReceiver() {
@@ -46,11 +47,16 @@ function doPost(event) {
     var expectedCode = properties.getProperty("BETA_CODE");
     if (typeof expectedCode !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(expectedCode))
       return jsonOutput({ ok: false, error: "receiver_not_configured" });
-    if (!isPlainObject(request) || !hasExactKeys(request, BETA_RECEIVER.requestKeys) ||
-        request.action !== "report" || request.schemaVersion !== 1 || !constantTimeEquals(request.code, expectedCode))
+    if (!isPlainObject(request) || !constantTimeEquals(request.code, expectedCode))
       return jsonOutput({ ok: false, error: "invalid_request" });
 
-    var validation = validateReportRequest(request);
+    var isDelete = request.action === "delete";
+    if (isDelete && (!hasExactKeys(request, BETA_DELETE_KEYS) || !isGuid(request.installationId)))
+      return jsonOutput({ ok: false, error: "invalid_request" });
+    if (!isDelete && (!hasExactKeys(request, BETA_RECEIVER.requestKeys) || request.action !== "report" || request.schemaVersion !== 1))
+      return jsonOutput({ ok: false, error: "invalid_request" });
+
+    var validation = isDelete ? { ok: true } : validateReportRequest(request);
     if (!validation.ok) return jsonOutput({ ok: false, error: validation.error });
 
     lock = LockService.getScriptLock();
@@ -60,6 +66,8 @@ function doPost(event) {
     } catch (error) {
       return jsonOutput({ ok: false, error: "receiver_busy" });
     }
+
+    if (isDelete) return jsonOutput(deleteInstallationData(request.installationId, properties));
 
     var now = new Date();
     clearStaleUsage(properties, usageDayPrefix(now));
@@ -77,6 +85,77 @@ function doPost(event) {
   } finally {
     if (lockAcquired) lock.releaseLock();
   }
+}
+
+/** Deletes only the data associated with one installation; shared receiver files and other IDs remain. */
+function deleteInstallationData(installationId, properties) {
+  var normalizedId = installationId.toLowerCase();
+  var root = findRootFolder(properties);
+  if (root) {
+    var dataFolders = root.getFoldersByName(BETA_RECEIVER.dataFolderName);
+    if (dataFolders.hasNext()) {
+      var dataFolder = dataFolders.next();
+      var installationFolders = dataFolder.getFoldersByName(normalizedId);
+      if (installationFolders.hasNext()) installationFolders.next().setTrashed(true);
+    }
+
+    var documentKey = "BETA_DOC_" + normalizedId;
+    var documentId = properties.getProperty(documentKey);
+    if (documentId) {
+      try {
+        DriveApp.getFileById(documentId).setTrashed(true);
+      } catch (error) {
+        // A previously removed document is already deleted for this installation.
+      }
+      properties.deleteProperty(documentKey);
+    }
+
+    var sheet = findIndexSheet(root, properties);
+    if (sheet) {
+      var rows = sheet.getDataRange().getValues();
+      for (var row = rows.length; row >= 2; row--) {
+        if (String(rows[row - 1][1] || "").toLowerCase() === normalizedId) sheet.deleteRow(row);
+      }
+    }
+  }
+
+  var allProperties = properties.getProperties();
+  Object.keys(allProperties).forEach(function (key) {
+    if (key.indexOf("BETA_USAGE_") === 0 && key.toLowerCase().endsWith("_" + normalizedId))
+      properties.deleteProperty(key);
+  });
+  return { ok: true, deleted: true };
+}
+
+function findRootFolder(properties) {
+  var configuredId = properties.getProperty("BETA_FOLDER_ID");
+  if (configuredId) {
+    try {
+      return DriveApp.getFolderById(configuredId);
+    } catch (error) {
+      // Look up the existing root by name without creating one during a deletion request.
+    }
+  }
+  var folders = DriveApp.getFoldersByName(BETA_RECEIVER.rootFolderName);
+  return folders.hasNext() ? folders.next() : null;
+}
+
+function findIndexSheet(root, properties) {
+  var spreadsheet = null;
+  var savedId = properties.getProperty("BETA_SPREADSHEET_ID");
+  if (savedId) {
+    try {
+      spreadsheet = SpreadsheetApp.openById(savedId);
+    } catch (error) {
+      spreadsheet = null;
+    }
+  }
+  if (!spreadsheet) {
+    var files = root.getFilesByName(BETA_RECEIVER.spreadsheetName);
+    if (!files.hasNext()) return null;
+    spreadsheet = SpreadsheetApp.openById(files.next().getId());
+  }
+  return spreadsheet.getSheetByName(BETA_RECEIVER.sheetName);
 }
 
 function validateReportRequest(request) {

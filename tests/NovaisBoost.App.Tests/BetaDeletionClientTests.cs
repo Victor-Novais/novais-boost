@@ -60,7 +60,23 @@ public sealed class BetaDeletionClientTests
         Assert.Equal(0, handler.Calls);
     }
 
-    private sealed class RecordingHandler : HttpMessageHandler
+    [Fact]
+    public void HttpSuccessWithReceiverErrorDoesNotReportDeletionAsComplete()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        new AppSettings(Beta: new BetaSettings(InstallationId: Guid.NewGuid().ToString("D"),
+            Endpoint: "https://example.invalid/receiver", Code: "fake-beta-code")).Save(fixture.Directory);
+        using var handler = new RecordingHandler("{\"ok\":false,\"error\":\"receiver_error\"}");
+
+        var deleted = false;
+        ConsoleReviewTests.Draw(_ => deleted = BetaDeletionClient.RequestDeletion(app, _ => true, handler), app, "");
+
+        Assert.False(deleted);
+        Assert.Equal(1, handler.Calls);
+    }
+
+    private sealed class RecordingHandler(string body = "{\"ok\":true,\"deleted\":true}") : HttpMessageHandler
     {
         public int Calls { get; private set; }
         public Uri? RequestUri { get; private set; }
@@ -71,7 +87,10 @@ public sealed class BetaDeletionClientTests
             Calls++;
             RequestUri = request.RequestUri;
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            return new HttpResponseMessage(HttpStatusCode.Accepted);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+            };
         }
     }
 }

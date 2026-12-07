@@ -95,8 +95,14 @@ com mocks da primeira seção. Não envie um relatório de um PC real como teste
 - `NovaisBoost_beta - Índice`: uma linha por execução, com as colunas fixas da Parte 6.
 - Um documento por instalação, nomeado `<nome escolhido> - <6 caracteres do ID>`, com a execução mais recente no topo.
 - `dados/<ID>/<data>.json`: cópia JSON do relatório, sem o código do convite.
-- A exclusão solicitada pelo testador será processada pela ação `delete` do receptor; não apague a pasta compartilhada
-  manualmente enquanto houver relatórios ativos.
+- A ação `delete` valida o código e o ID, move para a Lixeira do Drive a pasta `dados/<ID>` e o documento daquele PC,
+  remove as linhas correspondentes do índice e limpa os contadores diários. Os itens de outros IDs e a planilha compartilhada
+  permanecem. Só o proprietário da conta pode esvaziar a Lixeira para tornar a remoção permanente; não apague a pasta
+  compartilhada manualmente enquanto houver relatórios ativos.
+
+A API usa [`Folder.setTrashed`](https://developers.google.com/apps-script/reference/drive/folder#settrashedtrashed) e
+[`Sheet.deleteRow`](https://developers.google.com/apps-script/reference/spreadsheet/sheet#deleterowrowposition) para esta
+operação.
 
 A implantação e a autorização são feitas pelo dono da conta Google. Este repositório não contém credenciais, URL real do
 receptor ou código ativo.
