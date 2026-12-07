@@ -600,3 +600,7 @@ Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falho
 ## Decisão F56.4 · A/B beta como evidência parcial P-03 (07/12/2026)
 
 `lab-ingest.ps1 -BetaReportsRoot` valida o RunReport completo: schema 1, GUID e data ISO, modo apply com consentimento, CPU/GPU, conjunto exato de ajustes planejados e resultados, readback verificado em cada valor, e A/B com ao menos três rodadas, FPS positivo, GN-01 finito e IC 95% finito/ordenado. Chaves pessoais proibidas também rejeitam o relatório. `-ValidateOnly` lista contagens sem escrever. A evidência persistida fica em `betaP03Evidence`, separada de `labEvidence.P-03`, e contém apenas SHA-256, data, rodadas, IDs de ajustes e valores A/B; nunca copia ID de instalação, nome do PC, opinião ou pasta de origem. O A/B mede o plano completo, portanto não atribui ganho a tweaks individuais nem promove ajustes. O kit de laboratório completo continua sujeito a seus critérios originais.
+
+## Decisão F57.1 · distribuição segura do guia beta (07/12/2026)
+
+O guia só autoriza começar quando o organizador entregar um executável confiável, hash conferível e convite individual. Como P-05 ainda não forneceu assinatura de release e P-12/P-13 ainda não ativaram receptor/convites, o texto deixa claro que o beta não está pronto para distribuição pública. O testador deve manter SmartScreen e as proteções do Windows ativos, criar ponto de restauração e usar confirmação explícita para aplicar e enviar. Relatórios e logs ficam locais até o testador revisar e decidir compartilhá-los.

@@ -524,6 +524,13 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
 - [ ] Com transporte falso no App, confira que consentimento desligado não cria fila nem chama a rede; com consentimento ligado, a fila contém somente relatório redigido e nunca o código do convite.
 - [ ] Confira que a próxima abertura interativa mostra o destino e o JSON exato por item, exige confirmação individual, mantém itens recusados e falhas offline/5xx, remove sucesso e descarta item após sete dias. A tela não espera a rede.
 - [ ] Confirme que `action: delete` envia somente ação, GUID e código no corpo; sem confirmação não há chamada. No Apps Script, outros IDs e a planilha compartilhada ficam intactos; os arquivos desse ID vão para a Lixeira e o proprietário é responsável por esvaziá-la.
+
+## 12. Kit do testador beta (F57)
+
+- [ ] Confira que `docs/BETA_TESTADOR.md` exige executável e hash fornecidos pelo organizador, mantém SmartScreen e as proteções do Windows ativos e orienta a criar um ponto de restauração antes de qualquer aplicação.
+- [ ] Confirme que o guia começa pelos comandos somente leitura, explica o nome escolhido para o PC, consentimento e confirmação do JSON por envio, local dos relatórios/fila, reversão e pedido de exclusão.
+- [ ] Leia `docs/PRIVACIDADE.md` e confirme que a seção **Programa beta** descreve os campos, a pseudonimização, o prazo de sete dias, a ausência de `MachineName` e o fluxo de exclusão no Drive/Worker.
+- [ ] Não distribua executável nem convite até P-05, P-12 e P-13 estarem resolvidos pelo responsável. Não publique ou implante o receptor durante a validação deste checklist.
 - [ ] Para o Worker alternativo, configure o segredo somente por `wrangler secret put BETA_CODE` na conta aprovada e use endpoint terminado em `/v1/beta-report`. Antes de P-07 não crie conta, segredo, banco ou deploy. Aprove formalmente a retenção antes de colocar dados beta em D1.
 - [ ] Confirme que nenhuma URL real, código de convite, conteúdo de relatório ou dado identificador foi gravado no repositório, testes, logs ou screenshots. Nunca envie relatório real como teste de implantação.
 

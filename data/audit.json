@@ -140,7 +140,14 @@
     { "id": "A24", "name": "Debloat e privacidade", "today": 7, "criteria": [
       { "text": "Paridade documentada com os itens oficiais do ShutUp10++", "check": "exists", "paths": ["docs/PRIVACIDADE-AJUSTES.md"] },
       { "text": "Todos reversíveis e testados", "check": "grep", "path": "tests/NovaisBoost.Tests", "pattern": "Revert" },
-      { "text": "Nada que quebre Store, Xbox (X3D) ou updates", "pending": "P-01", "why": "exige a VM", "check": "labEvidence", "evidenceId": "P-01" }
+      { "text": "Nada que quebre Store, Xbox (X3D) ou updates", "pending": "P-01", "why": "exige a VM", "check": "labEvidence", "evidenceId": "P-01" },
+      { "text": "Relatório de aplicação mantém as 12 seções nos formatos JSON, Markdown e HTML", "check": "grep", "path": "tests/NovaisBoost.App.Tests/ApplicationTestReportTests.cs", "pattern": "SavedReportContainsTwelveStandardSectionsAndTheSpecialResultsTableInAllFormats" },
+      { "text": "Sem consentimento explícito, o relatório beta não chega ao transporte", "check": "grep", "path": "tests/NovaisBoost.App.Tests/BetaReportClientTests.cs", "pattern": "NoConsentMeansTheReportNeverReachesTheTransport" },
+      { "text": "O redator remove dados pessoais de relatório sujo em todas as seções", "check": "grep", "path": "tests/NovaisBoost.Tests/RunReportTests.cs", "pattern": "PrivacyRedactorRemovesSensitiveTextFromEveryReportSection" },
+      { "text": "Fluxo com fakes cobre os níveis e todos os ajustes individuais", "check": "grep", "path": "tests/NovaisBoost.App.Tests/ApplicationTestRunnerTests.cs", "pattern": "RunsEveryLevelThenEveryAdjustmentAndRestoresEachState|FakeFlowCoversEveryDefinedCatalogAdjustmentIndividually" },
+      { "text": "--teste-aplicacao recusa host físico antes de criar serviços", "check": "grep", "path": "tests/NovaisBoost.App.Tests/ProgramFlowTests.cs", "pattern": "ApplicationTestRefusesPhysicalHostsBeforeIdentityElevationOrServiceCreation" },
+      { "text": "kit-vm chama --teste-aplicacao", "check": "grep", "path": "scripts/kit-vm.ps1", "pattern": "--teste-aplicacao" },
+      { "text": "Teste mantém as palavras-chave de privacidade do programa beta", "check": "grep", "path": "tests/NovaisBoost.Tests/PrivacyPolicyTests.cs", "pattern": "BetaSectionContainsRequiredPrivacyDisclosureKeywords" }
     ] },
     { "id": "A25", "name": "Idioma", "today": 5, "criteria": [
       { "text": "Zero textos fixos visíveis (teste)", "check": "hardcoded" },

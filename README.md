@@ -409,6 +409,13 @@ coletiva identificada como não medida neste PC. A medição local continua sepa
 aceite e de um endereço configurado para o backend.
 Política: [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md).
 
+## Programa beta (acesso por convite)
+
+Os relatórios beta incluem um nome de PC escolhido pelo testador e um ID aleatório da instalação; por isso são
+pseudonimizados, não anônimos. Importar um convite não ativa o envio: cada relatório exige consentimento e confirmação do
+destino e do JSON exato. O receptor ainda depende de implantação pelo responsável. O [guia do testador](docs/BETA_TESTADOR.md)
+explica como preparar o PC, criar um ponto de restauração, revisar os relatórios e reverter os ajustes.
+
 ## Configurações
 
 Arquivo opcional `C:\ProgramData\NOVAIS boost\settings.json` (só administradores podem alterar a pasta):

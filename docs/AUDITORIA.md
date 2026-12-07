@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `4b4357d`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `34ecf03`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,8 +10,8 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1851 |
-| Cobertura do Core / App (local) | 92.7% / 79.2% |
+| Testes (Core + App) | 1823 |
+| Cobertura do Core / App (local) | 92.7% / 79.16% |
 | Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
@@ -47,7 +47,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A21 Engenharia e testes | 9,0 | **9,5** | 9,5 | 5/5 | nada |
 | A22 Transparência | 9,0 | **9,4** | 9,5 | 3/4 | ⛔ P-01 |
 | A23 Automação | 8,0 | **8,5** | 9,5 | 1/3 | ⛔ P-01, P-03 |
-| A24 Debloat e privacidade | 7,0 | **8,7** | 9,5 | 2/3 | ⛔ P-01 |
+| A24 Debloat e privacidade | 7,0 | **9,2** | 9,5 | 9/10 | ⛔ P-01 |
 | A25 Idioma | 5,0 | **8,4** | 9,5 | 3/4 | ⛔ P-10 |
 | A26 Amplitude de métricas | 5,2 | **8,6** | 9,5 | 4/5 | ⛔ P-03 |
 
@@ -129,7 +129,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 85 regras ou mais — 105 regras (mínimo 85)
 - **✓ ok** · Cada regra com teste — as 105 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: falta resultado de laboratório validado
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.1 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 6 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -207,7 +207,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.7% (mínimo 90), App 79.2% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.7% (mínimo 90), App 79.16% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
@@ -225,11 +225,18 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · Budgets do Guardian — data/budgets.json contém /guardian/
 - **⛔ pendente** · Cronogramas validados com notificação — P-01: falta resultado de laboratório validado
 
-### A24 · Debloat e privacidade · 8,7
+### A24 · Debloat e privacidade · 9,2
 
 - **✓ ok** · Paridade documentada com os itens oficiais do ShutUp10++ — docs/PRIVACIDADE-AJUSTES.md
 - **✓ ok** · Todos reversíveis e testados — tests/NovaisBoost.Tests contém /Revert/
 - **⛔ pendente** · Nada que quebre Store, Xbox (X3D) ou updates — P-01: falta resultado de laboratório validado
+- **✓ ok** · Relatório de aplicação mantém as 12 seções nos formatos JSON, Markdown e HTML — tests/NovaisBoost.App.Tests/ApplicationTestReportTests.cs contém /SavedReportContainsTwelveStandardSectionsAndTheSpecialResultsTableInAllFormats/
+- **✓ ok** · Sem consentimento explícito, o relatório beta não chega ao transporte — tests/NovaisBoost.App.Tests/BetaReportClientTests.cs contém /NoConsentMeansTheReportNeverReachesTheTransport/
+- **✓ ok** · O redator remove dados pessoais de relatório sujo em todas as seções — tests/NovaisBoost.Tests/RunReportTests.cs contém /PrivacyRedactorRemovesSensitiveTextFromEveryReportSection/
+- **✓ ok** · Fluxo com fakes cobre os níveis e todos os ajustes individuais — tests/NovaisBoost.App.Tests/ApplicationTestRunnerTests.cs contém /RunsEveryLevelThenEveryAdjustmentAndRestoresEachState|FakeFlowCoversEveryDefinedCatalogAdjustmentIndividually/
+- **✓ ok** · --teste-aplicacao recusa host físico antes de criar serviços — tests/NovaisBoost.App.Tests/ProgramFlowTests.cs contém /ApplicationTestRefusesPhysicalHostsBeforeIdentityElevationOrServiceCreation/
+- **✓ ok** · kit-vm chama --teste-aplicacao — scripts/kit-vm.ps1 contém /--teste-aplicacao/
+- **✓ ok** · Teste mantém as palavras-chave de privacidade do programa beta — tests/NovaisBoost.Tests/PrivacyPolicyTests.cs contém /BetaSectionContainsRequiredPrivacyDisclosureKeywords/
 
 ### A25 · Idioma · 8,4
 
