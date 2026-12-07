@@ -205,7 +205,7 @@ internal sealed class SettingsView(AppServices app)
         while (true)
         {
             var settings = app.Settings;
-            var options = Options(settings, AskPsu);
+            var options = Options(settings, AskPsu, AskPcName);
 
             var table = new Table().Border(TableBorder.Rounded).BorderColor(new Color(168, 85, 247)).AddColumn("#").AddColumn(Strings.T("settings.option")).AddColumn(Strings.T("settings.value"));
             for (var index = 0; index < options.Length; index++)
@@ -215,6 +215,11 @@ internal sealed class SettingsView(AppServices app)
             var choice = ConsoleUi.ReadChoice();
             if (!int.TryParse(choice, out var number) || number < 1 || number > options.Length)
                 return;
+            if (options[number - 1].Label == Strings.T("settings.betaDelete"))
+            {
+                BetaDeletionClient.RequestDeletion(app);
+                continue;
+            }
             try
             {
                 var updated = options[number - 1].Toggle(settings);
@@ -236,7 +241,8 @@ internal sealed class SettingsView(AppServices app)
         }
     }
 
-    internal static (string Label, string Value, Func<AppSettings, AppSettings> Toggle)[] Options(AppSettings settings, Func<PcSettings> askPsu)
+    internal static (string Label, string Value, Func<AppSettings, AppSettings> Toggle)[] Options(AppSettings settings, Func<PcSettings> askPsu,
+        Func<string, string>? askPcName = null)
     {
         var guardian = settings.GuardianOrDefault;
         var cleanup = settings.CleanupOrDefault;
@@ -266,7 +272,9 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
             (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
                 s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
+            (Strings.T("settings.pcName"), beta.PcName ?? Strings.T("beta.pcNameSuggested"), s => RenamePc(s, askPcName ?? AskPcName)),
             (Strings.T("settings.beta"), betaHasInvitation ? OnOff(BetaConsentGate.IsAllowed(settings)) : Strings.T("beta.inviteMissing"), ToggleBetaConsent),
+            (Strings.T("settings.betaDelete"), CanRequestDeletion(beta) ? Strings.T("beta.deletionAvailable") : Strings.T("beta.deletionUnavailable"), s => s),
             (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
                 s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
             (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
@@ -275,6 +283,24 @@ internal sealed class SettingsView(AppServices app)
                 s => s with { Language = settings.Language switch { null or "auto" => Strings.Portuguese, Strings.Portuguese => Strings.English, _ => "auto" } })
         ];
     }
+
+    private static AppSettings RenamePc(AppSettings settings, Func<string, string> askPcName)
+    {
+        var beta = settings.BetaOrDefault;
+        var name = PcNamePolicy.Normalize(askPcName(beta.PcName ?? Strings.T("beta.pcNameSuggested")));
+        if (!PcNamePolicy.IsValid(name))
+            throw new InvalidDataException(Strings.T("beta.pcNameInvalid"));
+        return settings with { Beta = beta with { PcName = name } };
+    }
+
+    private static string AskPcName(string current) => AnsiConsole.Prompt(new TextPrompt<string>(Markup.Escape(Strings.T("beta.pcNamePrompt")))
+        .DefaultValue(current)
+        .Validate(name => PcNamePolicy.IsValid(PcNamePolicy.Normalize(name))
+            ? ValidationResult.Success()
+            : ValidationResult.Error(Strings.T("beta.pcNameInvalid"))));
+
+    private static bool CanRequestDeletion(BetaSettings beta) => BetaInvitation.IsValidEndpoint(beta.Endpoint) &&
+        BetaInvitation.IsValidCode(beta.Code) && Guid.TryParseExact(beta.InstallationId, "D", out var id) && id != Guid.Empty;
 
     private static AppSettings ToggleBetaConsent(AppSettings settings)
     {

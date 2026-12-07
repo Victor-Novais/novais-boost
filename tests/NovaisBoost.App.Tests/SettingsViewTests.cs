@@ -120,4 +120,25 @@ public sealed class SettingsViewTests
         Assert.False(disabled.Enabled);
         Assert.Null(disabled.ConsentEndpoint);
     }
+
+    [Fact]
+    public void PcNameSettingRenamesTheChosenLabelWithoutChangingTheInstallationId()
+    {
+        var installationId = Guid.NewGuid().ToString("D");
+        var settings = new AppSettings(Beta: new BetaSettings(PcName: "Meu PC", InstallationId: installationId));
+        string? currentName = null;
+        var option = Assert.Single(SettingsView.Options(settings, () => new PcSettings(), current =>
+        {
+            currentName = current;
+            return "Meu PC-2";
+        }), item => item.Label == Strings.T("settings.pcName"));
+
+        var renamed = option.Toggle(settings).BetaOrDefault;
+
+        Assert.Equal("Meu PC", currentName);
+        Assert.Equal("Meu PC-2", renamed.PcName);
+        Assert.Equal(installationId, renamed.InstallationId);
+        Assert.Throws<InvalidDataException>(() => SettingsView.Options(settings, () => new PcSettings(), _ => "bad_name")
+            .Single(item => item.Label == Strings.T("settings.pcName")).Toggle(settings));
+    }
 }

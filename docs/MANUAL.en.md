@@ -42,7 +42,7 @@ To repeat the assistant: `NOVAIS boost.exe --assistente`. In the window, the **S
 | 8 | Revert / Backups | Undoes everything that was applied, or goes back to one specific backup. |
 | 9 | Network & latency | Ping, jitter, loss, bufferbloat, route to the game server, Wi-Fi, faster DNS. |
 | 10 | Repair mode | Finds and undoes what other optimizers left changed. |
-| 11 | Settings | `settings.json` options: Guardian, cleanup, updates, error reports, language, anonymous database and beta report consent. |
+| 11 | Settings | `settings.json` options: Guardian, cleanup, updates, error reports, language, chosen PC name, anonymous database, beta consent and deletion requests. |
 
 **Levels.** 1 is safe for any PC. 2 adds tweaks for competitive play. 3 includes items that lower Windows security (such as Memory integrity); use it only on a PC dedicated to gaming. Tweaks marked *experimental* never enter the levels.
 

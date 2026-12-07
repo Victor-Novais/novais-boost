@@ -42,7 +42,7 @@ Para repetir o assistente: `NOVAIS boost.exe --assistente`. Na janela gráfica, 
 | 8 | Reverter / Backups | Desfaz tudo o que foi aplicado ou volta a um backup específico. |
 | 9 | Rede & Latência | Ping, jitter, perda, bufferbloat, rota até o servidor do jogo, Wi-Fi, DNS mais rápido. |
 | 10 | Modo Reparar | Acha e desfaz o que outros otimizadores deixaram alterado. |
-| 11 | Configurações | Opções do `settings.json`: Guardian, limpeza, atualizações, relatório de erros, idioma, base anônima e consentimento dos relatórios beta. |
+| 11 | Configurações | Opções do `settings.json`: Guardian, limpeza, atualizações, relatório de erros, idioma, nome escolhido para o PC, base anônima, consentimento e pedido de exclusão beta. |
 
 **Níveis.** 1 é seguro para qualquer PC. 2 acrescenta ajustes para quem joga competitivo. 3 inclui itens que reduzem a segurança do Windows (como a Integridade de memória); só use em PC dedicado a jogos. Ajustes marcados como *experimentais* nunca entram nos níveis.
 

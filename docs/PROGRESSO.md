@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: F53.4 — renomear o PC e pedir exclusão ao receptor.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: criar PR da F53, acompanhar CI e fechar após gates verdes.
 
 ## F51–F57 — tarefas
 
@@ -17,7 +17,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 commit `358efab`, F53.2 commit `e12ff9b`. Baseline: 1.068 Core + 689 App; cobertura Core/App 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. F53.1–F53.3 concluídas; próxima: F53.4. |
+| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 commit `358efab`, F53.2 commit `e12ff9b`, F53.3 commit `cf6ec09`; F53.4 concluída localmente. Antes: 1.068 Core + 689 App, cobertura 92,69%/79,02%, mutação CI 83,04%, 0 avisos, auditoria 7,9. Depois: 1.098 Core + 707 App passaram em pt-BR/en-US, cobertura 92,77%/78,88%, 0 avisos, auditoria 7,9; mutação CI aguarda PR. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
@@ -53,7 +53,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F53.1 | ✅C | Nome digitado no primeiro uso interativo do terminal e na primeira abertura da GUI; validação Unicode de 3–40 letras/números/espaços/hífens, sugestão localizada, persistência no `settings.json` quando a GUI está elevada. 1.082 Core + 696 App passaram em pt-BR; Core passou em en-US; `docs/REVISAO_EN.md` regenerado. |
 | F53.2 | ✅C | `BetaInstallationIdentity` gera GUID aleatório persistido em `settings.json` para perfis independentes; CLI interativo e GUI elevada chamam o helper sem ler hardware e sem rede. 1.085 Core + 696 App passaram em pt-BR e en-US. |
 | F53.3 | ✅C | Convite estrito com `endpoint` HTTPS e `code`; importação não ativa envio, consentimento mostra destino/categorias, pode ser revogado em [11] Configurações e fica ligado ao destino mostrado. Gate fail-closed com teste de zero chamadas sem consentimento; 1.098 Core + 704 App passaram em pt-BR e en-US. Atualizados manuais e privacidade. |
-| F53.4 | 🛠 em andamento | Renomear o PC e solicitar exclusão dos dados enviados, com transporte falso. |
+| F53.4 | ✅C | Configurações renomeia o PC sem trocar o ID; pedido de exclusão exige confirmação e envia somente ação/ID/código por POST ao endpoint exibido, sem seguir redirecionamentos. Handler falso comprova payload/destino e zero chamadas em recusa ou ID ausente. Suítes completas pt-BR/en-US: 1.098 Core + 707 App; build Release `-warnaserror`: 0 avisos; cobertura local 92,77%/78,88%; auditoria 7,9. |
 
 **Baseline F53:** 1.068 Core + 689 App; cobertura 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
@@ -63,7 +63,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **F53.3 concluída:** convite limitado a endpoint HTTPS e código separado; trocar o convite limpa a autorização. A tela mostra o endpoint e as categorias, e o usuário pode recusar na importação, ativar depois em Configurações ou revogar. `BetaConsentGate` não executa transporte sem autorização correspondente.
 
-**Próxima ação: F53.4 — renomear o PC e solicitar exclusão de dados pelo receptor falso.**
+**Próxima ação: criar PR da F53 com IDs e métricas antes/depois, acompanhar CI/mutação e mesclar quando verde.**
 
 ---
 

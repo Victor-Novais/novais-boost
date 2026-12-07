@@ -43,7 +43,10 @@ public sealed class PcNamePolicyTests
     {
         foreach (var language in Strings.Languages)
             foreach (var key in new[] { "beta.pcNameTitle", "beta.pcNamePrompt", "beta.pcNameSuggested", "beta.pcNameInvalid", "beta.pcNameSave",
-                         "beta.pcNameSaved", "beta.installationIdInvalid", "beta.installationIdCreated" })
+                         "beta.pcNameSaved", "beta.installationIdInvalid", "beta.installationIdCreated", "settings.pcName", "settings.betaDelete",
+                         "beta.deletionAvailable", "beta.deletionUnavailable", "beta.deletion.confirm", "beta.deletionConfirmed", "beta.deletion.send",
+                         "beta.deletion.decline", "beta.deletionSent",
+                         "beta.deletionRequested", "beta.deletionFailed" })
                 Assert.NotEqual(key, Strings.In(language, key));
     }
 }

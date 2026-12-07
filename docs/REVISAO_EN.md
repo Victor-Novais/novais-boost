@@ -63,6 +63,15 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.consentDeclined` | Envio de relatórios beta recusado. | Beta report sending declined. |
 | `beta.consentEnabled` | Consentimento do beta ativado para o destino exibido. | Beta consent enabled for the displayed receiver. |
 | `beta.consentInvalid` | O consentimento precisa corresponder ao endereço HTTPS exibido. | Consent must match the displayed HTTPS receiver address. |
+| `beta.deletion.confirm` | Enviar ao destino {0} um pedido de exclusão para o ID {1}? | Send a deletion request for ID {1} to {0}? |
+| `beta.deletion.decline` | Cancelar | Cancel |
+| `beta.deletion.send` | Enviar pedido de exclusão | Send deletion request |
+| `beta.deletionAvailable` | Disponível | Available |
+| `beta.deletionConfirmed` | O testador confirmou explicitamente um pedido de exclusão beta. | The tester explicitly confirmed a beta deletion request. |
+| `beta.deletionFailed` | Não foi possível enviar o pedido de exclusão. | Could not send the deletion request. |
+| `beta.deletionRequested` | O testador solicitou a exclusão dos dados beta. | The tester requested deletion of beta data. |
+| `beta.deletionSent` | Pedido de exclusão enviado ao receptor. | Deletion request sent to the receiver. |
+| `beta.deletionUnavailable` | Importe convite e ID de instalação primeiro | Import an invitation and installation ID first |
 | `beta.installationIdCreated` | Identificador local da instalação criado; nenhum dado foi enviado. | A local installation identifier was created; no data was sent. |
 | `beta.installationIdInvalid` | O identificador local da instalação é inválido. | The local installation identifier is invalid. |
 | `beta.inviteHelp` | Importa um convite do beta; não ativa o envio sem consentimento. | Imports a beta invitation; sending stays off until consent is given. |
@@ -1763,6 +1772,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `settings.aboveNormal` | Acima do normal | Above normal |
 | `settings.backgroundCpuSets` | Segundo plano nos E-cores / CCD sem V-Cache | Background apps on E-cores / CCD without V-Cache |
 | `settings.beta` | Relatórios do programa beta | Beta program reports |
+| `settings.betaDelete` | Pedir exclusão dos dados beta | Request beta data deletion |
 | `settings.browsers` | Limpar cache dos navegadores | Clean browser caches |
 | `settings.community` | Base anônima de resultados (F21) | Anonymous results database (F21) |
 | `settings.efficiency` | Modo de eficiência no segundo plano | Efficiency mode for background apps |
@@ -1777,6 +1787,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `settings.off` | desligado | off |
 | `settings.on` | ligado | on |
 | `settings.option` | Opção | Option |
+| `settings.pcName` | Nome escolhido para este PC | Name chosen for this PC |
 | `settings.powerPlan` | Plano de energia só durante o jogo | Power plan only while gaming |
 | `settings.psu` | Fonte (PSU) | Power supply (PSU) |
 | `settings.psuRange` | Entre 200 e 3000 W. | Between 200 and 3000 W. |

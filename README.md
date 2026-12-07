@@ -101,6 +101,10 @@ O histórico fica em `reports/history.jsonl`, em ProgramData quando elevado ou L
 
 O relatório remove usuário, nome real do computador, caminhos pessoais, serial, MAC, IP e e-mail antes da gravação. Ele fica local; o app não envia esse arquivo. Depois de uma aplicação ou prova A/B, a opinião é opcional: nota de 1 a 5 e comentário de até 500 caracteres, com Enter/**Pular** para recusar. `--json` continua sem perguntas interativas.
 
+## Programa beta (F53)
+
+O convite beta é importado com `--beta-convite <arquivo.json>` e contém somente o endpoint HTTPS e o código fornecido pelo responsável pelo beta. Importar o convite não envia dados nem ativa consentimento. O app pede consentimento explícito, mostra o destino, e permite revogar em [11] Configurações. O nome do PC é escolhido pelo testador; o ID aleatório fica em `settings.json`. Em Configurações, o nome pode ser alterado sem trocar o ID e o testador pode confirmar um pedido de exclusão dos dados enviados. Detalhes e limites estão em [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md). Nenhuma URL ou código real de beta faz parte deste repositório.
+
 ## Auditoria
 
 `pwsh scripts/audit.ps1` mede o que dá para medir e escreve [docs/AUDITORIA.md](docs/AUDITORIA.md): nota das 26 áreas, evidência de cada critério e a pendência (P-xx) que falta.
