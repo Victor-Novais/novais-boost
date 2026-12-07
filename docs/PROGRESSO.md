@@ -1,6 +1,6 @@
 # Progresso da Parte 6
 
-Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 mesclada em `b90a4a3` (PR #37; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913)). F55 mesclada em `f1ac611` (PR #38; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914)). Branch `parte6-f56` rebaseada sobre a `main` atualizada.
+Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 mesclada em `b90a4a3` (PR #37; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913)). F55 mesclada em `f1ac611` (PR #38; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914)). F56 mesclada em `f392726` (PR #39; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47766496784)). A CI pós-merge da `main` também passou ([run 47768258914](https://github.com/Victor-Novais/novais-boost/actions/runs/47768258914)).
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
@@ -10,9 +10,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F55:** 1.098 Core + 731 App; cobertura Core/App 92,72%/78,98%; mutação 83,04% (CI run 47745254913); 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. Nenhum ajuste real foi executado nesta máquina.
 
-**Baseline F56:** 1.099 Core + 752 App; cobertura local Core 92,75% pt-BR / 92,66% en-US e App 79,16% em ambos; Stryker 83,04% (último run 47760086914); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado nesta máquina.
+**Fechamento F56:** 1.099 Core + 752 App; cobertura local Core 92,75% pt-BR / 92,66% en-US e App 79,16% em ambos; Stryker 83,04% (CI da PR #39, run 47766496784); 0 avisos; auditoria 7,9. A PR #39 e a CI pós-merge passaram. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 🛠 em andamento · F56.1–F56.4 prontas localmente, CI da fase pendente. F55.1–F55.6 foram mescladas em `main` `f1ac611`; próxima ação: fechamento local do F56.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 ✅C · F57 🛠 em andamento. PR #39 mesclada em `main` `f392726`; próxima ação: concluir o guia F57.1.
 
 ## F51–F57 — tarefas
 
@@ -24,8 +24,8 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
 | F55 | ✅C | Branch `parte6-f55`, base `main` `b90a4a3`; [PR #38, merge `f1ac611`](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914). Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,63%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. |
-| F56 | 🛠 em andamento | Branch `parte6-f56`, rebaseada sobre `main` `f1ac611`; F56.1–F56.4 prontas localmente, CI da fase pendente. F56.1: aba `Ajustes`, 25 testes backend. F56.2–F56.3: relatório CSV/JSON, anonimização e `BUG-xx` por falha em duas instalações. F56.4: P-03 beta separado, hash e resumo A/B sem identificadores; `-ValidateOnly` não escreve. Fechamento local: 1.099 Core + 752 App em pt-BR/en-US; cobertura Core 92,75%/92,66%, App 79,16%; Release sem avisos; auditoria 7,9. Próxima ação: PR e CI do F56. |
-| F57 | Pendente | Aguardando F56. |
+| F56 | ✅C | Branch `parte6-f56`; [PR #39, merge `f392726`](https://github.com/Victor-Novais/novais-boost/pull/39), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47766496784), CI pós-merge [run 47768258914](https://github.com/Victor-Novais/novais-boost/actions/runs/47768258914). Antes: 1.099 Core + 752 App; 92,75%/92,66% Core e 79,16% App. Depois: mesmos números; build sem avisos; auditoria 7,9. Ingestão beta parcial P-03 mantém dados minimizados e separação das evidências. |
+| F57 | 🛠 em andamento | F57.1: guia do testador escrito com instalação segura, ponto de restauração, leitura/simulação, nome escolhido, envio sob consentimento, reversão e exclusão. Próxima ação: política de privacidade e teste de palavras-chave (F57.2). |
 
 ### F51 — tarefas
 
@@ -109,13 +109,24 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F56.1 | ✅ (local; CI da fase pendente) | A planilha ganha a aba `Ajustes` com cabeçalhos fixos e uma linha por ajuste incluído, excluído ou com resultado. Valores ausentes aparecem como `unknown`, erro técnico vira apenas `error`, e a exclusão por ID limpa as duas abas. `cd backend && npm test`: 25 testes passaram, incluindo gravação, cabeçalhos e exclusão com mocks. |
-| F56.2 | ✅ (local; CI da fase pendente) | `scripts/beta-analise.ps1` lê os CSVs `Execuções`/`Ajustes` ou JSONs brutos em `dados/` e gera `docs/BETA.md`: falhas, “já estava”, GN-01 descritivo por classe ampla e IDs explicitamente sinalizados como falso positivo. O relatório não inclui nome/ID do PC nem comentário. Três JSONs fictícios em `beta/samples` exercitam as classes; `scripts/tests/beta-analise.tests.ps1` passou com CSV, JSON, privacidade e `-WhatIf`. |
-| F56.3 | ✅ (local; CI da fase pendente) | Falhas do mesmo tweak em ≥2 IDs de instalação geram o próximo `BUG-xx` do plano apenas em `docs/BETA.md`. O teste confere dois IDs, uma instalação repetida em duas execuções e um único PC sem BUG. Não cria issue nem altera catálogo. |
+| F56.1 | ✅C | A planilha ganha a aba `Ajustes` com cabeçalhos fixos e uma linha por ajuste incluído, excluído ou com resultado. Valores ausentes aparecem como `unknown`, erro técnico vira apenas `error`, e a exclusão por ID limpa as duas abas. `cd backend && npm test`: 25 testes passaram, incluindo gravação, cabeçalhos e exclusão com mocks. CI #39 verde. |
+| F56.2 | ✅C | `scripts/beta-analise.ps1` lê os CSVs `Execuções`/`Ajustes` ou JSONs brutos em `dados/` e gera `docs/BETA.md`: falhas, “já estava”, GN-01 descritivo por classe ampla e IDs explicitamente sinalizados como falso positivo. O relatório não inclui nome/ID do PC nem comentário. Três JSONs fictícios em `beta/samples` exercitam as classes; `scripts/tests/beta-analise.tests.ps1` passou com CSV, JSON, privacidade e `-WhatIf`. CI #39 verde. |
+| F56.3 | ✅C | Falhas do mesmo tweak em ≥2 IDs de instalação geram o próximo `BUG-xx` do plano apenas em `docs/BETA.md`. O teste confere dois IDs, uma instalação repetida em duas execuções e um único PC sem BUG. Não cria issue nem altera catálogo. CI #39 verde. |
 
-| F56.4 | ✅ (local; CI da fase pendente) | `lab-ingest.ps1 -BetaReportsRoot` aceita apenas RunReport completo em modo apply, com consentimento, IDs correspondentes, leitura verificada em cada tweak e A/B válido (≥3 rodadas, GN-01 finito e IC 95% ordenado). Registra hash e métricas resumidas em `betaP03Evidence`, sem ID de instalação, nome do PC, comentário ou pasta de origem; mantém P-03 do kit completo separado e não promove ajustes. `scripts/tests/lab-ingest-beta.tests.ps1` passou para aceitação, consentimento, simulação, rodadas, IC, leitura, campo pessoal e `-ValidateOnly`. |
+| F56.4 | ✅C | `lab-ingest.ps1 -BetaReportsRoot` aceita apenas RunReport completo em modo apply, com consentimento, IDs correspondentes, leitura verificada em cada tweak e A/B válido (≥3 rodadas, GN-01 finito e IC 95% ordenado). Registra hash e métricas resumidas em `betaP03Evidence`, sem ID de instalação, nome do PC, comentário ou pasta de origem; mantém P-03 do kit completo separado e não promove ajustes. `scripts/tests/lab-ingest-beta.tests.ps1` passou para aceitação, consentimento, simulação, rodadas, IC, leitura, campo pessoal e `-ValidateOnly`. CI #39 verde. |
 
-**Próxima ação: fechar F56 com build, suítes, auditoria e CI verde.**
+**Fechamento F56:** PR #39 mesclada em `f392726`; CI da PR e CI pós-merge verdes. Nenhum receptor foi implantado e nenhum ajuste real foi executado.
+
+### F57 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F57.1 | ✅ (local) | `docs/BETA_TESTADOR.md` orienta distribuição privada com hash verificável, ponto de restauração, comandos somente leitura, nome escolhido, convite/consentimento, confirmação de cada JSON, local de relatórios/fila, reversão e exclusão. README e checklist de lançamento apontam para o guia. |
+| F57.2 | Pendente | Adicionar a seção explícita “Programa beta” à política e teste de palavras-chave. |
+| F57.3 | Pendente | Adicionar critérios beta em `data/audit.json` sem converter a validação de VM em evidência P-01; rodar `scripts/audit.ps1`. |
+| F57.4 | Pendente | Fechar P6.2 e registrar a conclusão em código; P-12/P-13 continuam ações do usuário. |
+
+**Próxima ação: F57.2 — política de privacidade e teste de texto.**
 ---
 
 # Progresso da Parte 5
