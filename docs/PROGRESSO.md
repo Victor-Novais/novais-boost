@@ -17,7 +17,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 commit `358efab`, F53.2 commit `e12ff9b`, F53.3 commit `cf6ec09`; F53.4 concluída localmente. Antes: 1.068 Core + 689 App, cobertura 92,69%/79,02%, mutação CI 83,04%, 0 avisos, auditoria 7,9. Depois: 1.098 Core + 707 App passaram em pt-BR/en-US, cobertura 92,77%/78,88%, 0 avisos, auditoria 7,9; mutação CI aguarda PR. |
+| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`. Antes: 1.068 Core + 689 App, cobertura 92,69%/79,02%, mutação CI 83,04%, 0 avisos, auditoria 7,9. Depois: 1.098 Core + 707 App passaram em pt-BR/en-US, cobertura 92,77%/78,88%, 0 avisos, auditoria 7,9; mutação CI aguarda PR. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
