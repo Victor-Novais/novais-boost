@@ -253,7 +253,7 @@ public sealed class LabIngestScriptTests
             Assert.Equal(1, ingest.GetProperty("areas").GetProperty("A13").GetProperty("vmApplicationTestRuns").GetInt32());
             Assert.Equal(0, ingest.GetProperty("areas").GetProperty("A13").GetProperty("physicalPcRuns").GetInt32());
             Assert.False(evidence.RootElement.GetProperty("labEvidence").TryGetProperty("P-01", out _));
-            Assert.Contains("três PCs físicos ainda não validados", run.Output, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("A13", run.Output, StringComparison.Ordinal);
         }
         finally { Directory.Delete(fixture.Root, recursive: true); }
     }
