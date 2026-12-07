@@ -3,7 +3,7 @@ using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory, Optimize, Game, Input, Explain, ObsCost }
+internal enum ReadOnlyMode { Doctor, Diagnostic, Simulate, Repair, Metrics, Monitor, AnalyzeCsv, Laboratory, Optimize, Game, Input, Explain, ObsCost, ApplicationTest }
 
 internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel Level, string? ErrorKey);
 
@@ -15,11 +15,12 @@ internal static class ReadOnlyCommand
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
         ("--simular", ReadOnlyMode.Simulate), ("--reparar", ReadOnlyMode.Repair), ("--metricas", ReadOnlyMode.Metrics), ("--monitor", ReadOnlyMode.Monitor),
         ("--analisar-csv", ReadOnlyMode.AnalyzeCsv), ("--laboratorio", ReadOnlyMode.Laboratory), ("--obs-custo", ReadOnlyMode.ObsCost),
-        ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game), ("--entrada", ReadOnlyMode.Input), ("--explicar", ReadOnlyMode.Explain)
+        ("--otimizar", ReadOnlyMode.Optimize), ("--jogo", ReadOnlyMode.Game), ("--entrada", ReadOnlyMode.Input), ("--explicar", ReadOnlyMode.Explain),
+        ("--teste-aplicacao", ReadOnlyMode.ApplicationTest)
     ];
 
     /// <summary>Every read-only flag, for the manual test (F39.5).</summary>
-    internal static IEnumerable<string> Flags => Modes.Select(mode => mode.Flag);
+    internal static IEnumerable<string> Flags => Modes.Where(mode => mode.Mode != ReadOnlyMode.ApplicationTest).Select(mode => mode.Flag);
 
     internal static ReadOnlyRequest Parse(string[] args)
     {
@@ -32,6 +33,8 @@ internal static class ReadOnlyCommand
         var error = json && matches.Length != 1 ? "cli.jsonUsage" : matches.Length > 1 ? "cli.readOnlyConflict" : null;
         var mode = matches.Length == 1 ? matches[0].Mode : (ReadOnlyMode?)null;
         if (mode is ReadOnlyMode.Optimize or ReadOnlyMode.Game && flags.Overlaps(OtherWriteModes))
+            error = "cli.readOnlyConflict";
+        if (mode == ReadOnlyMode.ApplicationTest && flags.Overlaps(OtherWriteModes))
             error = "cli.readOnlyConflict";
         if (mode is not null && flags.Contains("--beta-convite"))
             error = "cli.readOnlyConflict";
