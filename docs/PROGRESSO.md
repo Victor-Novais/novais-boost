@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 🛠 em andamento · Próxima ação: F54.2 — aplicar e reverter níveis e ajustes com fakes.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 🛠 em andamento · Próxima ação: F54.3 — relatório de aplicação completa.
 
 ## F51–F57 — tarefas
 
@@ -18,7 +18,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
-| F54 | 🛠 em andamento | Branch `parte6-f54`, base `main` `ff6780c`. Baseline auditada: 1.098 Core + 707 App; cobertura Core/App 92,71%/78,88%; mutação 83,04% (run 47721751287); 0 avisos; auditoria 7,9. F54.1 concluída; próxima: F54.2. |
+| F54 | 🛠 em andamento | Branch `parte6-f54`, base `main` `ff6780c`. Baseline auditada: 1.098 Core + 707 App; cobertura Core/App 92,71%/78,88%; mutação 83,04% (run 47721751287); 0 avisos; auditoria 7,9. F54.1 e F54.2 concluídas; próxima: F54.3. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
@@ -70,7 +70,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F54.1 | ✅C | `--teste-aplicacao` identifica Hyper-V/Windows Sandbox, VMware e VirtualBox pela assinatura WMI fabricante/modelo; WMI falhando recusa por segurança. A checagem acontece antes de identidade, elevação, serviços ou alterações; sem `--confirmar` fica em prévia. Testes de 5 assinaturas, 6 falsos positivos/incompletos, conflito de comando e fluxos físico/VM; build Release `-warnaserror`: 0 avisos; 14 testes focados passaram. |
-| F54.2 | Pendente | Fakes para backup, aplicação, leitura, reversão e comparação de níveis e ajustes individuais. |
+| F54.2 | ✅C | `--teste-aplicacao --confirmar` passa pela elevação e executa três níveis cumulativos e cada ajuste individual. Reutiliza `TweakEngine` para backup/ponto de restauração, escrita, leitura, reversão e comparação; bloqueia um backup pré-existente e para se a comparação detectar diferença. Fakes percorrem as 74 definições dos catálogos estático, dinâmico e Radeon e validam a ordem backup → aplicação → leitura → reversão → comparação. Integração com registro falso prova que o estado inicial volta. Build Release `-warnaserror`: 0 avisos; 18 testes focados passaram. |
 | F54.3 | Pendente | Relatório especial de aplicação completa com resultado e reversão por ajuste. |
 | F54.4 | Pendente | Integrar o comando a `kit-vm.ps1` e `lab-ingest.ps1`. |
 
@@ -78,7 +78,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **F54.1 concluída:** detector conservador usa apenas fabricante/modelo de `Win32_ComputerSystem`; HypervisorPresent sozinho não aprova uma VM. Se o WMI falhar ou não reconhecer Hyper-V/Windows Sandbox, VMware ou VirtualBox, o comando recusa sem elevação ou escrita. A prévia permanece sem alterações.
 
-**Próxima ação: F54.2 — aplicar e reverter níveis e ajustes com fakes.**
+**F54.2 concluída:** após `--confirmar`, o comando eleva e testa os níveis seguro, competitivo e extremo, além de cada uma das definições individuais. Cada teste captura o estado inicial, aplica pelo `TweakEngine` (backup exportado e ponto de restauração antes da escrita), confirma por leitura, reverte o conjunto e compara o estado final. Um backup ativo prévio interrompe o teste para não reverter alterações anteriores; uma diferença após a reversão também interrompe os testes seguintes. Testes com fakes percorrem as 74 definições incluídas pelos três catálogos; uma integração com registro falso verifica que nenhuma escrita permanece. O relatório JSON traz resultado por tentativa; a tabela JSON/Markdown/HTML de encerramento fica para F54.3.
+
+**Próxima ação: F54.3 — gerar o relatório especial de aplicação completa.**
 
 ---
 

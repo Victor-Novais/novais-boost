@@ -79,7 +79,6 @@ internal static class Program
                 AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("applicationTest.preview"))}[/]");
                 return 0;
             }
-            return CommandError(Strings.T("applicationTest.executionUnavailable"), readOnly.Json, 2);
         }
         if (!readOnly.Json && !background && WindowsSupport.Notice(host.WindowsBuild) is { } windowsNotice)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(windowsNotice)}[/]");
@@ -254,6 +253,8 @@ internal static class Program
                 return BootProtection.OnBoot(dataDirectory, log);
 
             var app = host.CreateServices(dataDirectory, log, owner);
+            if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
+                return ApplicationTestView.Run(app, readOnly.Json);
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))

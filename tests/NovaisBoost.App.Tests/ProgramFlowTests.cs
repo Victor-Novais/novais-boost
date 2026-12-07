@@ -403,17 +403,35 @@ public sealed class ProgramFlowTests
     public void ApplicationTestOnVmDefaultsToPreviewAndStillDoesNotWrite()
     {
         using var fixture = new MenuFixture();
-        var host = new Host(fixture.Create([])) { IsVirtualMachine = true, Admin = true };
+        var tweak = MenuFixture.Tweak("application-test", "Application test");
+        var host = new Host(fixture.Create([tweak])) { IsVirtualMachine = true };
 
         var preview = Invoke(host, "--teste-aplicacao");
         Assert.Equal(0, preview.Code);
         Assert.Contains(Strings.T("applicationTest.preview"), preview.Screen, StringComparison.Ordinal);
         Assert.Empty(fixture.Events);
+        Assert.Equal(0, host.IdentityCalls);
 
-        var confirmed = Invoke(host, "--teste-aplicacao", "--confirmar");
-        Assert.Equal(2, confirmed.Code);
-        Assert.Contains(Strings.T("applicationTest.executionUnavailable"), confirmed.Screen, StringComparison.Ordinal);
+        var elevation = Invoke(host, "--teste-aplicacao", "--confirmar");
+        Assert.Equal(19, elevation.Code);
+        Assert.Equal(1, host.ElevationRequests);
         Assert.Empty(fixture.Events);
+
+        host.Admin = true;
+        var confirmed = Invoke(host, "--teste-aplicacao", "--confirmar", "--json");
+        Assert.Equal(0, confirmed.Code);
+        using var report = JsonDocument.Parse(confirmed.Json);
+        Assert.Equal(1, report.RootElement.GetProperty("catalogAdjustments").GetInt32());
+        Assert.Equal(1, report.RootElement.GetProperty("individualResultsKnown").GetInt32());
+        Assert.Equal(1, report.RootElement.GetProperty("individuallyRevertedClean").GetInt32());
+        Assert.All(report.RootElement.GetProperty("results").EnumerateArray(), row =>
+        {
+            Assert.True(row.GetProperty("backupCreated").GetBoolean());
+            Assert.True(row.GetProperty("readVerified").GetBoolean());
+            Assert.True(row.GetProperty("revertedClean").GetBoolean());
+        });
+        Assert.DoesNotContain("application-test", fixture.Values.Keys);
+        Assert.Null(host.App.Snapshots.GetActive());
     }
 
     [Theory]
