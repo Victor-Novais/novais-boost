@@ -588,3 +588,7 @@ O relatório de `--teste-aplicacao` só é contado depois que `lab-ingest.ps1` c
 ## Decisão F56.1 · aba de resultados por ajuste (07/12/2026)
 
 A planilha mantém `Execuções` com as colunas fixas da Parte 6 e acrescenta `Ajustes`, com uma linha por ajuste planejado em cada execução. O ID da instalação e o ID/data da execução permitem agrupar e deduplicar sem depender do nome do PC. Ajustes sem resultado explícito ficam como `unknown`; exclusões usam o motivo tipado. Mensagens de exceção não são replicadas nessa aba. O pedido de exclusão remove as linhas do ID nas duas abas e mantém linhas de outras instalações.
+
+## Decisão F56.2 · análise agregada e minimização de dados (07/12/2026)
+
+O analisador aceita JSONs brutos em `dados/` ou exportações CSV das duas abas. A classe de hardware usa somente fator de forma e fabricante da CPU/GPU; GN-01 é apresentado como média descritiva da execução A/B e nunca atribuído a cada ajuste do plano. Um falso positivo só é listado quando o comentário opcional contém explicitamente o ID da regra e a expressão “falso positivo”; o comentário nunca é copiado. O relatório omite nome do PC, ID de instalação, caminho e arquivo de origem. As fixtures `beta/samples` são identificadas no resultado como fictícias.

@@ -111,6 +111,10 @@ O convite beta é importado com `--beta-convite <arquivo.json>` e contém soment
 
 Com o consentimento beta ativado, relatórios redigidos aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila`. Na próxima abertura interativa, o app mostra o destino, um resumo e o JSON exato; cada envio exige confirmação. A rede roda em segundo plano. Itens sem sucesso ficam na fila para a próxima abertura e são removidos após sete dias.
 
+## Análise agregada do beta (F56)
+
+`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados -OutputPath .\docs\BETA.md` lê relatórios JSON exportados para `dados/`. Também aceita CSVs das duas abas da planilha (`Execuções` e `Ajustes`) juntos na mesma pasta. O relatório agrega falhas, estados “já estava”, GN-01 por classe ampla de hardware e comentários que marcam explicitamente um ID de regra como falso positivo; ele não publica nomes, IDs de instalação ou comentários.
+
 ## Auditoria
 
 `pwsh scripts/audit.ps1` mede o que dá para medir e escreve [docs/AUDITORIA.md](docs/AUDITORIA.md): nota das 26 áreas, evidência de cada critério e a pendência (P-xx) que falta.

@@ -108,6 +108,11 @@ com mocks da primeira seção. Não envie um relatório de um PC real como teste
   permanecem. Só o proprietário da conta pode esvaziar a Lixeira para tornar a remoção permanente; não apague a pasta
   compartilhada manualmente enquanto houver relatórios ativos.
 
+Para analisar uma exportação, baixe as abas `Execuções` e `Ajustes` como CSV em uma pasta local, por exemplo `dados/exportacao`, e rode
+`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados\exportacao -OutputPath docs/BETA.md`. O script também lê os
+JSON brutos em `dados/`. Ele grava apenas contagens agregadas, classe ampla de hardware e IDs de ajuste/regra; não inclui
+nome do PC, ID de instalação nem texto livre de opinião.
+
 A API usa [`Folder.setTrashed`](https://developers.google.com/apps-script/reference/drive/folder#settrashedtrashed) e
 [`Sheet.deleteRow`](https://developers.google.com/apps-script/reference/spreadsheet/sheet#deleterowrowposition) para esta
 operação.
