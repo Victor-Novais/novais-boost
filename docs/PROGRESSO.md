@@ -1,6 +1,6 @@
 # Progresso da Parte 6
 
-Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 em andamento no branch `parte6-f52`, criado da `main` atualizada; CI da `main` run 47702478514 em andamento.
+Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). Branch atual `parte6-f53`, criado da `main` atualizada `f290a72`.
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C (PR #35 com CI verde; aguardando merge) · Próxima ação: mesclar PR #35 e iniciar F53.1.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: criar PR da F53, acompanhar CI e fechar após gates verdes.
 
 ## F51–F57 — tarefas
 
@@ -16,8 +16,8 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 |---|---|---|
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
-| F52 | ✅C | `parte6-f52`; [PR #35](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47711075426). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | Pendente | Aguardando F52. |
+| F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
+| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`. Antes: 1.068 Core + 689 App, cobertura 92,69%/79,02%, mutação CI 83,04%, 0 avisos, auditoria 7,9. Depois: 1.098 Core + 707 App passaram em pt-BR/en-US, cobertura 92,77%/78,88%, 0 avisos, auditoria 7,9; mutação CI aguarda PR. |
 | F54 | Pendente | Aguardando F53. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
@@ -46,7 +46,24 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F52:** 1.059 Core + 681 App; cobertura 92,53% / 78,50%; mutação 83,02% (run 47700917953); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: mesclar o PR #35 da F52 e iniciar F53.1.**
+### F53 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F53.1 | ✅C | Nome digitado no primeiro uso interativo do terminal e na primeira abertura da GUI; validação Unicode de 3–40 letras/números/espaços/hífens, sugestão localizada, persistência no `settings.json` quando a GUI está elevada. 1.082 Core + 696 App passaram em pt-BR; Core passou em en-US; `docs/REVISAO_EN.md` regenerado. |
+| F53.2 | ✅C | `BetaInstallationIdentity` gera GUID aleatório persistido em `settings.json` para perfis independentes; CLI interativo e GUI elevada chamam o helper sem ler hardware e sem rede. 1.085 Core + 696 App passaram em pt-BR e en-US. |
+| F53.3 | ✅C | Convite estrito com `endpoint` HTTPS e `code`; importação não ativa envio, consentimento mostra destino/categorias, pode ser revogado em [11] Configurações e fica ligado ao destino mostrado. Gate fail-closed com teste de zero chamadas sem consentimento; 1.098 Core + 704 App passaram em pt-BR e en-US. Atualizados manuais e privacidade. |
+| F53.4 | ✅C | Configurações renomeia o PC sem trocar o ID; pedido de exclusão exige confirmação e envia somente ação/ID/código por POST ao endpoint exibido, sem seguir redirecionamentos. Handler falso comprova payload/destino e zero chamadas em recusa ou ID ausente. Suítes completas pt-BR/en-US: 1.098 Core + 707 App; build Release `-warnaserror`: 0 avisos; cobertura local 92,77%/78,88%; auditoria 7,9. |
+
+**Baseline F53:** 1.068 Core + 689 App; cobertura 92,69%/79,02%; mutação 83,04%; 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
+
+**F53.1 concluída:** `PcNamePolicy` valida letras Unicode, números, espaços e hífens entre 3 e 40 caracteres; o CLI pergunta no primeiro uso interativo e grava o nome escolhido, sem consultar `MachineName`. A GUI mostra o mesmo pedido na primeira abertura; sem elevação mantém o valor na sessão de leitura e informa como persistir.
+
+**F53.2 concluída:** `BetaInstallationIdentity` cria um GUID aleatório independente para cada `settings.json`, reutiliza o ID existente e valida o formato. O CLI interativo e a GUI elevada o criam localmente; nenhum ID é enviado.
+
+**F53.3 concluída:** convite limitado a endpoint HTTPS e código separado; trocar o convite limpa a autorização. A tela mostra o endpoint e as categorias, e o usuário pode recusar na importação, ativar depois em Configurações ou revogar. `BetaConsentGate` não executa transporte sem autorização correspondente.
+
+**Próxima ação: criar PR da F53 com IDs e métricas antes/depois, acompanhar CI/mutação e mesclar quando verde.**
 
 ---
 

@@ -9,7 +9,7 @@ internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel
 
 internal static class ReadOnlyCommand
 {
-    private static readonly string[] OtherWriteModes = ["--aplicar", "--reverter-tudo", "--voltar-versao", "--desinstalar", "--guardian", "--tarefa"];
+    private static readonly string[] OtherWriteModes = ["--aplicar", "--reverter-tudo", "--voltar-versao", "--desinstalar", "--guardian", "--tarefa", "--beta-convite"];
     private static readonly (string Flag, ReadOnlyMode Mode)[] Modes =
     [
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),
@@ -32,6 +32,8 @@ internal static class ReadOnlyCommand
         var error = json && matches.Length != 1 ? "cli.jsonUsage" : matches.Length > 1 ? "cli.readOnlyConflict" : null;
         var mode = matches.Length == 1 ? matches[0].Mode : (ReadOnlyMode?)null;
         if (mode is ReadOnlyMode.Optimize or ReadOnlyMode.Game && flags.Overlaps(OtherWriteModes))
+            error = "cli.readOnlyConflict";
+        if (mode is not null && flags.Contains("--beta-convite"))
             error = "cli.readOnlyConflict";
         if (mode == ReadOnlyMode.Game && ValueAfter(args, "--jogo") is null)
             error = "optimization.missingGame";

@@ -80,6 +80,13 @@ public sealed class CommandLineTests
     }
 
     [Fact]
+    public void BetaInvitationImportCannotBeCombinedWithOptimization()
+    {
+        Assert.Equal("cli.readOnlyConflict", ReadOnlyCommand.Parse(["--otimizar", "--beta-convite", "invite.json"]).ErrorKey);
+        Assert.Equal("cli.readOnlyConflict", ReadOnlyCommand.Parse(["--doctor", "--beta-convite", "invite.json"]).ErrorKey);
+    }
+
+    [Fact]
     public void SimulationLevelIsCompetitiveUnlessExplicitlyExtreme()
     {
         Assert.Equal(TweakLevel.Competitive, ReadOnlyCommand.Parse(["--simular"]).Level);

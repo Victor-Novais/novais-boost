@@ -50,11 +50,15 @@ public sealed record ErrorReportSettings(bool Enabled = false, string? Endpoint 
 
 public sealed record BenchmarkSettings(double StutterMinimumMs = FrameAnalysis.DefaultStutterMinimumMs);
 
+/// <summary>F53: beta tester profile values selected by the user.</summary>
+public sealed record BetaSettings(string? PcName = null, string? InstallationId = null, bool Enabled = false, bool Prompted = false,
+    string? Endpoint = null, string? Code = null, string? ConsentEndpoint = null);
+
 /// <param name="GuidedSetupDone">F39.1: the guided first run was finished or declined; it is not offered again (--assistente repeats it).</param>
 /// <param name="TermsAccepted">Version of the terms of use the user accepted (<see cref="Terms.Version"/>).</param>
 public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSettings? Cleanup = null, PcSettings? Pc = null,
     string? TermsAccepted = null, UpdateSettings? Updates = null, ErrorReportSettings? ErrorReports = null, CommunitySettings? Community = null,
-    string? Language = null, BenchmarkSettings? Benchmark = null, bool? GuidedSetupDone = null)
+    string? Language = null, BenchmarkSettings? Benchmark = null, bool? GuidedSetupDone = null, BetaSettings? Beta = null)
 {
     public const string FileName = "settings.json";
 
@@ -67,6 +71,7 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
     public ErrorReportSettings ErrorReportsOrDefault => ErrorReports ?? new ErrorReportSettings();
     public CommunitySettings CommunityOrDefault => Community ?? new CommunitySettings();
     public BenchmarkSettings BenchmarkOrDefault => Benchmark ?? new BenchmarkSettings();
+    public BetaSettings BetaOrDefault => Beta ?? new BetaSettings();
 
     public static AppSettings Parse(string json)
     {
@@ -98,6 +103,19 @@ public sealed record AppSettings(GuardianSettings? Guardian = null, CleanupSetti
         var minimum = settings.BenchmarkOrDefault.StutterMinimumMs;
         if (minimum < 0 || !double.IsFinite(minimum))
             throw new InvalidDataException(Strings.T("benchmark.invalidStutterMinimum"));
+        if (settings.BetaOrDefault.PcName is { } pcName && !PcNamePolicy.IsValid(pcName))
+            throw new InvalidDataException(Strings.T("beta.pcNameInvalid"));
+        if (settings.BetaOrDefault.InstallationId is { } installationId &&
+            (!Guid.TryParseExact(installationId, "D", out var parsedId) || parsedId == Guid.Empty))
+            throw new InvalidDataException(Strings.T("beta.installationIdInvalid"));
+        var beta = settings.BetaOrDefault;
+        var hasEndpoint = beta.Endpoint is not null;
+        var hasCode = beta.Code is not null;
+        if (hasEndpoint != hasCode || hasEndpoint && (!BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code)))
+            throw new InvalidDataException(Strings.T("beta.inviteInvalid"));
+        if ((beta.ConsentEndpoint is not null && (!beta.Enabled || !hasEndpoint || beta.ConsentEndpoint != beta.Endpoint)) ||
+            (beta.Enabled && (!beta.Prompted || !hasEndpoint || beta.ConsentEndpoint != beta.Endpoint)))
+            throw new InvalidDataException(Strings.T("beta.consentInvalid"));
         return settings;
     }
 

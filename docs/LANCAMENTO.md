@@ -496,3 +496,14 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
   HTML salvo. Teste fechar o diálogo de opinião sem salvar.
 - [ ] Confira a seção de opinião, a redação de dados pessoais nas três saídas e o HTML sem script externo. Simulação e
   cancelamento não pedem opinião; `--json` permanece não interativo. Nenhum relatório é enviado pela rede nesta fase.
+
+## 9. Identidade e consentimento beta (F53)
+
+- [ ] Com perfil temporário e transporte falso, confirme que o nome escolhido aceita apenas 3–40 letras, números, espaços
+  e hífens e nunca é preenchido pelo nome do Windows; renomear em [11] Configurações preserva o ID de instalação.
+- [ ] Confirme que cada perfil recebe um GUID aleatório persistido e que `--beta-convite` aceita apenas endpoint HTTPS e
+  código válido, sem fazer chamadas de rede nem ativar consentimento durante a importação.
+- [ ] Sem consentimento ou após revogá-lo, confirme com transporte falso que nenhum pedido de relatório é enviado. A tela
+  mostra as categorias e o endpoint antes do opt-in, que fica vinculado ao destino.
+- [ ] Em Configurações, recuse a exclusão e confirme zero chamadas; depois confirme usando receptor falso e valide que o
+  POST contém só a ação `delete`, o ID e o código. Não siga redirecionamentos e não use convite/código reais neste teste.

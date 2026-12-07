@@ -243,6 +243,12 @@ internal static class Program
                 return BootProtection.OnBoot(dataDirectory, log);
 
             var app = host.CreateServices(dataDirectory, log, owner);
+            if (Has("--beta-convite"))
+            {
+                if (!FirstRun.EnsureTermsAccepted(app))
+                    return 2;
+                return BetaInvitationCommand.TryRun(args, app) ?? 2;
+            }
             if (optimization)
                 return OptimizationView.Run(app, ReadOnlyCommand.ValueAfter(args, "--jogo"), Has("--vrr"), confirm: true, readOnly.Json,
                     host.RunReportsDirectory, host.UserReportsDirectory);
@@ -275,8 +281,11 @@ internal static class Program
             log.Info($"NOVAIS boost {Version} iniciado.");
             if (!FirstRun.EnsureTermsAccepted(app))
                 return 0;
+            FirstRun.EnsurePcName(app);
+            FirstRun.EnsureInstallationId(app);
             FirstRun.OfferUpdate(app);
             FirstRun.OfferCommunity(app);
+            FirstRun.OfferBeta(app);
             HardwareCard.Draw(app.HardwareSummary());
             var ui = new ConsoleUi(app);
             GuidedSetupView.Run(app, ui, Console.IsInputRedirected, force: Has("--assistente"));
@@ -334,6 +343,7 @@ internal static class Program
         table.AddRow("--metricas", Markup.Escape(Strings.T("cli.metricsHelp")));
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
         table.AddRow("--assistente", Markup.Escape(Strings.T("cli.guidedHelp")));
+        table.AddRow("--beta-convite <arquivo.json>", Markup.Escape(Strings.T("beta.inviteHelp")));
         table.AddRow("--diagnostico --html", Markup.Escape(Strings.T("cli.htmlHelp")));
         table.AddRow("--explicar [[<id>]]", Markup.Escape(Strings.T("cli.explainHelp")));
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));

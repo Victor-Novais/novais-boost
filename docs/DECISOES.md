@@ -556,3 +556,19 @@ Os relatórios tentam primeiro `%ProgramData%\\NOVAIS boost\\relatorios`. Essa p
 ## Decisão F52.5 · opinião sem bloquear saída JSON (06/12/2026)
 
 A avaliação aparece após uma aplicação com resultado ou após a prova A/B; qualquer pessoa pode pular a nota e o comentário. A nota só aceita 1–5 e o comentário é limitado a 500 caracteres Unicode antes de ser redigido e salvo no relatório. Prévia/cancelamento não perguntam, e `--json` não abre prompts interativos: a seção de opinião fica vazia para manter stdout como JSON válido. A GUI usa campos equivalentes e botão de pular.
+
+## Decisão F53.1 · nome de PC escolhido pelo testador (06/12/2026)
+
+O nome é informado pelo testador no assistente de terminal ou na primeira abertura da GUI; a sugestão é localizada (“Meu PC”/“My PC”). A validação aceita de 3 a 40 caracteres Unicode formados por letras, números, espaços e hífens. O app nunca lê `Environment.MachineName` para preencher esse campo. O CLI salva em `settings.json`; a GUI sem elevação permanece somente leitura, conserva o nome apenas durante a sessão e explica como salvá-lo pelo app de terminal elevado.
+
+## Decisão F53.2 · identificador aleatório local (06/12/2026)
+
+O ID é um GUID criado com `Guid.NewGuid()` e persistido em `settings.json` quando o testador abre o terminal interativo ou a GUI elevada. O gerador não recebe dados de hardware, Windows ou conta, e o ID fica local enquanto o beta estiver sem consentimento. A criação não chama a rede; chamadas futuras continuam condicionadas ao consentimento explícito.
+
+## Decisão F53.3 · convite e consentimento vinculados ao destino (06/12/2026)
+
+O arquivo de convite só fornece endpoint HTTPS e código separado; URLs com usuário/senha, consulta ou fragmento e códigos fora do alfabeto permitido são rejeitados. Importar troca o destino e limpa o consentimento anterior. A tela mostra as categorias enviadas e o endpoint antes da escolha. Consentimento é desligado por padrão, pode ser revogado em Configurações e só vale para o endpoint exibido; o gate falha fechado. Importar e consentir não fazem rede.
+
+## Decisão F53.4 · renomear e pedir exclusão explicitamente (06/12/2026)
+
+O nome escolhido pode ser alterado em [11] Configurações sem mudar o ID aleatório da instalação. O pedido de exclusão é uma ação separada do envio de relatórios: a confirmação mostra o destino e o ID e envia por POST apenas `action=delete`, o ID e o código do convite no corpo. Recusar não chama a rede e o cliente não segue redirecionamentos para não encaminhar o código a outro destino. O receptor validará o código e apagará pelo ID; o teste usa apenas transporte falso.
