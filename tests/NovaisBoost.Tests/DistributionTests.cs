@@ -3,9 +3,14 @@ using NovaisBoost.Core;
 namespace NovaisBoost.Tests;
 
 [Collection(LanguageSensitiveTests.Name)]
-public sealed class DistributionTests
+public sealed class DistributionTests : IDisposable
 {
+    private readonly string _previousLanguage = Strings.Language;
     private static readonly DateTimeOffset Armed = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
+
+    public DistributionTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_previousLanguage);
 
     [Fact]
     public void BootGuardRevertsOnlyAfterTwoBootsWithoutReachingTheDesktop()

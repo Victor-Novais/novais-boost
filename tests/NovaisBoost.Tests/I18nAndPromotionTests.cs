@@ -38,6 +38,26 @@ public sealed partial class I18nAndPromotionTests
     }
 
     [Fact]
+    public async Task LanguageOverridesStayIsolatedAcrossParallelExecutionFlows()
+    {
+        using var release = new ManualResetEventSlim();
+        var portuguese = Task.Run(() =>
+        {
+            Strings.Use(Strings.Portuguese);
+            release.Wait();
+            return Strings.Language;
+        });
+        var english = Task.Run(() =>
+        {
+            Strings.Use(Strings.English);
+            release.Set();
+            return Strings.Language;
+        });
+
+        Assert.Equal(new[] { Strings.Portuguese, Strings.English }, await Task.WhenAll(portuguese, english));
+    }
+
+    [Fact]
     public void LongEnglishTextsAreTranslatedExceptNamesAndKnownTechnicalTerms()
     {
         var portuguese = Load("pt-BR");

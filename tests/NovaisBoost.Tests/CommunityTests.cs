@@ -4,8 +4,14 @@ using NovaisBoost.Core.Telemetry;
 namespace NovaisBoost.Tests;
 
 [Collection(LanguageSensitiveTests.Name)]
-public sealed class CommunityTests
+public sealed class CommunityTests : IDisposable
 {
+    private readonly string _previousLanguage = Strings.Language;
+
+    public CommunityTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_previousLanguage);
+
     private static HardwareSnapshot Pc() => new(
         DateTimeOffset.Now, new OsInfo("Microsoft Windows 11 Pro", "26200", "25H2", TimeSpan.Zero, false, false),
         new CpuInfo("AMD Ryzen 5 7600X 6-Core Processor", "AuthenticAMD", 6, 12, 4700),

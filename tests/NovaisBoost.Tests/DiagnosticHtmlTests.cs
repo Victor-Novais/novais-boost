@@ -3,9 +3,14 @@ using NovaisBoost.Core;
 namespace NovaisBoost.Tests;
 
 [Collection(LanguageSensitiveTests.Name)]
-public sealed class DiagnosticHtmlTests
+public sealed class DiagnosticHtmlTests : IDisposable
 {
+    private readonly string _previousLanguage = Strings.Language;
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
+
+    public DiagnosticHtmlTests() => Strings.Use(Strings.Portuguese);
+
+    public void Dispose() => Strings.Use(_previousLanguage);
 
     private static DiagnosticReport Report(int score, params Finding[] findings) => new(score, findings);
 

@@ -1,6 +1,6 @@
 # Política de privacidade do NOVAIS boost
 
-Última atualização: 06/12/2026. Este texto segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+Última atualização: 07/12/2026. Este texto segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
 
 ## O que fica no seu PC
 
