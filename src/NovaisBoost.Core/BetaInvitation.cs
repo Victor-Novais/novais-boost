@@ -45,6 +45,29 @@ public sealed record BetaInvitation(string Endpoint, string Code)
         return new BetaInvitation(new Uri(endpoint!, UriKind.Absolute).AbsoluteUri, code!);
     }
 
+    /// <summary>
+    /// The receiver compiled into the official release (CI secrets NOVAIS_BETA_ENDPOINT and NOVAIS_BETA_CODE). Null for builds
+    /// from source without those secrets, or when either value is invalid.
+    /// </summary>
+    public static BetaInvitation? FromBuiltIn(string? endpoint, string? code) =>
+        IsValidEndpoint(endpoint) && IsValidCode(code) ? new BetaInvitation(new Uri(endpoint!, UriKind.Absolute).AbsoluteUri, code!) : null;
+
+    /// <summary>
+    /// Settings with the built-in receiver when the PC has none yet. An invitation imported with --beta-convite, or an earlier
+    /// answer to the consent screen, is never replaced. Consent is not given here: the tester is still asked once.
+    /// </summary>
+    public static AppSettings? WithBuiltIn(AppSettings settings, BetaInvitation? builtIn)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var beta = settings.BetaOrDefault;
+        if (builtIn is null || !string.IsNullOrWhiteSpace(beta.Endpoint) || !string.IsNullOrWhiteSpace(beta.Code) || beta.Prompted)
+            return null;
+        return settings with
+        {
+            Beta = beta with { Endpoint = builtIn.Endpoint, Code = builtIn.Code, Enabled = false, Prompted = false, ConsentEndpoint = null }
+        };
+    }
+
     public static bool IsValidEndpoint(string? endpoint) =>
         endpoint is { Length: <= 2048 } && endpoint == endpoint.Trim() &&
         Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&

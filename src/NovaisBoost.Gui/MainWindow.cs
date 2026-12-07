@@ -61,7 +61,15 @@ internal sealed class MainWindow : Window
         Opened += async (_, _) =>
         {
             await EnsurePcNameAsync();
-            await BetaReportQueue.RetryPendingAsync(_app, ReviewBetaReportAsync);
+            if (_isAdmin)
+            {
+                BuiltInBeta.Apply(_app);
+                if (FirstRun.NeedsBetaConsent(_app.Settings))
+                    FirstRun.SaveBetaConsent(_app, await BetaReportReviewWindow.Show(this,
+                        T("beta.consent.title") + Environment.NewLine + T("beta.consent.receiver", _app.Settings.BetaOrDefault.Endpoint!),
+                        T("beta.consent.data")));
+            }
+            await BetaReportQueue.RetryPendingAsync(_app, BuiltInBeta.ApproveAutomatically);
         };
 
         var steps = new WrapPanel { Margin = new Thickness(24, 0, 24, 8) };
@@ -155,9 +163,6 @@ internal sealed class MainWindow : Window
         if (_pcName is not null && !_isAdmin)
             _status.Text = T("beta.pcNameSessionOnly");
     }
-
-    private Task<bool> ReviewBetaReportAsync(string summary, string json) =>
-        BetaReportReviewWindow.Show(this, summary, json);
 
     internal static bool IsValidPcName(string? value) => PcNamePolicy.IsValid(PcNamePolicy.Normalize(value));
 
@@ -352,6 +357,15 @@ internal sealed class MainWindow : Window
             DiagnosticHistoryStore.UserReportsDirectory);
         _content.Children.Add(new TextBlock { Text = T("runReport.saved", reportFiles.Directory), Foreground = Grey, TextWrapping = TextWrapping.Wrap });
         _content.Children.Add(CreateOpenReportButton(reportFiles.Html, OpenReport));
+        if (BetaReadiness.Check(_app.Settings) == BetaReadinessState.Ready)
+        {
+            foreach (var sent in await Task.Run(() => BetaReportQueue.SendPendingNow(_app, BuiltInBeta.ApproveAutomatically)))
+                _content.Children.Add(new TextBlock
+                {
+                    Text = sent.Succeeded ? T("beta.afterRun.sent", sent.DocumentUrl ?? "-") : T("beta.afterRun.failed", sent.ErrorCode ?? "-"),
+                    Foreground = Grey, TextWrapping = TextWrapping.Wrap
+                });
+        }
         _status.Text = T("gui.applied", results.Count - failed, failed);
         _recommended.Clear();
     }

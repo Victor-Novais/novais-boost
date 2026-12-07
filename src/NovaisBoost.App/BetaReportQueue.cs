@@ -194,7 +194,10 @@ internal static class BetaReportQueue
         return results;
     }
 
-    /// <summary>Shown after every interactive run: sends with the tester's confirmation, or says why the report stays local.</summary>
+    /// <summary>
+    /// Shown after every interactive run: once the tester consented, the report is sent automatically and the result is shown;
+    /// otherwise one line says why it stays on this PC.
+    /// </summary>
     internal static void OfferAfterRun(AppServices app, HttpMessageHandler? transport = null)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -206,7 +209,8 @@ internal static class BetaReportQueue
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("beta.afterRun.notSent", Strings.T(BetaReadiness.TextKey(state))))}[/]");
             return;
         }
-        foreach (var result in SendPendingNow(app, ConfirmInConsole, transport))
+        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("beta.afterRun.sending"))}[/]");
+        foreach (var result in SendPendingNow(app, BuiltInBeta.ApproveAutomatically, transport))
         {
             AnsiConsole.MarkupLine(result.Succeeded
                 ? $"[green]{Markup.Escape(Strings.T("beta.afterRun.sent", result.DocumentUrl ?? "-"))}[/]"
@@ -258,19 +262,6 @@ internal static class BetaReportQueue
             app.Log.Warning(Strings.T("beta.queue.removeFailed", error.GetType().Name));
         }
         return result;
-    }
-
-    internal static Task<bool> ConfirmInConsole(string summary, string json)
-    {
-        if (Console.IsInputRedirected || Console.IsOutputRedirected)
-            return Task.FromResult(false);
-
-        AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(summary)}[/]");
-        AnsiConsole.Write(new Panel(new Text(json)).Header(Markup.Escape(Strings.T("beta.queue.reviewTitle"))).Expand());
-        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
-            .Title(Markup.Escape(Strings.T("beta.queue.confirm")))
-            .AddChoices(Strings.T("beta.queue.keep"), Strings.T("beta.queue.send")));
-        return Task.FromResult(choice == Strings.T("beta.queue.send"));
     }
 
     private static void ScheduleSends(AppServices app, IReadOnlyList<(BetaQueuedReport Item, PreparedBetaReport Prepared)> approved,

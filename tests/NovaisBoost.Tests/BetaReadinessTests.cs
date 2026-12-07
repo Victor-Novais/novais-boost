@@ -41,3 +41,37 @@ public sealed class BetaReadinessTests
         }
     }
 }
+
+public sealed class BuiltInBetaInvitationTests
+{
+    private const string Endpoint = "https://example.invalid/receiver";
+    private const string Code = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCd";
+
+    [Fact]
+    public void BuiltInReceiverIsOnlyUsedWhenBothValuesAreValid()
+    {
+        Assert.NotNull(BetaInvitation.FromBuiltIn(Endpoint, Code));
+        Assert.Null(BetaInvitation.FromBuiltIn(null, Code));
+        Assert.Null(BetaInvitation.FromBuiltIn(Endpoint, null));
+        Assert.Null(BetaInvitation.FromBuiltIn("http://example.invalid/receiver", Code));
+        Assert.Null(BetaInvitation.FromBuiltIn(Endpoint, "has spaces"));
+    }
+
+    [Fact]
+    public void BuiltInReceiverFillsAnEmptyPcButNeverReplacesAnInvitationOrAnAnswer()
+    {
+        var builtIn = BetaInvitation.FromBuiltIn(Endpoint, Code);
+        var empty = new AppSettings(Beta: new BetaSettings("Meu PC", Guid.NewGuid().ToString("D")));
+
+        var applied = Assert.IsType<AppSettings>(BetaInvitation.WithBuiltIn(empty, builtIn));
+        Assert.Equal(Endpoint, applied.BetaOrDefault.Endpoint);
+        Assert.Equal(Code, applied.BetaOrDefault.Code);
+        Assert.False(applied.BetaOrDefault.Enabled);
+        Assert.Equal(BetaReadinessState.ConsentNotAsked, BetaReadiness.Check(applied));
+
+        Assert.Null(BetaInvitation.WithBuiltIn(empty, null));
+        Assert.Null(BetaInvitation.WithBuiltIn(new AppSettings(Beta: new BetaSettings(Endpoint: "https://example.invalid/other",
+            Code: Code)), builtIn));
+        Assert.Null(BetaInvitation.WithBuiltIn(new AppSettings(Beta: new BetaSettings(Prompted: true)), builtIn));
+    }
+}

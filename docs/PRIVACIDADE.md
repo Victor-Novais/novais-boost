@@ -16,14 +16,16 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
    confiança). A tela de consentimento mostra o envio exato antes de você decidir.
 2. **Relatório de erros.** Tipo da exceção, mensagem sem caminhos, nomes, e-mails ou IPs, linhas do código onde aconteceu,
    versão do app e build do Windows.
-3. **Relatório do programa beta.** O envio exige convite, consentimento e confirmação de cada relatório. Os dados, a fila,
+3. **Relatório do programa beta.** O envio exige um destino configurado e o seu consentimento, pedido uma única vez. Os dados, a fila,
    os destinos e a exclusão estão descritos em [Programa beta](#programa-beta).
 
 ## Programa beta
 
-O programa beta é opcional. O envio requer um convite importado, consentimento ativado para o mesmo destino e confirmação
-explícita antes de cada envio. A tela mostra o destino HTTPS, um resumo e o JSON exato. Importar um convite ou ativar o
-consentimento, por si só, não faz chamadas de rede. Você pode retirar o consentimento em [11] Configurações.
+O programa beta é opcional. A versão oficial já traz o destino HTTPS do beta; quem compila o código-fonte sem ele só envia
+depois de importar um convite. Na primeira abertura, uma tela mostra o destino e os dados enviados e pede o seu
+consentimento, uma única vez. Depois do "sim", cada relatório é enviado automaticamente ao fim da execução, e o app mostra o
+link do documento ou o erro. Configurar o destino ou responder à tela, por si só, não faz chamadas de rede. Você pode
+retirar o consentimento em [11] Configurações; a partir daí nada mais é enviado.
 
 O relatório pode incluir o nome do PC escolhido pelo testador, um ID aleatório da instalação, modelos de hardware, versão
 do Windows, ajustes e resultados. O aplicativo nunca preenche o nome escolhido com `MachineName`. Esses dados são
@@ -31,9 +33,10 @@ pseudonimizados, não anônimos: o ID aleatório agrupa envios da mesma instala�
 **Nunca** são enviados `MachineName`, nome de usuário, e-mail, número de série, endereço MAC, endereço IP, caminho pessoal
 ou lista de programas instalados.
 
-O endpoint e o código do convite ficam em `settings.json`; o código não vai na URL nem nos relatórios. Relatórios redigidos
-aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila`. Na próxima abertura interativa, cada envio exige nova
-confirmação; a rede roda em segundo plano. Recusar mantém o item local. Falhas de conexão ficam na fila por até sete dias,
+O endpoint e o código ficam em `settings.json`; o código não vai na URL nem nos relatórios. O código embutido na versão oficial
+serve para filtrar envios aleatórios e não é segredo forte: o receptor também limita tamanho, formato e quantidade por instalação. Relatórios redigidos
+aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila` quando o envio falha, e são reenviados na próxima abertura,
+sem nova pergunta, enquanto o consentimento estiver ativo. Falhas de conexão ficam na fila por até sete dias,
 e itens expirados são removidos. Os relatórios completos continuam no PC em `%ProgramData%\NOVAIS boost\relatorios`.
 
 O receptor Apps Script, quando implantado pelo responsável, grava os dados em `NovaisBoost_beta`, com documento por PC,

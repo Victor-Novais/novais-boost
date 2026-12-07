@@ -80,8 +80,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stuttersBefore` | Antes | Before |
 | `beta.afterRun.failed` | Relatório não enviado ({0}). Ele fica na fila e é reenviado quando o app abrir de novo. | Report not sent ({0}). It stays in the queue and is sent again the next time the app opens. |
 | `beta.afterRun.notSent` | Relatório salvo só neste PC; não foi enviado ao beta: {0} Veja --beta-status. | Report saved on this PC only; not sent to the beta: {0} See --beta-status. |
+| `beta.afterRun.sending` | Enviando o relatório ao Drive do beta... | Sending the report to the beta Drive... |
 | `beta.afterRun.sent` | Relatório enviado ao Drive do beta: {0} | Report sent to the beta Drive: {0} |
-| `beta.consent.ask` | Permitir o envio de relatórios beta a este destino? | Allow beta reports to be sent to this destination? |
+| `beta.builtInApplied` | Receptor do beta embutido na versão oficial configurado; o consentimento ainda será pedido. | Built-in beta receiver from the official release configured; consent will still be asked. |
+| `beta.consent.ask` | Permitir o envio automático dos relatórios a este destino? Você pode desligar em [11] Configurações. | Allow reports to be sent automatically to this destination? You can turn this off in [11] Settings. |
 | `beta.consent.data` | Os relatórios podem incluir o nome que você escolheu para este PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. Nunca usamos MachineName, nome de usuário, número de série, MAC, IP, e-mail ou caminho pessoal. Antes de cada envio, você poderá revisar o relatório e o JSON exato. | Reports may include the PC name you chose, a random installation ID, hardware models, Windows version, adjustments, and results. We never use MachineName, account name, serial number, MAC address, IP address, email, or personal paths. Before each send, you can review the report and its exact JSON. |
 | `beta.consent.decline` | Não permitir | Do not allow |
 | `beta.consent.receiver` | Destino configurado: {0} | Configured destination: {0} |
@@ -148,7 +150,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.status.state.missingInstallationId` | Falta o ID da instalação. Abra o app uma vez para criá-lo. | The installation ID is missing. Open the app once to create it. |
 | `beta.status.state.missingPcName` | Falta o nome do PC. Abra o app e escolha um nome. | The PC name is missing. Open the app and choose a name. |
 | `beta.status.state.noInvitation` | Sem convite do beta. Importe com --beta-convite <arquivo.json>. | No beta invitation. Import one with --beta-convite <file.json>. |
-| `beta.status.state.ready` | Pronto: cada relatório é oferecido para envio ao fim da execução. | Ready: each report is offered for sending at the end of the run. |
+| `beta.status.state.ready` | Pronto: cada relatório é enviado automaticamente ao fim da execução. | Ready: each report is sent automatically at the end of the run. |
 | `beta.status.value` | Estado | State |
 | `bios.guide.above4g` | Above 4G Decoding | Above 4G Decoding |
 | `bios.guide.cstates` | Estados de repouso da CPU | CPU idle states |

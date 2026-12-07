@@ -258,6 +258,43 @@ public sealed class BetaReportQueueTests
         Assert.Contains(Strings.T("beta.status.state.consentNotAsked"), output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void OfferAfterRunSendsAutomaticallyOnceConsentWasGiven()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created,
+            "{\"ok\":true,\"documentUrl\":\"https://docs.google.com/document/d/auto/edit\",\"runId\":\"run-auto\"}"));
+
+        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler), app, "", width: 400);
+
+        Assert.Equal(1, handler.Calls);
+        Assert.Contains("https://docs.google.com/document/d/auto/edit", output, StringComparison.Ordinal);
+        Assert.Empty(QueueFiles(app));
+    }
+
+    [Fact]
+    public void BuiltInReceiverIsReadFromAssemblyMetadataAndAskedOnce()
+    {
+        var builtIn = BuiltInBeta.Read([
+            new System.Reflection.AssemblyMetadataAttribute("NovaisBetaEndpoint", "https://example.invalid/receiver"),
+            new System.Reflection.AssemblyMetadataAttribute("NovaisBetaCode", Code)]);
+        Assert.NotNull(builtIn);
+        Assert.Null(BuiltInBeta.Read([new System.Reflection.AssemblyMetadataAttribute("NovaisBetaEndpoint", "https://example.invalid/receiver")]));
+
+        using var fixture = new MenuFixture();
+        new AppSettings(Beta: new BetaSettings("PC beta", Guid.NewGuid().ToString("D"))).Save(fixture.Directory);
+        var app = fixture.Create([]);
+        Assert.True(BuiltInBeta.Apply(app, builtIn));
+        Assert.True(FirstRun.NeedsBetaConsent(app.Settings));
+        Assert.True(FirstRun.OfferBeta(app, redirected: false, askConsent: () => true));
+        Assert.Equal(BetaReadinessState.Ready, BetaReadiness.Check(app.Settings));
+        Assert.False(FirstRun.NeedsBetaConsent(app.Settings));
+        Assert.False(BuiltInBeta.Apply(app, builtIn));
+    }
+
     private static string ConfigureConsent(MenuFixture fixture, string endpoint)
     {
         var id = Guid.NewGuid().ToString("D");
