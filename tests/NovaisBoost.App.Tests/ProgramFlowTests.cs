@@ -421,15 +421,17 @@ public sealed class ProgramFlowTests
         var confirmed = Invoke(host, "--teste-aplicacao", "--confirmar", "--json");
         Assert.Equal(0, confirmed.Code);
         using var report = JsonDocument.Parse(confirmed.Json);
-        Assert.Equal(1, report.RootElement.GetProperty("catalogAdjustments").GetInt32());
-        Assert.Equal(1, report.RootElement.GetProperty("individualResultsKnown").GetInt32());
-        Assert.Equal(1, report.RootElement.GetProperty("individuallyRevertedClean").GetInt32());
-        Assert.All(report.RootElement.GetProperty("results").EnumerateArray(), row =>
+        var applicationTest = report.RootElement.GetProperty("report").GetProperty("applicationTest");
+        Assert.Equal(1, applicationTest.GetProperty("catalogAdjustments").GetInt32());
+        Assert.Equal(1, applicationTest.GetProperty("individualResultsKnown").GetInt32());
+        Assert.Equal(1, applicationTest.GetProperty("individuallyRevertedClean").GetInt32());
+        Assert.All(applicationTest.GetProperty("results").EnumerateArray(), row =>
         {
             Assert.True(row.GetProperty("backupCreated").GetBoolean());
             Assert.True(row.GetProperty("readVerified").GetBoolean());
             Assert.True(row.GetProperty("revertedClean").GetBoolean());
         });
+        Assert.True(File.Exists(report.RootElement.GetProperty("files").GetProperty("json").GetString()));
         Assert.DoesNotContain("application-test", fixture.Values.Keys);
         Assert.Null(host.App.Snapshots.GetActive());
     }

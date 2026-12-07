@@ -254,7 +254,7 @@ internal static class Program
 
             var app = host.CreateServices(dataDirectory, log, owner);
             if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
-                return ApplicationTestView.Run(app, readOnly.Json);
+                return ApplicationTestView.Run(app, readOnly.Json, host.RunReportsDirectory, host.UserReportsDirectory);
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))

@@ -36,12 +36,7 @@ public static partial class RunReportPrivacyRedactor
         ArgumentNullException.ThrowIfNull(report);
         var actualLanguage = language ?? Strings.Language;
         var replacement = Strings.In(actualLanguage, "runReport.value.redacted");
-        var values = (privateValues ?? []).Where(value => !string.IsNullOrWhiteSpace(value))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(value => value.Length)
-            .Select(value => new Regex($"(?<![\\p{{L}}\\p{{N}}]){Regex.Escape(value)}(?![\\p{{L}}\\p{{N}}])",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled))
-            .ToArray();
+        var values = PrivateValueExpressions(privateValues);
 
         var node = JsonSerializer.SerializeToNode(report, RunReportJson.SerializerOptions)
             ?? throw new JsonException("Run report serialization returned no value.");
@@ -49,6 +44,22 @@ public static partial class RunReportPrivacyRedactor
         return node.Deserialize<RunReport>(RunReportJson.SerializerOptions)
             ?? throw new JsonException("Redacted run report could not be read back.");
     }
+
+    public static string RedactText(string value, IEnumerable<string>? privateValues = null, string? language = null)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var actualLanguage = language ?? Strings.Language;
+        return RedactText(value, Strings.In(actualLanguage, "runReport.value.redacted"),
+            PrivateValueExpressions(privateValues));
+    }
+
+    private static Regex[] PrivateValueExpressions(IEnumerable<string>? privateValues) => (privateValues ?? [])
+        .Where(value => !string.IsNullOrWhiteSpace(value))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderByDescending(value => value.Length)
+        .Select(value => new Regex($"(?<![\\p{{L}}\\p{{N}}]){Regex.Escape(value)}(?![\\p{{L}}\\p{{N}}])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled))
+        .ToArray();
 
     private static void RedactNode(JsonNode node, string replacement, IReadOnlyList<Regex> privateValues)
     {
