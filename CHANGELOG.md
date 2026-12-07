@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Beta: o relatório é oferecido para envio logo ao fim da execução, e o app espera a resposta e mostra o link do documento no Drive ou o erro. Antes, o envio só acontecia na próxima abertura do menu, e o `--otimizar` encerrava sem enviar. Novo `--beta-status` diz, sem usar a rede, o que falta para enviar (convite, consentimento, nome do PC, ID da instalação) e quantos relatórios estão na fila.
 - Versão 3.0.0-beta.1. A atualização entende o sufixo de beta (3.0.0-beta.1 é anterior a 3.0.0).
 - BUG-32: PCs pessoais deixam de ser tratados como gerenciados por causa das inscrições que o próprio Windows cria; antes, nenhum ajuste era aplicado nesses PCs.
 - BUG-33: ajuste bloqueado por PC gerenciado aparece com o motivo "PC gerenciado", e não "hardware incompatível".

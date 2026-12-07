@@ -58,7 +58,9 @@ O organizador fornece um arquivo JSON individual com um endpoint HTTPS e um cód
 & ".\NOVAIS boost.exe" --beta-convite "$env:USERPROFILE\Downloads\convite.json"
 ```
 
-Importar o convite apenas configura o destino e o código; não envia relatório nem ativa o consentimento. Em **11 — Configurações**, leia os dados e ative o consentimento somente se concordar. Antes de cada envio, confira na tela o endereço HTTPS, o resumo e o JSON exato e confirme explicitamente. Recusar mantém o item local; a fila é tentada novamente numa próxima abertura interativa e itens expirados são removidos após sete dias.
+Importar o convite apenas configura o destino e o código; não envia relatório nem ativa o consentimento. Em **11 — Configurações**, leia os dados e ative o consentimento somente se concordar. Antes de cada envio, confira na tela o endereço HTTPS, o resumo e o JSON exato e confirme explicitamente. O envio é oferecido logo ao fim de cada execução (otimizar, aplicar, reparar ou provar) e o app espera a resposta, mostrando o link do documento ou o erro. Recusar ou falhar mantém o item local; a fila é tentada de novo na próxima abertura interativa e itens expirados são removidos após sete dias.
+
+Se nada chegar ao Drive, rode `& ".\NOVAIS boost.exe" --beta-status`. Ele mostra, sem usar a rede, o receptor, se há código, consentimento, nome do PC, ID da instalação, quantos relatórios estão na fila e o que falta.
 
 O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O envio, quando habilitado pelo responsável, cria ou atualiza no Drive os dados associados ao PC escolhido e acrescenta a execução à planilha-índice. Não há envio sem consentimento e confirmação individual. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
 
