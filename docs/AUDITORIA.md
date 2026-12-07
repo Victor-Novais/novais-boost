@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `25fe66a`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `30c0938`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -11,7 +11,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 |---|---|
 | Avisos do build | 0 |
 | Testes (Core + App) | 1849 |
-| Cobertura do Core / App (local) | 92.72% / 79.16% |
+| Cobertura do Core / App (local) | 92.63% / 79.16% |
 | Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
@@ -129,7 +129,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 85 regras ou mais — 105 regras (mínimo 85)
 - **✓ ok** · Cada regra com teste — as 105 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: falta resultado de laboratório validado
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.1 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 5.9 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -207,7 +207,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.72% (mínimo 90), App 79.16% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.63% (mínimo 90), App 79.16% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
