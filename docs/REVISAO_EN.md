@@ -113,6 +113,8 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.pcNameSessionOnly` | Nome válido nesta sessão. Execute o aplicativo de terminal como administrador para salvá-lo. | Name is available for this session. Run the terminal app as administrator to save it. |
 | `beta.pcNameSuggested` | Meu PC | My PC |
 | `beta.pcNameTitle` | Dê um nome a este PC | Name this PC |
+| `beta.report.failed` | Envio do relatório beta não concluído ({0}). | Beta report was not sent ({0}). |
+| `beta.report.sent` | Relatório beta enviado. | Beta report sent. |
 | `bios.guide.above4g` | Above 4G Decoding | Above 4G Decoding |
 | `bios.guide.cstates` | Estados de repouso da CPU | CPU idle states |
 | `bios.guide.example` | Os caminhos são exemplos por família. Confirme no manual do modelo e da versão de BIOS. Registre o estado atual antes de qualquer mudança manual. | These are example paths for the board family. Check the manual for your model and BIOS version. Record the current setting before making manual changes. |

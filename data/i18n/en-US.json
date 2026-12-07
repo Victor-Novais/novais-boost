@@ -1860,6 +1860,8 @@
   "beta.consent.decline": "Do not allow",
   "beta.consentEnabled": "Beta consent enabled for the displayed receiver.",
   "beta.consentDeclined": "Beta report sending declined.",
+  "beta.report.sent": "Beta report sent.",
+  "beta.report.failed": "Beta report was not sent ({0}).",
   "settings.beta": "Beta program reports",
   "settings.pcName": "Name chosen for this PC",
   "settings.betaDelete": "Request beta data deletion",
