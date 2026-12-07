@@ -10,7 +10,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F55:** 1.098 Core + 731 App; cobertura Core/App 92,72%/78,98%; mutação 83,04% (CI run 47745254913); 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 🛠 em andamento · F55.1–F55.6 prontas localmente; próxima ação: fechar F55 com os portões de build, cobertura, mutação e CI.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F55.1–F55.6 concluídas; PR #38 e CI run 47756686183 verdes, mutação 83,04%. Próxima ação: mesclar PR #38 e iniciar F56.1.
 
 ## F51–F57 — tarefas
 
@@ -21,7 +21,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
-| F55 | 🛠 em andamento | Branch `parte6-f55`, base `main` `b90a4a3`. Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,72%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 prontas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa o segredo `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. Próxima ação: mutação/CI, abrir PR, aguardar verde e mesclar. |
+| F55 | ✅C | Branch `parte6-f55`, base `main` `b90a4a3`; [PR #38](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47756686183); merge pendente. Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,72%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. Próxima ação: mesclar PR #38 e iniciar F56.1. |
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
 
