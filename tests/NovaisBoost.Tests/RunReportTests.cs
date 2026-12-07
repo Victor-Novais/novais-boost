@@ -73,6 +73,29 @@ public sealed class RunReportTests
         Assert.Contains("ALICE-DESKTOP", RunReportJson.Serialize(report), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void RedactionKeepsTheProductNameWhenThePcSharesAWordWithIt()
+    {
+        var report = Sample() with
+        {
+            Plan = new RunReportPlan(
+                [new RunReportPlannedTweak("power-plan", "Plano de energia NOVAIS boost")],
+                [new RunReportPlannedTweak("game-mode", "Ligar o Modo de Jogo", TweakOutcomeReason.ManagedPc)]),
+            ErrorsAndWarnings = Sample().ErrorsAndWarnings with
+            {
+                Errors = [new("apply", "PC NOVAIS sem acesso; o NOVAIS boost parou", "IOException")]
+            }
+        };
+
+        var json = RunReportJson.Serialize(RunReportPrivacyRedactor.Redact(report, ["NOVAIS"], "pt-BR"));
+
+        Assert.Contains("Plano de energia NOVAIS boost", json, StringComparison.Ordinal);
+        Assert.Contains("Ligar o Modo de Jogo", json, StringComparison.Ordinal);
+        Assert.Contains("\"managedPc\"", json, StringComparison.Ordinal);
+        Assert.Contains("o NOVAIS boost parou", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("PC NOVAIS sem", json, StringComparison.Ordinal);
+    }
+
     internal static RunReport Sample() => new()
     {
         Identification = new("Teste", Guid.Parse("11111111-2222-3333-4444-555555555555"), "1.2.3",

@@ -27,7 +27,18 @@ public sealed record ManagedPc(bool DomainJoined, bool EntraJoined, int MdmEnrol
     /// <summary>Null when the PC may be optimized; otherwise why every tweak is blocked.</summary>
     public string? BlockReason => IsManaged ? Strings.T("managed.readOnly", string.Join(", ", Sources)) : null;
 
-    /// <summary>Counts only active enrollments that name a provider; leftovers of removed enrollments do not count.</summary>
+    /// <summary>
+    /// Providers Windows itself registers under Enrollments on personal PCs (local provisioning, Autopilot/deployment stubs and
+    /// the built-in cloud enrollment). They do not mean an organization pushes policy, so they never make a PC managed.
+    /// </summary>
+    public static IReadOnlySet<string> BuiltInProviders { get; } =
+        new HashSet<string>(["Local Authority", "Deploy Authority", "Cloud Authority"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Counts only active enrollments that name a real management provider; leftovers of removed enrollments and the
+    /// providers Windows creates by itself do not count.
+    /// </summary>
     public static int ActiveEnrollments(IEnumerable<MdmEnrollment> enrollments) =>
-        enrollments.Count(item => item.State == 1 && !string.IsNullOrWhiteSpace(item.ProviderId));
+        enrollments.Count(item => item.State == 1 && !string.IsNullOrWhiteSpace(item.ProviderId) &&
+            !BuiltInProviders.Contains(item.ProviderId.Trim()));
 }

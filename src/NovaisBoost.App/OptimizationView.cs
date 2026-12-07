@@ -15,6 +15,8 @@ internal static class OptimizationView
             TweakLevel.Competitive,
             blockingReason: tweak =>
             {
+                if (app.ManagedPc.IsManaged)
+                    return TweakOutcomeReason.ManagedPc;
                 if (AntiCheatCatalog.Embedded.TweakWarning(tweak, app.Games) is not null)
                     return TweakOutcomeReason.AntiCheat;
                 if (app.HardwareCoverage.SafeOnly && tweak.Level > TweakLevel.Safe)

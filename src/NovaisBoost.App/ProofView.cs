@@ -353,9 +353,12 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
         }
     }
 
-    public static string? LatestReport(string dataDirectory)
+    public static string? LatestReport(string dataDirectory) => LatestReport(dataDirectory, DiagnosticHistoryStore.UserReportsDirectory);
+
+    /// <param name="userReportsDirectory">The per-user fallback folder; tests pass null so they never read the real profile.</param>
+    public static string? LatestReport(string dataDirectory, string? userReportsDirectory)
     {
-        var folders = new[] { Path.Combine(dataDirectory, "relatorios"), DiagnosticHistoryStore.UserReportsDirectory };
+        var folders = new[] { Path.Combine(dataDirectory, "relatorios"), userReportsDirectory }.OfType<string>();
         var latestRunReport = folders.Where(Directory.Exists).SelectMany(folder => Directory.EnumerateFiles(folder, "*.html"))
             .Where(file => Regex.IsMatch(Path.GetFileName(file), @"^\d{8}-\d{6}-.+\.html$", RegexOptions.CultureInvariant))
             .OrderByDescending(file => Path.GetFileNameWithoutExtension(file), StringComparer.Ordinal).FirstOrDefault();
