@@ -520,9 +520,17 @@ Estado desta revisão (05/12/2026): P-01 a P-11 continuam `⛔ pendentes`; nenhu
 
 ## 11. Receptor e fila de relatórios beta (F55)
 
-- [ ] Rode `cd backend; npm test`. Os testes com D1 falso e mocks Drive/Docs/Sheets devem cobrir validação do envelope, limite de 256 KiB, limite diário de 20, gravação e exclusão isolada por ID. Nenhum teste acessa uma conta Google, Cloudflare ou endpoint real.
+- [ ] Rode `cd backend; npm test`. Os testes com D1 falso e mocks Drive/Docs/Sheets devem cobrir validação do envelope, limite de 256 KiB, limite diário de 20, gravação nas abas fixas `Execuções` e `Ajustes`, e exclusão isolada por ID nas duas abas. Nenhum teste acessa uma conta Google, Cloudflare ou endpoint real.
 - [ ] Com transporte falso no App, confira que consentimento desligado não cria fila nem chama a rede; com consentimento ligado, a fila contém somente relatório redigido e nunca o código do convite.
 - [ ] Confira que a próxima abertura interativa mostra o destino e o JSON exato por item, exige confirmação individual, mantém itens recusados e falhas offline/5xx, remove sucesso e descarta item após sete dias. A tela não espera a rede.
 - [ ] Confirme que `action: delete` envia somente ação, GUID e código no corpo; sem confirmação não há chamada. No Apps Script, outros IDs e a planilha compartilhada ficam intactos; os arquivos desse ID vão para a Lixeira e o proprietário é responsável por esvaziá-la.
 - [ ] Para o Worker alternativo, configure o segredo somente por `wrangler secret put BETA_CODE` na conta aprovada e use endpoint terminado em `/v1/beta-report`. Antes de P-07 não crie conta, segredo, banco ou deploy. Aprove formalmente a retenção antes de colocar dados beta em D1.
 - [ ] Confirme que nenhuma URL real, código de convite, conteúdo de relatório ou dado identificador foi gravado no repositório, testes, logs ou screenshots. Nunca envie relatório real como teste de implantação.
+
+## 12. Planilha e análise beta (F56)
+
+- [ ] Com os mocks do Apps Script, confirme os cabeçalhos fixos de `Execuções` e `Ajustes`, uma linha por tweak e execução, estados `unknown` para resultado ausente e motivo tipado para ajustes excluídos.
+- [ ] Confirme que a exclusão por ID remove somente as linhas da instalação nas duas abas e preserva as linhas de outros IDs.
+- [ ] Rode `pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath beta/samples -OutputPath $env:TEMP/beta-analysis.md`; a análise deve usar apenas fixtures de exemplo e não abrir rede nem editar catálogos.
+- [ ] Confirme que a análise separa ganho agregado por classe da atribuição por ajuste; duas instalações com falha no mesmo tweak geram um `BUG-xx` no relatório sem criar issue no GitHub.
+- [ ] Rode os testes de `scripts/lab-ingest.ps1` com relatórios JSON falsos: só A/B completo, consentido e com resultados aplicados/verificados conta como observação P-03; não promova ajustes automaticamente a partir do ganho agregado do relatório.

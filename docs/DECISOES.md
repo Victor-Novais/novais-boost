@@ -584,3 +584,19 @@ O relatório de `--teste-aplicacao` só é contado depois que `lab-ingest.ps1` c
 - O Worker alternativo grava relatórios em tabela D1 separada, valida o segredo `BETA_CODE` e usa a mesma cota diária. `action: delete` elimina apenas os registros do ID solicitado. Retenção, conta e implantação ficam com o responsável por P-07; nenhum Worker foi publicado e nenhum segredo real foi criado.
 - O cliente segue somente o redirect de resposta do ContentService para HTTPS em `script.googleusercontent.com`; nunca reenvia o corpo do relatório ou da exclusão nesse GET. O Worker responde diretamente.
 - `Strings.Language` usa `AsyncLocal` para que tarefas paralelas não troquem o idioma umas das outras. Testes de texto fixo declaram explicitamente o idioma esperado; isso elimina falhas dependentes da ordem em pt-BR/en-US.
+
+## Decisão F56.1 · aba de resultados por ajuste (07/12/2026)
+
+A planilha mantém `Execuções` com as colunas fixas da Parte 6 e acrescenta `Ajustes`, com uma linha por ajuste planejado em cada execução. O ID da instalação e o ID/data da execução permitem agrupar e deduplicar sem depender do nome do PC. Ajustes sem resultado explícito ficam como `unknown`; exclusões usam o motivo tipado. Mensagens de exceção não são replicadas nessa aba. O pedido de exclusão remove as linhas do ID nas duas abas e mantém linhas de outras instalações.
+
+## Decisão F56.2 · análise agregada e minimização de dados (07/12/2026)
+
+O analisador aceita JSONs brutos em `dados/` ou exportações CSV das duas abas. A classe de hardware usa somente fator de forma e fabricante da CPU/GPU; GN-01 é apresentado como média descritiva da execução A/B e nunca atribuído a cada ajuste do plano. Um falso positivo só é listado quando o comentário opcional contém explicitamente o ID da regra e a expressão “falso positivo”; o comentário nunca é copiado. O relatório omite nome do PC, ID de instalação, caminho e arquivo de origem. As fixtures `beta/samples` são identificadas no resultado como fictícias.
+
+## Decisão F56.3 · falhas recorrentes no relatório (07/12/2026)
+
+Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falhou em pelo menos duas instalações distintas; várias execuções com o mesmo GUID contam como uma instalação. O próximo número é calculado acima do maior `BUG-xx` em `PLANO_9_5.md`. O script não abre issue, não edita o plano e não muda catálogo algum.
+
+## Decisão F56.4 · A/B beta como evidência parcial P-03 (07/12/2026)
+
+`lab-ingest.ps1 -BetaReportsRoot` valida o RunReport completo: schema 1, GUID e data ISO, modo apply com consentimento, CPU/GPU, conjunto exato de ajustes planejados e resultados, readback verificado em cada valor, e A/B com ao menos três rodadas, FPS positivo, GN-01 finito e IC 95% finito/ordenado. Chaves pessoais proibidas também rejeitam o relatório. `-ValidateOnly` lista contagens sem escrever. A evidência persistida fica em `betaP03Evidence`, separada de `labEvidence.P-03`, e contém apenas SHA-256, data, rodadas, IDs de ajustes e valores A/B; nunca copia ID de instalação, nome do PC, opinião ou pasta de origem. O A/B mede o plano completo, portanto não atribui ganho a tweaks individuais nem promove ajustes. O kit de laboratório completo continua sujeito a seus critérios originais.
