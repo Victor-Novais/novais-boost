@@ -113,7 +113,7 @@ Com o consentimento beta ativado, relatórios redigidos aguardam localmente em `
 
 ## Análise agregada do beta (F56)
 
-`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados -OutputPath .\docs\BETA.md` lê relatórios JSON exportados para `dados/`. Também aceita CSVs das duas abas da planilha (`Execuções` e `Ajustes`) juntos na mesma pasta. O relatório agrega falhas, estados “já estava”, GN-01 por classe ampla de hardware e comentários que marcam explicitamente um ID de regra como falso positivo; duas instalações diferentes com falha no mesmo ajuste recebem um `BUG-xx` no relatório. A análise não abre issue e não publica nomes, IDs de instalação ou comentários.
+`pwsh -NoProfile -File scripts/beta-analise.ps1 -InputPath .\dados -OutputPath .\docs\BETA.md` lê relatórios JSON exportados para `dados/`. Também aceita CSVs das duas abas da planilha (`Execuções` e `Ajustes`) juntos na mesma pasta. O relatório agrega falhas, estados “já estava”, GN-01 por classe ampla de hardware e comentários que marcam explicitamente um ID de regra como falso positivo; duas instalações diferentes com falha no mesmo ajuste recebem um `BUG-xx` no relatório. A análise não abre issue e não publica nomes, IDs de instalação ou comentários. Para revisar a ingestão A/B como evidência parcial P-03, execute `pwsh -NoProfile -File scripts/lab-ingest.ps1 -BetaReportsRoot .\dados -ValidateOnly`; após revisar as contagens, a ingestão normal registra apenas hash e métricas resumidas em `docs/audit-evidence.json`. Esse registro não valida o kit P-03 completo nem promove ajustes.
 
 ## Auditoria
 

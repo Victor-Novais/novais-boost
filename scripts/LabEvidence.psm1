@@ -67,6 +67,140 @@ function Test-LabResult {
     [pscustomobject]@{ Valid = [string]::IsNullOrEmpty($reason); EvidenceId = $id; Status = [string]$Result.status; Reason = $reason; Result = $Result }
 }
 
+function Test-BetaFiniteNumber {
+    param([Parameter()][object] $Value)
+    if ($Value -isnot [byte] -and $Value -isnot [int16] -and $Value -isnot [int32] -and
+        $Value -isnot [int64] -and $Value -isnot [single] -and $Value -isnot [double] -and $Value -isnot [decimal]) {
+        return $false
+    }
+    $number = [double]$Value
+    -not [double]::IsNaN($number) -and -not [double]::IsInfinity($number)
+}
+
+function Find-BetaForbiddenPersonalKey {
+    param([Parameter()][object] $Value)
+    $forbidden = '^(?:username|machinename|serial|serialnumber|mac|macaddress|ip|ipaddress|email|userpath|installedprograms)$'
+    if ($null -eq $Value -or $Value -is [string]) { return $null }
+    if ($Value -is [pscustomobject]) {
+        foreach ($property in $Value.PSObject.Properties) {
+            $normalizedName = [regex]::Replace($property.Name, '[-_ ]', '')
+            if ($normalizedName -match $forbidden) { return $property.Name }
+            $nestedMatch = Find-BetaForbiddenPersonalKey -Value $property.Value
+            if ($nestedMatch) { return $nestedMatch }
+        }
+    }
+    elseif ($Value -is [System.Collections.IDictionary]) {
+        foreach ($key in $Value.Keys) {
+            $normalizedName = [regex]::Replace([string]$key, '[-_ ]', '')
+            if ($normalizedName -match $forbidden) { return [string]$key }
+            $nestedMatch = Find-BetaForbiddenPersonalKey -Value $Value[$key]
+            if ($nestedMatch) { return $nestedMatch }
+        }
+    }
+    elseif ($Value -is [System.Collections.IEnumerable]) {
+        foreach ($item in $Value) {
+            $nestedMatch = Find-BetaForbiddenPersonalKey -Value $item
+            if ($nestedMatch) { return $nestedMatch }
+        }
+    }
+    return $null
+}
+
+function Test-BetaRunReport {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] $Report)
+
+    $reason = $null
+    $identification = $Report.identification
+    $hardware = $Report.hardwareAndSystem
+    $ab = $Report.measurement.abTest
+    $installationGuid = [guid]::Empty
+    $startedAtText = if ($identification.startedAt -is [datetime] -or $identification.startedAt -is [datetimeoffset]) {
+        $identification.startedAt.ToString('o')
+    }
+    elseif ($identification.startedAt -is [string]) { $identification.startedAt }
+    else { '' }
+    $parsedDate = [datetimeoffset]::MinValue
+    $startedAtValid = $startedAtText -cmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$' -and
+        [datetimeoffset]::TryParse($startedAtText, [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::RoundtripKind, [ref]$parsedDate)
+
+    if ($Report.schemaVersion -isnot [long] -or $Report.schemaVersion -ne 1) { $reason = 'schemaVersion deve ser o inteiro 1.' }
+    elseif ($identification -isnot [pscustomobject] -or $identification.installationId -isnot [string] -or
+        -not [guid]::TryParseExact([string]$identification.installationId, 'D', [ref]$installationGuid) -or
+        $installationGuid -eq [guid]::Empty) { $reason = 'identification.installationId deve ser um GUID válido.' }
+    elseif (-not $startedAtValid) { $reason = 'identification.startedAt não contém data ISO válida.' }
+    elseif ($identification.mode -cne 'apply') { $reason = 'A execução beta precisa ter mode apply.' }
+    elseif ($Report.consent -isnot [pscustomobject] -or $Report.consent.userConsentGiven -isnot [bool] -or
+        -not $Report.consent.userConsentGiven) { $reason = 'O consentimento explícito do testador é obrigatório.' }
+    elseif ($hardware -isnot [pscustomobject] -or [string]::IsNullOrWhiteSpace([string]$hardware.cpu) -or
+        @($hardware.gpus | Where-Object { $_ -and -not [string]::IsNullOrWhiteSpace([string]$_.model) }).Count -eq 0) {
+        $reason = 'CPU e ao menos uma GPU precisam estar identificadas.'
+    }
+    elseif ($Report.plan -isnot [pscustomobject] -or @($Report.plan.included).Count -eq 0) { $reason = 'plan.included precisa conter ao menos um ajuste.' }
+    elseif (@($Report.tweakResults).Count -eq 0) { $reason = 'tweakResults precisa conter ao menos um resultado.' }
+    else {
+        $plannedIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($planned in @($Report.plan.included)) {
+            $plannedId = if ($planned.id -is [string]) { $planned.id } else { '' }
+            if ([string]::IsNullOrWhiteSpace($plannedId) -or -not $plannedIds.Add($plannedId)) {
+                $reason = 'plan.included contém ID ausente ou duplicado.'
+                break
+            }
+        }
+        $resultIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        if (-not $reason) {
+            foreach ($entry in @($Report.tweakResults)) {
+                $outcome = $entry.outcome
+                $tweakId = if ($outcome.tweakId -is [string]) { $outcome.tweakId } else { '' }
+                if ([string]::IsNullOrWhiteSpace($tweakId) -or -not $resultIds.Add($tweakId) -or
+                    $outcome.status -cne 'appliedVerified' -or @($outcome.values).Count -eq 0 -or
+                    @($outcome.values | Where-Object { $_.verified -isnot [bool] -or -not $_.verified }).Count -gt 0) {
+                    $reason = 'Cada ajuste precisa ter resultado único appliedVerified e todos os valores lidos de volta verificados.'
+                    break
+                }
+            }
+        }
+        if (-not $reason -and ($plannedIds.Count -ne $resultIds.Count -or
+            @($plannedIds | Where-Object { -not $resultIds.Contains($_) }).Count -gt 0)) {
+            $reason = 'Os IDs de plan.included e tweakResults precisam corresponder exatamente.'
+        }
+        if (-not $reason) {
+            $rounds = 0
+            $abValid = $ab -is [pscustomobject] -and [int]::TryParse([string]$ab.rounds, [ref]$rounds) -and $rounds -ge 3 -and
+                (Test-BetaFiniteNumber $ab.averageFpsBefore) -and [double]$ab.averageFpsBefore -gt 0 -and
+                (Test-BetaFiniteNumber $ab.averageFpsAfter) -and [double]$ab.averageFpsAfter -gt 0 -and
+                (Test-BetaFiniteNumber $ab.onePercentLowFpsBefore) -and [double]$ab.onePercentLowFpsBefore -gt 0 -and
+                (Test-BetaFiniteNumber $ab.onePercentLowFpsAfter) -and [double]$ab.onePercentLowFpsAfter -gt 0 -and
+                (Test-BetaFiniteNumber $ab.gainIndex)
+            $ci = $ab.gainIndexConfidenceInterval
+            $ciValid = $ci -is [pscustomobject] -and (Test-BetaFiniteNumber $ci.lowerBound) -and
+                (Test-BetaFiniteNumber $ci.upperBound) -and [double]$ci.lowerBound -le [double]$ci.upperBound -and
+                (Test-BetaFiniteNumber $ci.confidencePercent) -and [double]$ci.confidencePercent -eq 95
+            if (-not $abValid) { $reason = 'A/B exige ao menos três rodadas, FPS médio/1% low positivos e GN-01 finito.' }
+            elseif (-not $ciValid) { $reason = 'A/B exige intervalo de confiança 95% finito e ordenado.' }
+        }
+        if (-not $reason) {
+            $forbiddenKey = Find-BetaForbiddenPersonalKey -Value $Report
+            if ($forbiddenKey) { $reason = 'O relatório contém campo pessoal proibido: ' + $forbiddenKey }
+        }
+    }
+
+    $tweakIds = [string[]]@()
+    if ($Report.tweakResults) { $tweakIds = [string[]]@($Report.tweakResults | ForEach-Object { [string]$_.outcome.tweakId } | Sort-Object -Unique) }
+
+    [pscustomobject]@{
+        Valid = [string]::IsNullOrEmpty($reason)
+        Reason = $reason
+        CreatedAt = if ($startedAtValid) { $parsedDate.ToString('o') } else { $null }
+        Rounds = if ($ab -and $ab.rounds -is [long]) { [int]$ab.rounds } else { 0 }
+        TweakIds = $tweakIds
+        GainIndex = if (Test-BetaFiniteNumber $ab.gainIndex) { [double]$ab.gainIndex } else { $null }
+        ConfidenceIntervalLower = if (Test-BetaFiniteNumber $ab.gainIndexConfidenceInterval.lowerBound) { [double]$ab.gainIndexConfidenceInterval.lowerBound } else { $null }
+        ConfidenceIntervalUpper = if (Test-BetaFiniteNumber $ab.gainIndexConfidenceInterval.upperBound) { [double]$ab.gainIndexConfidenceInterval.upperBound } else { $null }
+    }
+}
+
 function Test-ApplicationTestEvidence {
     [CmdletBinding()]
     param(
@@ -179,4 +313,4 @@ function Get-LabResultFiles {
     @(Get-ChildItem -LiteralPath $LabRoot -Filter 'resultado.json' -File -Recurse -ErrorAction SilentlyContinue)
 }
 
-Export-ModuleMember -Function Test-LabResult, Test-ApplicationTestEvidence, Test-TweakResults, Get-LabResultFiles
+Export-ModuleMember -Function Test-LabResult, Test-BetaRunReport, Test-ApplicationTestEvidence, Test-TweakResults, Get-LabResultFiles

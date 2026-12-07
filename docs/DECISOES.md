@@ -596,3 +596,7 @@ O analisador aceita JSONs brutos em `dados/` ou exportações CSV das duas abas.
 ## Decisão F56.3 · falhas recorrentes no relatório (07/12/2026)
 
 Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falhou em pelo menos duas instalações distintas; várias execuções com o mesmo GUID contam como uma instalação. O próximo número é calculado acima do maior `BUG-xx` em `PLANO_9_5.md`. O script não abre issue, não edita o plano e não muda catálogo algum.
+
+## Decisão F56.4 · A/B beta como evidência parcial P-03 (07/12/2026)
+
+`lab-ingest.ps1 -BetaReportsRoot` valida o RunReport completo: schema 1, GUID e data ISO, modo apply com consentimento, CPU/GPU, conjunto exato de ajustes planejados e resultados, readback verificado em cada valor, e A/B com ao menos três rodadas, FPS positivo, GN-01 finito e IC 95% finito/ordenado. Chaves pessoais proibidas também rejeitam o relatório. `-ValidateOnly` lista contagens sem escrever. A evidência persistida fica em `betaP03Evidence`, separada de `labEvidence.P-03`, e contém apenas SHA-256, data, rodadas, IDs de ajustes e valores A/B; nunca copia ID de instalação, nome do PC, opinião ou pasta de origem. O A/B mede o plano completo, portanto não atribui ganho a tweaks individuais nem promove ajustes. O kit de laboratório completo continua sujeito a seus critérios originais.

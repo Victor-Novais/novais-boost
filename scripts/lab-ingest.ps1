@@ -9,6 +9,7 @@
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(
     [string] $LabRoot,
+    [string] $BetaReportsRoot,
     [string] $EvidencePath,
     [string] $TweaksRoot,
     [string] $DecisionPath,
@@ -18,6 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 if (-not $LabRoot) { $LabRoot = Join-Path $root 'lab' }
+if (-not $BetaReportsRoot) { $BetaReportsRoot = Join-Path $root 'dados' }
 if (-not $EvidencePath) { $EvidencePath = Join-Path $root 'docs/audit-evidence.json' }
 if (-not $TweaksRoot) { $TweaksRoot = Join-Path $root 'data/tweaks' }
 if (-not $DecisionPath) { $DecisionPath = Join-Path $root 'docs/DECISOES.md' }
@@ -43,6 +45,31 @@ foreach ($file in Get-LabResultFiles -LabRoot $LabRoot) {
         else { $rejected.Add([ordered]@{ path = [IO.Path]::GetFullPath($file.FullName); evidenceId = $validation.EvidenceId; reason = $validation.Reason }) }
     }
     catch { $rejected.Add([ordered]@{ path = [IO.Path]::GetFullPath($file.FullName); evidenceId = $null; reason = "JSON/schema inválido: $($_.Exception.Message)" }) }
+}
+
+$betaAccepted = [Collections.Generic.List[object]]::new()
+$betaRejected = [Collections.Generic.List[object]]::new()
+if (Test-Path -LiteralPath $BetaReportsRoot -PathType Container) {
+    foreach ($file in Get-ChildItem -LiteralPath $BetaReportsRoot -Filter '*.json' -File -Recurse -ErrorAction SilentlyContinue) {
+        $sourceHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        try {
+            $report = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+            $validation = Test-BetaRunReport -Report $report
+            if ($validation.Valid) {
+                $betaAccepted.Add([ordered]@{
+                    sha256 = $sourceHash
+                    createdAt = $validation.CreatedAt
+                    rounds = $validation.Rounds
+                    tweakIds = @($validation.TweakIds)
+                    gainIndex = $validation.GainIndex
+                    ci95Lower = $validation.ConfidenceIntervalLower
+                    ci95Upper = $validation.ConfidenceIntervalUpper
+                })
+            }
+            else { $betaRejected.Add([ordered]@{ sha256 = $sourceHash; reason = $validation.Reason }) }
+        }
+        catch { $betaRejected.Add([ordered]@{ sha256 = $sourceHash; reason = 'JSON beta inválido.' }) }
+    }
 }
 
 $applicationTestRuns = [Collections.Generic.List[object]]::new()
@@ -182,6 +209,52 @@ foreach ($group in $outcomes | Where-Object promoted | Group-Object tweakId) {
     $measuredMap[$group.Name] = [ordered]@{ tweakId = $group.Name; status = 'measured'; classes = @($latest.classes); source = $latest.source }
 }
 $evidenceMap['measuredTweaks'] = @($measuredMap.Values)
+$betaHistory = [Collections.Generic.List[object]]::new()
+if ($existingEvidence.betaP03Evidence -and @($existingEvidence.betaP03Evidence.acceptedReports).Count) {
+    foreach ($entry in @($existingEvidence.betaP03Evidence.acceptedReports)) {
+        $priorTweakIds = @($entry.tweakIds | Where-Object { $_ -is [string] -and $_ -match '^[a-z0-9]+(?:[-.][a-z0-9_]+)*$' } | Sort-Object -Unique)
+        $priorLower = 0.0
+        $priorUpper = 0.0
+        $priorGain = 0.0
+        $priorRounds = 0
+        $priorDate = [datetimeoffset]::MinValue
+        $priorDateText = if ($entry.createdAt -is [datetime] -or $entry.createdAt -is [datetimeoffset]) {
+            $entry.createdAt.ToString('o')
+        }
+        elseif ($entry.createdAt -is [string]) { $entry.createdAt }
+        else { '' }
+        if ($entry.sha256 -is [string] -and $entry.sha256 -match '^[A-Fa-f0-9]{64}$' -and
+            $priorDateText -and [datetimeoffset]::TryParse($priorDateText, [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::RoundtripKind, [ref]$priorDate) -and
+            [int]::TryParse([string]$entry.rounds, [ref]$priorRounds) -and $priorRounds -ge 3 -and $priorTweakIds.Count -gt 0 -and
+            [double]::TryParse([string]$entry.gainIndex, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$priorGain) -and
+            -not [double]::IsNaN($priorGain) -and -not [double]::IsInfinity($priorGain) -and
+            [double]::TryParse([string]$entry.ci95Lower, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$priorLower) -and
+            [double]::TryParse([string]$entry.ci95Upper, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$priorUpper) -and
+            -not [double]::IsNaN($priorLower) -and -not [double]::IsNaN($priorUpper) -and
+            -not [double]::IsInfinity($priorLower) -and -not [double]::IsInfinity($priorUpper) -and $priorLower -le $priorUpper) {
+            $betaHistory.Add([ordered]@{
+                sha256 = $entry.sha256.ToLowerInvariant()
+                createdAt = $priorDate.ToString('o')
+                rounds = $priorRounds
+                tweakIds = [string[]]$priorTweakIds
+                gainIndex = $priorGain
+                ci95Lower = $priorLower
+                ci95Upper = $priorUpper
+            })
+        }
+    }
+}
+foreach ($entry in $betaAccepted) {
+    if (-not @($betaHistory | Where-Object sha256 -eq $entry.sha256).Count) { $betaHistory.Add($entry) }
+}
+$evidenceMap['betaP03Evidence'] = [ordered]@{
+    acceptedCount = $betaHistory.Count
+    rejectedCount = $betaRejected.Count
+    lastScanAt = [datetimeoffset]::UtcNow.ToString('o')
+    acceptedReports = @($betaHistory)
+    rejectedReports = @($betaRejected)
+}
 $evidenceMap['labIngest'] = [ordered]@{ scannedAt = [datetimeoffset]::UtcNow.ToString('o'); labRoot = [IO.Path]::GetFullPath($LabRoot); accepted = $accepted.Count; rejected = $rejected.Count; promoted = $promotions.Count; demoted = $demotedTweakIds.Count; rejectedFiles = @($rejected); tweakOutcomes = @($outcomes); applicationTest = $applicationTestEvidence; areas = $areaEvidence }
 $evidenceJson = $evidenceMap | ConvertTo-Json -Depth 24
 
@@ -201,10 +274,12 @@ foreach ($demotion in $demotions) {
 }
 
 Write-Output "Resultados aceitos: $($accepted.Count); rejeitados: $($rejected.Count); ajustes elegíveis a promoção: $($promotions.Count)."
+Write-Output "Relatórios beta P-03 A/B: $($betaAccepted.Count) aceito(s); $($betaRejected.Count) rejeitado(s)."
 Write-Output "Aplicação completa em VM: $($applicationTestRuns.Count) execução(ões); $applicationTestClean/$applicationTestTotal reversões limpas (A11); $($applicationTestRuns.Count) execução(ões) da parte VM contadas (A13; três PCs físicos ainda não validados)."
 foreach ($item in $applicationTestRejected) { Write-Warning "Relatório de aplicação não contado ($($item.path)): $($item.reason)" }
 if ($demotedTweakIds.Count) { Write-Output "Ajustes com rodada pior em alguma classe: $($demotedTweakIds.Count)." }
 foreach ($item in $rejected) { Write-Warning "$($item.path): $($item.reason)" }
+foreach ($item in $betaRejected) { Write-Warning "Relatório beta P-03 rejeitado ($($item.sha256)): $($item.reason)" }
 foreach ($item in $outcomes | Where-Object { -not $_.promoted }) { Write-Warning "$($item.tweakId): $($item.reason)" }
 if ($ValidateOnly) { Write-Output 'ValidateOnly: nenhum catálogo ou audit-evidence foi alterado.'; return }
 if (-not $PSCmdlet.ShouldProcess($EvidencePath, 'atualizar audit-evidence, promover resultados aprovados e retirar ajustes com rodada pior dos níveis')) { return }

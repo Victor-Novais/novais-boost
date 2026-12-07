@@ -10,9 +10,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F55:** 1.098 Core + 731 App; cobertura Core/App 92,72%/78,98%; mutação 83,04% (CI run 47745254913); 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. Nenhum ajuste real foi executado nesta máquina.
 
-**Baseline F56:** 1.099 Core + 750 App; cobertura local Core 92,63% / App 79,16%; Stryker 83,04% (run 47756686183); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado nesta máquina.
+**Baseline F56:** 1.099 Core + 752 App; cobertura local Core 92,75% pt-BR / 92,66% en-US e App 79,16% em ambos; Stryker 83,04% (último run 47760086914); 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 🛠 em andamento · F56.1–F56.3 prontas localmente. F55.1–F55.6 foram mescladas em `main` `f1ac611`; próxima ação: F56.4 — ingestão de A/B beta como evidência P-03.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 🛠 em andamento · F56.1–F56.4 prontas localmente, CI da fase pendente. F55.1–F55.6 foram mescladas em `main` `f1ac611`; próxima ação: fechamento local do F56.
 
 ## F51–F57 — tarefas
 
@@ -24,7 +24,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
 | F55 | ✅C | Branch `parte6-f55`, base `main` `b90a4a3`; [PR #38, merge `f1ac611`](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914). Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,63%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. |
-| F56 | 🛠 em andamento | Branch `parte6-f56`, rebaseada sobre `main` `f1ac611`; F56.1 pronta localmente, 25 testes `npm test` aprovados. F56.2 lê CSV ou JSON e gera `docs/BETA.md`; F56.3 cria `BUG-xx` para falhas no mesmo tweak em pelo menos dois IDs de instalação. O teste PowerShell cobre CSV, JSON, anonimização, falso positivo, limite de PCs e `-WhatIf`. Próxima ação: F56.4. |
+| F56 | 🛠 em andamento | Branch `parte6-f56`, rebaseada sobre `main` `f1ac611`; F56.1–F56.4 prontas localmente, CI da fase pendente. F56.1: aba `Ajustes`, 25 testes backend. F56.2–F56.3: relatório CSV/JSON, anonimização e `BUG-xx` por falha em duas instalações. F56.4: P-03 beta separado, hash e resumo A/B sem identificadores; `-ValidateOnly` não escreve. Fechamento local: 1.099 Core + 752 App em pt-BR/en-US; cobertura Core 92,75%/92,66%, App 79,16%; Release sem avisos; auditoria 7,9. Próxima ação: PR e CI do F56. |
 | F57 | Pendente | Aguardando F56. |
 
 ### F51 — tarefas
@@ -113,7 +113,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F56.2 | ✅ (local; CI da fase pendente) | `scripts/beta-analise.ps1` lê os CSVs `Execuções`/`Ajustes` ou JSONs brutos em `dados/` e gera `docs/BETA.md`: falhas, “já estava”, GN-01 descritivo por classe ampla e IDs explicitamente sinalizados como falso positivo. O relatório não inclui nome/ID do PC nem comentário. Três JSONs fictícios em `beta/samples` exercitam as classes; `scripts/tests/beta-analise.tests.ps1` passou com CSV, JSON, privacidade e `-WhatIf`. |
 | F56.3 | ✅ (local; CI da fase pendente) | Falhas do mesmo tweak em ≥2 IDs de instalação geram o próximo `BUG-xx` do plano apenas em `docs/BETA.md`. O teste confere dois IDs, uma instalação repetida em duas execuções e um único PC sem BUG. Não cria issue nem altera catálogo. |
 
-**Próxima ação: F56.4 — ingestão de A/B beta como evidência P-03.**
+| F56.4 | ✅ (local; CI da fase pendente) | `lab-ingest.ps1 -BetaReportsRoot` aceita apenas RunReport completo em modo apply, com consentimento, IDs correspondentes, leitura verificada em cada tweak e A/B válido (≥3 rodadas, GN-01 finito e IC 95% ordenado). Registra hash e métricas resumidas em `betaP03Evidence`, sem ID de instalação, nome do PC, comentário ou pasta de origem; mantém P-03 do kit completo separado e não promove ajustes. `scripts/tests/lab-ingest-beta.tests.ps1` passou para aceitação, consentimento, simulação, rodadas, IC, leitura, campo pessoal e `-ValidateOnly`. |
+
+**Próxima ação: fechar F56 com build, suítes, auditoria e CI verde.**
 ---
 
 # Progresso da Parte 5

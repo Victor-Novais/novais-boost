@@ -20,6 +20,25 @@ public sealed class LabIngestScriptTests
     private static string? PowerShell() => (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
         .Select(folder => Path.Combine(folder, OperatingSystem.IsWindows() ? "pwsh.exe" : "pwsh")).FirstOrDefault(File.Exists);
 
+    private static void RunPowerShellTestScript(string scriptName)
+    {
+        var pwsh = PowerShell();
+        if (pwsh is null) return;
+        var scriptPath = Path.Combine(Root(), "scripts", "tests", scriptName);
+        var info = new ProcessStartInfo(pwsh) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var argument in new[] { "-NoProfile", "-File", scriptPath }) info.ArgumentList.Add(argument);
+        using var process = Process.Start(info)!;
+        var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+        Assert.True(process.WaitForExit(60_000), $"{scriptName} timed out.\n{output}");
+        Assert.True(process.ExitCode == 0, output);
+    }
+
+    [Fact]
+    public void BetaAnalysisPowerShellTestsPass() => RunPowerShellTestScript("beta-analise.tests.ps1");
+
+    [Fact]
+    public void BetaLabIngestPowerShellTestsPass() => RunPowerShellTestScript("lab-ingest-beta.tests.ps1");
+
     private static Fixture CreateFixture(int worseRounds = 0, bool corrupt = false)
     {
         var temp = Path.Combine(Path.GetTempPath(), "novais-lab-ingest-" + Guid.NewGuid().ToString("N"));
