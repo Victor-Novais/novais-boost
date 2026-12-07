@@ -146,6 +146,7 @@
       { "text": "O redator remove dados pessoais de relatório sujo em todas as seções", "check": "grep", "path": "tests/NovaisBoost.Tests/RunReportTests.cs", "pattern": "PrivacyRedactorRemovesSensitiveTextFromEveryReportSection" },
       { "text": "Fluxo com fakes cobre os níveis e todos os ajustes individuais", "check": "grep", "path": "tests/NovaisBoost.App.Tests/ApplicationTestRunnerTests.cs", "pattern": "RunsEveryLevelThenEveryAdjustmentAndRestoresEachState|FakeFlowCoversEveryDefinedCatalogAdjustmentIndividually" },
       { "text": "--teste-aplicacao recusa host físico antes de criar serviços", "check": "grep", "path": "tests/NovaisBoost.App.Tests/ProgramFlowTests.cs", "pattern": "ApplicationTestRefusesPhysicalHostsBeforeIdentityElevationOrServiceCreation" },
+      { "text": "kit-vm chama --teste-aplicacao", "check": "grep", "path": "scripts/kit-vm.ps1", "pattern": "--teste-aplicacao" },
       { "text": "Teste mantém as palavras-chave de privacidade do programa beta", "check": "grep", "path": "tests/NovaisBoost.Tests/PrivacyPolicyTests.cs", "pattern": "BetaSectionContainsRequiredPrivacyDisclosureKeywords" }
     ] },
     { "id": "A25", "name": "Idioma", "today": 5, "criteria": [

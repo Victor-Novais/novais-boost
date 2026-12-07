@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `257b93a`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `34ecf03`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -11,7 +11,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 |---|---|
 | Avisos do build | 0 |
 | Testes (Core + App) | 1823 |
-| Cobertura do Core / App (local) | 92.68% / 79.16% |
+| Cobertura do Core / App (local) | 92.7% / 79.16% |
 | Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
@@ -47,7 +47,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A21 Engenharia e testes | 9,0 | **9,5** | 9,5 | 5/5 | nada |
 | A22 Transparência | 9,0 | **9,4** | 9,5 | 3/4 | ⛔ P-01 |
 | A23 Automação | 8,0 | **8,5** | 9,5 | 1/3 | ⛔ P-01, P-03 |
-| A24 Debloat e privacidade | 7,0 | **9,2** | 9,5 | 8/9 | ⛔ P-01 |
+| A24 Debloat e privacidade | 7,0 | **9,2** | 9,5 | 9/10 | ⛔ P-01 |
 | A25 Idioma | 5,0 | **8,4** | 9,5 | 3/4 | ⛔ P-10 |
 | A26 Amplitude de métricas | 5,2 | **8,6** | 9,5 | 4/5 | ⛔ P-03 |
 
@@ -207,7 +207,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.68% (mínimo 90), App 79.16% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.7% (mínimo 90), App 79.16% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
@@ -235,6 +235,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · O redator remove dados pessoais de relatório sujo em todas as seções — tests/NovaisBoost.Tests/RunReportTests.cs contém /PrivacyRedactorRemovesSensitiveTextFromEveryReportSection/
 - **✓ ok** · Fluxo com fakes cobre os níveis e todos os ajustes individuais — tests/NovaisBoost.App.Tests/ApplicationTestRunnerTests.cs contém /RunsEveryLevelThenEveryAdjustmentAndRestoresEachState|FakeFlowCoversEveryDefinedCatalogAdjustmentIndividually/
 - **✓ ok** · --teste-aplicacao recusa host físico antes de criar serviços — tests/NovaisBoost.App.Tests/ProgramFlowTests.cs contém /ApplicationTestRefusesPhysicalHostsBeforeIdentityElevationOrServiceCreation/
+- **✓ ok** · kit-vm chama --teste-aplicacao — scripts/kit-vm.ps1 contém /--teste-aplicacao/
 - **✓ ok** · Teste mantém as palavras-chave de privacidade do programa beta — tests/NovaisBoost.Tests/PrivacyPolicyTests.cs contém /BetaSectionContainsRequiredPrivacyDisclosureKeywords/
 
 ### A25 · Idioma · 8,4

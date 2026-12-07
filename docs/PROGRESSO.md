@@ -12,7 +12,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Fechamento F56:** 1.099 Core + 752 App; cobertura local Core 92,75% pt-BR / 92,66% en-US e App 79,16% em ambos; Stryker 83,04% (CI da PR #39, run 47766496784); 0 avisos; auditoria 7,9. A PR #39 e a CI pós-merge passaram. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 ✅C · F57 🛠 em andamento. PR #39 mesclada em `main` `f392726`; próxima ação: concluir o guia F57.1.
+**Fechamento local F57:** 1.071 Core + 752 App por idioma; cobertura Core 92,62% pt-BR / 92,65% en-US e App 79,16% em ambos; Release `-warnaserror` com 0 avisos; `scripts/audit.ps1` com nota 7,9. Aguardando CI da PR antes de declarar a Parte 6 concluída em código. Nenhum ajuste real foi executado.
+
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 ✅C · F56 ✅C · F57 🛠 em andamento. PR #39 mesclada em `main` `f392726`; F57.1–F57.3 e validação local F57.4 concluídas. Próxima ação: abrir a PR F57 e acompanhar CI.
 
 ## F51–F57 — tarefas
 
@@ -25,7 +27,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
 | F55 | ✅C | Branch `parte6-f55`, base `main` `b90a4a3`; [PR #38, merge `f1ac611`](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914). Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%. Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,63%/79,16%; 0 avisos; auditoria 7,9. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. |
 | F56 | ✅C | Branch `parte6-f56`; [PR #39, merge `f392726`](https://github.com/Victor-Novais/novais-boost/pull/39), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47766496784), CI pós-merge [run 47768258914](https://github.com/Victor-Novais/novais-boost/actions/runs/47768258914). Antes: 1.099 Core + 752 App; 92,75%/92,66% Core e 79,16% App. Depois: mesmos números; build sem avisos; auditoria 7,9. Ingestão beta parcial P-03 mantém dados minimizados e separação das evidências. |
-| F57 | 🛠 em andamento | F57.1: guia do testador escrito com instalação segura, ponto de restauração, leitura/simulação, nome escolhido, envio sob consentimento, reversão e exclusão. Próxima ação: política de privacidade e teste de palavras-chave (F57.2). |
+| F57 | 🛠 em andamento | F57.1–F57.3 concluídas localmente. Build, suítes pt-BR/en-US e auditoria passaram; F57.4 aguarda PR/CI. Próxima ação: abrir a PR e acompanhar todos os checks. |
 
 ### F51 — tarefas
 
@@ -124,9 +126,9 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F57.1 | ✅ (local) | `docs/BETA_TESTADOR.md` orienta distribuição privada com hash verificável, ponto de restauração, comandos somente leitura, nome escolhido, convite/consentimento, confirmação de cada JSON, local de relatórios/fila, reversão e exclusão. README e checklist de lançamento apontam para o guia. |
 | F57.2 | ✅C (local) | `docs/PRIVACIDADE.md` tem seção explícita “Programa beta” com consentimento por destino e envio, campos incluídos/excluídos, pseudonimização, HTTPS, fila de sete dias, exclusão e destino. `PrivacyPolicyTests` verifica as palavras-chave da seção; teste focado passou. |
 | F57.3 | ✅C (local) | `data/audit.json` verifica relatório de 12 seções, consentimento sem transporte, redação de relatório sujo, aplicação dos níveis/74 ajustes com fakes, recusa de host físico e palavras-chave da política. `scripts/audit.ps1` passou e gerou nota média 7,9; P-01 continua pendente nas áreas A11/A13. |
-| F57.4 | Pendente | Fechar P6.2 e registrar a conclusão em código; P-12/P-13 continuam ações do usuário. |
+| F57.4 | 🛠 em andamento | Validação local concluída: 1.071 Core + 752 App por idioma; Release sem avisos; cobertura acima dos limites; auditoria 7,9. Após CI verde, registrar “Parte 6 concluída em código” e manter P-12/P-13 como ações do usuário. |
 
-**Próxima ação: F57.4 — fechamento local com build, suítes em pt-BR/en-US e registro das pendências do usuário.**
+**Próxima ação: PR e CI da F57; depois registrar o fechamento em código com os checks verdes.**
 ---
 
 # Progresso da Parte 5
