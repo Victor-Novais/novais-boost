@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- Versão 3.0.0-beta.1. A atualização entende o sufixo de beta (3.0.0-beta.1 é anterior a 3.0.0).
+- BUG-32: PCs pessoais deixam de ser tratados como gerenciados por causa das inscrições que o próprio Windows cria; antes, nenhum ajuste era aplicado nesses PCs.
+- BUG-33: ajuste bloqueado por PC gerenciado aparece com o motivo "PC gerenciado", e não "hardware incompatível".
+- BUG-34: o relatório não apaga mais o nome do produto quando o PC tem um nome parecido.
+- BUG-35: testes do relatório da prova não leem mais a pasta real do usuário.
 - F57.1: `docs/BETA_TESTADOR.md` guia a preparação do PC, verificação do executável/hash, ponto de restauração, comandos de leitura, consentimento e envio individual, reversão e pedido de exclusão. README e checklist de lançamento apontam para o guia; distribuição continua bloqueada por P-05/P-12/P-13.
 - F57.2: `docs/PRIVACIDADE.md` agora tem a seção explícita “Programa beta”, cobrindo consentimento por destino, conteúdo e redação, pseudonimização, fila de sete dias, receptores e exclusão. Um teste Core protege as palavras-chave obrigatórias.
 - F57.3: a auditoria inclui verificações de relatório com 12 seções, ausência de rede sem consentimento, redator com relatório sujo, fluxo de aplicação com fakes, recusa de host físico e texto da política. P-01 continua como evidência externa pendente.

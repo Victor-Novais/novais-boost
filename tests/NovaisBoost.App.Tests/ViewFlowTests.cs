@@ -231,7 +231,7 @@ public sealed class ViewFlowTests
         Assert.StartsWith("fixture.exe:prova-depois-3:", tools.Captures[^1]);
         Assert.Equal(["restore-point", "write:proof"], fixture.Events);
         Assert.Equal("proof", Assert.Single(app.LocalEvidence.Entries).TweakId);
-        Assert.NotNull(ProofView.LatestReport(fixture.Directory));
+        Assert.NotNull(ProofView.LatestReport(fixture.Directory, userReportsDirectory: null));
     }
 
     [Fact]

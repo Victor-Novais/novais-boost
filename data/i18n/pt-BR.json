@@ -9,6 +9,7 @@
   "tweakOutcome.reason.experimental": "ajuste experimental ou sem evidência suficiente",
   "tweakOutcome.reason.userDeselected": "desmarcado pelo usuário",
   "tweakOutcome.reason.unreadable": "não foi possível ler o estado",
+  "tweakOutcome.reason.managedPc": "PC gerenciado por uma organização (somente leitura)",
   "tweakOutcome.status.appliedVerified": "aplicado e confirmado",
   "tweakOutcome.status.appliedUnverified": "aplicado, sem confirmação",
   "tweakOutcome.status.alreadySet": "já estava aplicado",

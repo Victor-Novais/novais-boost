@@ -9,6 +9,7 @@
   "tweakOutcome.reason.experimental": "experimental tweak or insufficient evidence",
   "tweakOutcome.reason.userDeselected": "deselected by the user",
   "tweakOutcome.reason.unreadable": "could not read the current state",
+  "tweakOutcome.reason.managedPc": "PC managed by an organization (read-only)",
   "tweakOutcome.status.appliedVerified": "applied and verified",
   "tweakOutcome.status.appliedUnverified": "applied, not verified",
   "tweakOutcome.status.alreadySet": "already applied",

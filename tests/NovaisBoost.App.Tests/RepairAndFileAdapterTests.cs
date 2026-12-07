@@ -328,7 +328,7 @@ public sealed class RepairAndFileAdapterTests
             var evidence = Assert.Single(app.LocalEvidence.Entries);
             Assert.Equal(fixtureId, evidence.TweakId);
             Assert.Equal(Verdict.RealGain, evidence.Verdict);
-            var path = Assert.IsType<string>(ProofView.LatestReport(directory.FullName));
+            var path = Assert.IsType<string>(ProofView.LatestReport(directory.FullName, userReportsDirectory: null));
             var html = System.Net.WebUtility.HtmlDecode(File.ReadAllText(path));
             Assert.Contains(Strings.T("runReport.section.identification"), html);
             Assert.Contains("Ajuste de teste", html);

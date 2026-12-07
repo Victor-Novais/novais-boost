@@ -18,7 +18,8 @@ public enum TweakOutcomeReason
     Level,
     Experimental,
     UserDeselected,
-    Unreadable
+    Unreadable,
+    ManagedPc
 }
 
 /// <summary>A stable, machine-readable result for one tweak in an optimization run.</summary>

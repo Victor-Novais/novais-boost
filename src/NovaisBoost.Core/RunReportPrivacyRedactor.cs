@@ -61,6 +61,10 @@ public static partial class RunReportPrivacyRedactor
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled))
         .ToArray();
 
+    // The product name is public and never identifies the tester. A PC named "NOVAIS" must not turn "Plano de energia NOVAIS
+    // boost" into "[removido] boost". Generated tweak names can carry device or user names, so names are still redacted.
+    private const string ProductName = "NOVAIS boost";
+
     private static void RedactNode(JsonNode node, string replacement, IReadOnlyList<Regex> privateValues)
     {
         if (node is JsonObject obj)
@@ -97,7 +101,21 @@ public static partial class RunReportPrivacyRedactor
                 ? replacement : match.Value);
         result = EmailAddress.Replace(result, replacement);
         foreach (var privateValue in privateValues)
-            result = privateValue.Replace(result, replacement);
+        {
+            var input = result;
+            result = privateValue.Replace(input, match => InsideProductName(input, match) ? match.Value : replacement);
+        }
         return result;
+    }
+
+    private static bool InsideProductName(string text, Match match)
+    {
+        for (var start = text.IndexOf(ProductName, StringComparison.OrdinalIgnoreCase); start >= 0;
+             start = text.IndexOf(ProductName, start + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            if (match.Index >= start && match.Index + match.Length <= start + ProductName.Length)
+                return true;
+        }
+        return false;
     }
 }

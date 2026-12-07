@@ -85,9 +85,19 @@ public static partial class Updates
         return manifest;
     }
 
-    /// <summary>True when <paramref name="candidate"/> is newer than <paramref name="current"/> ("dev" builds never update).</summary>
-    public static bool IsNewer(string current, string candidate) =>
-        System.Version.TryParse(current, out var installed) && System.Version.TryParse(candidate, out var offered) && offered > installed;
+    /// <summary>
+    /// True when <paramref name="candidate"/> is newer than <paramref name="current"/> ("dev" builds never update). A beta such as
+    /// 3.0.0-beta.1 is older than 3.0.0 and newer than 2.x; the manifest itself always carries a plain release number.
+    /// </summary>
+    public static bool IsNewer(string current, string candidate)
+    {
+        var dash = current.IndexOf('-', StringComparison.Ordinal);
+        var prerelease = dash > 0;
+        if (!System.Version.TryParse(prerelease ? current[..dash] : current, out var installed) ||
+            !System.Version.TryParse(candidate, out var offered))
+            return false;
+        return offered > installed || (prerelease && offered == installed);
+    }
 
     public static bool HashMatches(byte[] file, string sha256) =>
         string.Equals(Convert.ToHexString(SHA256.HashData(file)), sha256, StringComparison.OrdinalIgnoreCase);

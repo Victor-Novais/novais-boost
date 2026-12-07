@@ -114,6 +114,10 @@ public sealed class DistributionTests : IDisposable
     [InlineData("1.3.0", "1.3.0", false)]
     [InlineData("1.4.0", "1.3.0", false)]
     [InlineData("dev", "9.0.0", false)]
+    [InlineData("3.0.0-beta.1", "3.0.0", true)]
+    [InlineData("3.0.0-beta.1", "2.9.0", false)]
+    [InlineData("3.0.0-beta.1", "3.0.1", true)]
+    [InlineData("-beta", "3.0.0", false)]
     public void VersionComparison(string current, string candidate, bool newer) => Assert.Equal(newer, Updates.IsNewer(current, candidate));
 
     [Fact]

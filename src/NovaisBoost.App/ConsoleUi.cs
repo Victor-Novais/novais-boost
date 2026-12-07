@@ -374,9 +374,11 @@ internal sealed class ConsoleUi
             if (Engine.CheckCompatibility(tweak) is { } reason)
             {
                 skipped.Add((tweak, reason));
-                var reasonType = tweak.Compat.Os is { } os && Compatibility.CheckOs(os, _app.Pc.Os.Build, _app.Pc.Os.Caption) is not null
-                    ? TweakOutcomeReason.WindowsVersion
-                    : TweakOutcomeReason.Hardware;
+                var reasonType = _app.ManagedPc.IsManaged
+                    ? TweakOutcomeReason.ManagedPc
+                    : tweak.Compat.Os is { } os && Compatibility.CheckOs(os, _app.Pc.Os.Build, _app.Pc.Os.Caption) is not null
+                        ? TweakOutcomeReason.WindowsVersion
+                        : TweakOutcomeReason.Hardware;
                 excluded.Add(new(tweak, new TweakOutcome(tweak.Id, TweakOutcomeStatus.Skipped, reasonType, Error: reason)));
                 continue;
             }

@@ -1894,6 +1894,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `tweakOutcome.reason.experimental` | ajuste experimental ou sem evidência suficiente | experimental tweak or insufficient evidence |
 | `tweakOutcome.reason.hardware` | hardware incompatível | incompatible hardware |
 | `tweakOutcome.reason.level` | fora do nível escolhido | outside the selected level |
+| `tweakOutcome.reason.managedPc` | PC gerenciado por uma organização (somente leitura) | PC managed by an organization (read-only) |
 | `tweakOutcome.reason.unreadable` | não foi possível ler o estado | could not read the current state |
 | `tweakOutcome.reason.userDeselected` | desmarcado pelo usuário | deselected by the user |
 | `tweakOutcome.reason.windowsVersion` | versão do Windows incompatível | incompatible Windows version |

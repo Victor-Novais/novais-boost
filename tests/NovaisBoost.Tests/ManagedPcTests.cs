@@ -33,4 +33,14 @@ public sealed class ManagedPcTests
         ]));
         Assert.Equal(0, ManagedPc.ActiveEnrollments([]));
     }
+
+    [Fact]
+    public void EnrollmentsWindowsCreatesOnPersonalPcsDoNotMakeThePcManaged()
+    {
+        // A personal Windows 11 PC (no domain, no Entra, no Intune) lists these three providers under Enrollments.
+        MdmEnrollment[] personal = [new(1, "Local Authority"), new(1, "Deploy Authority"), new(1, " cloud authority "), new(1, null)];
+        Assert.Equal(0, ManagedPc.ActiveEnrollments(personal));
+        Assert.False(new ManagedPc(false, false, ManagedPc.ActiveEnrollments(personal)).IsManaged);
+        Assert.Equal(1, ManagedPc.ActiveEnrollments([.. personal, new(1, "MS DM Server")]));
+    }
 }
