@@ -10,7 +10,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **Baseline F55:** 1.098 Core + 731 App; cobertura Core/App 92,72%/78,98%; mutação 83,04% (CI run 47745254913); 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. Nenhum ajuste real foi executado nesta máquina.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 🛠 em andamento · Próxima ação: F55.1 — implementar o receptor do Drive com mocks.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · F55 🛠 em andamento · Próxima ação: F55.2 — instruções de implantação e preparação do convite.
 
 ## F51–F57 — tarefas
 
@@ -21,7 +21,7 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
 | F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
 | F54 | ✅C | Branch `parte6-f54`, base `ff6780c`; [PR #37 mesclado em `b90a4a3`](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
-| F55 | 🛠 em andamento | Branch `parte6-f55`, base `main` `b90a4a3`. Baseline: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%; 0 avisos; auditoria 7,9. Próxima: F55.1. |
+| F55 | 🛠 em andamento | Branch `parte6-f55`, base `main` `b90a4a3`. Baseline: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04%; 0 avisos; auditoria 7,9. F55.1 concluída localmente; próxima: F55.2. |
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
 
@@ -94,14 +94,14 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F55.1 | 🛠 em andamento | Criar `beta/drive-receiver/Code.gs` com validação, gravação em Drive/Docs/Sheets e testes Node com mocks. |
+| F55.1 | ✅ (local; CI da fase pendente) | `beta/drive-receiver/Code.gs` valida código, até 256 KiB, esquema v1, consentimento, identificadores e cota de 20 envios por instalação/dia. Cria/reaproveita pasta, documento por PC (nome + 6 caracteres), `dados/<ID>` com JSON bruto e planilha com 23 colunas; limpa contadores de dias anteriores e evita campos de identificação proibidos. 6 testes Node com mocks Drive/Docs/Sheets passaram; `cd backend && npm test` passou (17 testes, incluindo o receptor). |
 | F55.2 | Pendente | Documentar implantação local e preparação de convite sem credenciais reais. |
 | F55.3 | Pendente | Implementar `BetaReportClient` com transporte HTTPS falso nos testes. |
 | F55.4 | Pendente | Implementar fila local, reenvio na abertura e descarte após sete dias. |
 | F55.5 | Pendente | Implementar pedido de exclusão por ID com mocks do receptor. |
 | F55.6 | Pendente | Implementar `/v1/beta-report` no Worker e testes com D1. |
 
-**Próxima ação: F55.1 — receptor do Drive e testes em Node.**
+**Próxima ação: F55.2 — instruções de implantação do Apps Script e preparação do convite sem dados reais.**
 
 ---
 

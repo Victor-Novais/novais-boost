@@ -1,0 +1,322 @@
+var BETA_RECEIVER = {
+  rootFolderName: "NovaisBoost_beta",
+  spreadsheetName: "NovaisBoost_beta - Índice",
+  dataFolderName: "dados",
+  sheetName: "Execuções",
+  maxBytes: 256 * 1024,
+  dailyLimit: 20,
+  requestKeys: ["action", "schemaVersion", "installationId", "pcName", "code", "report"],
+  reportKeys: ["schemaVersion", "identification", "hardwareAndSystem", "diagnosisBefore", "plan", "protection",
+    "tweakResults", "repairs", "diagnosisAfter", "measurement", "errorsAndWarnings", "testerOpinion", "consent"],
+  headers: ["data", "ID", "nome", "versão", "CPU", "GPU", "RAM", "Windows", "notebook", "nível",
+    "ajustes no plano", "aplicados", "verificados", "já estavam", "pulados", "falhas", "saúde antes",
+    "saúde depois", "problemas resolvidos", "GN-01", "IC", "opinião", "duração"]
+};
+
+/** Receives an opt-in beta report. The invitation code is never written to Drive or Sheets. */
+function doPost(event) {
+  var lock = null;
+  var lockAcquired = false;
+  try {
+    var contents = event && event.postData && typeof event.postData.contents === "string"
+      ? event.postData.contents : "";
+    if (!contents) return jsonOutput({ ok: false, error: "invalid_request" });
+    if (Utilities.newBlob(contents).getBytes().length > BETA_RECEIVER.maxBytes)
+      return jsonOutput({ ok: false, error: "payload_too_large" });
+
+    var request;
+    try {
+      request = JSON.parse(contents);
+    } catch (error) {
+      return jsonOutput({ ok: false, error: "invalid_json" });
+    }
+
+    var properties = PropertiesService.getScriptProperties();
+    var expectedCode = properties.getProperty("BETA_CODE");
+    if (typeof expectedCode !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(expectedCode))
+      return jsonOutput({ ok: false, error: "receiver_not_configured" });
+    if (!isPlainObject(request) || !hasExactKeys(request, BETA_RECEIVER.requestKeys) ||
+        request.action !== "report" || request.schemaVersion !== 1 || !constantTimeEquals(request.code, expectedCode))
+      return jsonOutput({ ok: false, error: "invalid_request" });
+
+    var validation = validateReportRequest(request);
+    if (!validation.ok) return jsonOutput({ ok: false, error: validation.error });
+
+    lock = LockService.getScriptLock();
+    try {
+      lock.waitLock(10000);
+      lockAcquired = true;
+    } catch (error) {
+      return jsonOutput({ ok: false, error: "receiver_busy" });
+    }
+
+    var now = new Date();
+    clearStaleUsage(properties, usageDayPrefix(now));
+    var usageKey = dailyUsageKey(request.installationId, now);
+    var count = Number(properties.getProperty(usageKey) || "0");
+    if (!Number.isInteger(count) || count < 0) count = 0;
+    if (count >= BETA_RECEIVER.dailyLimit)
+      return jsonOutput({ ok: false, error: "daily_limit_reached" });
+
+    var stored = storeReport(request, properties);
+    properties.setProperty(usageKey, String(count + 1));
+    return jsonOutput({ ok: true, documentUrl: stored.documentUrl, runId: stored.runId });
+  } catch (error) {
+    return jsonOutput({ ok: false, error: "receiver_error" });
+  } finally {
+    if (lockAcquired) lock.releaseLock();
+  }
+}
+
+function validateReportRequest(request) {
+  if (!isGuid(request.installationId) || !isPcName(request.pcName) || !isPlainObject(request.report))
+    return { ok: false, error: "invalid_report" };
+  var report = request.report;
+  if (!hasExactKeys(report, BETA_RECEIVER.reportKeys) || report.schemaVersion !== 1 ||
+      !BETA_RECEIVER.reportKeys.slice(1).every(function (key) {
+        return key === "tweakResults" ? Array.isArray(report[key]) : isPlainObject(report[key]);
+      }))
+    return { ok: false, error: "invalid_report_schema" };
+
+  var identity = report.identification;
+  var hardware = report.hardwareAndSystem;
+  var diagnosisBefore = report.diagnosisBefore;
+  var diagnosisAfter = report.diagnosisAfter;
+  var errorsAndWarnings = report.errorsAndWarnings;
+  if (identity.installationId !== request.installationId || identity.pcName !== request.pcName ||
+      typeof identity.appVersion !== "string" || identity.appVersion.length < 1 || identity.appVersion.length > 20 ||
+      typeof identity.startedAt !== "string" || !Number.isFinite(Date.parse(identity.startedAt)) ||
+      !["simulation", "apply"].includes(identity.mode) ||
+      report.consent.userConsentGiven !== true ||
+      !Array.isArray(hardware.gpus) || !Array.isArray(hardware.storageDevices) ||
+      !Array.isArray(hardware.displays) || !Array.isArray(hardware.antiCheatsDetected) ||
+      !Array.isArray(report.plan.included) || !Array.isArray(report.plan.excluded) ||
+      !Array.isArray(report.repairs.results) ||
+      !Array.isArray(diagnosisBefore.problems) || !Array.isArray(diagnosisBefore.keyMetrics) ||
+      !Array.isArray(diagnosisBefore.resolvedProblems) || !Array.isArray(diagnosisBefore.continuingProblems) ||
+      !Array.isArray(diagnosisBefore.newProblems) ||
+      !Array.isArray(diagnosisAfter.problems) || !Array.isArray(diagnosisAfter.keyMetrics) ||
+      !Array.isArray(diagnosisAfter.resolvedProblems) || !Array.isArray(diagnosisAfter.continuingProblems) ||
+      !Array.isArray(diagnosisAfter.newProblems) ||
+      !Array.isArray(report.consent.dataSent) ||
+      !(report.measurement.abTest === null || isPlainObject(report.measurement.abTest)) ||
+      !Array.isArray(errorsAndWarnings.errors) || !Array.isArray(errorsAndWarnings.warnings) ||
+      !Array.isArray(errorsAndWarnings.stageDurations) || containsForbiddenKey(report))
+    return { ok: false, error: "invalid_report" };
+
+  return { ok: true };
+}
+
+function storeReport(request, properties) {
+  var report = request.report;
+  var installationId = request.installationId.toLowerCase();
+  var root = getRootFolder(properties);
+  var document = getPcDocument(root, request.pcName, installationId, properties);
+  var dataFolder = getOrCreateFolder(root, BETA_RECEIVER.dataFolderName);
+  var installationFolder = getOrCreateFolder(dataFolder, installationId);
+  var spreadsheet = getIndexSheet(root, properties);
+  var runId = report.identification.startedAt;
+  var fileName = safeTimestamp(runId) + ".json";
+  if (installationFolder.getFilesByName(fileName).hasNext()) {
+    fileName = safeTimestamp(runId) + "-" + Utilities.getUuid().substring(0, 8) + ".json";
+  }
+
+  var reportJson = JSON.stringify(report, null, 2);
+  installationFolder.createFile(fileName, reportJson, "application/json");
+  prependRun(document, report, runId);
+  spreadsheet.appendRow(reportToRow(request, report));
+  return { documentUrl: document.getUrl(), runId: runId };
+}
+
+function getRootFolder(properties) {
+  var configuredId = properties.getProperty("BETA_FOLDER_ID");
+  if (configuredId) {
+    try {
+      return DriveApp.getFolderById(configuredId);
+    } catch (error) {
+      // A stale folder ID falls back to the configured folder name.
+    }
+  }
+  var folders = DriveApp.getFoldersByName(BETA_RECEIVER.rootFolderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(BETA_RECEIVER.rootFolderName);
+  properties.setProperty("BETA_FOLDER_ID", folder.getId());
+  return folder;
+}
+
+function getOrCreateFolder(parent, name) {
+  var matches = parent.getFoldersByName(name);
+  return matches.hasNext() ? matches.next() : parent.createFolder(name);
+}
+
+function getPcDocument(root, pcName, installationId, properties) {
+  var key = "BETA_DOC_" + installationId;
+  var savedId = properties.getProperty(key);
+  if (savedId) {
+    try {
+      return DocumentApp.openById(savedId);
+    } catch (error) {
+      // Recreate a missing document below.
+    }
+  }
+  var title = pcName + " - " + installationId.substring(0, 6);
+  var matches = root.getFilesByName(title);
+  var document;
+  if (matches.hasNext()) {
+    document = DocumentApp.openById(matches.next().getId());
+  } else {
+    document = DocumentApp.create(title);
+    DriveApp.getFileById(document.getId()).moveTo(root);
+  }
+  properties.setProperty(key, document.getId());
+  return document;
+}
+
+function getIndexSheet(root, properties) {
+  var spreadsheet = null;
+  var savedId = properties.getProperty("BETA_SPREADSHEET_ID");
+  if (savedId) {
+    try {
+      spreadsheet = SpreadsheetApp.openById(savedId);
+    } catch (error) {
+      spreadsheet = null;
+    }
+  }
+  if (!spreadsheet) {
+    var files = root.getFilesByName(BETA_RECEIVER.spreadsheetName);
+    if (files.hasNext()) {
+      spreadsheet = SpreadsheetApp.openById(files.next().getId());
+    } else {
+      spreadsheet = SpreadsheetApp.create(BETA_RECEIVER.spreadsheetName);
+      DriveApp.getFileById(spreadsheet.getId()).moveTo(root);
+    }
+    properties.setProperty("BETA_SPREADSHEET_ID", spreadsheet.getId());
+  }
+  var sheet = spreadsheet.getSheetByName(BETA_RECEIVER.sheetName);
+  if (!sheet) {
+    sheet = spreadsheet.getSheets()[0];
+    if (sheet) sheet.setName(BETA_RECEIVER.sheetName);
+    else sheet = spreadsheet.insertSheet(BETA_RECEIVER.sheetName);
+  }
+  if (sheet.getLastRow() === 0) sheet.appendRow(BETA_RECEIVER.headers);
+  return sheet;
+}
+
+function prependRun(document, report, runId) {
+  var body = document.getBody();
+  body.insertParagraph(0, "Execução — " + runId);
+  body.insertParagraph(1, JSON.stringify(report, null, 2));
+  body.insertHorizontalRule(2);
+  document.saveAndClose();
+}
+
+function reportToRow(request, report) {
+  var identity = report.identification;
+  var hardware = report.hardwareAndSystem;
+  var before = report.diagnosisBefore;
+  var after = report.diagnosisAfter;
+  var measurement = report.measurement;
+  var ab = measurement.abTest;
+  var results = report.tweakResults;
+  var statuses = results.map(function (item) { return item && item.outcome && item.outcome.status || ""; });
+  var repairs = report.repairs.results;
+  var failedRepairs = repairs.filter(function (item) { return item && /fail|error/i.test(item.status || ""); }).length;
+  var ci = ab && ab.gainIndexConfidenceInterval;
+  var opinion = report.testerOpinion;
+  var row = [
+    identity.startedAt,
+    request.installationId,
+    request.pcName,
+    identity.appVersion,
+    hardware.cpu || "",
+    (hardware.gpus || []).map(function (gpu) { return gpu && gpu.model || ""; }).filter(Boolean).join("; "),
+    [hardware.ramGigabytes == null ? "" : hardware.ramGigabytes + " GB",
+      hardware.ramMegatransfersPerSecond == null ? "" : hardware.ramMegatransfersPerSecond + " MT/s"].filter(Boolean).join(" / "),
+    [hardware.windowsVersion, hardware.windowsBuild, hardware.windowsEdition].filter(Boolean).join(" "),
+    hardware.formFactor === "notebook" || hardware.onBattery === true ? "sim" : "não",
+    identity.selectedLevel || "",
+    (report.plan.included || []).length + (report.plan.excluded || []).length,
+    statuses.filter(function (status) { return status === "appliedVerified" || status === "appliedUnverified"; }).length,
+    statuses.filter(function (status) { return status === "appliedVerified"; }).length,
+    statuses.filter(function (status) { return status === "alreadySet"; }).length,
+    statuses.filter(function (status) { return status === "skipped"; }).length,
+    statuses.filter(function (status) { return status === "failed"; }).length + failedRepairs + report.errorsAndWarnings.errors.length,
+    before.healthScore == null ? "" : before.healthScore,
+    after.healthScore == null ? "" : after.healthScore,
+    (after.resolvedProblems || []).length,
+    ab && ab.gainIndex != null ? ab.gainIndex : "",
+    ci ? String(ci.lowerBound) + "–" + String(ci.upperBound) + " (" + String(ci.confidencePercent) + "%)" : "",
+    [opinion.rating == null ? "" : opinion.rating + "/5", opinion.comment || ""].filter(Boolean).join(" — "),
+    identity.duration || ""
+  ];
+  return row.map(safeSheetValue);
+}
+
+function safeSheetValue(value) {
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(value)) return "'" + value;
+  return value;
+}
+
+function safeTimestamp(value) {
+  var parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return "data-invalida";
+  return parsed.toISOString().replace(/:/g, "-").replace(/\.\d{3}Z$/, "Z");
+}
+
+function dailyUsageKey(installationId, now) {
+  return usageDayPrefix(now) + installationId.toLowerCase();
+}
+
+function usageDayPrefix(now) {
+  return "BETA_USAGE_" + now.toISOString().substring(0, 10).replace(/-/g, "") + "_";
+}
+
+function clearStaleUsage(properties, currentDayPrefix) {
+  var all = properties.getProperties();
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf("BETA_USAGE_") === 0 && key.indexOf(currentDayPrefix) !== 0)
+      properties.deleteProperty(key);
+  });
+}
+
+function isGuid(value) {
+  return typeof value === "string" && value !== "00000000-0000-0000-0000-000000000000" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isPcName(value) {
+  if (typeof value !== "string" || value !== value.trim()) return false;
+  var length = Array.from(value).length;
+  return length >= 3 && length <= 40 && /^[\p{L}\p{N} -]+$/u.test(value);
+}
+
+function containsForbiddenKey(value) {
+  if (Array.isArray(value)) return value.some(containsForbiddenKey);
+  if (!isPlainObject(value)) return false;
+  var forbidden = new Set(["machinename", "username", "email", "serial", "serialnumber", "mac", "macaddress", "ip", "ipaddress", "personalpath"]);
+  return Object.keys(value).some(function (key) {
+    var normalized = key.toLowerCase().replace(/[^a-z]/g, "");
+    return forbidden.has(normalized) || containsForbiddenKey(value[key]);
+  });
+}
+
+function hasExactKeys(value, allowed) {
+  var keys = Object.keys(value);
+  return keys.length === allowed.length && keys.every(function (key) { return allowed.indexOf(key) !== -1; });
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function constantTimeEquals(left, right) {
+  if (typeof left !== "string" || typeof right !== "string") return false;
+  var difference = left.length ^ right.length;
+  var maxLength = Math.max(left.length, right.length);
+  for (var index = 0; index < maxLength; index++)
+    difference |= (left.charCodeAt(index % (left.length || 1)) || 0) ^ (right.charCodeAt(index % (right.length || 1)) || 0);
+  return difference === 0;
+}
+
+function jsonOutput(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
