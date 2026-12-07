@@ -70,6 +70,16 @@ internal static class Program
         }
         if (!host.Supports(readOnly.Mode))
             return CommandError(Strings.T("cli.windowsRequired"), readOnly.Json, 1);
+        if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
+        {
+            if (!host.IsSupportedVirtualMachine)
+                return CommandError(Strings.T("applicationTest.vmOnly"), readOnly.Json, 1);
+            if (!Has("--confirmar"))
+            {
+                AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("applicationTest.preview"))}[/]");
+                return 0;
+            }
+        }
         if (!readOnly.Json && !background && WindowsSupport.Notice(host.WindowsBuild) is { } windowsNotice)
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(windowsNotice)}[/]");
 
@@ -243,6 +253,8 @@ internal static class Program
                 return BootProtection.OnBoot(dataDirectory, log);
 
             var app = host.CreateServices(dataDirectory, log, owner);
+            if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
+                return ApplicationTestView.Run(app, readOnly.Json, host.RunReportsDirectory, host.UserReportsDirectory);
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))
@@ -351,6 +363,7 @@ internal static class Program
         table.AddRow("--obs-configurar", Markup.Escape(Strings.T("obs.configureHelp")));
         table.AddRow(Markup.Escape("--obs-custo <game-id> [--rodadas N]"), Markup.Escape(Strings.T("obsCost.commandHelp")));
         table.AddRow(Markup.Escape("--laboratorio <cenario> --grupo <id> [--rodadas N] [--json]"), Markup.Escape(Strings.T("cli.labHelp")));
+        table.AddRow(Markup.Escape("--teste-aplicacao [--confirmar]"), Markup.Escape(Strings.T("applicationTest.help")));
         table.AddRow("--simular [[--extremo]]", global::NovaisBoost.Core.Strings.T("legacy.9ddb6d844b6f25a1"));
         table.AddRow("--otimizar [[--confirmar]]", Markup.Escape(Strings.T("optimization.help")));
         table.AddRow(global::NovaisBoost.Core.Strings.T("legacy.fe39b94724bcc314"), Markup.Escape(Strings.T("optimization.gameHelp")));
@@ -460,6 +473,7 @@ internal interface IProgramHost
     string UserReportsDirectory { get; }
     string RunReportsDirectory => Path.Combine(DefaultDirectory, "relatorios");
     bool Supports(ReadOnlyMode? mode);
+    bool IsSupportedVirtualMachine => false;
     /// <summary>Windows build of this PC; the default keeps hosts without one on the Windows 11 path.</summary>
     int WindowsBuild => WindowsSupport.Windows11Build;
     (bool Admin, string Owner) Account();
@@ -479,6 +493,7 @@ internal sealed class WindowsProgramHost : IProgramHost
     public string UserReportsDirectory => DiagnosticHistoryStore.UserReportsDirectory;
     public int WindowsBuild => Environment.OSVersion.Version.Build;
     public bool Supports(ReadOnlyMode? mode) => OperatingSystem.IsWindows() && Program.Allows(mode, WindowsBuild);
+    public bool IsSupportedVirtualMachine => VirtualMachineDetector.Detect();
 
     public (bool Admin, string Owner) Account()
     {

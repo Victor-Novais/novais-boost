@@ -572,3 +572,7 @@ O arquivo de convite só fornece endpoint HTTPS e código separado; URLs com usu
 ## Decisão F53.4 · renomear e pedir exclusão explicitamente (06/12/2026)
 
 O nome escolhido pode ser alterado em [11] Configurações sem mudar o ID aleatório da instalação. O pedido de exclusão é uma ação separada do envio de relatórios: a confirmação mostra o destino e o ID e envia por POST apenas `action=delete`, o ID e o código do convite no corpo. Recusar não chama a rede e o cliente não segue redirecionamentos para não encaminhar o código a outro destino. O receptor validará o código e apagará pelo ID; o teste usa apenas transporte falso.
+
+## Decisão F54.4 · evidência parcial do teste em VM (06/12/2026)
+
+O relatório de `--teste-aplicacao` só é contado depois que `lab-ingest.ps1` confere os hashes dos três arquivos, as 12 seções e cada resultado/reversão individual. A evidência alimenta separadamente a parcela VM dos critérios A11 e A13, sem marcar P-01 concluído: restam os testes de recuperação, os três checkpoints de energia e a validação em três PCs físicos. O kit só aceita assinaturas de VM que o próprio aplicativo reconhece. Os testes locais usam `-WhatIf` e fakes; nenhum ajuste real foi executado nesta máquina.

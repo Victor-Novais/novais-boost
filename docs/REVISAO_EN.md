@@ -29,6 +29,30 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `antivirus.advice` | Se um ajuste falhar, confira o histórico do antivírus. Nunca desligue o antivírus: se confiar no NOVAIS boost, adicione uma exceção só para a pasta do programa. | If a tweak fails, check the antivirus history. Never turn the antivirus off: if you trust NOVAIS boost, add an exception only for the program folder. |
 | `antivirus.detail` | Alguns antivírus bloqueiam alterações no registro e nos serviços ou acusam falso positivo em otimizadores. Um ajuste bloqueado aparece como falha e não muda nada. | Some antivirus products block registry and service changes or flag optimizers as false positives. A blocked tweak shows up as a failure and changes nothing. |
 | `antivirus.title` | Antivírus de terceiros: {0} | Third-party antivirus: {0} |
+| `applicationTest.activeBackup` | O teste foi interrompido porque já existe um backup ativo. Reverta-o antes de iniciar o teste em VM. | The test stopped because an active backup already exists. Revert it before starting the VM test. |
+| `applicationTest.adjustment` | Ajuste | Adjustment |
+| `applicationTest.backup` | Backup criado | Backup created |
+| `applicationTest.completed` | Teste concluído: {0} de {1} ajustes individuais tiveram resultado e {2} foram revertidos sem diferença. | Test complete: {0} of {1} individual tweaks had a result and {2} were reverted without a difference. |
+| `applicationTest.help` | Testa aplicação e reversão completa; só funciona em uma VM compatível e exige --confirmar para aplicar. | Tests full application and reversal; requires a supported VM and --confirmar to apply. |
+| `applicationTest.incomplete` | O teste não concluiu todas as aplicações e reversões. Consulte o relatório JSON para ver os resultados. | The test did not complete every application and reversal. Check the JSON report for results. |
+| `applicationTest.individualRevertedClean` | Ajustes individuais revertidos sem diferença | Individual tweaks reverted without a difference |
+| `applicationTest.knownIndividual` | Resultados individuais registrados | Individual results recorded |
+| `applicationTest.level.competitive` | Nível competitivo | Competitive level |
+| `applicationTest.level.extreme` | Nível extremo | Extreme level |
+| `applicationTest.level.safe` | Nível seguro | Safe level |
+| `applicationTest.no` | Não | No |
+| `applicationTest.noTestBackup` | Nenhum backup de ajuste foi criado nesta execução. | This run did not create an adjustment backup. |
+| `applicationTest.preview` | Prévia: o teste de aplicação completa ainda não aplicou ajustes. Use --confirmar somente em uma VM descartável. | Preview: the complete application test has not applied any tweaks. Use --confirmar only inside a disposable VM. |
+| `applicationTest.readVerified` | Leitura confirmada | Read verified |
+| `applicationTest.reportSaved` | Relatórios salvos em {0} | Reports saved to {0} |
+| `applicationTest.reportTitle` | Aplicação completa | Complete application test |
+| `applicationTest.result` | Resultado | Result |
+| `applicationTest.revertedClean` | Revertido sem diferença | Reverted without a difference |
+| `applicationTest.scope` | Escopo | Scope |
+| `applicationTest.scope.individual` | Ajuste individual | Individual tweak |
+| `applicationTest.totalAdjustments` | Ajustes no catálogo | Catalog adjustments |
+| `applicationTest.vmOnly` | --teste-aplicacao só pode rodar em uma VM Hyper-V, VMware, VirtualBox ou Sandbox detectada. Nenhuma alteração foi feita. | --teste-aplicacao only runs inside a detected Hyper-V, VMware, VirtualBox, or Sandbox VM. No changes were made. |
+| `applicationTest.yes` | Sim | Yes |
 | `audio.capture` | Microfone/entrada padrão | Default microphone/input |
 | `audio.endpointFormat` | {0}: {1} Hz · {2} canal(is) · {3} bits/container ({4} bits válidos) · {5} · período da engine compartilhada {6} ms · mínimo exclusivo {7} ms | {0}: {1} Hz · {2} channel(s) · {3} container bits ({4} valid bits) · {5} · shared engine period {6} ms · exclusive-mode minimum {7} ms |
 | `audio.format.extensible` | formato extensível | extensible format |

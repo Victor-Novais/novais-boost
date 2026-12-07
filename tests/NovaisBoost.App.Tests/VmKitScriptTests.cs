@@ -43,6 +43,7 @@ public sealed class VmKitScriptTests
             Assert.True(process.WaitForExit(30_000));
             Assert.Equal(0, process.ExitCode);
             Assert.Contains("WhatIf", text, StringComparison.Ordinal);
+            Assert.Contains("--teste-aplicacao --confirmar --json", text, StringComparison.Ordinal);
             Assert.DoesNotContain("reproducible-build-1", text, StringComparison.Ordinal);
             Assert.False(Directory.Exists(output));
         }

@@ -1,6 +1,6 @@
 # Progresso da Parte 6
 
-Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). Branch atual `parte6-f53`, criado da `main` atualizada `f290a72`.
+Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 em `parte6-f54`; PR #37 com CI verde.
 
 **Baseline de entrada:** 1.712 testes; cobertura Core 92,5% / App 78,3%; mutação 83,25%; 162 métricas, 105 regras, 74 ajustes e
 16 reparos. `--otimizar` já grava JSON com antes, depois e resultado por ajuste. Nenhum ajuste real foi executado nesta máquina.
@@ -8,7 +8,7 @@ Atualizado em 06/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47
 P6.0 registrou F51–F57 na P6.2, incluiu P-12/P-13 e iniciou a trilha. Implantar o Apps Script, autorizar o Google, gerar
 código real do beta e enviar convites são ações do usuário; o código e o kit serão preparados e testados localmente.
 
-**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 🛠 em andamento · Próxima ação: criar PR da F53, acompanhar CI e fechar após gates verdes.
+**Parte 6 — estado:** P6.0 ✅C · F51 ✅C · F52 ✅C · F53 ✅C · F54 ✅C · Próxima ação: mesclar PR #37 e iniciar F55.1.
 
 ## F51–F57 — tarefas
 
@@ -17,8 +17,8 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 | P6.0 | ✅C | PR #33 mesclado; CI run 47692454049 verde. |
 | F51 | ✅C | [PR #34, merge `c81d5a1`](https://github.com/Victor-Novais/novais-boost/pull/34) · [CI verde, mutação 83,02%](https://github.com/Victor-Novais/novais-boost/actions/runs/47700917953) — 1.059 Core + 681 App; cobertura 92,53% / 78,50%; 0 avisos; auditoria 7,9. |
 | F52 | ✅C | `parte6-f52`; [PR #35, merge `f290a72`](https://github.com/Victor-Novais/novais-boost/pull/35), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47713303884). Baseline: 1.059 Core + 681 App; cobertura 92,53%/78,50%. Resultado: 1.068 Core + 689 App; 92,69%/79,02%; 0 avisos; auditoria 7,9. |
-| F53 | 🛠 em andamento | Branch `parte6-f53`, base `main` `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`. Antes: 1.068 Core + 689 App, cobertura 92,69%/79,02%, mutação CI 83,04%, 0 avisos, auditoria 7,9. Depois: 1.098 Core + 707 App passaram em pt-BR/en-US, cobertura 92,77%/78,88%, 0 avisos, auditoria 7,9; mutação CI aguarda PR. |
-| F54 | Pendente | Aguardando F53. |
+| F53 | ✅C | `parte6-f53`, base `f290a72`; F53.1 `358efab`, F53.2 `e12ff9b`, F53.3 `cf6ec09`, F53.4 `d6bd8aa`, registro `c8eae9e`. [PR #36, merge `ff6780c`](https://github.com/Victor-Novais/novais-boost/pull/36); [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287). Antes: 1.068 Core + 689 App; 92,69%/79,02%. Depois: 1.098 Core + 707 App; 92,77%/78,88%; 0 avisos; auditoria 7,9. |
+| F54 | ✅C | Branch `parte6-f54`, base `main` `ff6780c`; [PR #37](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde e Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47732129430). Antes: 1.098 Core + 707 App; cobertura 92,71%/78,88%. Depois: 1.098 Core + 731 App pt-BR/en-US; cobertura 92,72%/78,98%; 0 avisos; auditoria 7,9. F54.1–F54.4 concluídas; 94 testes focados passaram. Nenhum ajuste real nesta máquina. |
 | F55 | Pendente | Aguardando F54. |
 | F56 | Pendente | Aguardando F55. |
 | F57 | Pendente | Aguardando F56. |
@@ -63,7 +63,32 @@ código real do beta e enviar convites são ações do usuário; o código e o k
 
 **F53.3 concluída:** convite limitado a endpoint HTTPS e código separado; trocar o convite limpa a autorização. A tela mostra o endpoint e as categorias, e o usuário pode recusar na importação, ativar depois em Configurações ou revogar. `BetaConsentGate` não executa transporte sem autorização correspondente.
 
-**Próxima ação: criar PR da F53 com IDs e métricas antes/depois, acompanhar CI/mutação e mesclar quando verde.**
+**Fechamento F53:** PR #36 mesclado na `main` em `ff6780c`; CI run 47721751287 verde e Stryker 83,04%.
+
+### F54 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F54.1 | ✅C | `--teste-aplicacao` identifica Hyper-V/Windows Sandbox, VMware e VirtualBox pela assinatura WMI fabricante/modelo; WMI falhando recusa por segurança. A checagem acontece antes de identidade, elevação, serviços ou alterações; sem `--confirmar` fica em prévia. Testes de 5 assinaturas, 6 falsos positivos/incompletos, conflito de comando e fluxos físico/VM; build Release `-warnaserror`: 0 avisos; 14 testes focados passaram. |
+| F54.2 | ✅C | `--teste-aplicacao --confirmar` passa pela elevação e executa três níveis cumulativos e cada ajuste individual. Reutiliza `TweakEngine` para backup/ponto de restauração, escrita, leitura, reversão e comparação; bloqueia um backup pré-existente e para se a comparação detectar diferença. Fakes percorrem as 74 definições dos catálogos estático, dinâmico e Radeon e validam a ordem backup → aplicação → leitura → reversão → comparação. Integração com registro falso prova que o estado inicial volta. Build Release `-warnaserror`: 0 avisos; 18 testes focados passaram. |
+| F54.3 | ✅C | Cada execução grava JSON, Markdown e HTML localmente. Cada formato traz as 12 seções padrão e a tabela especial por escopo/ajuste, resultado, backup, leitura e reversão limpa, com totais. O redator de privacidade sanitiza nomes/erros e o `RunReport` incluído. Testes validam arquivos, seções, escape HTML e dados contaminados com usuário, PC, serial, MAC, IP, e-mail e caminho; build Release `-warnaserror`: 0 avisos; 20 testes focados passaram. |
+| F54.4 | ✅C | `kit-vm.ps1` exige uma VM que o app também reconhece, inclui `--teste-aplicacao --confirmar --json` e arquiva os três relatórios com SHA-256. `lab-ingest.ps1` confere hashes, 12 seções e resultado/reversão por ajuste antes de contar a parte VM de A11/A13; P-01 e os três PCs físicos continuam pendentes. Auditoria e testes do fluxo `-WhatIf`; 93 testes focados passaram. Nenhuma VM real foi alterada. |
+
+**Baseline F54:** 1.098 Core + 707 App; cobertura Core/App 92,71%/78,88%; mutação 83,04% (CI run 47721751287); build Release com 0 avisos; auditoria 7,9. Nenhum ajuste real foi executado.
+
+**F54.1 concluída:** detector conservador usa apenas fabricante/modelo de `Win32_ComputerSystem`; HypervisorPresent sozinho não aprova uma VM. Se o WMI falhar ou não reconhecer Hyper-V/Windows Sandbox, VMware ou VirtualBox, o comando recusa sem elevação ou escrita. A prévia permanece sem alterações.
+
+**F54.2 concluída:** após `--confirmar`, o comando eleva e testa os níveis seguro, competitivo e extremo, além de cada uma das definições individuais. Cada teste captura o estado inicial, aplica pelo `TweakEngine` (backup exportado e ponto de restauração antes da escrita), confirma por leitura, reverte o conjunto e compara o estado final. Um backup ativo prévio interrompe o teste para não reverter alterações anteriores; uma diferença após a reversão também interrompe os testes seguintes. Testes com fakes percorrem as 74 definições incluídas pelos três catálogos; uma integração com registro falso verifica que nenhuma escrita permanece.
+
+**F54.3 concluída:** cada execução salva um único pacote JSON, Markdown e HTML autocontido com o `RunReport` de 12 seções e a tabela da aplicação completa. A tabela mostra resultado, backup, leitura verificada e reversão limpa por tentativa, com totais. O redator de privacidade cobre o `RunReport` e nomes/erros da tabela; esta execução não envia dados pela rede. Testes de formatos, escape e dados contaminados passaram.
+
+**F54.4 concluída:** `kit-vm.ps1` executa o comando confirmado no convidado descartável, confere todas as linhas e as 12 seções e copia JSON/Markdown/HTML com hashes para `lab/vm/`. `lab-ingest.ps1` valida conteúdo e hashes e conta os resultados limpos de VM separadamente; o critério completo P-01 só aceita um resultado após as outras validações. A auditoria separa a parcela VM de A11/A13 e mantém explícitos os três PCs físicos pendentes. 94 testes de script passaram com `-WhatIf`; nenhum ajuste real foi executado.
+
+**Validação local F54:** 1.098 Core + 731 App passaram em pt-BR e en-US; cobertura Core/App 92,72%/78,98%; `dotnet build -warnaserror` sem avisos; auditoria 7,9. Os 94 testes de `LabIngestScriptTests`/`VmKitScriptTests` passaram com fixtures e `-WhatIf`, inclusive rejeição de relatório com hash alterado. Nenhum ajuste real foi executado nesta máquina.
+
+**Fechamento F54:** [PR #37](https://github.com/Victor-Novais/novais-boost/pull/37), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47732129430). Os gates Windows 2022/2025 em pt-BR/en-US, Core Linux, backend, installer e ARM64 passaram. Nenhum teste real de aplicação foi executado em VM; P-01 continua pendente.
+
+**Próxima ação: mesclar PR #37 e iniciar F55.1.**
 
 ---
 

@@ -26,25 +26,30 @@ $resultPath = Join-Path $ResultsDirectory 'resultado.json'
 if ($VmFingerprintForTest) {
     if (-not $WhatIfPreference) { throw '-VmFingerprintForTest só pode ser usado com -WhatIf.' }
     $fingerprint = $VmFingerprintForTest
-    $manufacturer = 'FAKE'
-    $model = 'FAKE'
+    if ($fingerprint -match 'VMware') { $manufacturer = 'VMware, Inc.'; $model = 'VMware Virtual Platform' }
+    elseif ($fingerprint -match 'VirtualBox|innotek|Oracle') { $manufacturer = 'Oracle Corporation'; $model = 'VirtualBox' }
+    elseif ($fingerprint -match 'Microsoft.*Virtual|Virtual Machine|Windows Sandbox') { $manufacturer = 'Microsoft Corporation'; $model = 'Virtual Machine' }
+    else { $manufacturer = 'FAKE'; $model = 'FAKE' }
     $osBuild = 'fake'
 }
 else {
     $computer = Get-CimInstance Win32_ComputerSystem
-    $bios = Get-CimInstance Win32_BIOS
     $manufacturer = [string] $computer.Manufacturer
     $model = [string] $computer.Model
-    $fingerprint = "$manufacturer $model $($bios.Manufacturer)"
+    $fingerprint = "$manufacturer $model"
     $osBuild = [string] (Get-CimInstance Win32_OperatingSystem).BuildNumber
 }
 
-$vmPattern = 'Virtual Machine|VMware|VirtualBox|innotek|QEMU|KVM|Parallels|Xen|Bochs|Microsoft Corporation.*Virtual'
-if ($fingerprint -notmatch $vmPattern) { throw "Este kit só roda em máquina virtual. Detectado: $fingerprint" }
+$supportedVm = (([string]$manufacturer -match 'VMware' -and [string]$model -match 'VMware') -or
+    [string]$model -match 'VMware Virtual Platform' -or
+    (([string]$manufacturer -match 'Oracle|innotek' -and [string]$model -match 'VirtualBox')) -or
+    (([string]$manufacturer -match 'Microsoft' -and [string]$model -match 'Virtual Machine|Windows Sandbox|Virtual Sandbox')))
+if (-not $supportedVm) { throw "Este kit só roda em Hyper-V, Windows Sandbox, VMware ou VirtualBox compatível com --teste-aplicacao. Detectado: $fingerprint" }
 if (-not $IUnderstandThisIsAVm) { throw 'Confirme -IUnderstandThisIsAVm e faça um snapshot descartável antes de continuar.' }
 
 $plan = @(
     'scripts/build.ps1 -DiagnosticBuild -SkipTests duas vezes e comparar SHA256',
+    'NOVAIS boost.exe --teste-aplicacao --confirmar --json; validar reversão e copiar JSON, Markdown e HTML para lab/vm/',
     'scripts/vm-smoke.ps1 com o executável publicado',
     'scripts/vm-test.ps1 para aplicar e reverter no convidado',
     'scripts/vm-matrix.ps1 para a célula Windows detectada',
@@ -112,6 +117,56 @@ try {
     $hash2 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
     if ($hash1 -ne $hash2) { throw "Builds não reprodutíveis: $hash1 != $hash2" }
 
+    $applicationTestDirectory = Join-Path $ResultsDirectory 'application-test'
+    $script:applicationTest = $null
+    Invoke-KitStep $PSCmdlet 'application-test' $exe {
+        $appOutput = (& $exe --teste-aplicacao --confirmar --json | Out-String)
+        if ($LASTEXITCODE -ne 0) { throw "--teste-aplicacao falhou ($LASTEXITCODE): $appOutput" }
+        try { $appEnvelope = $appOutput | ConvertFrom-Json -ErrorAction Stop }
+        catch { throw "Saída JSON de --teste-aplicacao inválida: $($_.Exception.Message)" }
+
+        $appReport = $appEnvelope.report.applicationTest
+        if ($null -eq $appReport -or $appReport.complete -ne $true -or $appReport.catalogAdjustments -le 0 -or
+            $appReport.individualResultsKnown -ne $appReport.catalogAdjustments -or
+            $appReport.individuallyRevertedClean -ne $appReport.catalogAdjustments) {
+            throw 'O relatório não comprova resultado conhecido e reversão limpa de todos os ajustes individuais.'
+        }
+        $individualRows = @($appReport.results | Where-Object scope -eq 'individual')
+        if ($individualRows.Count -ne $appReport.catalogAdjustments -or
+            @($individualRows | Where-Object revertedClean -ne $true).Count) {
+            throw 'O relatório por ajuste está incompleto ou contém reversão suja.'
+        }
+        $requiredSections = @('identification', 'hardwareAndSystem', 'diagnosisBefore', 'plan', 'protection', 'tweakResults',
+            'repairs', 'diagnosisAfter', 'measurement', 'errorsAndWarnings', 'testerOpinion', 'consent')
+        $presentSections = @($appEnvelope.report.runReport.PSObject.Properties.Name)
+        if (@($requiredSections | Where-Object { $_ -notin $presentSections }).Count) {
+            throw 'O relatório não contém as 12 seções obrigatórias.'
+        }
+
+        $null = New-Item -ItemType Directory -Path $applicationTestDirectory -Force
+        $reportPaths = [ordered]@{ json = 'report.json'; markdown = 'report.md'; html = 'report.html' }
+        foreach ($format in $reportPaths.Keys) {
+            $source = [IO.Path]::GetFullPath([string]$appEnvelope.files.$format)
+            if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Relatório $format ausente: $source" }
+            Copy-Item -LiteralPath $source -Destination (Join-Path $applicationTestDirectory $reportPaths[$format]) -Force
+        }
+        $relativeDirectory = 'application-test'
+        $script:applicationTest = [ordered]@{
+            schemaVersion = 1
+            status = 'passed'
+            vmDetected = $supportedVm
+            complete = $true
+            totalAdjustments = [int]$appReport.catalogAdjustments
+            individualResultsKnown = [int]$appReport.individualResultsKnown
+            individuallyRevertedClean = [int]$appReport.individuallyRevertedClean
+            files = [ordered]@{
+                json = [ordered]@{ path = "$relativeDirectory/$($reportPaths.json)"; sha256 = (Get-FileHash -LiteralPath (Join-Path $applicationTestDirectory $reportPaths.json) -Algorithm SHA256).Hash.ToLowerInvariant() }
+                markdown = [ordered]@{ path = "$relativeDirectory/$($reportPaths.markdown)"; sha256 = (Get-FileHash -LiteralPath (Join-Path $applicationTestDirectory $reportPaths.markdown) -Algorithm SHA256).Hash.ToLowerInvariant() }
+                html = [ordered]@{ path = "$relativeDirectory/$($reportPaths.html)"; sha256 = (Get-FileHash -LiteralPath (Join-Path $applicationTestDirectory $reportPaths.html) -Algorithm SHA256).Hash.ToLowerInvariant() }
+            }
+        }
+    }
+
     Invoke-KitStep $PSCmdlet 'vm-smoke' $vmSmoke {
         & $vmSmoke -ExePath $exe -ResultsDirectory (Join-Path $ResultsDirectory 'smoke') -Confirm:$false
         if ($LASTEXITCODE) { throw "vm-smoke falhou ($LASTEXITCODE)." }
@@ -143,6 +198,7 @@ $result = [ordered]@{
     status = 'pending-user-validation'
     machine = [ordered]@{ manufacturer = $manufacturer; model = $model; osBuild = $osBuild; architecture = $env:PROCESSOR_ARCHITECTURE }
     reproducibleBuild = [ordered]@{ firstSha256 = $hash1; secondSha256 = $hash2; matches = ($hash1 -eq $hash2) }
+    applicationTest = $script:applicationTest
     steps = @($steps)
     pending = @('reparar a fixture vm-damage no Modo Reparar', 'reiniciar a VM após a reversão', 'testar queda de energia nos três checkpoints descritos no manual do kit')
 }

@@ -383,6 +383,59 @@ public sealed class ProgramFlowTests
         Assert.Equal("fixture provider failure", doctorError.RootElement.GetProperty("error").GetString());
     }
 
+    [Fact]
+    public void ApplicationTestRefusesPhysicalHostsBeforeIdentityElevationOrServiceCreation()
+    {
+        using var fixture = new MenuFixture();
+        var host = new Host(fixture.Create([]));
+
+        var output = Invoke(host, "--teste-aplicacao", "--confirmar");
+
+        Assert.Equal(1, output.Code);
+        Assert.Contains(Strings.T("applicationTest.vmOnly"), output.Screen, StringComparison.Ordinal);
+        Assert.Equal(0, host.IdentityCalls);
+        Assert.Equal(0, host.ElevationRequests);
+        Assert.Equal(0, host.OpenCalls);
+        Assert.Empty(fixture.Events);
+    }
+
+    [Fact]
+    public void ApplicationTestOnVmDefaultsToPreviewAndStillDoesNotWrite()
+    {
+        using var fixture = new MenuFixture();
+        var tweak = MenuFixture.Tweak("application-test", "Application test");
+        var host = new Host(fixture.Create([tweak])) { IsVirtualMachine = true };
+
+        var preview = Invoke(host, "--teste-aplicacao");
+        Assert.Equal(0, preview.Code);
+        Assert.Contains(Strings.T("applicationTest.preview"), preview.Screen, StringComparison.Ordinal);
+        Assert.Empty(fixture.Events);
+        Assert.Equal(0, host.IdentityCalls);
+
+        var elevation = Invoke(host, "--teste-aplicacao", "--confirmar");
+        Assert.Equal(19, elevation.Code);
+        Assert.Equal(1, host.ElevationRequests);
+        Assert.Empty(fixture.Events);
+
+        host.Admin = true;
+        var confirmed = Invoke(host, "--teste-aplicacao", "--confirmar", "--json");
+        Assert.Equal(0, confirmed.Code);
+        using var report = JsonDocument.Parse(confirmed.Json);
+        var applicationTest = report.RootElement.GetProperty("report").GetProperty("applicationTest");
+        Assert.Equal(1, applicationTest.GetProperty("catalogAdjustments").GetInt32());
+        Assert.Equal(1, applicationTest.GetProperty("individualResultsKnown").GetInt32());
+        Assert.Equal(1, applicationTest.GetProperty("individuallyRevertedClean").GetInt32());
+        Assert.All(applicationTest.GetProperty("results").EnumerateArray(), row =>
+        {
+            Assert.True(row.GetProperty("backupCreated").GetBoolean());
+            Assert.True(row.GetProperty("readVerified").GetBoolean());
+            Assert.True(row.GetProperty("revertedClean").GetBoolean());
+        });
+        Assert.True(File.Exists(report.RootElement.GetProperty("files").GetProperty("json").GetString()));
+        Assert.DoesNotContain("application-test", fixture.Values.Keys);
+        Assert.Null(host.App.Snapshots.GetActive());
+    }
+
     [Theory]
     [InlineData(26200, null, true)]
     [InlineData(19045, null, false)]
@@ -390,6 +443,7 @@ public sealed class ProgramFlowTests
     [InlineData(19045, "Simulate", true)]
     [InlineData(19045, "Laboratory", false)]
     [InlineData(19045, "ObsCost", true)]
+    [InlineData(19045, "ApplicationTest", false)]
     [InlineData(18363, "Diagnostic", false)]
     [InlineData(18363, "Doctor", true)]
     public void Windows10LastReleaseRunsOnlyModesThatNeverChangeTheSystem(int build, string? mode, bool allowed) =>
@@ -469,6 +523,7 @@ public sealed class ProgramFlowTests
         public string UserReportsDirectory => Path.Combine(app.DataDirectory, "user-reports");
         public bool Admin { get; set; }
         public bool Supported { get; set; } = true;
+        public bool IsVirtualMachine { get; set; }
         public int WindowsBuild { get; set; } = 26200;
         public Exception? DoctorFailure { get; set; }
         public bool? DoctorWasAdmin { get; private set; }
@@ -476,6 +531,7 @@ public sealed class ProgramFlowTests
         public int OpenCalls { get; private set; }
         public int ElevationRequests { get; private set; }
         public bool Supports(ReadOnlyMode? mode) => Supported;
+        public bool IsSupportedVirtualMachine => IsVirtualMachine;
         public (bool Admin, string Owner) Account() { IdentityCalls++; return (Admin, app.Owner); }
         public string OpenDirectory() { OpenCalls++; return app.DataDirectory; }
         public AppServices CreateServices(string directory, IActionLog log, string owner, string? hardwareSettingsDirectory = null) => app;

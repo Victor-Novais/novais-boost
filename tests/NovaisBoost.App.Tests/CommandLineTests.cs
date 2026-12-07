@@ -93,6 +93,16 @@ public sealed class CommandLineTests
         Assert.Equal(TweakLevel.Extreme, ReadOnlyCommand.Parse(["--simular", "--extremo", "--json"]).Level);
     }
 
+    [Fact]
+    public void ApplicationTestModeParsesConfirmationAndRejectsCombinedWriteCommands()
+    {
+        var request = ReadOnlyCommand.Parse(["--teste-aplicacao", "--confirmar"]);
+        Assert.Equal(ReadOnlyMode.ApplicationTest, request.Mode);
+        Assert.Null(request.ErrorKey);
+        Assert.Equal("cli.readOnlyConflict", ReadOnlyCommand.Parse(["--teste-aplicacao", "--aplicar", "1"]).ErrorKey);
+        Assert.Equal("cli.readOnlyConflict", ReadOnlyCommand.Parse(["--teste-aplicacao", "--doctor"]).ErrorKey);
+    }
+
     [Theory]
     [InlineData("1", TweakLevel.Safe)]
     [InlineData("2", TweakLevel.Competitive)]

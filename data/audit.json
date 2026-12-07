@@ -66,6 +66,7 @@
     { "id": "A11", "name": "Reversibilidade e backup", "today": 9, "criteria": [
       { "text": "Diff vazio após aplicar tudo e reverter em todas as edições", "pending": "P-01", "why": "vm-test.ps1 na VM", "check": "labEvidence", "evidenceId": "P-01" },
       { "text": "Queda de energia em 3 pontos recuperada", "pending": "P-01", "why": "exige a VM", "check": "labEvidence", "evidenceId": "P-01" },
+      { "text": "F54: todos os ajustes individuais com resultado conhecido e reversão limpa na VM", "check": "applicationTest", "minRuns": 1, "area": "A11" },
       { "text": "Mutação ≥ 75% no motor", "check": "mutation", "min": 75 }
     ] },
     { "id": "A12", "name": "Anti-cheat", "today": 8.5, "criteria": [
@@ -74,7 +75,8 @@
       { "text": "Processo protegido nunca é tocado sem opt-in (teste)", "check": "grep", "path": "tests", "pattern": "rotected" }
     ] },
     { "id": "A13", "name": "Validação em hardware real", "today": 2.5, "criteria": [
-      { "text": "Portão V ok em todas as fases, em VM e 3 PCs reais", "pending": "P-01", "why": "nenhuma linha de docs/VALIDACAO.md está ok em hardware real", "check": "labEvidence", "evidenceId": "P-01" }
+      { "text": "Portão V ok em todas as fases, em VM e 3 PCs reais", "pending": "P-01", "why": "nenhuma linha de docs/VALIDACAO.md está ok em hardware real", "check": "labEvidence", "evidenceId": "P-01" },
+      { "text": "F54: teste completo de aplicação registrado em VM (parte VM do portão V)", "check": "applicationTest", "minRuns": 1, "area": "A13" }
     ] },
     { "id": "A14", "name": "Cobertura desktop", "today": 6, "criteria": [
       { "text": "300 nomes de CPU e 200 IDs de GPU classificados", "check": "hardwareCatalog", "minCpu": 300, "minGpu": 200 },

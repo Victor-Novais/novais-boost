@@ -284,6 +284,25 @@ try {
                 }
                 return Result "ok" "$($criterion.evidenceId): resultado validado em lab/$($record.path)"
             }
+            "applicationTest" {
+                $record = if ($evidence -and $evidence.labIngest -and $evidence.labIngest.applicationTest) { $evidence.labIngest.applicationTest } else { $null }
+                if (-not $record -or [int]$record.validRuns -lt [int]$criterion.minRuns) {
+                    return Result "pending" "F54: falta relatório de aplicação completa validado pelo lab-ingest"
+                }
+                $total = [int]$record.totalAdjustments
+                $known = [int]$record.individualResultsKnown
+                $clean = [int]$record.individuallyRevertedClean
+                if ($total -le 0 -or $known -ne $total -or $clean -ne $total) {
+                    return Result "failed" "F54: $known/$total resultados conhecidos; $clean/$total reversões limpas"
+                }
+                $area = if ($evidence.labIngest.areas -and $criterion.area) {
+                    $evidence.labIngest.areas.PSObject.Properties[$criterion.area].Value
+                } else { $null }
+                $vmRuns = [int]$record.validRuns
+                $detail = "F54: $vmRuns execução(ões) em VM; $clean/$total reversões limpas"
+                if ($criterion.area -eq 'A13' -and $area -and [int]$area.physicalPcRuns -lt 3) { $detail += '; três PCs físicos ainda pendentes' }
+                return Result "ok" $detail
+            }
             "warnings" {
                 if ($null -eq $measured.Warnings) { return Result "unmeasured" "build não rodou" }
                 return Result $(if ($measured.Warnings -le $criterion.max) { "ok" } else { "failed" }) "$($measured.Warnings) aviso(s)"

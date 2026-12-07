@@ -77,6 +77,63 @@ public sealed class LabIngestScriptTests
         return new Fixture(temp, Path.Combine(temp, "lab"), auditEvidence, tweaks, result, tweak, decisions);
     }
 
+    private static void AddPendingVmApplicationTest(Fixture fixture, bool dirtyRevert = false)
+    {
+        var vmDirectory = Path.Combine(fixture.LabRoot, "vm", "2026-12-07");
+        var reportDirectory = Path.Combine(vmDirectory, "application-test");
+        Directory.CreateDirectory(reportDirectory);
+        var reportPath = Path.Combine(reportDirectory, "report.json");
+        var markdownPath = Path.Combine(reportDirectory, "report.md");
+        var htmlPath = Path.Combine(reportDirectory, "report.html");
+        var results = new[]
+        {
+            new { scope = "individual", tweakId = "test-tweak-a", name = "Test A", applyStatus = "appliedVerified", readVerified = true, revertedClean = true },
+            new { scope = "individual", tweakId = "test-tweak-b", name = "Test B", applyStatus = "appliedVerified", readVerified = true, revertedClean = !dirtyRevert }
+        };
+        File.WriteAllText(reportPath, JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            applicationTest = new { complete = true, catalogAdjustments = 2, individualResultsKnown = 2, individuallyRevertedClean = 2, results },
+            runReport = new
+            {
+                identification = new { }, hardwareAndSystem = new { }, diagnosisBefore = new { }, plan = new { }, protection = new { },
+                tweakResults = new { }, repairs = new { }, diagnosisAfter = new { }, measurement = new { }, errorsAndWarnings = new { },
+                testerOpinion = new { }, consent = new { }
+            }
+        }));
+        File.WriteAllText(markdownPath, "# application-test");
+        File.WriteAllText(htmlPath, "<!doctype html>");
+        static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+
+        var result = new
+        {
+            schemaVersion = 1,
+            kitId = "vm",
+            evidenceId = "P-01",
+            createdAt = "2026-12-07T12:00:00.0000000+00:00",
+            status = "pending-user-validation",
+            machine = new { manufacturer = "Microsoft Corporation", model = "Virtual Machine", osBuild = "26200" },
+            applicationTest = new
+            {
+                schemaVersion = 1,
+                status = "passed",
+                vmDetected = true,
+                complete = true,
+                totalAdjustments = 2,
+                individualResultsKnown = 2,
+                individuallyRevertedClean = 2,
+                files = new
+                {
+                    json = new { path = "application-test/report.json", sha256 = Hash(reportPath) },
+                    markdown = new { path = "application-test/report.md", sha256 = Hash(markdownPath) },
+                    html = new { path = "application-test/report.html", sha256 = Hash(htmlPath) }
+                }
+            },
+            steps = Array.Empty<object>()
+        };
+        File.WriteAllText(Path.Combine(vmDirectory, "resultado.json"), JsonSerializer.Serialize(result));
+    }
+
     private static (JsonDocument Evidence, string Output) Run(Fixture fixture, bool whatIf = false)
     {
         var pwsh = PowerShell();
@@ -171,6 +228,70 @@ public sealed class LabIngestScriptTests
             Assert.Equal("validated", p03.GetProperty("status").GetString());
             Assert.Equal("measured", JsonDocument.Parse(File.ReadAllText(fixture.TweakPath)).RootElement.GetProperty("evidence").GetString());
             Assert.Single(Directory.GetDirectories(Path.Combine(fixture.LabRoot, "ingest-backups")));
+        }
+        finally { Directory.Delete(fixture.Root, recursive: true); }
+    }
+
+    [Fact]
+    public void LabIngestCountsCleanVmApplicationTestsForA11AndA13BeforeFullP01Validation()
+    {
+        if (PowerShell() is null) return;
+        var fixture = CreateFixture();
+        try
+        {
+            AddPendingVmApplicationTest(fixture);
+
+            var run = Run(fixture);
+            using var evidence = run.Evidence;
+            var ingest = evidence.RootElement.GetProperty("labIngest");
+            var applicationTest = ingest.GetProperty("applicationTest");
+            Assert.Equal(1, applicationTest.GetProperty("validRuns").GetInt32());
+            Assert.Equal(2, applicationTest.GetProperty("totalAdjustments").GetInt32());
+            Assert.Equal(2, applicationTest.GetProperty("individualResultsKnown").GetInt32());
+            Assert.Equal(2, applicationTest.GetProperty("individuallyRevertedClean").GetInt32());
+            Assert.Equal(1, ingest.GetProperty("areas").GetProperty("A11").GetProperty("vmApplicationTestRuns").GetInt32());
+            Assert.Equal(1, ingest.GetProperty("areas").GetProperty("A13").GetProperty("vmApplicationTestRuns").GetInt32());
+            Assert.Equal(0, ingest.GetProperty("areas").GetProperty("A13").GetProperty("physicalPcRuns").GetInt32());
+            Assert.False(evidence.RootElement.GetProperty("labEvidence").TryGetProperty("P-01", out _));
+            Assert.Contains("A13", run.Output, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(fixture.Root, recursive: true); }
+    }
+
+    [Fact]
+    public void LabIngestDoesNotCountApplicationReportWithDirtyReversion()
+    {
+        if (PowerShell() is null) return;
+        var fixture = CreateFixture();
+        try
+        {
+            AddPendingVmApplicationTest(fixture, dirtyRevert: true);
+
+            var run = Run(fixture);
+            using var evidence = run.Evidence;
+            Assert.Equal(0, evidence.RootElement.GetProperty("labIngest").GetProperty("applicationTest")
+                .GetProperty("validRuns").GetInt32());
+            Assert.Equal(0, evidence.RootElement.GetProperty("labIngest").GetProperty("areas")
+                .GetProperty("A11").GetProperty("vmApplicationTestRuns").GetInt32());
+        }
+        finally { Directory.Delete(fixture.Root, recursive: true); }
+    }
+
+    [Fact]
+    public void LabIngestDoesNotCountApplicationReportWhenArchivedMarkdownHashChanges()
+    {
+        if (PowerShell() is null) return;
+        var fixture = CreateFixture();
+        try
+        {
+            AddPendingVmApplicationTest(fixture);
+            File.AppendAllText(Path.Combine(fixture.LabRoot, "vm", "2026-12-07", "application-test", "report.md"), "tampered");
+
+            var run = Run(fixture);
+            using var evidence = run.Evidence;
+            var applicationTest = evidence.RootElement.GetProperty("labIngest").GetProperty("applicationTest");
+            Assert.Equal(0, applicationTest.GetProperty("validRuns").GetInt32());
+            Assert.Contains("Hash do relatório markdown mudou", applicationTest.GetProperty("rejectedRuns")[0].GetProperty("reason").GetString(), StringComparison.Ordinal);
         }
         finally { Directory.Delete(fixture.Root, recursive: true); }
     }

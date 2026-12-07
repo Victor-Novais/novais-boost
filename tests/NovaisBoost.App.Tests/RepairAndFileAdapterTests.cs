@@ -382,6 +382,7 @@ public sealed class RepairAndFileAdapterTests
             var help = Render(() => Assert.Equal(0, Program.Main(["--ajuda"])));
             Assert.Contains("--doctor", help + stdout);
             Assert.Contains("--reparar", help + stdout);
+            Assert.Contains("--teste-aplicacao [--confirmar]", help + stdout);
             stdout.GetStringBuilder().Clear();
             Assert.Equal(2, Program.Main(["--json", "--diagnostico", "--doctor"]));
             using var error = JsonDocument.Parse(stdout.ToString());

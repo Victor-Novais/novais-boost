@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `d6bd8aa`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 06/12/2026 no commit `b619e84`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,15 +10,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1805 |
-| Cobertura do Core / App (local) | 92.77% / 78.88% |
-| Mutação (última execução na CI) | 83.02% (GitHub Actions CI mutation-gate run 47698056013) |
+| Testes (Core + App) | 1829 |
+| Cobertura do Core / App (local) | 92.72% / 78.98% |
+| Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
 | Reparos | 16 |
 | Ajustes medidos | 0 de 74 |
 | Ajustes com fonte oficial | 69 de 74 |
-| Chaves de idioma (pt-BR = en-US) | 1885 |
+| Chaves de idioma (pt-BR = en-US) | 1909 |
 
 ## Nota por área
 
@@ -34,9 +34,9 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | A08 Evidência por ajuste | 4,0 | **6,8** | 9,5 | 2/4 | ⛔ P-03, P-07 |
 | A09 Diagnóstico | 8,5 | **9,3** | 9,5 | 4/5 | ⛔ P-03 |
 | A10 Modo Reparar | 8,5 | **8,8** | 9,5 | 1/3 | ⛔ P-01 |
-| A11 Reversibilidade e backup | 9,0 | **9,2** | 9,5 | 1/3 | ⛔ P-01 |
+| A11 Reversibilidade e backup | 9,0 | **9,1** | 9,5 | 1/4 | código: F54: todos os ajustes individuais com resultado conhecido e reversão limpa na VM · ⛔ P-01 |
 | A12 Anti-cheat | 8,5 | **9,2** | 9,5 | 2/3 | ⛔ P-09 |
-| A13 Validação em hardware real | 2,5 | **2,5** | 9,5 | 0/1 | ⛔ P-01 |
+| A13 Validação em hardware real | 2,5 | **2,5** | 9,5 | 0/2 | código: F54: teste completo de aplicação registrado em VM (parte VM do portão V) · ⛔ P-01 |
 | A14 Cobertura desktop | 6,0 | **9,5** | 9,5 | 3/3 | nada |
 | A15 Cobertura notebook | 4,0 | **8,1** | 9,5 | 3/4 | ⛔ P-03 |
 | A16 GPU AMD e Intel | 4,0 | **5,8** | 9,5 | 1/3 | ⛔ P-03 |
@@ -129,7 +129,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 85 regras ou mais — 105 regras (mínimo 85)
 - **✓ ok** · Cada regra com teste — as 105 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: falta resultado de laboratório validado
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.5 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 6.7 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -138,11 +138,12 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **⛔ pendente** · vm-damage.ps1 cobre todos — P-01: falta resultado de laboratório validado
 - **⛔ pendente** · Restauração validada com reinício saudável — P-01: falta resultado de laboratório validado
 
-### A11 · Reversibilidade e backup · 9,2
+### A11 · Reversibilidade e backup · 9,1
 
 - **⛔ pendente** · Diff vazio após aplicar tudo e reverter em todas as edições — P-01: falta resultado de laboratório validado
 - **⛔ pendente** · Queda de energia em 3 pontos recuperada — P-01: falta resultado de laboratório validado
-- **✓ ok** · Mutação ≥ 75% no motor — 83.02% (GitHub Actions CI mutation-gate run 47698056013, 2026-12-06)
+- **⛔ pendente** · F54: todos os ajustes individuais com resultado conhecido e reversão limpa na VM — F54: falta relatório de aplicação completa validado pelo lab-ingest
+- **✓ ok** · Mutação ≥ 75% no motor — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 
 ### A12 · Anti-cheat · 9,2
 
@@ -153,6 +154,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A13 · Validação em hardware real · 2,5
 
 - **⛔ pendente** · Portão V ok em todas as fases, em VM e 3 PCs reais — P-01: falta resultado de laboratório validado
+- **⛔ pendente** · F54: teste completo de aplicação registrado em VM (parte VM do portão V) — F54: falta relatório de aplicação completa validado pelo lab-ingest
 
 ### A14 · Cobertura desktop · 9,5
 
@@ -205,8 +207,8 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.77% (mínimo 90), App 78.88% (mínimo 75)
-- **✓ ok** · Mutação ≥ 83% — 83.02% (GitHub Actions CI mutation-gate run 47698056013, 2026-12-06)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.72% (mínimo 90), App 78.98% (mínimo 75)
+- **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
@@ -234,7 +236,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · Zero textos fixos visíveis (teste) — 0 literais em português ainda no código (teste de catraca)
 - **⛔ pendente** · en-US revisado por uma pessoa — P-10: docs/REVISAO_EN.md pronto
 - **✓ ok** · Manual em português e em inglês — docs/MANUAL.md, docs/MANUAL.en.md
-- **✓ ok** · en-US com paridade de chaves e placeholders — pt-BR=1885, en-US=1885, sem chave en-US=0, sem chave pt-BR=0, placeholders divergentes=0, teste=True
+- **✓ ok** · en-US com paridade de chaves e placeholders — pt-BR=1909, en-US=1909, sem chave en-US=0, sem chave pt-BR=0, placeholders divergentes=0, teste=True
 
 ### A26 · Amplitude de métricas · 8,6
 
