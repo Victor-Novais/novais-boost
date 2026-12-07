@@ -78,6 +78,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
+| `beta.afterRun.failed` | Relatório não enviado ({0}). Ele fica na fila e é reenviado quando o app abrir de novo. | Report not sent ({0}). It stays in the queue and is sent again the next time the app opens. |
+| `beta.afterRun.notSent` | Relatório salvo só neste PC; não foi enviado ao beta: {0} Veja --beta-status. | Report saved on this PC only; not sent to the beta: {0} See --beta-status. |
+| `beta.afterRun.sent` | Relatório enviado ao Drive do beta: {0} | Report sent to the beta Drive: {0} |
 | `beta.consent.ask` | Permitir o envio de relatórios beta a este destino? | Allow beta reports to be sent to this destination? |
 | `beta.consent.data` | Os relatórios podem incluir o nome que você escolheu para este PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. Nunca usamos MachineName, nome de usuário, número de série, MAC, IP, e-mail ou caminho pessoal. Antes de cada envio, você poderá revisar o relatório e o JSON exato. | Reports may include the PC name you chose, a random installation ID, hardware models, Windows version, adjustments, and results. We never use MachineName, account name, serial number, MAC address, IP address, email, or personal paths. Before each send, you can review the report and its exact JSON. |
 | `beta.consent.decline` | Não permitir | Do not allow |
@@ -125,6 +128,28 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.queue.summary` | {0} · {1} · {2} ajustes · modo {3} · destino {4} | {0} · {1} · {2} adjustments · mode {3} · destination {4} |
 | `beta.report.failed` | Envio do relatório beta não concluído ({0}). | Beta report was not sent ({0}). |
 | `beta.report.sent` | Relatório beta enviado. | Beta report sent. |
+| `beta.status.absent` | ausente | missing |
+| `beta.status.code` | Código do beta | Beta code |
+| `beta.status.consent` | Consentimento | Consent |
+| `beta.status.consentDeclined` | recusado | declined |
+| `beta.status.consentGiven` | autorizado | granted |
+| `beta.status.consentNotAsked` | ainda não perguntado | not asked yet |
+| `beta.status.help` | Mostra se este PC consegue enviar relatórios ao beta e o que falta (sem usar a rede). | Shows whether this PC can send reports to the beta and what is missing (no network use). |
+| `beta.status.installation` | ID da instalação | Installation ID |
+| `beta.status.item` | Item | Item |
+| `beta.status.pcName` | Nome do PC | PC name |
+| `beta.status.pending` | Relatórios na fila | Reports in the queue |
+| `beta.status.present` | presente | present |
+| `beta.status.receiver` | Receptor | Receiver |
+| `beta.status.state.consentDeclined` | O envio foi recusado. Ative o beta em [11] Configurações. | Sending was declined. Turn the beta on in [11] Settings. |
+| `beta.status.state.consentForAnotherReceiver` | O consentimento foi dado a outro receptor. Ative o beta de novo em [11] Configurações. | Consent was given to another receiver. Turn the beta on again in [11] Settings. |
+| `beta.status.state.consentNotAsked` | O consentimento ainda não foi pedido. Abra o app e responda à tela do beta. | Consent has not been asked yet. Open the app and answer the beta screen. |
+| `beta.status.state.invalidInvitation` | O convite salvo é inválido. Importe um convite novo com --beta-convite. | The saved invitation is invalid. Import a new one with --beta-convite. |
+| `beta.status.state.missingInstallationId` | Falta o ID da instalação. Abra o app uma vez para criá-lo. | The installation ID is missing. Open the app once to create it. |
+| `beta.status.state.missingPcName` | Falta o nome do PC. Abra o app e escolha um nome. | The PC name is missing. Open the app and choose a name. |
+| `beta.status.state.noInvitation` | Sem convite do beta. Importe com --beta-convite <arquivo.json>. | No beta invitation. Import one with --beta-convite <file.json>. |
+| `beta.status.state.ready` | Pronto: cada relatório é oferecido para envio ao fim da execução. | Ready: each report is offered for sending at the end of the run. |
+| `beta.status.value` | Estado | State |
 | `bios.guide.above4g` | Above 4G Decoding | Above 4G Decoding |
 | `bios.guide.cstates` | Estados de repouso da CPU | CPU idle states |
 | `bios.guide.example` | Os caminhos são exemplos por família. Confirme no manual do modelo e da versão de BIOS. Registre o estado atual antes de qualquer mudança manual. | These are example paths for the board family. Check the manual for your model and BIOS version. Record the current setting before making manual changes. |

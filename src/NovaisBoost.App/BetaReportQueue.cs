@@ -166,18 +166,69 @@ internal static class BetaReportQueue
     internal static async Task RetryPendingAsync(AppServices app, Func<string, string, Task<bool>> confirm,
         HttpMessageHandler? transport = null)
     {
+        var approved = await ApproveAsync(app, confirm).ConfigureAwait(true);
+        if (approved.Count > 0)
+            ScheduleSends(app, approved, transport);
+    }
+
+    /// <summary>
+    /// Offers the queued reports right after a run and waits for each send, so the tester sees the result before the app
+    /// exits (a command such as --otimizar would end the process before a background send finished).
+    /// </summary>
+    internal static IReadOnlyList<BetaReportSendResult> SendPendingNow(AppServices app, Func<string, string, Task<bool>> confirm,
+        HttpMessageHandler? transport = null)
+    {
+        var results = new List<BetaReportSendResult>();
+        foreach (var (item, prepared) in ApproveAsync(app, confirm).GetAwaiter().GetResult())
+        {
+            try
+            {
+                results.Add(SendQueued(app, item, prepared, transport));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                app.Log.Warning(Strings.T("beta.queue.failed", error.GetType().Name));
+                results.Add(new(false, ErrorCode: error.GetType().Name));
+            }
+        }
+        return results;
+    }
+
+    /// <summary>Shown after every interactive run: sends with the tester's confirmation, or says why the report stays local.</summary>
+    internal static void OfferAfterRun(AppServices app, HttpMessageHandler? transport = null)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var state = BetaReadiness.Check(app.Settings);
+        if (state == BetaReadinessState.NoInvitation)
+            return;
+        if (state != BetaReadinessState.Ready)
+        {
+            AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("beta.afterRun.notSent", Strings.T(BetaReadiness.TextKey(state))))}[/]");
+            return;
+        }
+        foreach (var result in SendPendingNow(app, ConfirmInConsole, transport))
+        {
+            AnsiConsole.MarkupLine(result.Succeeded
+                ? $"[green]{Markup.Escape(Strings.T("beta.afterRun.sent", result.DocumentUrl ?? "-"))}[/]"
+                : $"[yellow]{Markup.Escape(Strings.T("beta.afterRun.failed", result.ErrorCode ?? "-"))}[/]");
+        }
+    }
+
+    private static async Task<IReadOnlyList<(BetaQueuedReport Item, PreparedBetaReport Prepared)>> ApproveAsync(AppServices app,
+        Func<string, string, Task<bool>> confirm)
+    {
         ArgumentNullException.ThrowIfNull(app);
         ArgumentNullException.ThrowIfNull(confirm);
+        var approved = new List<(BetaQueuedReport Item, PreparedBetaReport Prepared)>();
         var pending = LoadPending(app);
         if (pending.Count == 0 || !BetaConsentGate.IsAllowed(app.Settings))
-            return;
+            return approved;
 
-        var approved = new List<(BetaQueuedReport Item, PreparedBetaReport Prepared)>();
         foreach (var item in pending)
         {
             var settings = app.Settings;
             if (!BetaConsentGate.IsAllowed(settings))
-                return;
+                return approved;
             var prepared = BetaReportClient.PrepareRequest(settings, item.Report);
             if (prepared is null)
                 continue;
@@ -186,9 +237,11 @@ internal static class BetaReportQueue
             if (await confirm(summary, prepared.Json).ConfigureAwait(true))
                 approved.Add((item, prepared));
         }
-        if (approved.Count > 0)
-            ScheduleSends(app, approved, transport);
+        return approved;
     }
+
+    /// <summary>Number of reports waiting in the local queue (for --beta-status).</summary>
+    internal static int PendingCount(AppServices app) => LoadPending(app).Count;
 
     internal static BetaReportSendResult SendQueued(AppServices app, BetaQueuedReport item, PreparedBetaReport prepared,
         HttpMessageHandler? transport = null)

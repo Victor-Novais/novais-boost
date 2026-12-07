@@ -196,6 +196,68 @@ public sealed class BetaReportQueueTests
         Assert.Empty(BetaReportQueue.LoadPending(app));
     }
 
+    [Fact]
+    public void SendPendingNowWaitsForTheSendAndReturnsTheDocumentLink()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created,
+            "{\"ok\":true,\"documentUrl\":\"https://docs.google.com/document/d/fake/edit\",\"runId\":\"run-now\"}"));
+
+        var results = BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler);
+
+        var result = Assert.Single(results);
+        Assert.True(result.Succeeded);
+        Assert.Equal("https://docs.google.com/document/d/fake/edit", result.DocumentUrl);
+        Assert.Equal(1, handler.Calls);
+        Assert.Empty(QueueFiles(app));
+    }
+
+    [Fact]
+    public void SendPendingNowFailureKeepsTheReportQueued()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.ServiceUnavailable, "{\"error\":\"offline\"}"));
+
+        var result = Assert.Single(BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler));
+
+        Assert.False(result.Succeeded);
+        Assert.Single(QueueFiles(app));
+    }
+
+    [Fact]
+    public void OfferAfterRunIsSilentWithoutAnInvitationAndMakesNoNetworkCall()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created, "{\"ok\":true}"));
+
+        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler), app, "", width: 200);
+
+        Assert.Equal(0, handler.Calls);
+        Assert.DoesNotContain("beta", output, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void OfferAfterRunSaysWhyTheReportStaysLocalWhenConsentIsMissing()
+    {
+        using var fixture = new MenuFixture();
+        new AppSettings(Beta: new BetaSettings("PC beta", Guid.NewGuid().ToString("D"),
+            Endpoint: "https://example.invalid/receiver", Code: Code)).Save(fixture.Directory);
+        var app = fixture.Create([]);
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created, "{\"ok\":true}"));
+
+        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler), app, "", width: 400);
+
+        Assert.Equal(0, handler.Calls);
+        Assert.Contains(Strings.T("beta.status.state.consentNotAsked"), output, StringComparison.Ordinal);
+    }
+
     private static string ConfigureConsent(MenuFixture fixture, string endpoint)
     {
         var id = Guid.NewGuid().ToString("D");

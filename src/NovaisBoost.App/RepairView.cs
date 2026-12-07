@@ -70,7 +70,7 @@ internal static class RepairView
         }
         var files = SaveRunReport(app, scan, startedAt, timer.Elapsed, before, before,
             Path.Combine(app.DataDirectory, "relatorios"), DiagnosticHistoryStore.UserReportsDirectory);
-        RunReportFileStore.ShowSaved(files);
+        RunReportFileStore.ShowSavedAndOfferBeta(app, files);
     }
 
     public static RunReportFileSet SaveRunReport(AppServices app, RepairScan scan, DateTimeOffset startedAt,

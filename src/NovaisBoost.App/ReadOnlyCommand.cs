@@ -9,7 +9,7 @@ internal sealed record ReadOnlyRequest(ReadOnlyMode? Mode, bool Json, TweakLevel
 
 internal static class ReadOnlyCommand
 {
-    private static readonly string[] OtherWriteModes = ["--aplicar", "--reverter-tudo", "--voltar-versao", "--desinstalar", "--guardian", "--tarefa", "--beta-convite"];
+    private static readonly string[] OtherWriteModes = ["--aplicar", "--reverter-tudo", "--voltar-versao", "--desinstalar", "--guardian", "--tarefa", "--beta-convite", "--beta-status"];
     private static readonly (string Flag, ReadOnlyMode Mode)[] Modes =
     [
         ("--doctor", ReadOnlyMode.Doctor), ("--diagnostico", ReadOnlyMode.Diagnostic),

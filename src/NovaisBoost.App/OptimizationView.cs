@@ -87,7 +87,7 @@ internal static class OptimizationView
                 if (game is not null && selection.Included.Count == 0)
                     AnsiConsole.WriteLine(Strings.T("guides.presetUnavailable"));
                 DrawPlan(before, scan, warnings);
-                RunReportFileStore.ShowSaved(files);
+                RunReportFileStore.ShowSavedAndOfferBeta(app, files);
             }
             return confirm && game is not null && selection.Included.Count == 0 ? 2 : 0;
         }
@@ -148,7 +148,7 @@ internal static class OptimizationView
         else
         {
             AnsiConsole.WriteLine(Strings.T("optimization.report", path));
-            RunReportFileStore.ShowSaved(runFiles);
+            RunReportFileStore.ShowSavedAndOfferBeta(app, runFiles);
             AnsiConsole.WriteLine(Strings.T(reboot ? "optimization.reboot" : "optimization.proof"));
             foreach (var failure in results.Where(result => result.Error is not null))
                 AnsiConsole.WriteLine($"{failure.Tweak.Id} · {failure.Error}");

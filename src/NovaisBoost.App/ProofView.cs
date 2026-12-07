@@ -332,7 +332,7 @@ internal sealed class ProofView(AppServices app, ConsoleUi ui, Func<DateTimeOffs
             planOverride: plan, tweakResultsOverride: appliedResults, measurement: measurement);
         var files = RunReportFileStore.SaveForApp(app, runReport, Path.Combine(app.DataDirectory, "relatorios"),
             DiagnosticHistoryStore.UserReportsDirectory);
-        RunReportFileStore.ShowSaved(files);
+        RunReportFileStore.ShowSavedAndOfferBeta(app, files);
         return (runReport, files);
     }
 

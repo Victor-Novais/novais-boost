@@ -47,6 +47,13 @@ internal static class RunReportFileStore
         }
     }
 
+    /// <summary>Shows where the report was saved and then offers to send it to the beta receiver right away.</summary>
+    internal static void ShowSavedAndOfferBeta(AppServices app, RunReportFileSet files)
+    {
+        ShowSaved(files);
+        BetaReportQueue.OfferAfterRun(app);
+    }
+
     public static void ShowSaved(RunReportFileSet files) =>
         AnsiConsole.MarkupLine(Markup.Escape(Strings.T("runReport.saved", files.Directory)));
 

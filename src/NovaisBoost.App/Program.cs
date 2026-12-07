@@ -255,6 +255,8 @@ internal static class Program
             var app = host.CreateServices(dataDirectory, log, owner);
             if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
                 return ApplicationTestView.Run(app, readOnly.Json, host.RunReportsDirectory, host.UserReportsDirectory);
+            if (Has("--beta-status"))
+                return BetaStatusCommand.Run(app);
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))
@@ -357,6 +359,7 @@ internal static class Program
         table.AddRow("--entrada", Markup.Escape(Strings.T("cli.inputHelp")));
         table.AddRow("--assistente", Markup.Escape(Strings.T("cli.guidedHelp")));
         table.AddRow("--beta-convite <arquivo.json>", Markup.Escape(Strings.T("beta.inviteHelp")));
+        table.AddRow("--beta-status", Markup.Escape(Strings.T("beta.status.help")));
         table.AddRow("--diagnostico --html", Markup.Escape(Strings.T("cli.htmlHelp")));
         table.AddRow("--explicar [[<id>]]", Markup.Escape(Strings.T("cli.explainHelp")));
         table.AddRow("--analisar-csv <arquivo.csv>", Markup.Escape(Strings.T("cli.analyzeHelp")));
