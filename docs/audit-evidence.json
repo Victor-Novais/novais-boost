@@ -2,7 +2,7 @@
   "_comment": "Valores que só a CI mede (mutação com Stryker). Atualize depois de cada execução do workflow mutation.yml.",
   "mutation": {
     "score": 83.07,
-    "source": "GitHub Actions mutation.yml run 47905761226",
-    "date": "2026-12-07"
+    "source": "GitHub Actions mutation.yml run 49445545172",
+    "date": "2026-12-15"
   }
 }
