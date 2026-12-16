@@ -120,7 +120,7 @@ try {
         'SERVER_WEB_IMAGE=novais-server-web:ci'
         'SERVER_BACKUP_IMAGE=novais-server-backup:ci'
         'API_DOMAIN=api.example.invalid'
-        'PANEL_DOMAIN=painel.example.invalid'
+        'PANEL_DOMAIN=localhost'
         'POSTGRES_DB=novais_e2e'
         'POSTGRES_USER=novais_e2e'
         'POSTGRES_IMAGE=public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7'
@@ -163,7 +163,7 @@ services:
         throw 'O fake-client não enviou os relatórios sintéticos.'
     }
 
-    $env:NOVAIS_E2E_BASE_URL = "http://painel.example.invalid:$port"
+    $env:NOVAIS_E2E_BASE_URL = "http://localhost:$port"
     $env:NOVAIS_E2E_ADMIN_EMAIL = $adminEmail
     $env:NOVAIS_E2E_ADMIN_PASSWORD = $credentials.Password
     $env:NOVAIS_E2E_TOTP_SECRET = $credentials.TotpSecret

@@ -2,7 +2,9 @@ import { defineConfig } from '@playwright/test'
 
 const serverE2eUrl = process.env.NOVAIS_E2E_BASE_URL
 const caddySecurityTest = Boolean(process.env.NOVAIS_CSP_PANEL_URL)
-const panelHostTest = Boolean(serverE2eUrl || caddySecurityTest)
+const hostResolverRule = serverE2eUrl
+  ? 'MAP localhost 127.0.0.1'
+  : caddySecurityTest ? 'MAP painel.example.invalid 127.0.0.1' : undefined
 
 export default defineConfig({
   testDir: './e2e',
@@ -12,8 +14,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: serverE2eUrl ?? 'http://127.0.0.1:5173',
-    launchOptions: panelHostTest ? {
-      args: ['--host-resolver-rules=MAP painel.example.invalid 127.0.0.1'],
+    launchOptions: hostResolverRule ? {
+      args: [`--host-resolver-rules=${hostResolverRule}`],
     } : undefined,
     trace: 'retain-on-failure',
   },
