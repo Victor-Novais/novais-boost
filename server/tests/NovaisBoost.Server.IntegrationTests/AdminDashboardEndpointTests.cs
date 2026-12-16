@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using NovaisBoost.Server.Api.Security;
 using NovaisBoost.Server.Data;
 using Testcontainers.PostgreSql;
@@ -33,11 +32,6 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         await _postgres.StartAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.ConfigureServices(services => services.AddLogging(logging =>
-            {
-                logging.AddConsole();
-                logging.SetMinimumLevel(LogLevel.Error);
-            }));
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Database"] = _postgres.GetConnectionString(),
@@ -168,7 +162,9 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
     public async Task AnalysisEndpointsReturnGroupedEvidenceAndPreserveGlobalFilters()
     {
         using var tweaksResponse = await SendWithSessionAsync("/api/tweaks?from=2026-12-16&to=2026-12-16&version=0.1.0-test");
-        Assert.Equal(HttpStatusCode.OK, tweaksResponse.StatusCode);
+        var tweaksBody = await tweaksResponse.Content.ReadAsStringAsync();
+        Assert.True(tweaksResponse.StatusCode == HttpStatusCode.OK,
+            $"Expected /api/tweaks to succeed; received {(int)tweaksResponse.StatusCode} {tweaksResponse.StatusCode}: {tweaksBody[..Math.Min(tweaksBody.Length, 3000)]}");
         var tweaks = await tweaksResponse.Content.ReadFromJsonAsync<JsonElement>();
         var tweak = Assert.Single(tweaks.GetProperty("items").EnumerateArray());
         Assert.Equal("test-tweak", tweak.GetProperty("tweakId").GetString());

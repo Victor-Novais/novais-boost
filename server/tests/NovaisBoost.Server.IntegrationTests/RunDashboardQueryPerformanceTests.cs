@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Npgsql;
 using NovaisBoost.Server.Api.Security;
 using NovaisBoost.Server.Data;
@@ -71,11 +70,6 @@ public sealed class RunDashboardQueryPerformanceTests : IAsyncLifetime
         _sessionCookie = $"{AdminSessionSecurity.CookieName}={sessionToken}";
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.ConfigureServices(services => services.AddLogging(logging =>
-            {
-                logging.AddConsole();
-                logging.SetMinimumLevel(LogLevel.Error);
-            }));
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Database"] = _postgres.GetConnectionString()
@@ -126,7 +120,9 @@ public sealed class RunDashboardQueryPerformanceTests : IAsyncLifetime
         Assert.True(p95 < 300, $"10k-row cursor query p95 was {p95:F1} ms; expected < 300 ms.");
 
         using var firstResponse = await GetTweaksAsync();
-        Assert.Equal(System.Net.HttpStatusCode.OK, firstResponse.StatusCode);
+        var responseBody = await firstResponse.Content.ReadAsStringAsync();
+        Assert.True(firstResponse.StatusCode == System.Net.HttpStatusCode.OK,
+            $"Expected /api/tweaks to succeed; received {(int)firstResponse.StatusCode} {firstResponse.StatusCode}: {responseBody[..Math.Min(responseBody.Length, 3000)]}");
         var firstPayload = await firstResponse.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
         var summary = Assert.Single(firstPayload.GetProperty("items").EnumerateArray());
         Assert.Equal(RunCount, summary.GetProperty("executions").GetInt32());
