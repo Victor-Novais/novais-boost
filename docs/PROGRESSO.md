@@ -12,9 +12,9 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **F62 concluída em código.** Branch `parte7-f62`, mesclada em `34af1e4`; [PR #50](https://github.com/Victor-Novais/novais-boost/pull/50), [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085689) e [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085788). O painel privado usa login Argon2id + TOTP, sessão, CSRF e auditoria; Visão geral, Execuções, detalhe/JSON redigido e PCs consultam a API real autenticada. Os 10 mil registros são fixtures exclusivas dos testes. Passaram 24 testes unitários do servidor, integração PostgreSQL/Testcontainers, teste OpenAPI, cobertura combinada acima de 85%, lint/typecheck/build, 6 Vitest (100% linhas, 94,64% branches), 5 cenários Playwright/axe e a matriz Windows/Linux, idiomas, instalador e arm64. LCP <2,5 s e interação <200 ms; smoke axe confirmou zero violações sérias/críticas em 1280/390 px. Compose, lockfile, `.env`, OpenAPI, migration, imagens e Gitleaks passaram na CI. Docker local permaneceu desligado; nenhum contêiner ou serviço de produção foi iniciado.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 ✅C · F63 🛠 em andamento · F64–F66 Pendente · F67 Pendente (assistida).
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 ✅C · F63 ✅C · F64–F66 Pendente · F67 Pendente (assistida).
 
-**F63 — implementação local concluída; CI pendente.** Branch `parte7-f63`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51). Ajustes, diagnóstico, ganho, erros, versões, auditoria e administração consultam rotas autenticadas e filtros globais. `audit.json` contém somente contagens agregadas e a ingestão grava evidência de campo separada de evidência de laboratório. Build Release do servidor `-warnaserror` sem avisos, 24 testes unitários, Compose config, lint/typecheck/build, 6 Vitest (100% linhas), 6 Playwright/axe em desktop e 390 px, detector visual sem achados, testes PowerShell e `scripts/audit.ps1` (nota 7,9) passaram. As integrações PostgreSQL/Testcontainers, cobertura do servidor e o p95 do endpoint com 10 mil resultados serão confirmados na CI; o Docker local permaneceu desligado. Próxima ação: acompanhar a CI da PR #51 e corrigir os gates.
+**F63 concluída em código.** Branch `parte7-f63`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51), [CI servidor verde, 24 unitários + 51 integrações PostgreSQL, cobertura ≥85% e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49819391159), [CI app verde nos quatro cenários Windows/idioma, Linux, instalador, arm64 e mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49819391195). Ajustes, diagnóstico, ganho, erros, versões, auditoria e administração consultam rotas autenticadas e filtros globais. `audit.json` contém somente contagens agregadas e a ingestão grava evidência de campo separada de evidência de laboratório. Build Release do servidor `-warnaserror` sem avisos; lint/typecheck/build, 6 Vitest (100% linhas), 6 Playwright/axe em desktop e 390 px, detector visual sem achados, testes PowerShell e `scripts/audit.ps1` (nota 7,9) passaram. Docker local permaneceu desligado.
 
 ## P7.0 — tarefas
 
@@ -43,14 +43,14 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 | ID | Estado local | Resultado / pendência |
 |---|---|---|
-| F63.1 | ✅ local | `/ajustes` e `/ajustes/:id` usam filtros globais e mostram execuções, resultados, falhas e detalhes por hardware, build do Windows e versão. |
-| F63.2 | ✅ local | `/diagnostico` compara disparos/resolução antes e depois, persistência, novas regras e suspeitas abertas. |
-| F63.3 | ✅ local | `/ganho` separa GN-01, IC por hardware e resultados A/B; IC que cruza zero não é ganho comprovado. |
-| F63.4 | ✅ local | `/erros` agrupa assinaturas redigidas, etapa, versão e contagens de ocorrências/instalações. |
-| F63.5 | ✅ local | `/versoes` compara falhas e regressão entre versões no recorte. |
-| F63.6 | ✅ local | `/auditoria` lista achados e ações sugeridas; `audit.json` exporta só contagens abertas por tipo/gravidade. |
-| F63.7 | ✅ local | `/admin` administra códigos beta, revoga/exclui instalações, retenção e webhook; ações mutáveis são auditadas. Código beta só aparece uma vez; webhook HTTPS exato é cifrado e nunca devolvido. |
-| F63.8 | ✅ local | CSV e exportação agregada; `lab-ingest.ps1` guarda resumo/hash em `fieldEvidence`, sem tocar `labEvidence`, notas ou promoção. Testes de script passam. Integração, cobertura e desempenho do servidor aguardam CI PostgreSQL/Testcontainers. |
+| F63.1 | ✅C | `/ajustes` e `/ajustes/:id` usam filtros globais e mostram execuções, resultados, falhas e detalhes por hardware, build do Windows e versão; consulta PostgreSQL e p95 <300 ms aprovados na CI. |
+| F63.2 | ✅C | `/diagnostico` compara disparos/resolução antes e depois, persistência, novas regras e suspeitas abertas; integração PostgreSQL passou. |
+| F63.3 | ✅C | `/ganho` separa GN-01, IC por hardware e resultados A/B; IC que cruza zero não é ganho comprovado; integração PostgreSQL passou. |
+| F63.4 | ✅C | `/erros` agrupa assinaturas redigidas, etapa, versão e contagens de ocorrências/instalações; integração PostgreSQL passou. |
+| F63.5 | ✅C | `/versoes` compara falhas e regressão entre versões no recorte; integração PostgreSQL passou. |
+| F63.6 | ✅C | `/auditoria` lista achados e ações sugeridas; `audit.json` exporta só contagens abertas por tipo/gravidade; integração PostgreSQL passou. |
+| F63.7 | ✅C | `/admin` administra códigos beta, revoga/exclui instalações, retenção e webhook; ações mutáveis são auditadas. Código beta só aparece uma vez; webhook HTTPS exato é cifrado e nunca devolvido; integração PostgreSQL passou. |
+| F63.8 | ✅C | CSV e exportação agregada; `lab-ingest.ps1` guarda resumo/hash em `fieldEvidence`, sem tocar `labEvidence`, notas ou promoção. Testes de script, integração, cobertura e desempenho passaram na CI. |
 
 ### F58 — tarefas
 
