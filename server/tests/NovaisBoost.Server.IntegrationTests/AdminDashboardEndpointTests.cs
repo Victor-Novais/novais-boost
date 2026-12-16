@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,6 +23,7 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
     private WebApplicationFactory<Program> _factory = null!;
     private HttpClient _client = null!;
     private string _cookie = string.Empty;
+    private string _csrf = string.Empty;
     private Guid _runId;
     private Guid _installationId;
 
@@ -33,7 +35,8 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Database"] = _postgres.GetConnectionString(),
-                ["Database:MigrateOnStartup"] = "true"
+                ["Database:MigrateOnStartup"] = "true",
+                ["Webhook:EncryptionKey"] = Convert.ToBase64String(Enumerable.Range(0, 32).Select(value => (byte)value).ToArray())
             }));
             builder.ConfigureTestServices(services =>
             {
@@ -155,6 +158,164 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         Assert.Equal(0, emptyInstallations.GetProperty("totalCount").GetInt32());
     }
 
+    [Fact]
+    public async Task AnalysisEndpointsReturnGroupedEvidenceAndPreserveGlobalFilters()
+    {
+        using var tweaksResponse = await SendWithSessionAsync("/api/tweaks?from=2026-12-16&to=2026-12-16&version=0.1.0-test");
+        await AssertOkAsync(tweaksResponse);
+        var tweaks = await tweaksResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var tweak = Assert.Single(tweaks.GetProperty("items").EnumerateArray());
+        Assert.Equal("test-tweak", tweak.GetProperty("tweakId").GetString());
+        Assert.Equal(1, tweak.GetProperty("failed").GetInt32());
+        Assert.Equal(100, tweak.GetProperty("failureRatePercent").GetDouble());
+
+        using var tweakDetailResponse = await SendWithSessionAsync("/api/tweaks/test-tweak?from=2026-12-16&to=2026-12-16");
+        await AssertOkAsync(tweakDetailResponse);
+        var tweakDetail = await tweakDetailResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Teste", tweakDetail.GetProperty("name").GetString());
+        Assert.Equal("amd/nvidia", tweakDetail.GetProperty("failuresByHardware")[0].GetProperty("hardwareClass").GetString());
+        Assert.Equal("26100", tweakDetail.GetProperty("failuresByWindows")[0].GetProperty("windowsBuild").GetString());
+
+        using var diagnosticsResponse = await SendWithSessionAsync("/api/diagnostics?from=2026-12-16&to=2026-12-16");
+        await AssertOkAsync(diagnosticsResponse);
+        var diagnostics = await diagnosticsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var diagnostic = Assert.Single(diagnostics.GetProperty("items").EnumerateArray());
+        Assert.Equal("gpu-driver", diagnostic.GetProperty("ruleId").GetString());
+        Assert.Equal(1, diagnostic.GetProperty("triggeredBefore").GetInt32());
+        Assert.Equal(1, diagnostic.GetProperty("resolved").GetInt32());
+        Assert.Equal(100, diagnostic.GetProperty("resolutionPercent").GetDouble());
+        Assert.Equal(1, diagnostic.GetProperty("suspectCount").GetInt32());
+
+        using var gainResponse = await SendWithSessionAsync("/api/gain?from=2026-12-16&to=2026-12-16");
+        await AssertOkAsync(gainResponse);
+        var gain = await gainResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, gain.GetProperty("runs")[0].GetProperty("count").GetInt32());
+        Assert.Equal("grupo-grafico", gain.GetProperty("community")[0].GetProperty("group").GetString());
+        Assert.Equal(0, gain.GetProperty("abWithoutProvenGain").GetInt32());
+
+        using var errorsResponse = await SendWithSessionAsync("/api/errors?from=2026-12-16&to=2026-12-16");
+        await AssertOkAsync(errorsResponse);
+        var errors = await errorsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var error = Assert.Single(errors.GetProperty("items").EnumerateArray());
+        Assert.Equal("sig-test", error.GetProperty("signature").GetString());
+        Assert.Equal(1, error.GetProperty("installations").GetInt32());
+
+        using var versionsResponse = await SendWithSessionAsync("/api/versions?from=2026-12-16&to=2026-12-16");
+        await AssertOkAsync(versionsResponse);
+        var versions = await versionsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(versions.GetProperty("versions").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, versions.GetProperty("latestDifference").ValueKind);
+
+        using var findingsResponse = await SendWithSessionAsync("/api/audit/findings?severity=high");
+        await AssertOkAsync(findingsResponse);
+        var findings = await findingsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var finding = Assert.Single(findings.GetProperty("items").EnumerateArray());
+        Assert.Equal("tweak_failure_multi_pc", finding.GetProperty("kind").GetString());
+        Assert.Equal("Reproduzir o ajuste no laboratório e abrir um BUG se a falha for confirmada.", finding.GetProperty("suggestedAction").GetString());
+
+        using var unauthenticatedExport = await _client.GetAsync("/api/audit/export");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthenticatedExport.StatusCode);
+        using var exportResponse = await SendWithSessionAsync("/api/audit/export");
+        await AssertOkAsync(exportResponse);
+        var fieldExportText = await exportResponse.Content.ReadAsStringAsync();
+        using var fieldExportDocument = JsonDocument.Parse(fieldExportText);
+        var fieldExport = fieldExportDocument.RootElement;
+        Assert.Equal(1, fieldExport.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal("novais-server-field-audit", fieldExport.GetProperty("source").GetString());
+        Assert.Equal(2, fieldExport.GetProperty("openFindingCount").GetInt32());
+        Assert.DoesNotContain(_installationId.ToString("D"), fieldExportText, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("operator-test-pc", fieldExportText, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AdminMutationsAreAuthenticatedValidatedAndAuditedWithoutPersistingSecrets()
+    {
+        using var unauthenticated = await _client.PostAsJsonAsync("/api/admin/beta-codes", new { label = "sem sessão" });
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthenticated.StatusCode);
+        using var missingCsrf = await SendAdminAsync(HttpMethod.Post, "/api/admin/beta-codes", new { label = "sem csrf" }, includeCsrf: false);
+        Assert.Equal(HttpStatusCode.Forbidden, missingCsrf.StatusCode);
+
+        using var initialRetentionResponse = await SendWithSessionAsync("/api/admin/retention");
+        var initialRetention = await initialRetentionResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(12, initialRetention.GetProperty("months").GetInt32());
+        using var badRetention = await SendAdminAsync(HttpMethod.Put, "/api/admin/retention", new { months = 0 });
+        Assert.Equal(HttpStatusCode.BadRequest, badRetention.StatusCode);
+        using var retentionResponse = await SendAdminAsync(HttpMethod.Put, "/api/admin/retention", new { months = 18 });
+        Assert.Equal(HttpStatusCode.OK, retentionResponse.StatusCode);
+
+        using var webhookInvalid = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = "http://127.0.0.1/admin" });
+        Assert.Equal(HttpStatusCode.BadRequest, webhookInvalid.StatusCode);
+        var rejectedWebhookUrls = new[]
+        {
+            "https://discord.com:8443/api/webhooks/123456/example-secret-token",
+            "https://discord.com/api/webhooks/123456/example-secret-token?redirect=https://attacker.invalid",
+            "https://discord.com/api/webhooks/123456/example-secret-token/extra",
+            "https://discord.com/api//webhooks/123456/example-secret-token",
+            "https://discord.com/api/webhooks/123456/short",
+            "https://user@discord.com/api/webhooks/123456/example-secret-token",
+            "https://api.telegram.org/bot123456:short/sendMessage",
+            "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage/extra",
+        };
+        foreach (var rejectedUrl in rejectedWebhookUrls)
+        {
+            using var invalidWebhook = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = rejectedUrl });
+            Assert.Equal(HttpStatusCode.BadRequest, invalidWebhook.StatusCode);
+        }
+
+        const string webhookUrl = "https://discord.com/api/webhooks/123456/example-secret-token";
+        using var webhookResponse = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = webhookUrl });
+        Assert.Equal(HttpStatusCode.OK, webhookResponse.StatusCode);
+        var webhookStatus = await webhookResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(webhookStatus.GetProperty("configured").GetBoolean());
+        Assert.False(webhookStatus.TryGetProperty("url", out _));
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>();
+            var protectedValue = JsonSerializer.Deserialize<string>((await database.Settings.SingleAsync(row => row.Key == "webhook_url_enc")).Value);
+            Assert.NotNull(protectedValue);
+            Assert.DoesNotContain(webhookUrl, protectedValue, StringComparison.Ordinal);
+            var key = Convert.ToBase64String(Enumerable.Range(0, 32).Select(value => (byte)value).ToArray());
+            Assert.Equal(webhookUrl, Encoding.UTF8.GetString(TotpSecretProtector.Unprotect(protectedValue!, key)));
+        }
+        using var telegramWebhook = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage" });
+        Assert.Equal(HttpStatusCode.OK, telegramWebhook.StatusCode);
+
+        using var createdCodeResponse = await SendAdminAsync(HttpMethod.Post, "/api/admin/beta-codes", new { label = "campo" });
+        Assert.Equal(HttpStatusCode.Created, createdCodeResponse.StatusCode);
+        var createdCode = await createdCodeResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var codeId = createdCode.GetProperty("id").GetGuid();
+        var plaintextCode = createdCode.GetProperty("code").GetString()!;
+        Assert.Equal(43, plaintextCode.Length);
+        using var codesResponse = await SendWithSessionAsync("/api/admin/beta-codes");
+        var codes = await codesResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.DoesNotContain(codes.GetProperty("items").EnumerateArray(), row => row.TryGetProperty("code", out _));
+
+        using var revokeCode = await SendAdminAsync(HttpMethod.Post, $"/api/admin/beta-codes/{codeId:D}/revoke", new { });
+        Assert.Equal(HttpStatusCode.NoContent, revokeCode.StatusCode);
+        using var revokeInstallation = await SendAdminAsync(HttpMethod.Post, $"/api/admin/installations/{_installationId:D}/revoke", new { });
+        Assert.Equal(HttpStatusCode.NoContent, revokeInstallation.StatusCode);
+        using var auditResponse = await SendWithSessionAsync("/api/admin/audit-log?pageSize=100");
+        var audit = await auditResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var actions = audit.GetProperty("items").EnumerateArray().Select(row => row.GetProperty("action").GetString()).ToArray();
+        Assert.Contains("retention.configure", actions);
+        Assert.Contains("webhook.configure", actions);
+        Assert.Contains("beta_code.create", actions);
+        Assert.Contains("beta_code.revoke", actions);
+        Assert.Contains("installation.revoke", actions);
+        var auditBody = await auditResponse.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(plaintextCode, auditBody, StringComparison.Ordinal);
+
+        using var deleteInstallation = await SendAdminAsync(HttpMethod.Delete, $"/api/admin/installations/{_installationId:D}");
+        Assert.Equal(HttpStatusCode.NoContent, deleteInstallation.StatusCode);
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>();
+            Assert.False(await database.Installations.AnyAsync(row => row.Id == _installationId));
+            Assert.True(await database.AuditLog.AnyAsync(row => row.Action == "installation.delete" && row.Target == _installationId.ToString("D")));
+            Assert.False(await database.ReportsRaw.AnyAsync(row => row.InstallationId == _installationId));
+        }
+    }
+
     private async Task SeedAsync()
     {
         await using var scope = _factory.Services.CreateAsyncScope();
@@ -233,8 +394,38 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             Status = "failed",
             RequiresReboot = false
         });
+        database.RunProblems.Add(new RunProblemRecord
+        {
+            Id = Guid.NewGuid(), RunId = _runId, Phase = "before", RuleId = "gpu-driver", Severity = "warning", Title = "Driver", State = "continuing"
+        });
+        database.RunProblems.Add(new RunProblemRecord
+        {
+            Id = Guid.NewGuid(), RunId = _runId, Phase = "after", RuleId = "gpu-driver", Severity = "warning", Title = "Driver", State = "resolved"
+        });
+        database.RunErrors.Add(new RunErrorRecord
+        {
+            Id = Guid.NewGuid(), RunId = _runId, Stage = "apply", Type = "IOException", Message = "redigido", Signature = "sig-test"
+        });
+        database.CommunityResults.Add(new CommunityResultRecord
+        {
+            Id = Guid.NewGuid(), InstallationId = _installationId, ReceivedAt = _now.AddMinutes(6), Cpu = "AMD", Gpu = "NVIDIA",
+            RamGb = 32, RamMts = 6000, WindowsBuild = "26100", Month = "2026-12", Tweak = "test-tweak", Group = "grupo-grafico",
+            Game = "Jogo teste", Verdict = "Better", AverageFpsChange = 3, OnePercentLowChange = 2, CiLowPercent = 0.5,
+            CiHighPercent = 4, AppVersion = "0.1.0-test", HwClass = "amd/nvidia"
+        });
+        database.Alerts.Add(new AlertRecord
+        {
+            Id = Guid.NewGuid(), Kind = "tweak_failure_multi_pc", Key = "test-tweak", Severity = "high", OpenedAt = _now,
+            LastSeenAt = _now, Details = "{\"evidence\":{\"installations\":2},\"suggestedAction\":\"Reproduzir o ajuste no laboratório e abrir um BUG se a falha for confirmada.\"}"
+        });
+        database.Alerts.Add(new AlertRecord
+        {
+            Id = Guid.NewGuid(), Kind = "rule_suspect", Key = "gpu-driver", Severity = "medium", OpenedAt = _now,
+            LastSeenAt = _now, Details = "{}"
+        });
         await database.SaveChangesAsync();
         _cookie = $"{AdminSessionSecurity.CookieName}={sessionToken}";
+        _csrf = AdminSessionSecurity.CreateCsrfToken(sessionToken);
     }
 
     private async Task<HttpResponseMessage> SendWithSessionAsync(string path)
@@ -242,6 +433,22 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("Cookie", _cookie);
         return await _client.SendAsync(request);
+    }
+
+    private static async Task AssertOkAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK,
+            $"Expected {response.RequestMessage?.RequestUri?.PathAndQuery} to succeed; received {(int)response.StatusCode} {response.StatusCode}: {body[..Math.Min(body.Length, 3000)]}");
+    }
+
+    private Task<HttpResponseMessage> SendAdminAsync(HttpMethod method, string path, object? body = null, bool includeCsrf = true)
+    {
+        var request = new HttpRequestMessage(method, path);
+        request.Headers.Add("Cookie", _cookie);
+        if (includeCsrf) request.Headers.Add(AdminSessionSecurity.CsrfHeaderName, _csrf);
+        if (body is not null) request.Content = JsonContent.Create(body);
+        return _client.SendAsync(request);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider

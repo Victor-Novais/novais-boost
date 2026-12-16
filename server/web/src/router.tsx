@@ -11,6 +11,14 @@ const RunsPage = lazy(() => import('@/pages/runs').then((module) => ({ default: 
 const RunDetailPage = lazy(() => import('@/pages/run-detail').then((module) => ({ default: module.RunDetailPage })))
 const PcsPage = lazy(() => import('@/pages/pcs').then((module) => ({ default: module.PcsPage })))
 const PcDetailPage = lazy(() => import('@/pages/pc-detail').then((module) => ({ default: module.PcDetailPage })))
+const TweaksPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.TweaksPage })))
+const TweakDetailPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.TweakDetailPage })))
+const DiagnosticsPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.DiagnosticsPage })))
+const GainPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.GainPage })))
+const ErrorsPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.ErrorsPage })))
+const VersionsPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.VersionsPage })))
+const AuditPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.AuditPage })))
+const AdminPage = lazy(() => import('@/pages/analysis').then((module) => ({ default: module.AdminPage })))
 
 export type DashboardSearch = {
   period?: '7d' | '30d' | '90d' | 'custom'
@@ -20,6 +28,7 @@ export type DashboardSearch = {
   mode?: 'all' | 'simulation' | 'apply'
   from?: string
   to?: string
+  analysisTables?: string
 }
 
 function parseSearch(search: Record<string, unknown>): DashboardSearch {
@@ -33,6 +42,7 @@ function parseSearch(search: Record<string, unknown>): DashboardSearch {
     mode,
     from: isDate(search.from) ? search.from : undefined,
     to: isDate(search.to) ? search.to : undefined,
+    analysisTables: typeof search.analysisTables === 'string' ? search.analysisTables.slice(0, 8_000) : undefined,
   }
 }
 
@@ -108,7 +118,63 @@ const pcDetailRoute = createRoute({
   component: () => <DashboardShell><PcDetailPage /></DashboardShell>,
 })
 
-const routeTree = rootRoute.addChildren([loginRoute, overviewRoute, runsRoute, runDetailRoute, pcsRoute, pcDetailRoute])
+const tweaksRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ajustes',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><TweaksPage /></DashboardShell>,
+})
+
+const tweakDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ajustes/$tweakId',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><TweakDetailPage /></DashboardShell>,
+})
+
+const diagnosticsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/diagnostico',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><DiagnosticsPage /></DashboardShell>,
+})
+
+const gainRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ganho',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><GainPage /></DashboardShell>,
+})
+
+const errorsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/erros',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><ErrorsPage /></DashboardShell>,
+})
+
+const versionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/versoes',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><VersionsPage /></DashboardShell>,
+})
+
+const auditRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auditoria',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><AuditPage /></DashboardShell>,
+})
+
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin',
+  beforeLoad: requireSession,
+  component: () => <DashboardShell><AdminPage /></DashboardShell>,
+})
+
+const routeTree = rootRoute.addChildren([loginRoute, overviewRoute, runsRoute, runDetailRoute, pcsRoute, pcDetailRoute, tweaksRoute, tweakDetailRoute, diagnosticsRoute, gainRoute, errorsRoute, versionsRoute, auditRoute, adminRoute])
 
 export const router = createRouter({
   routeTree,

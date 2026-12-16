@@ -29,6 +29,7 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       InstallationTokens__Pepper: ${BETA_TOKEN_PEPPER:?Set BETA_TOKEN_PEPPER in server/deploy/.env}
       Admin__TotpEncryptionKey: ${ADMIN_TOTP_ENCRYPTION_KEY:?Set ADMIN_TOTP_ENCRYPTION_KEY in server/deploy/.env}
+      Webhook__EncryptionKey: ${WEBHOOK_ENCRYPTION_KEY:-}
       Database__MigrateOnStartup: "true"
       ConnectionStrings__Database: "Host=postgres;Port=5432;Database=${POSTGRES_DB:?Set POSTGRES_DB in server/deploy/.env};Username=${POSTGRES_USER:?Set POSTGRES_USER in server/deploy/.env};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/deploy/.env}"
     expose:

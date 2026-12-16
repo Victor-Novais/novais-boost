@@ -13,6 +13,7 @@ param(
     [string] $EvidencePath,
     [string] $TweaksRoot,
     [string] $DecisionPath,
+    [string] $ServerExportPath,
     [switch] $ValidateOnly
 )
 
@@ -25,6 +26,9 @@ if (-not $TweaksRoot) { $TweaksRoot = Join-Path $root 'data/tweaks' }
 if (-not $DecisionPath) { $DecisionPath = Join-Path $root 'docs/DECISOES.md' }
 $modulePath = Join-Path $PSScriptRoot 'LabEvidence.psm1'
 Import-Module -Name $modulePath -Force
+$fieldModulePath = Join-Path $PSScriptRoot 'ServerFieldEvidence.psm1'
+Import-Module -Name $fieldModulePath -Force
+$serverFieldEvidence = if ($ServerExportPath) { Read-ServerFieldExport -Path $ServerExportPath } else { $null }
 
 $accepted = [Collections.Generic.List[object]]::new()
 $rejected = [Collections.Generic.List[object]]::new()
@@ -181,6 +185,9 @@ $existingEvidence = if (Test-Path -LiteralPath $EvidencePath -PathType Leaf) {
     Get-Content -LiteralPath $EvidencePath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
 }
 else { [pscustomobject]@{} }
+if ($existingEvidence.fieldEvidence -and -not (Test-ServerFieldEvidenceRecord -Record $existingEvidence.fieldEvidence)) {
+    throw 'A evidência de campo existente está inválida; nada foi alterado.'
+}
 $evidenceMap = [ordered]@{}
 foreach ($property in $existingEvidence.PSObject.Properties) { $evidenceMap[$property.Name] = $property.Value }
 $labEvidence = [ordered]@{}
@@ -202,6 +209,7 @@ foreach ($group in $accepted | Group-Object evidenceId) {
     $labEvidence[$group.Name] = [ordered]@{ status = 'validated'; path = $latest.path; sha256 = $latest.sha256; createdAt = $latest.createdAt; results = $orderedHistory; schemaVersion = 1 }
 }
 $evidenceMap['labEvidence'] = $labEvidence
+if ($serverFieldEvidence) { $evidenceMap['fieldEvidence'] = $serverFieldEvidence }
 $measuredMap = [ordered]@{}
 foreach ($measured in @($existingEvidence.measuredTweaks)) { if ($measured.tweakId) { $measuredMap[$measured.tweakId] = $measured } }
 foreach ($group in $outcomes | Where-Object promoted | Group-Object tweakId) {
@@ -281,7 +289,11 @@ if ($demotedTweakIds.Count) { Write-Output "Ajustes com rodada pior em alguma cl
 foreach ($item in $rejected) { Write-Warning "$($item.path): $($item.reason)" }
 foreach ($item in $betaRejected) { Write-Warning "Relatório beta P-03 rejeitado ($($item.sha256)): $($item.reason)" }
 foreach ($item in $outcomes | Where-Object { -not $_.promoted }) { Write-Warning "$($item.tweakId): $($item.reason)" }
-if ($ValidateOnly) { Write-Output 'ValidateOnly: nenhum catálogo ou audit-evidence foi alterado.'; return }
+if ($ValidateOnly) {
+    if ($serverFieldEvidence) { Write-Output "Evidência de campo validada: $($serverFieldEvidence.openFindingCount) achado(s), SHA-256 $($serverFieldEvidence.sourceSha256)." }
+    Write-Output 'ValidateOnly: nenhum catálogo ou audit-evidence foi alterado.'
+    return
+}
 if (-not $PSCmdlet.ShouldProcess($EvidencePath, 'atualizar audit-evidence, promover resultados aprovados e retirar ajustes com rodada pior dos níveis')) { return }
 
 $backupDirectory = Join-Path $LabRoot ('ingest-backups/' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
@@ -352,3 +364,4 @@ catch {
     throw "Ingest interrompido. Cópias anteriores às mudanças ficam em '$backupDirectory'. $($_.Exception.Message)"
 }
 Write-Output "Ingest concluído. Backup prévio: $backupDirectory"
+if ($serverFieldEvidence) { Write-Output "Evidência de campo importada separadamente: $($serverFieldEvidence.openFindingCount) achado(s); não promove ajustes nem valida itens de laboratório." }

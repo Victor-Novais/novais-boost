@@ -344,6 +344,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tweaks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume resultados por ajuste */
+        get: operations["GetAdminTweaks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tweaks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalha motivos e ocorrências de um ajuste */
+        get: operations["GetAdminTweak"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/diagnostics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume regras de diagnóstico e evolução após a otimização */
+        get: operations["GetAdminDiagnostics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume medições A/B e intervalos de confiança */
+        get: operations["GetAdminGain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agrupa assinaturas de erro por etapa e versão */
+        get: operations["GetAdminErrors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compara a versão mais recente com a anterior */
+        get: operations["GetAdminVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista achados abertos e ações sugeridas */
+        get: operations["GetAdminFindings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta achados agregados como evidência de campo sem identificadores */
+        get: operations["GetFieldAuditExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/beta-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminBetaCodes"];
+        put?: never;
+        post: operations["CreateAdminBetaCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/beta-codes/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevokeAdminBetaCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/installations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminInstallationRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/installations/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevokeAdminInstallation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/installations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteAdminInstallation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminRetention"];
+        put: operations["SetAdminRetention"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminWebhook"];
+        put: operations["SetAdminWebhook"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminServerState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAdminAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -370,6 +650,29 @@ export interface components {
             email: string;
             csrfToken: string;
         };
+        AdminInstallationPage: {
+            items: components["schemas"]["AdminInstallationSummary"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int64 */
+            totalCount: number | string;
+        };
+        AdminInstallationSummary: {
+            /** Format: uuid */
+            id: string;
+            pcName: string;
+            hardwareClass: string;
+            appVersion: string;
+            /** Format: date-time */
+            firstSeen: string;
+            /** Format: date-time */
+            lastSeen: string;
+            /** Format: date-time */
+            revokedAt: null | string;
+            suspect: boolean;
+        };
         AdminOverviewResponse: {
             statistics: components["schemas"]["DashboardOverviewStatistics"];
             alerts: components["schemas"]["AdminAlertResponse"][];
@@ -389,6 +692,54 @@ export interface components {
             challengeToken: string;
             code: string;
         };
+        AuditFinding: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            key: string;
+            severity: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            evidence: components["schemas"]["JsonElement"];
+            suggestedAction: string;
+        };
+        AuditFindingsResponse: {
+            items: components["schemas"]["AuditFinding"][];
+        };
+        AuditLogPage: {
+            items: components["schemas"]["AuditLogSummary"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int64 */
+            totalCount: number | string;
+        };
+        AuditLogSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            adminId: null | string;
+            action: string;
+            target: null | string;
+            details: string;
+        };
+        BetaCodeListResponse: {
+            items: components["schemas"]["BetaCodeSummary"][];
+        };
+        BetaCodeSummary: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            revokedAt: null | string;
+        };
         CommunityEvidence: {
             tweak: string;
             /** Format: int32 */
@@ -404,6 +755,23 @@ export interface components {
              * @default 0
              */
             worse: number | string;
+        };
+        CommunityGainGroup: {
+            hardwareClass: string;
+            group: string;
+            game: string;
+            /** Format: int32 */
+            count: number | string;
+            /** Format: double */
+            averageFpsChange: number | string;
+            /** Format: double */
+            averageOnePercentLowChange: number | string;
+            /** Format: double */
+            averageCiLow: number | string;
+            /** Format: double */
+            averageCiHigh: number | string;
+            /** Format: int32 */
+            provenGainCount: number | string;
         };
         CommunitySummaryEvidence: {
             tweak: string;
@@ -424,6 +792,15 @@ export interface components {
             /** Format: int32 */
             results: number | string;
             tweaks: components["schemas"]["CommunitySummaryEvidence"][];
+        };
+        CreateBetaCodeRequest: {
+            label: null | string;
+        };
+        CreatedBetaCodeResponse: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            code: string;
         };
         DailyReportCount: {
             /** Format: date */
@@ -456,6 +833,31 @@ export interface components {
             medianGain: null | number | string;
             activity: components["schemas"]["DailyReportCount"][];
         };
+        DiagnosticAnalysisResponse: {
+            items: components["schemas"]["DiagnosticSummary"][];
+        };
+        DiagnosticSummary: {
+            ruleId: string;
+            title: string;
+            severity: string;
+            /** Format: int32 */
+            triggeredBefore: number | string;
+            /** Format: int32 */
+            triggeredAfter: number | string;
+            /** Format: int32 */
+            resolved: number | string;
+            /** Format: int32 */
+            persistent: number | string;
+            /** Format: int32 */
+            newAfter: number | string;
+            /** Format: double */
+            resolutionPercent: number | string;
+            /** Format: int32 */
+            suspectCount: number | string;
+        };
+        ErrorAnalysisResponse: {
+            items: components["schemas"]["ErrorSignatureSummary"][];
+        };
         ErrorReport: {
             version: string;
             windowsBuild: string;
@@ -465,8 +867,45 @@ export interface components {
             /** Format: date-time */
             when: string;
         };
+        ErrorSignatureSummary: {
+            signature: string;
+            type: string;
+            stage: string;
+            appVersion: string;
+            /** Format: int32 */
+            installations: number | string;
+            /** Format: int32 */
+            occurrences: number | string;
+            /** Format: date-time */
+            firstSeen: string;
+            /** Format: date-time */
+            lastSeen: string;
+            source: string;
+        };
+        FieldAuditExport: {
+            /** Format: int32 */
+            schemaVersion: number | string;
+            source: string;
+            /** Format: date-time */
+            exportedAtUtc: string;
+            /** Format: int32 */
+            openFindingCount: number | string;
+            findings: components["schemas"]["FieldFindingCount"][];
+        };
+        FieldFindingCount: {
+            kind: string;
+            severity: string;
+            /** Format: int32 */
+            count: number | string;
+        };
         /** @enum {unknown} */
         FormFactor: "unknown" | "desktop" | "laptop" | null;
+        GainAnalysisResponse: {
+            runs: components["schemas"]["RunGainGroup"][];
+            community: components["schemas"]["CommunityGainGroup"][];
+            /** Format: int32 */
+            abWithoutProvenGain: number | string;
+        };
         HealthResponse: {
             status: string;
             version: string;
@@ -529,6 +968,18 @@ export interface components {
             runId: string;
             duplicate: boolean;
         };
+        RetentionRequest: {
+            /** Format: int32 */
+            months: number | string;
+        };
+        RetentionResponse: {
+            /** Format: int32 */
+            months: number | string;
+            /** Format: int32 */
+            minimumMonths: number | string;
+            /** Format: int32 */
+            maximumMonths: number | string;
+        };
         RunDashboardPage: {
             items: components["schemas"]["RunDashboardRow"][];
             nextCursor: null | string;
@@ -565,6 +1016,17 @@ export interface components {
             tweakCount: number | string;
             /** Format: int32 */
             failedTweaks: number | string;
+        };
+        RunGainGroup: {
+            hardwareClass: string;
+            /** Format: int32 */
+            count: number | string;
+            /** Format: double */
+            averageGainIndex: number | string;
+            /** Format: double */
+            averageCiLow: null | number | string;
+            /** Format: double */
+            averageCiHigh: null | number | string;
         };
         RunReport: {
             /** Format: int32 */
@@ -745,8 +1207,38 @@ export interface components {
             outcome: components["schemas"]["TweakOutcome"];
             requiresRestart: boolean;
         };
+        ServerStateResponse: {
+            databaseReady: boolean;
+            sessionActive: boolean;
+            /** Format: date-time */
+            sessionStartedAt: null | string;
+            latestBackupOk: null | boolean;
+            /** Format: double */
+            diskUsagePercent: null | number | string;
+        };
         /** @enum {unknown} */
         Severity: "critical" | "warning" | "info";
+        TweakAnalysisResponse: {
+            items: components["schemas"]["TweakSummary"][];
+        };
+        TweakDetailResponse: {
+            tweakId: string;
+            name: string;
+            /** Format: int32 */
+            executions: number | string;
+            reasons: components["schemas"]["TweakReasonCount"][];
+            failuresByHardware: components["schemas"]["TweakFailureBreakdown"][];
+            failuresByWindows: components["schemas"]["TweakFailureBreakdown"][];
+            failuresByVersion: components["schemas"]["TweakFailureBreakdown"][];
+            recentRuns: components["schemas"]["TweakRunReference"][];
+        };
+        TweakFailureBreakdown: {
+            hardwareClass: null | string;
+            windowsBuild: null | string;
+            appVersion: null | string;
+            /** Format: int32 */
+            count: number | string;
+        };
         /** @enum {unknown} */
         TweakLevel: "safe" | "competitive" | "extreme" | null;
         TweakOutcome: {
@@ -760,6 +1252,41 @@ export interface components {
         TweakOutcomeReason: "hardware" | "antiCheat" | "windowsVersion" | "level" | "experimental" | "userDeselected" | "unreadable" | "managedPc" | null;
         /** @enum {unknown} */
         TweakOutcomeStatus: "appliedVerified" | "appliedUnverified" | "alreadySet" | "skipped" | "failed" | "reverted";
+        TweakReasonCount: {
+            status: null | string;
+            reason: null | string;
+            /** Format: int32 */
+            count: number | string;
+        };
+        TweakRunReference: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            appVersion: string;
+            mode: string;
+            status: string;
+        };
+        TweakSummary: {
+            tweakId: string;
+            name: string;
+            /** Format: int32 */
+            executions: number | string;
+            /** Format: int32 */
+            appliedVerified: number | string;
+            /** Format: int32 */
+            appliedUnverified: number | string;
+            /** Format: int32 */
+            alreadySet: number | string;
+            /** Format: int32 */
+            skipped: number | string;
+            /** Format: int32 */
+            failed: number | string;
+            /** Format: int32 */
+            reverted: number | string;
+            /** Format: double */
+            failureRatePercent: number | string;
+        };
         TweakValueOutcome: {
             target: string;
             valueBefore: string;
@@ -768,6 +1295,42 @@ export interface components {
             verified: null | boolean;
             reason?: null | components["schemas"]["TweakOutcomeReason"];
             error?: null | string;
+        };
+        VersionComparisonResponse: {
+            versions: components["schemas"]["VersionSummary"][];
+            latestDifference: null | components["schemas"]["VersionDifference"];
+        };
+        VersionDifference: {
+            previousVersion: string;
+            currentVersion: string;
+            /** Format: double */
+            failureRateDifferencePercent: number | string;
+            /** Format: int32 */
+            runCountDifference: number | string;
+            /** Format: int32 */
+            installationCountDifference: number | string;
+        };
+        VersionSummary: {
+            version: string;
+            /** Format: int32 */
+            runs: number | string;
+            /** Format: date-time */
+            firstRunAt: string;
+            /** Format: date-time */
+            lastRunAt: string;
+            /** Format: int32 */
+            installations: number | string;
+            /** Format: int32 */
+            failedTweaks: number | string;
+            /** Format: int32 */
+            appliedTweaks: number | string;
+        };
+        WebhookRequest: {
+            url: null | string;
+        };
+        WebhookStatusResponse: {
+            configured: boolean;
+            host: null | string;
         };
     };
     responses: never;
@@ -1825,6 +2388,625 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminTweaks: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweakAnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminTweak: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TweakDetailResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminDiagnostics: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosticAnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminGain: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GainAnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminErrors: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorAnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminVersions: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                version?: string;
+                hw?: string;
+                windows?: string;
+                mode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionComparisonResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminFindings: {
+        parameters: {
+            query?: {
+                severity?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditFindingsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetFieldAuditExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldAuditExport"];
+                };
+            };
+        };
+    };
+    GetAdminBetaCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetaCodeListResponse"];
+                };
+            };
+        };
+    };
+    CreateAdminBetaCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBetaCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedBetaCodeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RevokeAdminBetaCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminInstallationRecords: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInstallationPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RevokeAdminInstallation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteAdminInstallation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionResponse"];
+                };
+            };
+        };
+    };
+    SetAdminRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookStatusResponse"];
+                };
+            };
+        };
+    };
+    SetAdminWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookStatusResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAdminServerState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerStateResponse"];
+                };
+            };
+        };
+    };
+    GetAdminAuditLog: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

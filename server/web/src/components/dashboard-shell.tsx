@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { Activity, AlertTriangle, BarChart3, ChevronRight, CircleHelp, Computer, LogOut, Menu, Moon, Sun, Waypoints } from 'lucide-react'
+import { Activity, AlertTriangle, BarChart3, Bug, ChartNoAxesCombined, ChevronRight, CircleHelp, Computer, GitCompareArrows, LogOut, Menu, Moon, ScrollText, Settings2, SlidersHorizontal, Sun, Waypoints } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GlobalFilters } from '@/components/global-filters'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -11,6 +11,13 @@ const navigation = [
   { to: '/', label: 'Visão geral', icon: BarChart3 },
   { to: '/execucoes', label: 'Execuções', icon: Activity },
   { to: '/pcs', label: 'PCs', icon: Computer },
+  { to: '/ajustes', label: 'Ajustes', icon: SlidersHorizontal },
+  { to: '/diagnostico', label: 'Diagnóstico', icon: AlertTriangle },
+  { to: '/ganho', label: 'Ganho', icon: ChartNoAxesCombined },
+  { to: '/erros', label: 'Erros', icon: Bug },
+  { to: '/versoes', label: 'Versões', icon: GitCompareArrows },
+  { to: '/auditoria', label: 'Auditoria', icon: ScrollText },
+  { to: '/admin', label: 'Administração', icon: Settings2 },
 ] as const
 
 export function DashboardShell({ children }: { children: ReactNode }) {
@@ -49,7 +56,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     }
   }
 
-  const pageTitle = pathname.startsWith('/execucoes') ? 'Execuções' : pathname.startsWith('/pcs') ? 'PCs' : 'Visão geral'
+  const pageTitle = pathname.startsWith('/execucoes') ? 'Execuções' : pathname.startsWith('/pcs') ? 'PCs'
+    : pathname.startsWith('/ajustes') ? 'Ajustes' : pathname === '/diagnostico' ? 'Diagnóstico'
+      : pathname === '/ganho' ? 'Ganho' : pathname === '/erros' ? 'Erros'
+        : pathname === '/versoes' ? 'Versões' : pathname === '/auditoria' ? 'Auditoria'
+          : pathname === '/admin' ? 'Administração' : 'Visão geral'
 
   return (
     <div className="app-shell">
@@ -126,11 +137,6 @@ function Navigation({ currentPath, onNavigate }: { currentPath: string; onNaviga
           </Link>
         )
       })}
-      <span className="rail-caption nav-secondary-title">ACOMPANHAMENTO</span>
-      <Link to="/" hash="alerts" search={() => ({ ...search })} className="nav-link">
-        <AlertTriangle size={17} strokeWidth={1.8} aria-hidden="true" />
-        <span>Alertas</span>
-      </Link>
     </nav>
   )
 }

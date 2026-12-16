@@ -16,6 +16,16 @@
 
 **Validação:** Vitest cobre os filtros e agregações do painel com 100% de linhas; Playwright verifica login, logout com CSRF, navegação, relatórios, PC, filtros, axe, LCP e interação usando respostas sintéticas apenas nos testes. Testes de integração exercitam as consultas autenticadas e a autenticação com PostgreSQL/Testcontainers na CI; o Docker local não foi iniciado.
 
+## 16/12/2026 · F63 · Análise do servidor e evidência de campo
+
+As novas páginas usam consultas agregadas da API autenticada e os filtros globais de data, versão, hardware, Windows e modo. A busca, a ordenação, a direção e a página da tabela ficam no endereço; cada tabela mostra até 50 linhas por vez, e a API mantém limites de resposta para impedir que o navegador monte listas extensas. `audit.json` é uma exportação schema 1 com somente contagens abertas por tipo e gravidade: não inclui nomes, IDs, assinaturas brutas, ações administrativas nem detalhes.
+
+`lab-ingest.ps1` valida o schema, a data e a soma das contagens, calcula o SHA-256 da exportação e salva somente o resumo redigido em `fieldEvidence`. Esse campo fica separado de `labEvidence`; não valida P-01, não altera a nota de `audit.ps1` e não promove medições ou níveis de ajustes. `-ValidateOnly` não grava arquivos. Os testes incluem um JSON malicioso com identificadores para provar que eles não são persistidos.
+
+O webhook aceita apenas HTTPS em `discord.com` ou `api.telegram.org`, porta padrão 443 e caminho exato no formato de cada serviço; rejeita credenciais, query, fragmento, caminho adicional e segmentos inválidos. A URL é protegida com AES-GCM por `TotpSecretProtector`, usando chave local Base64 de 32 bytes (`Webhook:EncryptionKey`), e a API retorna somente estado e host. Nenhum envio automático foi ativado nesta fase. Criações/revogações, retenção, webhook e exclusão são gravadas no log administrativo; o código beta aparece em texto apenas na resposta de criação.
+
+**Validação local:** build Release do servidor com `-warnaserror` e 0 avisos, 24 testes unitários, Compose config, lint/typecheck/build do painel, 6 Vitest (100% linhas), 6 Playwright/axe, detecção visual sem achados e testes PowerShell de schema, hash, privacidade, `ValidateOnly`, separação do laboratório e ausência de promoção. Integrações PostgreSQL/Testcontainers, cobertura combinada e desempenho de 10 mil resultados são gates obrigatórios do runner Linux com Docker; não iniciamos o Docker local.
+
 ## 16/12/2026 · F58.2 · Dependências portáveis do contrato
 
 `TweakLevel`, `Severity` e `FormFactor` pertencem a Contracts porque os DTOs compartilhados usam esses enums; mantêm o namespace `NovaisBoost.Core` e não dependem do Windows. `TweakOutcomeCoverage` também foi movido por ser um resultado determinístico sobre os DTOs `TweakOutcome`. `TweakApplyResult` permanece no Core porque guarda uma `SettingChange` e a exceção original, dados de execução do motor e não do contrato de rede. O redator em Contracts exige `replacement`; `RunReportPrivacy` no Core mantém o atalho localizado via `Strings`.
