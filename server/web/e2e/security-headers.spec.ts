@@ -20,7 +20,7 @@ test('Caddy sends strict security headers and blocks an injected inline script',
 
   const apiResponse = await page.request.get(apiUrl!, { headers: { Host: apiHost! } })
   expect(apiResponse.status()).toBe(200)
-  expectSecurityHeaders(await apiResponse.allHeaders())
+  expectSecurityHeaders(apiResponse.headers())
 
   await page.evaluate(() => {
     const script = document.createElement('script')
