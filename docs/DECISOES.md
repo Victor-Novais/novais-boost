@@ -10,6 +10,12 @@
 
 `TweakLevel`, `Severity` e `FormFactor` pertencem a Contracts porque os DTOs compartilhados usam esses enums; mantêm o namespace `NovaisBoost.Core` e não dependem do Windows. `TweakOutcomeCoverage` também foi movido por ser um resultado determinístico sobre os DTOs `TweakOutcome`. `TweakApplyResult` permanece no Core porque guarda uma `SettingChange` e a exceção original, dados de execução do motor e não do contrato de rede. O redator em Contracts exige `replacement`; `RunReportPrivacy` no Core mantém o atalho localizado via `Strings`.
 
+## 16/12/2026 · F58.3 · Limites e datas do contrato compartilhado
+
+O validador aceita corpos até 1 MiB, alinhado ao limite da API. Texto tem limite padrão de 4.096 caracteres Unicode; campos de identidade, versão, hardware, nomes, títulos, comentário e valores têm limites menores definidos por campo no `RunReportValidator`. O nome do PC mantém a política existente de 3–40 letras Unicode, números, espaços ou hífens; o ID precisa ser GUID não vazio. A execução deve ter duração entre zero e 24 horas, início entre agora menos 365 dias e agora mais cinco minutos, e `SentAt`, quando preenchido, não pode ser futuro além da mesma tolerância. Os erros incluem código e caminho estáveis, sem reproduzir valores do relatório.
+
+O app valida após aplicar o opt-in, nome e ID locais ao relatório que será enviado/enfileirado, e valida novamente cada arquivo lido da fila. Relatórios que falham não são gravados nem enviados. O validador não consulta relógio local de forma externa, hardware ou Windows.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

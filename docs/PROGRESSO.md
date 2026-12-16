@@ -4,7 +4,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F58.3.** F58.1 e F58.2 estão concluídas. O contrato e o redator compilam sem dependência de Windows; as suítes existentes passaram em pt-BR e en-US.
+**Próxima ação: F58.4.** F58.1–F58.3 estão concluídas em código. Build Release `-warnaserror` sem avisos; cobertura Contracts 100% linhas / 97,36% branches; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US.
 
 **Parte 7 — estado:** P7.0 ✅C · F58 🛠 em andamento · F59–F66 Pendente · F67 Pendente (assistida).
 
@@ -21,7 +21,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 |---|---|---|
 | F58.1 | ✅C | Decisão da seção 1 do plano registrada em `docs/DECISOES.md` no P7.0; PR #45 e CI verde. |
 | F58.2 | ✅C | `RunReport`, JSON e redator, `TweakOutcome*`, `TweakLevel`, `FormFactor`, `Severity`, três DTOs coletivos e `ErrorReport` movidos para Contracts, mantendo `NovaisBoost.Core`; redator recebe `replacement` e Core mantém `RunReportPrivacy` localizado. Contracts Release `-warnaserror` sem avisos com `EnableWindowsTargeting=false`; solução 0 avisos; 1.081 Core + 758 App passaram em pt-BR e en-US. |
-| F58.3 | 🛠 em andamento | Criar `RunReportValidator`, `ContractVersion`, testes e validação do app antes de enfileirar; cobertura Contracts ≥ 95%. |
+| F58.3 | ✅C | `ContractVersion` acompanha o schema v1; validador de seções, consentimento, PC/GUID, enums, limites e datas compartilhado pelo app e API. Valida antes de gravar e ao ler a fila. `NovaisBoost.Contracts.Tests`: 27 aprovados, cobertura 100% linhas / 97,36% branches; solução Release `-warnaserror`, 0 avisos; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US. |
 | F58.4 | Pendente | Criar solução e estrutura server com analisadores como erro; build Linux sem avisos. |
 | F58.5 | Pendente | Compose, perfis, Caddyfile, `.env.example` e teste de segredo versionado. |
 | F58.6 | Pendente | Workflow `server.yml` e filtros de pasta em `ci.yml`. |

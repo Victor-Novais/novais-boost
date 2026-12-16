@@ -99,6 +99,38 @@ public sealed class BetaReportQueueTests
     }
 
     [Fact]
+    public void QueueRejectsReportsWithFieldsOverTheSharedContractLimit()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        var invalid = CreateReport(app) with
+        {
+            ErrorsAndWarnings = new RunReportErrorsAndWarnings(
+                [new RunReportError("stage", new string('x', RunReportValidator.MaximumTextLength + 1))], [], [])
+        };
+
+        Assert.False(BetaReportQueue.Enqueue(app, invalid));
+        Assert.Empty(QueueFiles(app));
+    }
+
+    [Fact]
+    public void QueueLoadDeletesReportsThatFailTheSharedContractValidator()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
+        var path = Assert.Single(QueueFiles(app));
+        var envelope = JsonNode.Parse(File.ReadAllText(path))!;
+        envelope["report"]!["identification"]!["pcName"] = "bad/name";
+        File.WriteAllText(path, envelope.ToJsonString());
+
+        Assert.Empty(BetaReportQueue.LoadPending(app));
+        Assert.False(File.Exists(path));
+    }
+
+    [Fact]
     public void UpdatedLocalReportRefreshesItsQueuedCopy()
     {
         using var fixture = new MenuFixture();
@@ -304,7 +336,7 @@ public sealed class BetaReportQueueTests
     }
 
     private static RunReport CreateReport(AppServices app) => RunReportFactory.Create(app,
-        DateTimeOffset.Parse("2026-12-07T12:00:00Z", System.Globalization.CultureInfo.InvariantCulture),
+        DateTimeOffset.UtcNow.AddMinutes(-10),
         TimeSpan.FromSeconds(1), RunReportMode.Simulation);
 
     private static string[] QueueFiles(AppServices app) =>

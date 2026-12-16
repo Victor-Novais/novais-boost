@@ -41,6 +41,11 @@ internal static class BetaReportQueue
         }
         if (safeReport is null)
             return false;
+        if (RunReportValidator.Validate(safeReport).Count > 0)
+        {
+            app.Log.Warning(Strings.T("beta.queue.invalidRemoved"));
+            return false;
+        }
 
         var directory = DirectoryPath(app);
         var fileName = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) +
@@ -85,6 +90,11 @@ internal static class BetaReportQueue
         }
         if (safeReport is null)
             return;
+        if (RunReportValidator.Validate(safeReport).Count > 0)
+        {
+            app.Log.Warning(Strings.T("beta.queue.invalidRemoved"));
+            return;
+        }
         foreach (var item in LoadPending(app).Where(item =>
                      item.Report.Identification.StartedAt == report.Identification.StartedAt &&
                      string.Equals(item.Report.Identification.AppVersion, report.Identification.AppVersion, StringComparison.Ordinal)))
@@ -137,7 +147,8 @@ internal static class BetaReportQueue
             {
                 var envelope = JsonSerializer.Deserialize<QueueEnvelope>(File.ReadAllText(path), Json);
                 if (envelope is null || envelope.SchemaVersion != SchemaVersion || envelope.QueuedAt == default ||
-                    envelope.Report is null || !HasRequiredSections(envelope.Report))
+                    envelope.Report is null || !HasRequiredSections(envelope.Report) ||
+                    RunReportValidator.Validate(envelope.Report).Count > 0)
                 {
                     RemoveFile(path);
                     app.Log.Warning(Strings.T("beta.queue.invalidRemoved"));
