@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NovaisBoost.Core;
@@ -13,10 +9,10 @@ internal sealed record BetaReportSendResult(bool Succeeded, string? DocumentUrl 
 internal sealed record PreparedBetaReport(string Endpoint, string Code, string PcName, Guid InstallationId,
     string Json, RunReport Report);
 
-/// <summary>Sends an opted-in, redacted run report to the receiver in the current beta invitation.</summary>
+/// <summary>Prepares reports for the consent-gated self-hosted beta API.</summary>
 internal static class BetaReportClient
 {
-    internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
+    internal static readonly TimeSpan RequestTimeout = ReportServerClient.RequestTimeout;
     private static readonly string[] DataSent =
     [
         "identification", "hardwareAndSystem", "diagnosisBefore", "plan", "protection", "tweakResults",
@@ -26,26 +22,9 @@ internal static class BetaReportClient
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
     };
-    private static readonly JsonSerializerOptions ResponseJson = new(JsonSerializerDefaults.Web);
-    private static readonly HashSet<string> ReceiverErrors =
-    [
-        "invalid_request", "invalid_json", "payload_too_large", "receiver_not_configured", "invalid_report",
-        "invalid_report_schema", "receiver_busy", "daily_limit_reached", "receiver_error"
-    ];
 
-    internal static BetaReportSendResult Send(AppServices app, RunReport report, HttpMessageHandler? transport = null)
-    {
-        ArgumentNullException.ThrowIfNull(app);
-        ArgumentNullException.ThrowIfNull(report);
-
-        var settings = app.Settings;
-        if (!BetaConsentGate.IsAllowed(settings))
-            return new(false, ErrorCode: "consent_required");
-        var prepared = PrepareRequest(settings, report);
-        return prepared is null
-            ? new(false, ErrorCode: "identity_unavailable")
-            : SendPrepared(app, prepared, transport);
-    }
+    internal static BetaReportSendResult Send(AppServices app, RunReport report, HttpMessageHandler? transport = null,
+        BetaInstallationTokenStore? tokenStore = null) => ReportServerClient.SendReport(app, report, transport, tokenStore);
 
     internal static RunReport? PrepareForQueue(AppSettings settings, RunReport report)
     {
@@ -68,16 +47,8 @@ internal static class BetaReportClient
         try
         {
             var reportToSend = RedactReport(report, pcName, installationId, queued: false);
-            var requestBody = JsonSerializer.Serialize(new
-            {
-                action = "report",
-                schemaVersion = RunReport.CurrentSchemaVersion,
-                installationId = installationId.ToString("D"),
-                pcName,
-                code = beta.Code,
-                report = reportToSend
-            }, RequestJson);
-            return new PreparedBetaReport(beta.Endpoint!, beta.Code!, pcName, installationId, requestBody, reportToSend);
+            return new PreparedBetaReport(beta.Endpoint!, beta.Code!, pcName, installationId,
+                JsonSerializer.Serialize(reportToSend, RequestJson), reportToSend);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
         {
@@ -86,71 +57,8 @@ internal static class BetaReportClient
     }
 
     internal static BetaReportSendResult SendPrepared(AppServices app, PreparedBetaReport prepared,
-        HttpMessageHandler? transport = null)
-    {
-        ArgumentNullException.ThrowIfNull(app);
-        ArgumentNullException.ThrowIfNull(prepared);
-
-        var settings = app.Settings;
-        var beta = settings.BetaOrDefault;
-        if (!BetaConsentGate.IsAllowed(settings))
-            return new(false, ErrorCode: "consent_required");
-        if (!string.Equals(beta.Endpoint, prepared.Endpoint, StringComparison.Ordinal) ||
-            !string.Equals(beta.Code, prepared.Code, StringComparison.Ordinal) ||
-            !string.Equals(beta.PcName, prepared.PcName, StringComparison.Ordinal) ||
-            !Guid.TryParseExact(beta.InstallationId, "D", out var currentId) || currentId != prepared.InstallationId)
-            return new(false, ErrorCode: "consent_changed");
-
-        try
-        {
-            using var client = transport is null
-                ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
-                : new HttpClient(transport, disposeHandler: false);
-            client.Timeout = RequestTimeout;
-            using var request = new HttpRequestMessage(HttpMethod.Post, prepared.Endpoint)
-            {
-                Content = new StringContent(prepared.Json, Encoding.UTF8, new MediaTypeHeaderValue("application/json"))
-            };
-
-            HttpResponseMessage? received = null;
-            var madeRequest = BetaConsentGate.RunIfAllowed(settings, () =>
-                received = BetaReportHttp.SendWithAppsScriptRedirect(client, request, new Uri(prepared.Endpoint, UriKind.Absolute)));
-            if (!madeRequest || received is null)
-                return new(false, ErrorCode: "consent_required");
-
-            using (received)
-            {
-                var responseText = received.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                if (!received.IsSuccessStatusCode)
-                {
-                    BetaReportResponse? rejectedResponse = null;
-                    try { rejectedResponse = JsonSerializer.Deserialize<BetaReportResponse>(responseText, ResponseJson); }
-                    catch (JsonException) { }
-                    var errorCode = rejectedResponse?.Error is { } receivedError && ReceiverErrors.Contains(receivedError)
-                        ? receivedError : "receiver_rejected";
-                    app.Log.Warning(Strings.T("beta.report.failed", errorCode));
-                    return new(false, ErrorCode: errorCode);
-                }
-                var response = JsonSerializer.Deserialize<BetaReportResponse>(responseText, ResponseJson);
-                if (response?.Ok != true || response.DocumentUrl is { } documentUrl && !IsSafeDocumentUrl(documentUrl))
-                {
-                    var errorCode = response?.Error is { } receivedError && ReceiverErrors.Contains(receivedError)
-                        ? receivedError : "invalid_response";
-                    app.Log.Warning(Strings.T("beta.report.failed", errorCode));
-                    return new(false, ErrorCode: errorCode);
-                }
-
-                app.Log.Info(Strings.T("beta.report.sent"));
-                return new(true, response.DocumentUrl, response.RunId);
-            }
-        }
-        catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException or
-                                      InvalidOperationException or ArgumentException or UriFormatException)
-        {
-            app.Log.Warning(Strings.T("beta.report.failed", error.GetType().Name));
-            return new(false, ErrorCode: "transport_failed");
-        }
-    }
+        HttpMessageHandler? transport = null, BetaInstallationTokenStore? tokenStore = null) =>
+        ReportServerClient.SendPreparedReport(app, prepared, transport, tokenStore);
 
     private static RunReport RedactReport(RunReport report, string pcName, Guid installationId, bool queued)
     {
@@ -173,7 +81,7 @@ internal static class BetaReportClient
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
         ]);
 
-        // These are the tester-selected identity fields explicitly allowed by the beta consent screen.
+        // These tester-selected identity fields are the only identifying values allowed by the beta consent screen.
         return safe with
         {
             Identification = safe.Identification with
@@ -192,35 +100,5 @@ internal static class BetaReportClient
             return true;
         installationId = Guid.Empty;
         return false;
-    }
-
-    private static bool IsSafeDocumentUrl(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
-        string.Equals(uri.Host, "docs.google.com", StringComparison.OrdinalIgnoreCase) &&
-        uri.AbsolutePath.StartsWith("/document/d/", StringComparison.Ordinal) &&
-        string.IsNullOrEmpty(uri.UserInfo) && string.IsNullOrEmpty(uri.Fragment);
-
-    private sealed record BetaReportResponse(bool Ok, string? DocumentUrl, string? RunId, string? Error);
-}
-
-/// <summary>Only follows the one response redirect used by Apps Script ContentService; never resends the report body.</summary>
-internal static class BetaReportHttp
-{
-    internal static HttpResponseMessage SendWithAppsScriptRedirect(HttpClient client, HttpRequestMessage request, Uri endpoint)
-    {
-        var response = client.SendAsync(request).GetAwaiter().GetResult();
-        if (response.StatusCode != HttpStatusCode.Found ||
-            !string.Equals(endpoint.Host, "script.google.com", StringComparison.OrdinalIgnoreCase) ||
-            response.Headers.Location is not { } location)
-            return response;
-
-        var destination = location.IsAbsoluteUri ? location : new Uri(endpoint, location);
-        if (destination.Scheme != Uri.UriSchemeHttps ||
-            !string.Equals(destination.Host, "script.googleusercontent.com", StringComparison.OrdinalIgnoreCase))
-            return response;
-
-        response.Dispose();
-        using var redirectRequest = new HttpRequestMessage(HttpMethod.Get, destination);
-        return client.SendAsync(redirectRequest).GetAwaiter().GetResult();
     }
 }
