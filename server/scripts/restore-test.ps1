@@ -5,8 +5,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $projectName = 'novais-test-backup-' + [Guid]::NewGuid().ToString('N')
-$repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$composeFile = Join-Path $repoRoot 'server\deploy\compose.backup-test.yaml'
+$repoRoot = [IO.Path]::GetFullPath((Join-Path (Join-Path $PSScriptRoot '..') '..'))
+$composeFile = Join-Path (Join-Path (Join-Path $repoRoot 'server') 'deploy') 'compose.backup-test.yaml'
 $composeBase = @('--project-name', $projectName, '--file', $composeFile)
 $started = $false
 

@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$deployDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\deploy'))
+$deployDirectory = [IO.Path]::GetFullPath((Join-Path (Join-Path $PSScriptRoot '..') 'deploy'))
 $envFile = Join-Path $deployDirectory '.env'
 $composeFile = Join-Path $deployDirectory 'compose.yaml'
 
@@ -18,7 +18,7 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     throw 'Docker CLI is required to run a server backup.'
 }
 
-$output = @(& docker compose --env-file $envFile --file $composeFile --profile backup run --rm --no-deps backup backup 2>&1)
+$output = @(& docker compose --project-name novais --env-file $envFile --file $composeFile --profile backup run --rm --no-deps backup backup 2>&1)
 $exitCode = $LASTEXITCODE
 if ($output.Count -gt 0) {
     $output | ForEach-Object { Write-Output $_ }

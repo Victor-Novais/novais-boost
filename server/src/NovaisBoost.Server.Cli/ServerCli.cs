@@ -43,6 +43,19 @@ public static class ServerCli
             return 2;
         }
 
+        var demoCount = 1;
+        if (args[0] == "seed-demo" && args.Length == 3 &&
+            (!int.TryParse(args[2], NumberStyles.None, CultureInfo.InvariantCulture, out demoCount) || demoCount is < 1 or > 10_000))
+        {
+            await output.WriteLineAsync("--count deve ser um inteiro entre 1 e 10000.");
+            return 2;
+        }
+
+        if (args is ["health", "ready"])
+        {
+            return await CheckReadinessAsync(output, cancellationToken);
+        }
+
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             await output.WriteLineAsync("ConnectionStrings:Database não está configurada.");
@@ -68,7 +81,7 @@ public static class ServerCli
                 "reprocess" => await ReprocessAsync(database, args, output, cancellationToken),
                 "retention" => await RunRetentionAsync(database, output, cancellationToken),
                 "export" => await ExportAuditAsync(database, output, cancellationToken),
-                "seed-demo" => await SeedDemoAsync(database, output, cancellationToken),
+                "seed-demo" => await SeedDemoAsync(database, demoCount, output, cancellationToken),
                 _ => 2
             };
         }
@@ -244,6 +257,31 @@ public static class ServerCli
         return 0;
     }
 
+    private static async Task<int> CheckReadinessAsync(TextWriter output, CancellationToken cancellationToken)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        try
+        {
+            using var response = await client.GetAsync("http://127.0.0.1:8080/health/ready", cancellationToken);
+            if (response.IsSuccessStatusCode)
+            {
+                await output.WriteLineAsync("API e banco prontos.");
+                return 0;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // The caller retries while the API starts.
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The readiness request timed out; the caller may retry.
+        }
+
+        await output.WriteLineAsync("API ainda não está pronta.");
+        return 1;
+    }
+
     private static async Task<int> StopSessionAsync(
         NovaisBoostDbContext database,
         bool backupOk,
@@ -342,6 +380,7 @@ public static class ServerCli
 
     private static async Task<int> SeedDemoAsync(
         NovaisBoostDbContext database,
+        int count,
         TextWriter output,
         CancellationToken cancellationToken)
     {
@@ -352,46 +391,61 @@ public static class ServerCli
         }
 
         var now = DateTimeOffset.UtcNow;
-        var report = DemoReportFactory.Create(DemoInstallationId, now);
-        var errors = RunReportValidator.Validate(report);
-        if (errors.Count > 0)
-        {
-            await output.WriteLineAsync("O relatório de demonstração não corresponde ao contrato atual.");
-            return 1;
-        }
-
-        var redacted = RunReportPrivacyRedactor.Redact(report, "[redigido]", [report.Identification.PcName!]);
-        var body = RunReportJson.Serialize(redacted);
-        var reportId = Guid.NewGuid();
-        var runId = Guid.NewGuid();
+        var lastIndex = count - 1;
+        var oldestIndex = lastIndex < 89 ? lastIndex : lastIndex - ((lastIndex - 89) % 90);
+        var oldestDemoRun = now.AddDays(-(oldestIndex % 90)).AddSeconds(-(oldestIndex / 90)).AddMinutes(-2);
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.Installations.Add(new InstallationRecord
         {
             Id = DemoInstallationId,
             PcName = "Demo PC 01",
             TokenHash = "seed-demo-token-disabled",
-            FirstSeen = now,
+            FirstSeen = oldestDemoRun,
             LastSeen = now,
             AppVersion = "0.1.0-demo",
             HwClass = "amd/nvidia",
             WindowsBuild = "26100",
             Suspect = false
         });
-        database.ReportsRaw.Add(new RawReportRecord
+        await database.SaveChangesAsync(cancellationToken);
+        for (var index = 0; index < count; index++)
         {
-            Id = reportId,
-            InstallationId = DemoInstallationId,
-            ReceivedAt = now,
-            Sha256 = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(body))),
-            SchemaVersion = report.SchemaVersion,
-            Body = body,
-            ProjectedAt = now
-        });
-        ProjectedRunStorage.Add(database, RunReportProjector.Project(runId, reportId, DemoInstallationId, redacted));
-        database.AuditLog.Add(CreateAudit(null, "seed_demo", null, "{\"created\":true}"));
+            var receivedAt = now.AddDays(-(index % 90)).AddSeconds(-(index / 90));
+            var startedAt = receivedAt.AddMinutes(-2);
+            var report = DemoReportFactory.Create(DemoInstallationId, startedAt);
+            if (RunReportValidator.Validate(report).Count > 0)
+            {
+                await output.WriteLineAsync("O relatório de demonstração não corresponde ao contrato atual.");
+                return 1;
+            }
+
+            var redacted = RunReportPrivacyRedactor.Redact(report, "[redigido]", [report.Identification.PcName!]);
+            var body = RunReportJson.Serialize(redacted);
+            var reportId = Guid.NewGuid();
+            var runId = Guid.NewGuid();
+            database.ReportsRaw.Add(new RawReportRecord
+            {
+                Id = reportId,
+                InstallationId = DemoInstallationId,
+                ReceivedAt = receivedAt,
+                Sha256 = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(body))),
+                SchemaVersion = report.SchemaVersion,
+                Body = body,
+                ProjectedAt = receivedAt
+            });
+            ProjectedRunStorage.Add(database, RunReportProjector.Project(runId, reportId, DemoInstallationId, redacted));
+
+            if ((index + 1) % 500 == 0 || index == count - 1)
+            {
+                await database.SaveChangesAsync(cancellationToken);
+                database.ChangeTracker.Clear();
+            }
+        }
+
+        database.AuditLog.Add(CreateAudit(null, "seed_demo", null, JsonSerializer.Serialize(new { count })));
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        await output.WriteLineAsync("Dados sintéticos de demonstração criados.");
+        await output.WriteLineAsync($"Dados sintéticos de demonstração criados: {count} execuções.");
         return 0;
     }
 
@@ -404,11 +458,13 @@ public static class ServerCli
         ["session", "start", "--label", _] => true,
         ["session", "stop"] => true,
         ["session", "stop", "--backup-ok"] => true,
+        ["health", "ready"] => true,
         ["reprocess"] => true,
         ["reprocess", "--since", _] => true,
         ["retention", "run"] => true,
         ["export", "audit"] => true,
         ["seed-demo"] => true,
+        ["seed-demo", "--count", _] => true,
         _ => false
     };
 
@@ -467,10 +523,11 @@ public static class ServerCli
         await output.WriteLineAsync("novais-server beta-code create --label <rótulo>");
         await output.WriteLineAsync("novais-server session start [--label <rótulo>]");
         await output.WriteLineAsync("novais-server session stop [--backup-ok]");
+        await output.WriteLineAsync("novais-server health ready (checagem interna de /health/ready)");
         await output.WriteLineAsync("novais-server reprocess [--since <ISO-8601>]");
         await output.WriteLineAsync("novais-server retention run");
         await output.WriteLineAsync("novais-server export audit");
-        await output.WriteLineAsync("novais-server seed-demo (somente fora de Production)");
+        await output.WriteLineAsync("novais-server seed-demo [--count <1..10000>] (somente fora de Production)");
     }
 
     private sealed record AuditExportRow(Guid Id, DateTimeOffset At, Guid? AdminId, string Action, string? Target, JsonElement Details);

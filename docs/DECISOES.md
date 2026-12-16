@@ -736,3 +736,11 @@ Relatórios de erro e a base coletiva derivam a URL de `Beta.Endpoint`, mas mant
 `novais-server session start [--label <rótulo>]` cria uma sessão UTC com rótulo de até 100 caracteres (padrão `Sessão de teste`) e `backup_ok=false`. O PostgreSQL impõe uma única sessão ativa por índice único parcial em `stopped_at IS NULL`, inclusive sob chamadas concorrentes. `session stop` encerra a sessão e mantém `backup_ok=false`; somente `session stop --backup-ok`, chamado depois que o backup terminou com sucesso, registra `true`. Cada transição grava uma linha genérica em `audit_log`; iniciar quando já há uma sessão ou encerrar sem sessão falha sem criar registro.
 
 O endpoint administrativo escolhe separadamente a sessão ativa e o resultado do backup da sessão concluída mais recente. Assim, uma sessão em curso não aparece como backup falho na tela `/admin`; sem sessão concluída, o resultado do último backup continua desconhecido. O campo de estado já existente na tela apresenta “Ativa desde …” e reflete `server_sessions`.
+
+## Decisão F64.4 · operação sob demanda e rollback (16/12/2026)
+
+Os scripts fixam o projeto de produção em `novais` e o banco de desenvolvimento em `novais-dev`, evitando que uma variável de ambiente redirecione operações ao projeto errado. `start.ps1` espera a mesma rota interna `/health/ready` via `novais-server health ready`, sem publicar a porta do API; só então registra a sessão. `stop.ps1` exige que o serviço confirme o nome do backup cifrado antes de marcar `backup_ok=true` e chamar `compose down`; qualquer falha mantém o projeto ativo para inspeção.
+
+`update.ps1` exige `-AgeIdentityPath` apontando para a identidade privada offline. A identidade é montada somente como leitura durante a restauração em caso de falha; não entra no `.env`, na imagem ou no repositório. O backup anterior é feito antes de atualizar; o rollback restaura os refs exatos das imagens API/painel em execução e restaura o banco ao dump pré-atualização. Sem a identidade, a atualização falha antes de alterar imagens ou banco.
+
+`dev.ps1` usa Compose próprio, abre `dotnet watch` e Vite em janelas visíveis para controle do desenvolvedor e semeia 10.000 execuções sintéticas por padrão. `seed-demo --count` aceita de 1 a 10.000; o padrão sem argumento continua uma única execução para chamadas manuais e testes.

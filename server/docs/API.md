@@ -57,6 +57,8 @@ Os campos, tipos JSON, parâmetros, autenticação bearer/cookie e respostas des
 
 Execute no contêiner da API: `docker compose exec api novais-server session start [--label <rótulo>]` registra início em UTC (rótulo opcional de até 100 caracteres) e `docker compose exec api novais-server session stop --backup-ok` encerra após o backup confirmar sucesso. `session stop` sem essa opção encerra sem marcar backup concluído. O PostgreSQL permite somente uma sessão ativa; cada início e encerramento também gera uma ação genérica no log administrativo.
 
+O comando interno `docker compose exec api novais-server health ready` consulta `http://127.0.0.1:8080/health/ready` de dentro do contêiner para que os scripts de operação esperem a prontidão antes de registrar uma sessão. Em desenvolvimento, `novais-server seed-demo --count 10000` gera até 10.000 execuções sintéticas, somente fora de Production; sem `--count`, cria uma execução.
+
 ## Limites e erros
 
 - O corpo máximo é **1.048.576 bytes (1 MiB)**. Excesso recebe `413` com o tipo `payload_too_large`.

@@ -24,6 +24,8 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **F64.3 implementada em código.** CLI `session start/stop`, sessão ativa única no PostgreSQL, auditoria das transições e estado administrativo distinguindo sessão ativa do último backup concluído. Build Release `-warnaserror` com zero avisos e 42 unitários aprovados; integrações PostgreSQL/Testcontainers acrescentadas para a CI. Docker local permanece desligado. **Próxima ação: F64.4 — scripts de operação.**
 
+**F64.4 implementada em código.** Scripts start/stop/update/logs/backup-now/dev aceitam `-WhatIf`; start espera `/health/ready`, stop confirma backup cifrado antes de encerrar a sessão e executar `down`, update restaura banco e imagens anteriores se a API não ficar pronta, e dev abre API/painel com 10.000 execuções sintéticas. Build Release `-warnaserror` com zero avisos, 45 unitários e testes PowerShell passaram. Integrações PostgreSQL/Testcontainers ficam para a CI; Docker local permanece desligado. **Próxima ação: F64.5 — perfis de túnel e regras de host no Caddy.**
+
 ## P7.0 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
@@ -69,7 +71,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F64.1 | ✅C | `AlertEvaluator` reconcilia as 11 regras e o `WebhookNotifier` envia apenas alertas novos; integração cobre abrir, atualizar, fechar, expiração e falha de entrega. 42 unitários passaram localmente; integração PostgreSQL fica para CI. |
 | F64.2 | ✅C | Imagem não root com dump cifrado, upload opcional, retenção local/remota em 30 e restore destrutivo com confirmação e backup prévio; Compose temporário cobre contagens e limpeza. Validação de execução completa fica na CI. |
 | F64.3 | ✅ código (CI pendente) | CLI `session start/stop`, sessão ativa única no PostgreSQL, auditoria das transições e painel separando a sessão atual do último backup concluído; integrações PostgreSQL/Testcontainers entram no workflow de F64. |
-| F64.4 | Pendente | Scripts start/stop/update/logs/backup-now/dev com `-WhatIf` e testes PowerShell. |
+| F64.4 | ✅ código (CI pendente) | Scripts start/stop/update/logs/backup-now/dev com `-WhatIf`; `start` espera `/health/ready`, `stop` confirma backup cifrado antes de fechar a sessão e chamar `down`, `update` restaura banco e imagens anteriores se a nova API não ficar pronta. Testes PowerShell validaram sintaxe, isolamento de `-WhatIf` e falha fechada do backup. |
 | F64.5 | Pendente | Configuração Cloudflare/Tailscale via `.env` e regras de host do Caddy testadas. |
 | F64.6 | Pendente | `server/docs/OPERACAO.md` revisado. |
 

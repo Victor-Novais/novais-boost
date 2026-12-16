@@ -210,6 +210,21 @@ public sealed class ServerCliPostgresTests : IAsyncLifetime
         Assert.Equal(2, sessionActions.Count(action => action == "server_session.stop"));
     }
 
+    [Fact]
+    public async Task CliSeedsTheRequestedNumberOfDemoRuns()
+    {
+        using var output = new StringWriter();
+
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["seed-demo", "--count", "2"], "Development", _connectionString, TotpEncryptionKey, output));
+
+        Assert.Contains("2 execuções", output.ToString(), StringComparison.Ordinal);
+        await using var database = CreateDatabase();
+        Assert.Equal(2, await database.Runs.CountAsync());
+        Assert.Equal(2, await database.ReportsRaw.CountAsync());
+        Assert.Equal(1, await database.Installations.CountAsync(row => row.Id == Guid.Parse("b45d6078-9eb0-4dbd-a02c-b29ac1a2fa21")));
+    }
+
     private NovaisBoostDbContext CreateDatabase() => new(
         new DbContextOptionsBuilder<NovaisBoostDbContext>().UseNpgsql(_connectionString).Options);
 
