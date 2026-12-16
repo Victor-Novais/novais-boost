@@ -1,19 +1,19 @@
 # Progresso da Parte 7
 
-Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 iniciada no branch `parte7-f58`, a partir da `main` `3ca1548`.
+Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 concluída em código no branch `parte7-f58`; [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), [CI do app verde, run 49718503880, mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) e [CI Linux do servidor verde, run 49718503947](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). Aguarda merge para iniciar F59.
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: revisar F58, commitá-la e abrir a PR.** F58.1–F58.3, F58.5 e F58.7 estão concluídas. F58.4 e F58.6 aguardam a CI Linux confirmar build, testes, imagens e secret scan.
+**Próxima ação: mesclar F58 e iniciar F59.** F58.1–F58.7 estão concluídas; ambas as CIs da PR #46 passaram. A correção do Dockerfile da web foi incluída após o primeiro build da imagem revelar que a base não cria o usuário `caddy`.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 🛠 em andamento · F59–F66 Pendente · F67 Pendente (assistida).
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59–F66 Pendente · F67 Pendente (assistida).
 
 ## P7.0 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
-| F58 | 🛠 em andamento | Branch `parte7-f58`, base `main` `3ca1548`; baseline 1.081 Core + 758 App, 0 avisos. F58.2–F58.3, F58.5 e F58.7 concluídas; F58.4/F58.6 fecham com CI Linux verde. |
+| F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46); CI app e servidor verdes; merge pendente. Baseline 1.081 Core + 758 App, 0 avisos. |
 
 ### F58 — tarefas
 
@@ -22,9 +22,9 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58.1 | ✅C | Decisão da seção 1 do plano registrada em `docs/DECISOES.md` no P7.0; PR #45 e CI verde. |
 | F58.2 | ✅C | `RunReport`, JSON e redator, `TweakOutcome*`, `TweakLevel`, `FormFactor`, `Severity`, três DTOs coletivos e `ErrorReport` movidos para Contracts, mantendo `NovaisBoost.Core`; redator recebe `replacement` e Core mantém `RunReportPrivacy` localizado. Contracts Release `-warnaserror` sem avisos com `EnableWindowsTargeting=false`; solução 0 avisos; 1.081 Core + 758 App passaram em pt-BR e en-US. |
 | F58.3 | ✅C | `ContractVersion` acompanha o schema v1; validador de seções, consentimento, PC/GUID, enums, limites e datas compartilhado pelo app e API. Valida antes de gravar e ao ler a fila. `NovaisBoost.Contracts.Tests`: 27 aprovados, cobertura 100% linhas / 97,36% branches; solução Release `-warnaserror`, 0 avisos; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US. |
-| F58.4 | 🛠 em andamento | Solução .NET 10 com API, Data, CLI, testes unitários/integração e referência ao Contracts; `Directory.Build.props` isolado com analisadores como erro. Build Release local com 0 avisos; falta confirmar Linux na CI de F58.6. |
+| F58.4 | ✅C | Solução .NET 10 com API, Data, CLI, testes unitários/integração e Contracts; `Directory.Build.props` isolado com analisadores como erro. Build Release local e Linux na CI sem avisos; teste unitário passou. [Run 49718503947](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). |
 | F58.5 | ✅C | Compose com Postgres interno sem porta, API/Caddy, backup fail-closed opt-in e perfis Cloudflare/Tailscale; tags e digests externos fixos; `.env.example` sem credenciais reais. `compose.yaml` (todos os perfis) e `compose.dev.yaml` passaram em `docker compose config`; `check-no-env.ps1` passou. Nenhum container iniciado. |
-| F58.6 | 🛠 em andamento | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%; fechar após PR/CI verde. |
+| F58.6 | ✅C | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%. App: matriz Windows, Linux e mutation gate passaram, Stryker 83,07%. [CI app](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) · [CI servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). |
 | F58.7 | ✅C | `server/docs/ARQUITETURA.md` documenta topologia, rede, rotas, perfis, componentes e árvore planejada das seções 3 e 4; explicita que Access/WAF/DNS dependem da conta do usuário e que o Caddy interno roda na porta 8080 sem privilégios. |
 
 ---
