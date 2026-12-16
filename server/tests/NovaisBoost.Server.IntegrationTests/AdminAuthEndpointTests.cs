@@ -106,6 +106,13 @@ public sealed class AdminAuthEndpointTests : IAsyncLifetime
             Assert.Equal(HttpStatusCode.Unauthorized, failedTotp.StatusCode);
         }
 
+        using (var thresholdTotp = await _client.PostAsJsonAsync("/api/auth/totp", new AdminTotpRequest(
+                   challenge.ChallengeToken,
+                   AdminTotp.Generate(TotpSecret, currentStep + 10))))
+        {
+            Assert.Equal((HttpStatusCode)423, thresholdTotp.StatusCode);
+        }
+
         using (var lockedTotp = await _client.PostAsJsonAsync("/api/auth/totp", new AdminTotpRequest(
                    challenge.ChallengeToken,
                    AdminTotp.Generate(TotpSecret, currentStep))))
