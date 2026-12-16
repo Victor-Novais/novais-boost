@@ -1,5 +1,5 @@
 permissions:
   '@tanstack/react-router':
-    skills: true
+    skills: false
   '@tanstack/react-table':
-    skills: true
+    skills: false
