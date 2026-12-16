@@ -16,7 +16,8 @@ param(
     # Sem compilar nem rodar testes/exe: usado nos testes do próprio script.
     [switch] $Quick,
     [string] $LabRoot,
-    [string] $EvidencePath
+    [string] $EvidencePath,
+    [string] $ServerExportPath
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
@@ -24,10 +25,17 @@ if (-not $Output) { $Output = Join-Path $root "docs/AUDITORIA.md" }
 if (-not $LabRoot) { $LabRoot = Join-Path $root 'lab' }
 if (-not $EvidencePath) { $EvidencePath = Join-Path $root 'docs/audit-evidence.json' }
 Import-Module -Name (Join-Path $PSScriptRoot 'LabEvidence.psm1') -Force
+Import-Module -Name (Join-Path $PSScriptRoot 'ServerFieldEvidence.psm1') -Force
 Push-Location $root
 try {
     $audit = Get-Content -LiteralPath (Join-Path $root "data/audit.json") -Raw -Encoding utf8 | ConvertFrom-Json
     $evidence = if (Test-Path -LiteralPath $EvidencePath) { Get-Content -LiteralPath $EvidencePath -Raw -Encoding utf8 | ConvertFrom-Json } else { $null }
+    $fieldEvidence = if ($ServerExportPath) { Read-ServerFieldExport -Path $ServerExportPath }
+        elseif ($evidence -and $evidence.fieldEvidence) {
+            if (-not (Test-ServerFieldEvidenceRecord -Record $evidence.fieldEvidence)) { throw 'A evidência de campo em audit-evidence está inválida.' }
+            $evidence.fieldEvidence
+        }
+        else { $null }
     $labRootFull = [IO.Path]::GetFullPath($LabRoot).TrimEnd([char]'\')
 
     if (-not $Exe) {
@@ -378,6 +386,19 @@ try {
         "Chaves de idioma (pt-BR = en-US)" = "$(@((Get-Content (Join-Path $root 'data/i18n/pt-BR.json') -Raw -Encoding utf8 | ConvertFrom-Json).PSObject.Properties).Count)"
     }
     foreach ($key in $kpi.Keys) { [void] $text.AppendLine("| $key | $($kpi[$key]) |") }
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("## Evidência de campo do servidor")
+    [void] $text.AppendLine("")
+    [void] $text.AppendLine("Esta seção é informativa e não comprova medições de laboratório, não muda notas e não promove ajustes.")
+    if ($fieldEvidence) {
+        [void] $text.AppendLine("Exportação schema $($fieldEvidence.schemaVersion), recebida em $($fieldEvidence.exportedAtUtc), SHA-256 ``$($fieldEvidence.sourceSha256)``; $($fieldEvidence.openFindingCount) achado(s) aberto(s).")
+        [void] $text.AppendLine("")
+        [void] $text.AppendLine("| Achado | Gravidade | Quantidade |")
+        [void] $text.AppendLine("|---|---|---:|")
+        foreach ($finding in @($fieldEvidence.findings)) { [void] $text.AppendLine("| $($finding.kind) | $($finding.severity) | $($finding.count) |") }
+        if (-not @($fieldEvidence.findings).Count) { [void] $text.AppendLine("| nenhum | — | 0 |") }
+    }
+    else { [void] $text.AppendLine("Nenhuma exportação de campo foi fornecida. Use ``-ServerExportPath <audit.json>`` ou importe-a com ``lab-ingest.ps1``.") }
     [void] $text.AppendLine("")
     [void] $text.AppendLine("## Nota por área")
     [void] $text.AppendLine("")
