@@ -12,6 +12,7 @@ dist/
 .env
 .env.*
 !.env.example
+server/deploy/rclone/rclone.conf
 
 # F31: nunca versionar certificados de assinatura
 *.pfx

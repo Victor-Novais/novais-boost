@@ -26,6 +26,14 @@ Discord aceita apenas URL sem query; Telegram aceita somente `?chat_id=` numéri
 
 **Validação local:** Release do servidor com `-warnaserror` sem avisos, 42 testes unitários, migrações sem mudanças pendentes, lint/typecheck/build do painel, Vitest, smoke desktop/mobile com axe e detector visual sem achados. Testes de ciclo dos 11 alertas e de expiração usam PostgreSQL/Testcontainers na CI; nenhum container local foi iniciado.
 
+## 16/12/2026 · F64.2 · Backup cifrado e restauração protegida
+
+O backup usa `pg_dump` custom, cifra cada arquivo com `age` usando apenas o destinatário público da configuração e pode copiar para um remote do `rclone`. Mantém no máximo os 30 arquivos mais recentes por nome monotônico tanto no volume local quanto no destino remoto. `backup-now.ps1` executa o serviço do Compose e `stop.ps1` só derruba o projeto após o backup terminar. O segredo do `rclone` fica em `server/deploy/rclone/rclone.conf`, ignorado pelo Git; o volume externo continua opt-in até P-17 configurar um destino. A identidade privada do `age` não entra no `.env` nem na imagem.
+
+A restauração só aceita um arquivo `.dump.age` dentro do volume de backup, exige a identidade montada em uma chamada explícita e a opção `--confirm-database-replacement`, valida a descriptografia e o catálogo do `pg_restore` e cria um backup cifrado do banco-alvo antes de executar a restauração em transação única. A retenção preserva o arquivo de origem e limita o total a 30. `restore-test.ps1` usa projeto Compose temporário `novais-test-backup-*`, chaves efêmeras e Postgres de origem/destino separados; remove somente os volumes daquele projeto em `finally`. A CI verifica a retenção local/remota em 30 arquivos e as contagens após restaurar.
+
+**Validação:** shell check, teste `-WhatIf` sem Docker local, configuração Compose e execução completa de dump/cifra/remote/restauração na CI. Docker e containers locais permaneceram desligados.
+
 ## 16/12/2026 · F63 · Análise do servidor e evidência de campo
 
 As novas páginas usam consultas agregadas da API autenticada e os filtros globais de data, versão, hardware, Windows e modo. A busca, a ordenação, a direção e a página da tabela ficam no endereço; cada tabela mostra até 50 linhas por vez, e a API mantém limites de resposta para impedir que o navegador monte listas extensas. `audit.json` é uma exportação schema 1 com somente contagens abertas por tipo e gravidade: não inclui nomes, IDs, assinaturas brutas, ações administrativas nem detalhes.
@@ -56,7 +64,7 @@ Postgres fica somente na rede interna, sem porta publicada. A API fica nas redes
 
 As referências oficiais externas usam tags e digests fixos: PostgreSQL 17.12 Alpine 3.24, Caddy 2.11.9, cloudflared 2026.12.0, Tailscale 1.104.7, .NET SDK/ASP.NET 10 e Alpine 3.24. API, painel e backup vêm do GHCR com tag e digest copiados de uma release para o `.env` privado; `.env.example` usa apenas digest zero como marcador de configuração ainda não publicada. O Postgres de desenvolvimento é um Compose separado (`novais-dev`) ligado somente a `127.0.0.1:5433`.
 
-O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra e cópia externa; assim o scaffold não pode indicar que um backup foi feito. O `check-no-env.ps1` falha se qualquer arquivo chamado `.env` estiver no índice do Git. Nenhum serviço foi iniciado nesta fase.
+Em F58.5, o scaffold de backup permanecia fail-closed para não indicar sucesso antes de existir dump e cifra; F64.2 implementou o fluxo. O `check-no-env.ps1` falha se qualquer arquivo chamado `.env` estiver no índice do Git. Nenhum serviço foi iniciado naquela fase.
 
 ## 16/12/2026 · F58.6 · CI do servidor e filtros
 

@@ -101,6 +101,12 @@ jobs:
         run: |
           docker compose --project-name "novais-test-${GITHUB_RUN_ID}" --profile cloudflare --profile tailscale --profile backup --env-file server/deploy/.env.example -f server/deploy/compose.yaml config --quiet
           docker compose --project-name "novais-test-${GITHUB_RUN_ID}" --env-file server/deploy/.env.example -f server/deploy/compose.dev.yaml config --quiet
+          docker compose --project-name "novais-test-backup-${GITHUB_RUN_ID}" -f server/deploy/compose.backup-test.yaml config --quiet
+      - name: Validate backup shell scripts
+        run: |
+          for script in server/deploy/backup/entrypoint.sh server/deploy/backup/backup.sh server/deploy/backup/restore.sh; do
+            sh -n "$script"
+          done
       - name: Reject tracked .env credentials
         run: pwsh -NoProfile -File server/scripts/check-no-env.ps1
       - name: Test server field export ingestion scripts
@@ -121,6 +127,8 @@ jobs:
           docker build --pull
           --tag novais-server-backup:ci
           --file server/deploy/backup/Dockerfile .
+      - name: Test encrypted backup, 30-file retention, and restore counts
+        run: pwsh -NoProfile -File server/scripts/restore-test.ps1
       - name: Scan repository with Gitleaks
         uses: gitleaks/gitleaks-action@v3
         env:

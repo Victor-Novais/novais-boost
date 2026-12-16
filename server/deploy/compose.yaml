@@ -84,11 +84,19 @@ services:
       PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in server/deploy/.env}
       PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in server/deploy/.env}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/deploy/.env}
+      AGE_RECIPIENT: ${AGE_RECIPIENT:?Set AGE_RECIPIENT in server/deploy/.env}
+      BACKUP_DIR: /backups
+      RCLONE_CONFIG: /run/rclone/rclone.conf
+      RCLONE_REMOTE: ${RCLONE_REMOTE:-}
+    volumes:
+      - backup-data:/backups
+      - ./rclone:/run/rclone:rw
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - database
+      - backup-egress
     read_only: true
     tmpfs:
       - /tmp
@@ -142,6 +150,7 @@ volumes:
   postgres-data:
   caddy-data:
   caddy-config:
+  backup-data:
   tailscale-state:
 
 networks:
@@ -150,3 +159,4 @@ networks:
   backend:
     internal: true
   edge:
+  backup-egress:

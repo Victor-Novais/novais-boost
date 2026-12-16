@@ -48,7 +48,7 @@ ao terminar.
 | Banco | PostgreSQL 17, rede interna e volume persistente. |
 | Painel e proxy | React 19, Vite, TypeScript estrito, shadcn/ui, TanStack Router/Query/Table e Recharts; servido pelo Caddy. |
 | CLI | Comandos administrativos para contas, códigos, reprocessamento, retenção, exportação e dados de demonstração. |
-| Backup | `pg_dump`, cifra com `age` e cópia via `rclone`; perfil opt-in, acionado no desligamento e por pedido. |
+| Backup | `pg_dump`, cifra com `age` e cópia via `rclone`; perfil opt-in, acionado no desligamento e por pedido. Arquivos locais e remotos mantêm os 30 mais recentes. |
 | Túnel | cloudflared ou Tailscale, ativado por perfil e sem porta pública publicada no host. |
 | Contrato | `NovaisBoost.Contracts` compartilhado pelo app e API; `RunReportValidator` e redator de privacidade iguais nos dois lados. |
 | Logs | Serilog em JSON no stdout; Docker controla rotação. Nenhum IP de cliente é persistido. |
@@ -95,8 +95,8 @@ server/
 ```
 
 Os arquivos são adicionados nas fases indicadas no plano: a API de ingestão em F59, banco e projeção em F60, envio do app
-em F61, painel em F62–F63, operação e backup em F64 e o workflow de publicação e roteiro final em F66. O scaffold de
-backup permanece fail-closed até F64.1.
+em F61, painel em F62–F63, operação e backup em F64 e o workflow de publicação e roteiro final em F66. A imagem de backup
+é construída em F64.2 e permanece opt-in no perfil `backup`.
 
 ## Persistência e consultas (F60)
 
