@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - 'server/**'
+      - 'backend/**'
       - 'src/NovaisBoost.Contracts/**'
       - '.github/workflows/server.yml'
       - '.github/workflows/server-release.yml'
   pull_request:
     paths:
       - 'server/**'
+      - 'backend/**'
       - 'src/NovaisBoost.Contracts/**'
       - '.github/workflows/server.yml'
       - '.github/workflows/server-release.yml'
@@ -30,10 +32,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Worker parity tests
+        working-directory: backend
+        run: npm test
       - name: Build server solution without warnings
         run: dotnet build server/NovaisBoost.Server.sln -c Release -warnaserror
+      - name: Verify committed OpenAPI matches the generated contract
+        run: |
+          test -s server/docs/openapi.json
+          git ls-files --error-unmatch server/docs/openapi.json
+          git diff --exit-code -- server/docs/openapi.json
       - name: Test server unit project
         run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build
+      - name: Test server integration project
+        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build
       - name: Validate deployment Compose files without starting services
         run: |
           docker compose --project-name "novais-test-${GITHUB_RUN_ID}" --profile cloudflare --profile tailscale --profile backup --env-file server/deploy/.env.example -f server/deploy/compose.yaml config --quiet

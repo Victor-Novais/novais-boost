@@ -36,6 +36,10 @@ O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra
 
 `server/docs/ARQUITETURA.md` registra a topologia do Compose e a organização planejada das seções 3 e 4 do plano. Caddy escuta em 8080 como usuário não root; Cloudflare Access, WAF, DNS e limites externos são configuração da conta do usuário e não são provisionados pelo Compose. A aplicação ainda exigirá sua própria sessão para proteger o painel.
 
+## 16/12/2026 · F59.1 · Prontidão da API
+
+`GET /health` retorna `status: ok` e a versão do assembly, sem dependência do banco. `GET /health/ready` consulta `IDatabaseReadinessProbe` e retorna 503 com `not_ready`/`unavailable` enquanto a implementação PostgreSQL não existir em F60; assim, uma API sem banco não se declara pronta. Caddy não encaminha essa rota ao túnel público. Os dois contratos têm testes de integração via `WebApplicationFactory`.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não
@@ -640,3 +644,31 @@ Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falho
 ## Decisão F57.1 · distribuição segura do guia beta (07/12/2026)
 
 O guia só autoriza começar quando o organizador entregar um executável confiável, hash conferível e convite individual. Como P-05 ainda não forneceu assinatura de release e P-12/P-13 ainda não ativaram receptor/convites, o texto deixa claro que o beta não está pronto para distribuição pública. O testador deve manter SmartScreen e as proteções do Windows ativos, criar ponto de restauração e usar confirmação explícita para aplicar e enviar. Relatórios e logs ficam locais até o testador revisar e decidir compartilhá-los.
+
+## Decisão F59.2 · códigos beta e tokens de instalação (16/12/2026)
+
+`POST /v1/installations` calcula SHA-256 do código beta antes de consultar o repositório; o valor original nunca é persistido nem devolvido. Um token bearer de 32 bytes aleatórios é entregue em Base64URL uma única vez, enquanto a API armazena somente HMAC-SHA-256 com um pepper estável de pelo menos 32 bytes. Registrar novamente o mesmo GUID substitui o hash ativo e revoga o token anterior. Código desconhecido responde 400, código revogado responde 403. Pepper ausente/curto ou armazenamento indisponível falha fechado com 503; o armazenamento permanente entra em F60. Testes usam repositório falso e pepper temporário, sem códigos beta reais ou segredos de produção.
+
+## Decisão F59.3 · recepção e deduplicação de relatórios (16/12/2026)
+
+`POST /v1/reports` autentica pelo HMAC do bearer e exige que o ID no relatório seja o da instalação autenticada e que o `pcName` corresponda exatamente ao nome escolhido. Contracts valida schema, consentimento e limites antes do redator; o endpoint remove dados pessoais reconhecíveis e só entrega o JSON redigido ao armazenamento. A chave de idempotência é SHA-256 dos bytes JSON recebidos; o buffer original é limitado a 1 MiB, limpo após desserialização e nunca persistido. Repetições retornam `202` com o mesmo `runId` e `duplicate: true`. Sem armazenamento disponível, a API falha fechada com 503 até a integração PostgreSQL de F60. Os testes exercitam bearer inválido/revogado, ID e PC incompatíveis, consentimento ausente, schema inválido, tamanho excessivo, dados sensíveis e repetição usando somente fakes.
+
+## Decisão F59.4 · relatório de erro redigido na API (16/12/2026)
+
+`POST /v1/errors` exige token bearer de instalação ativo, valida campos e datas do `ErrorReport` compartilhado, redige cada texto novamente e associa o registro apenas ao GUID autenticado. O nome escolhido para o PC é fornecido como valor privado adicional ao redator; mensagens, stack traces e demais campos não são aceitos pelo armazenamento antes da redação. A resposta de sucesso é `202` sem corpo. Erros de autenticação, revogação, schema e indisponibilidade usam `problem+json`; armazenamento permanente será conectado em F60. Testes usam token/repositório falsos e verificam remoção de caminho, nome de PC, usuário, e-mail, IP e serial.
+
+## Decisão F59.5 · paridade da base coletiva (16/12/2026)
+
+As rotas do plano validam uma lista de até 100 `CommunityResult`; cada registro aceita os mesmos campos, faixas, regexes e intervalo ordenado do Worker. IDs de ajuste repetidos viram uma única linha. O corpo do cliente contém somente os dados coletivos; o servidor associa cada lote ao GUID resolvido pelo bearer para permitir exclusão pelo testador, mas esse GUID não aparece nas consultas públicas. As consultas usam a aproximação normal de IC 95%, excluem ajustes com menos de três amostras, contam resultados `Worse` e agrupam a visão pública em pares amplos CPU/GPU; `proven` exige N ≥ 30, limite inferior positivo e zero resultados piores. O filtro de mês mantém a validação por formato `YYYY-MM` do Worker. Evidência e resumo recebem cache público por 5 minutos. O Server CI executa também `npm test` para manter a referência de paridade Worker; ambos os conjuntos de testes usam armazenamento em memória.
+
+## Decisão F59.6 · exclusão de instalação pelo bearer (16/12/2026)
+
+`DELETE /v1/installations/me` usa o mesmo lookup HMAC do bearer e só chama a exclusão quando a instalação está ativa. O store remove em uma transação a instalação e todos os dados dependentes (relatórios, erros, projeções e linhas coletivas), invalida o token e grava em `audit_log` somente a ação genérica `installation.self_delete`, sem ID nem conteúdo apagado. Repetição depois da exclusão também responde `204`; store ausente falha com `503` sem alegar que excluiu. Os testes usam duas instalações para provar que a outra permanece intacta e não criam dados reais.
+
+## Decisão F59.7 · limites de entrada, quota e privacidade do IP (16/12/2026)
+
+O middleware rejeita antes do bind JSON corpos acima de 1 MiB e converte JSON inválido em `application/problem+json` sem texto do parser. Cadastro permite 10/h por IP; envios de relatório, erro e base coletiva compartilham 30/min por GUID autenticado e 300/h por IP. O middleware identifica as rotas pela metadata do endpoint já selecionado, cobrindo variações de maiúsculas e barra final. O IP vem somente de `CF-Connecting-IP`, normalizado e usado como chave temporária de quota em RAM; se ausente/inválido, requests usam uma partição compartilhada. Nenhum store recebe IP e o limitador descarta janelas expiradas, limita a 100 mil partições e usa um bucket de overflow ao atingir o teto. Os testes verificam limite exato de corpo, reset de janela, 429/Retry-After, variantes de rota, `problem+json` e ausência de IP nos objetos entregues aos stores.
+
+## Decisão F59.8 · contrato OpenAPI do servidor (16/12/2026)
+
+A especificação usa os geradores oficiais `Microsoft.AspNetCore.OpenApi` e `Microsoft.Extensions.ApiDescription.Server` 10.0.16. O build gera o documento em `obj/` e copia o resultado para `server/docs/openapi.json`; a CI compara o arquivo gerado com o commit. O token de instalação é documentado como bearer apenas nas rotas de envio e exclusão. A API não mapeia uma rota OpenAPI em runtime, evitando expor um endpoint de documentação desnecessário; `server/docs/API.md` é a referência operacional em linguagem direta.

@@ -53,7 +53,8 @@ remove os registros correspondentes do D1. A exclusão depende de o receptor ace
 Consentimento (art. 7º, I). Os dados servem só para mostrar quais ajustes funcionam em cada tipo de hardware e para corrigir
 erros. Os relatórios do programa beta são pseudonimizados: o ID aleatório permite agrupar envios da mesma instalação, e o
 nome escolhido pelo testador pode identificá-lo. Portanto, não os tratamos como dados anônimos. Os relatórios da base
-coletiva não incluem esse ID de instalação.
+coletiva não expõem esse ID nas consultas públicas. O servidor associa cada resultado ao ID do bearer autenticado apenas para
+permitir exclusão pelo testador; essa associação é apagada junto com os demais dados quando a instalação pede exclusão.
 
 ## Seus direitos
 

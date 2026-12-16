@@ -1,19 +1,22 @@
 # Progresso da Parte 7
 
-Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 concluída em código no branch `parte7-f58`; [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), [CI do app verde, run 49718503880, mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) e [CI Linux do servidor verde, run 49718503947](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). Aguarda merge para iniciar F59.
+Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 mesclada em `12a41c7` ([PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), [CI app verde, run 49720492626, mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626), [CI Linux do servidor verde, run 49720492580](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580)). F59 iniciada no branch `parte7-f59` a partir dessa `main`.
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: mesclar F58 e iniciar F59.** F58.1–F58.7 estão concluídas; ambas as CIs da PR #46 passaram. A correção do Dockerfile da web foi incluída após o primeiro build da imagem revelar que a base não cria o usuário `caddy`.
+**Baseline de entrada F59:** 27 Contracts + 1.081 Core + 760 App; Contracts 100% linhas / 97,36% branches; Core 92,44%, App 79,19%; 0 avisos; mutação 83,07%; auditoria 7,9. Solução do servidor passou no Linux, sem avisos; teste unitário passou. Nenhum contêiner foi iniciado.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59–F66 Pendente · F67 Pendente (assistida).
+**Em andamento: fechamento F59/PR.** Baseline mantida: 27 Contracts + 1.081 Core + 760 App; 0 avisos; auditoria 7,9. F59.1 implementada: `/health` responde sem banco; `/health/ready` retorna 503 até o probe PostgreSQL de F60. F59.2 implementada: `POST /v1/installations` valida/hash do convite beta e emite/rotaciona bearer aleatório; armazenamento indisponível e pepper inválido falham fechados até F60. F59.3 implementada: `/v1/reports` autentica instalação, valida Contracts/consentimento, verifica nome, redige antes de armazenar e usa SHA-256 do corpo para idempotência. F59.4 implementada: `/v1/errors` autentica, valida e redige o DTO compartilhado antes de armazenar. F59.5 implementada: três rotas coletivas portadas com testes de paridade; Server CI também executa os 25 testes Node do Worker. F59.6 implementada: exclusão autocontrolada remove dados, invalida bearer e deixa trilha de auditoria sem ID. F59.7 implementada: 1 MiB por corpo, rate limits em memória e `problem+json` sem IP nos stores. F59.8 implementada: OpenAPI 3.1, nove rotas, quatro operações bearer, geração determinística no build, comparação na CI e `server/docs/API.md`. Solução do servidor Release `-warnaserror`: 1 teste unitário e 40 de integração aprovados, 0 avisos.
+
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 🛠 em andamento · F60–F66 Pendente · F67 Pendente (assistida).
 
 ## P7.0 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
-| F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46); CI app e servidor verdes; merge pendente. Baseline 1.081 Core + 758 App, 0 avisos. |
+| F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580) verdes. |
+| F59 | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline 27 Contracts + 1.081 Core + 760 App; F59.1–F59.8 implementadas/testadas localmente; próxima ação: commit, PR, CI verde e merge. |
 
 ### F58 — tarefas
 
@@ -26,6 +29,19 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58.5 | ✅C | Compose com Postgres interno sem porta, API/Caddy, backup fail-closed opt-in e perfis Cloudflare/Tailscale; tags e digests externos fixos; `.env.example` sem credenciais reais. `compose.yaml` (todos os perfis) e `compose.dev.yaml` passaram em `docker compose config`; `check-no-env.ps1` passou. Nenhum container iniciado. |
 | F58.6 | ✅C | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%. App: matriz Windows, Linux e mutation gate passaram, Stryker 83,07%. [CI app](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) · [CI servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). |
 | F58.7 | ✅C | `server/docs/ARQUITETURA.md` documenta topologia, rede, rotas, perfis, componentes e árvore planejada das seções 3 e 4; explicita que Access/WAF/DNS dependem da conta do usuário e que o Caddy interno roda na porta 8080 sem privilégios. |
+
+### F59 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F59.1 | ✅C | `/health` retorna status e versão; `/health/ready` consulta probe de banco e responde 503 até a implementação Postgres de F60. 2 testes de integração passaram; suíte server total: 1 unitário + 2 integração, Release `-warnaserror`, 0 avisos. |
+| F59.2 | ✅C | `POST /v1/installations` consulta somente SHA-256 do código, emite token Base64URL de 32 bytes e persiste apenas HMAC-SHA-256 com pepper; repetição rotaciona token, código desconhecido/revogado falham com 400/403 e ausência de pepper/armazenamento retorna 503. 4 cenários de integração, total da solução: 1 unitário + 6 integração, Release `-warnaserror`, 0 avisos. O armazenamento durável de `beta_codes` e instalações será ligado em F60. |
+| F59.3 | ✅C | `POST /v1/reports`: bearer autenticado por HMAC, ID e `pcName` vinculados à instalação, `RunReportValidator`, consentimento, redator antes do armazenamento, SHA-256 dos bytes recebidos e `202 { runId, duplicate }`. Cobertura de integração: sucesso, repetição, schema inválido, >1 MiB, dados pessoais, consentimento ausente, token/ID divergentes, PC divergente, bearer inválido e revogado. Total: 1 unitário + 16 integração, Release `-warnaserror`, 0 avisos. F60 ligará a persistência PostgreSQL. |
+| F59.4 | ✅C | `POST /v1/errors` usa token bearer ativo, valida tamanho/data/stack do DTO compartilhado, redige novamente mensagens e stack (incluindo o nome do PC associado) e grava somente JSON redigido; sucesso `202`, armazenamento indisponível `503`. 5 testes de integração cobrem sanitização, bearer ausente/revogado, schema inválido e armazenamento indisponível. Total: 1 unitário + 21 integração, Release `-warnaserror`, 0 avisos. |
+| F59.5 | ✅C | `POST /v1/community/results`, `GET /v1/community/evidence` e `/v1/community/summary`; validação de campos/faixas, IDs únicos, IC normal 95%, corte N≥3, contagem `Worse`, prova N≥30/IC positivo/sem piora, classes CPU/GPU amplas e cache público de 5 min. 9 testes de integração (30 na solução), 25 testes Worker via `npm test`, 0 avisos. `.github/workflows/server.yml` inclui `backend/**` e roda a suíte Node. Persistência PostgreSQL entra em F60. |
+| F59.6 | ✅C | `DELETE /v1/installations/me` exige instalação ativa, remove instalação/relatórios/erros/projeções/resultados coletivos, invalida token, registra ação genérica de auditoria sem ID e responde `204`; repetição é idempotente. 4 testes de integração cobrem exclusão completa, preservação de outra instalação, bearer ausente/revogado e store indisponível. Total: 1 unitário + 34 integração, 0 avisos. Persistência transacional PostgreSQL entra em F60. |
+| F59.7 | ✅C | Middleware rejeita corpo >1 MiB antes do bind, padroniza JSON inválido/oversized/rate limit como `problem+json`, aplica 10/h por IP em instalações, 30/min por GUID de instalação e 300/h por IP nos três envios. Usa metadata das rotas para não liberar quota por variações de URL; usa somente `CF-Connecting-IP` em RAM; inválido/ausente cai na partição compartilhada; nenhum IP é entregue aos stores. Testes de boundary (1 MiB/1 MiB+1), cadência, variantes de rota, 429/Retry-After, malformed JSON e ausência de IP nos objetos persistidos. Total: 1 unitário + 40 integração, 0 avisos. |
+| F59.8 | ✅C local | OpenAPI 3.1 gerado no build para `server/docs/openapi.json`; bearer e contratos de pedido/resposta anotados nas nove rotas. A CI compara o JSON versionado; `server/docs/API.md`, README, CHANGELOG e decisão F59.8 atualizados. Build Release `-warnaserror`: 0 avisos; CI pendente do PR. |
 
 ---
 
