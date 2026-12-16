@@ -49,22 +49,34 @@ public static class AdminAnalysisEndpoints
         var runIds = ApplyFilters(database.Runs.AsNoTracking(), filter!).Select(run => run.Id);
         var query = database.RunTweaks.AsNoTracking().Where(tweak => runIds.Contains(tweak.RunId));
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(tweak => tweak.TweakId.Contains(q) || tweak.Name.Contains(q));
-        var items = await query.GroupBy(tweak => new { tweak.TweakId, tweak.Name })
-            .Select(group => new TweakSummary(
+        var groupedItems = await query.GroupBy(tweak => new { tweak.TweakId, tweak.Name })
+            .Select(group => new
+            {
                 group.Key.TweakId,
                 group.Key.Name,
-                group.Count(),
-                group.Count(row => row.Status == "appliedVerified"),
-                group.Count(row => row.Status == "appliedUnverified"),
-                group.Count(row => row.Status == "alreadySet"),
-                group.Count(row => row.Status == "skipped" || row.Status == "pending"),
-                group.Count(row => row.Status == "failed"),
-                group.Count(row => row.Status == "reverted"),
-                group.Count(row => row.Status == "failed") * 100d / group.Count()))
+                Executions = group.Count(),
+                AppliedVerified = group.Count(row => row.Status == "appliedVerified"),
+                AppliedUnverified = group.Count(row => row.Status == "appliedUnverified"),
+                AlreadySet = group.Count(row => row.Status == "alreadySet"),
+                Skipped = group.Count(row => row.Status == "skipped" || row.Status == "pending"),
+                Failed = group.Count(row => row.Status == "failed"),
+                Reverted = group.Count(row => row.Status == "reverted")
+            })
             .OrderByDescending(row => row.Failed)
             .ThenBy(row => row.Name)
             .Take(500)
             .ToArrayAsync(cancellationToken);
+        var items = groupedItems.Select(row => new TweakSummary(
+            row.TweakId,
+            row.Name,
+            row.Executions,
+            row.AppliedVerified,
+            row.AppliedUnverified,
+            row.AlreadySet,
+            row.Skipped,
+            row.Failed,
+            row.Reverted,
+            row.Failed * 100d / row.Executions)).ToArray();
         return Results.Ok(new TweakAnalysisResponse(items));
     }
 
