@@ -6,7 +6,7 @@ namespace NovaisBoost.App;
 /// <summary>--beta-status: shows, without any network call, whether this PC can send run reports and what is missing.</summary>
 internal static class BetaStatusCommand
 {
-    internal static int Run(AppServices app)
+    internal static int Run(AppServices app, bool testServer = false, HttpMessageHandler? transport = null)
     {
         ArgumentNullException.ThrowIfNull(app);
         var beta = app.Settings.BetaOrDefault;
@@ -22,11 +22,15 @@ internal static class BetaStatusCommand
         table.AddRow(Markup.Escape(Strings.T("beta.status.installation")),
             Markup.Escape(beta.InstallationId is { Length: >= 6 } id ? id[..6] : Strings.T("beta.status.absent")));
         table.AddRow(Markup.Escape(Strings.T("beta.status.pending")), BetaReportQueue.PendingCount(app).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var serverAvailable = !testServer || ReportServerClient.TestHealth(beta.Endpoint, transport);
+        if (testServer)
+            table.AddRow(Markup.Escape(Strings.T("beta.status.server")),
+                Markup.Escape(Strings.T(serverAvailable ? "beta.status.server.online" : "beta.status.server.offline")));
         AnsiConsole.Write(table);
         var color = state == BetaReadinessState.Ready ? "green" : "yellow";
         AnsiConsole.MarkupLine($"[{color}]{Markup.Escape(Strings.T(BetaReadiness.TextKey(state)))}[/]");
         app.Log.Info($"Beta status: {state}.");
-        return state == BetaReadinessState.Ready ? 0 : 1;
+        return state == BetaReadinessState.Ready && serverAvailable ? 0 : 1;
     }
 
     // Only the host is shown: the full /exec URL is private to the developer and the testers who received it.

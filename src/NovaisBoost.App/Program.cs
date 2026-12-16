@@ -256,7 +256,7 @@ internal static class Program
             if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
                 return ApplicationTestView.Run(app, readOnly.Json, host.RunReportsDirectory, host.UserReportsDirectory);
             if (Has("--beta-status"))
-                return BetaStatusCommand.Run(app);
+                return BetaStatusCommand.Run(app, Has("--testar"));
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))
