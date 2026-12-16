@@ -4,6 +4,8 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using NovaisBoost.Server.Api.Security;
 using NovaisBoost.Server.Data;
@@ -68,10 +70,17 @@ public sealed class RunDashboardQueryPerformanceTests : IAsyncLifetime
         }
         _sessionCookie = $"{AdminSessionSecurity.CookieName}={sessionToken}";
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureServices(services => services.AddLogging(logging =>
+            {
+                logging.AddConsole();
+                logging.SetMinimumLevel(LogLevel.Error);
+            }));
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Database"] = _postgres.GetConnectionString()
-            })));
+            }));
+        });
         _client = _factory.CreateClient();
     }
 
