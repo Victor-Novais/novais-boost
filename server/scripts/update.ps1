@@ -49,6 +49,9 @@ $null = Invoke-NovaisCompose -Arguments (@($composeBase) + @('pull'))
 try {
     $null = Invoke-NovaisCompose -Arguments (@($composeBase) + @('up', '-d'))
     Wait-NovaisApiReady -ComposeBase $composeBase -TimeoutSeconds $HealthTimeoutSeconds
+    if ($Profile -eq 'tailscale') {
+        Wait-NovaisTailscaleReady -ComposeBase $composeBase -Domain $values.API_DOMAIN -TimeoutSeconds $HealthTimeoutSeconds
+    }
     Write-Output "Servidor atualizado. Backup anterior preservado: $archiveName."
     return
 }
@@ -71,6 +74,9 @@ try {
     $null = Invoke-NovaisCompose -Arguments $rollbackArguments
     $null = Invoke-NovaisCompose -Arguments (@($composeBase) + @('up', '-d'))
     Wait-NovaisApiReady -ComposeBase $composeBase -TimeoutSeconds $HealthTimeoutSeconds
+    if ($Profile -eq 'tailscale') {
+        Wait-NovaisTailscaleReady -ComposeBase $composeBase -Domain $values.API_DOMAIN -TimeoutSeconds $HealthTimeoutSeconds
+    }
 }
 catch {
     $failureType = $_.Exception.GetType().Name

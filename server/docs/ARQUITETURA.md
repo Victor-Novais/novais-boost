@@ -27,14 +27,22 @@ host da API encaminha apenas
 `/v1/*` e `/health`; `/health/ready` permanece interno. O host do painel encaminha `/api` e `/api/*` à API e serve os
 demais caminhos como arquivos do painel.
 
+No perfil Tailscale, o mesmo Caddy também abre o listener `:8081`, que encaminha somente `/v1/*` e `/health`; a configuração
+Serve envia HTTPS/443 do Funnel para esse listener. HTTPS/8443 encaminha para `:8080` apenas dentro da tailnet, preservando
+o acesso privado ao painel. A configuração versionada está em `deploy/tailscale/serve.json`; `start.ps1` confirma os
+destinos antes de abrir a sessão. Esse perfil usa networking em userspace e não adiciona `NET_ADMIN`, `NET_RAW` ou
+`/dev/net/tun` ao host.
+
 Cloudflare Access, WAF e limite por IP são configurados na conta Cloudflare e apontam para o túnel; eles não são recursos
 provisionados pelo Compose. Access protege o host do painel, e a aplicação também exige sua própria sessão autenticada.
 Essas configurações externas dependem do domínio e da conta do usuário e ainda não foram criadas.
 
 O `postgres` está na rede `database`, marcada como interna, sem publicação de porta. A API é o único serviço normal com
 acesso simultâneo ao banco e ao Caddy; não há porta direta para a API no host. `cloudflared` só entra no perfil
-`cloudflare`. O perfil `tailscale` compartilha o namespace do `web` e requer suporte a TUN e capacidades de rede do Docker.
-Ambos são opt-in e dependem de credenciais que o usuário ainda precisa fornecer.
+`cloudflare`. O perfil `tailscale` compartilha o namespace do `web`, usa a auth key privada do `.env` e exige MagicDNS,
+certificados HTTPS e permissão Funnel na tailnet; `API_DOMAIN` e `PANEL_DOMAIN` usam o mesmo hostname MagicDNS completo.
+A porta 443 é pública somente para rotas do app; 8443 fica privada à tailnet. Ambos os perfis são opt-in e dependem de
+credenciais e configuração que o usuário ainda precisa fornecer.
 
 O projeto Compose de produção se chama `novais` por padrão e só será iniciado pelos comandos de operação durante sessões de
 teste. A imagem de desenvolvimento do Postgres é um compose separado (`novais-dev`) e publica somente

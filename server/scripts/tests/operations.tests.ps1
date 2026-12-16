@@ -51,6 +51,67 @@ if ($novaisDockerCalls -ne 0 -or $novaisProcessCalls -ne 0 -or $novaisDotnetCall
     throw "-WhatIf invoked a side effect (docker=$novaisDockerCalls, process=$novaisProcessCalls, dotnet=$novaisDotnetCalls, pnpm=$novaisPnpmCalls)."
 }
 
+. (Join-Path $scriptsDirectory 'operations.common.ps1')
+$validDeploymentValues = @{
+    SERVER_API_IMAGE = 'ghcr.io/test/api:1@sha256:' + ('1' * 64)
+    SERVER_WEB_IMAGE = 'ghcr.io/test/web:1@sha256:' + ('2' * 64)
+    SERVER_BACKUP_IMAGE = 'ghcr.io/test/backup:1@sha256:' + ('3' * 64)
+    API_DOMAIN = 'api.test.invalid'
+    PANEL_DOMAIN = 'painel.test.invalid'
+    POSTGRES_DB = 'testdb'
+    POSTGRES_USER = 'testuser'
+    POSTGRES_PASSWORD = 'test-only-value'
+    AGE_RECIPIENT = 'age1qqqqqqqq'
+    BETA_TOKEN_PEPPER = 'test-only-value'
+    ADMIN_TOTP_ENCRYPTION_KEY = 'test-only-value'
+    TAILSCALE_HOSTNAME = 'novais-server'
+    CLOUDFLARE_TUNNEL_TOKEN = 'cloudflare-test-token'
+    TAILSCALE_AUTH_KEY = 'tskey-auth-test-token'
+}
+Assert-NovaisDeploymentEnvironment -Values $validDeploymentValues -Profile cloudflare
+$validDeploymentValues.API_DOMAIN = 'novais-server.example-tailnet.ts.net'
+$validDeploymentValues.PANEL_DOMAIN = 'novais-server.example-tailnet.ts.net'
+Assert-NovaisDeploymentEnvironment -Values $validDeploymentValues -Profile tailscale
+foreach ($profileSetting in @(
+    @{ Profile = 'cloudflare'; Setting = 'CLOUDFLARE_TUNNEL_TOKEN' },
+    @{ Profile = 'tailscale'; Setting = 'TAILSCALE_AUTH_KEY' }
+)) {
+    $invalidValues = $validDeploymentValues.Clone()
+    [void]$invalidValues.Remove($profileSetting.Setting)
+    if ($profileSetting.Profile -eq 'cloudflare') {
+        $invalidValues.API_DOMAIN = 'api.test.invalid'
+        $invalidValues.PANEL_DOMAIN = 'painel.test.invalid'
+    }
+    $expectedFailure = "The $($profileSetting.Profile) profile accepted a missing $($profileSetting.Setting)."
+    try {
+        Assert-NovaisDeploymentEnvironment -Values $invalidValues -Profile $profileSetting.Profile
+        throw $expectedFailure
+    }
+    catch {
+        if ($_.Exception.Message -eq $expectedFailure) { throw }
+    }
+}
+$invalidTailscaleDomains = $validDeploymentValues.Clone()
+$invalidTailscaleDomains.PANEL_DOMAIN = 'painel.example-tailnet.ts.net'
+try {
+    Assert-NovaisDeploymentEnvironment -Values $invalidTailscaleDomains -Profile tailscale
+    throw 'The Tailscale profile accepted separate hostnames even though Serve uses one MagicDNS name.'
+}
+catch {
+    if ($_.Exception.Message -eq 'The Tailscale profile accepted separate hostnames even though Serve uses one MagicDNS name.') { throw }
+}
+$serveConfiguration = Get-Content -LiteralPath (Join-Path (Join-Path $serverDirectory 'deploy') 'tailscale/serve.json') -Raw | ConvertFrom-Json -AsHashtable
+$apiServeEndpoint = '${TS_CERT_DOMAIN}:443'
+$panelServeEndpoint = '${TS_CERT_DOMAIN}:8443'
+if (-not $serveConfiguration.Web.ContainsKey($apiServeEndpoint) -or
+    -not $serveConfiguration.Web.ContainsKey($panelServeEndpoint) -or
+    $serveConfiguration.AllowFunnel[$apiServeEndpoint] -ne $true -or
+    $serveConfiguration.AllowFunnel[$panelServeEndpoint] -ne $false -or
+    $serveConfiguration.Web[$apiServeEndpoint].Handlers['/'].Proxy -ne 'http://127.0.0.1:8081' -or
+    $serveConfiguration.Web[$panelServeEndpoint].Handlers['/'].Proxy -ne 'http://127.0.0.1:8080') {
+    throw 'Tailscale Serve must expose only the API listener through Funnel and keep the dashboard tailnet-only.'
+}
+
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $testRoot = [IO.Path]::GetFullPath((Join-Path $tempRoot ('novais-operations-test-' + [Guid]::NewGuid().ToString('N'))))
 if (-not $testRoot.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase) -or
@@ -114,7 +175,7 @@ CLOUDFLARE_TUNNEL_TOKEN=test-only-value
         throw 'stop.ps1 ran docker compose down after its encrypted backup failed.'
     }
 
-    Write-Output 'PowerShell syntax, -WhatIf isolation, and stop-on-backup-failure checks passed.'
+    Write-Output 'PowerShell syntax, -WhatIf isolation, tunnel profile validation, and stop-on-backup-failure checks passed.'
 }
 finally {
     $resolvedTemp = [IO.Path]::GetFullPath($testRoot)

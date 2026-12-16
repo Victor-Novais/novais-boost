@@ -124,6 +124,8 @@ jobs:
           docker build --pull
           --tag novais-server-web:ci
           --file server/web/Dockerfile .
+      - name: Test Caddy host routing in an isolated Compose project
+        run: bash server/scripts/tests/caddy-host-routing.sh
       - name: Build backup image
         run: >-
           docker build --pull
