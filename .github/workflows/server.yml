@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - 'server/**'
+      - 'backend/**'
       - 'src/NovaisBoost.Contracts/**'
       - '.github/workflows/server.yml'
       - '.github/workflows/server-release.yml'
   pull_request:
     paths:
       - 'server/**'
+      - 'backend/**'
       - 'src/NovaisBoost.Contracts/**'
       - '.github/workflows/server.yml'
       - '.github/workflows/server-release.yml'
@@ -30,6 +32,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Worker parity tests
+        working-directory: backend
+        run: npm test
       - name: Build server solution without warnings
         run: dotnet build server/NovaisBoost.Server.sln -c Release -warnaserror
       - name: Test server unit project

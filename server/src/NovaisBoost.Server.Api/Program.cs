@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using NovaisBoost.Server.Api.Community;
 using NovaisBoost.Server.Api.Health;
 using NovaisBoost.Server.Api.Installations;
 using NovaisBoost.Server.Api.Reports;
@@ -15,6 +16,7 @@ builder.Services.TryAddSingleton<IInstallationTokenProtector>(_ =>
     new InstallationTokenProtector(builder.Configuration["InstallationTokens:Pepper"]));
 builder.Services.TryAddSingleton<IReportIngestionStore, UnavailableReportIngestionStore>();
 builder.Services.TryAddSingleton<IErrorReportStore, UnavailableErrorReportStore>();
+builder.Services.TryAddSingleton<ICommunityResultsStore, UnavailableCommunityResultsStore>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
@@ -41,6 +43,7 @@ app.MapGet("/health/ready", async (
 
 app.MapInstallationEndpoints();
 app.MapReportEndpoints();
+app.MapCommunityEndpoints();
 
 app.Run();
 
