@@ -22,11 +22,11 @@ http://{$API_DOMAIN:api.example.invalid}:8080 {
 
 http://{$PANEL_DOMAIN:painel.example.invalid}:8080 {
 	import security_headers
-    @blockedApi path /v1 /v1/*
+	@blockedApi path /v1 /v1/*
 	@panelApi path /api /api/*
-    handle @blockedApi {
-        respond "Not Found" 404
-    }
+	handle @blockedApi {
+		respond "Not Found" 404
+	}
 	handle @panelApi {
 		reverse_proxy api:8080
 	}

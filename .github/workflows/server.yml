@@ -122,6 +122,8 @@ jobs:
         run: pwsh -NoProfile -File server/scripts/tests/operations.tests.ps1
       - name: Verify security threat and OWASP ASVS checklists
         run: pwsh -NoProfile -File server/scripts/tests/security-doc.tests.ps1
+      - name: Verify Caddy runtime security policy
+        run: pwsh -NoProfile -File server/scripts/tests/caddy-runtime-policy.tests.ps1
       - name: Verify beta privacy and destination policy
         run: pwsh -NoProfile -File server/scripts/tests/privacy-policy.tests.ps1
       - name: Build API image
@@ -152,6 +154,7 @@ jobs:
           version: v0.77.0
           skip-setup-trivy: true
           image-ref: novais-server-web:ci
+          trivy-config: server/deploy/trivy.yaml
           format: table
           vuln-type: os,library
           scanners: vuln
