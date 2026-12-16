@@ -1,6 +1,7 @@
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM public.ecr.aws/docker/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
-RUN apk add --no-cache age ca-certificates jq postgresql17-client rclone \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache age ca-certificates jq postgresql17-client rclone \
     && addgroup -g 10001 -S novais \
     && adduser -u 10001 -S -D -G novais novais \
     && mkdir -p /backups /run/rclone /rclone /test-keys \

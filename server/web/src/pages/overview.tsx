@@ -1,19 +1,17 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, HeartPulse, TriangleAlert } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 import { useDashboardOverview, useDashboardRuns, toDisplayRun } from '@/api/dashboard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { PageHeading } from '@/components/page-heading'
 import { QueryState } from '@/components/query-state'
 import type { DashboardSearch } from '@/router'
 import { formatDateTime, formatDelay, formatTime } from '@/lib/format'
 import { isDelayed } from '@/lib/activity'
 
-const chartConfig = { runs: { label: 'Relatórios', color: 'var(--color-chart-1)' } }
+const chartView = { width: 720, height: 180, left: 18, right: 8, top: 10, bottom: 6 }
 
 export function OverviewPage() {
   const search = useRouterState({ select: (state) => state.location.search }) as DashboardSearch
@@ -38,6 +36,16 @@ export function OverviewPage() {
   if (overview.isLoading || recentRuns.isLoading || overview.isError || recentRuns.isError) {
     return <QueryState loading={overview.isLoading || recentRuns.isLoading} error={overview.isError || recentRuns.isError} onRetry={() => { void overview.refetch(); void recentRuns.refetch() }} />
   }
+
+  const plotWidth = chartView.width - chartView.left - chartView.right
+  const plotHeight = chartView.height - chartView.top - chartView.bottom
+  const slotWidth = plotWidth / Math.max(chartData.length, 1)
+  const barWidth = Math.min(32, slotWidth * 0.64)
+  const maximumReports = Math.max(1, ...chartData.map((item) => item.runs))
+  const labelCount = Math.min(7, chartData.length)
+  const labelIndices = new Set(Array.from({ length: labelCount }, (_, index) => (
+    chartData.length <= 1 ? 0 : Math.round(index * (chartData.length - 1) / (labelCount - 1))
+  )))
 
   return (
     <div className="page-stack">
@@ -66,14 +74,41 @@ export function OverviewPage() {
             <Badge variant="outline">{periodLabel(search)}</Badge>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig} className="activity-chart" role="img" aria-label="Gráfico diário de relatórios recebidos">
-              <BarChart data={chartData} accessibilityLayer margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={10} interval={Math.max(0, Math.floor(chartData.length / 7))} />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-                <Bar dataKey="runs" fill="var(--color-runs)" radius={[4, 4, 0, 0]} maxBarSize={32} />
-              </BarChart>
-            </ChartContainer>
+            <div className="activity-chart" role="img" aria-label="Gráfico diário de relatórios recebidos">
+              <svg className="activity-chart-svg" viewBox={`0 0 ${chartView.width} ${chartView.height}`} aria-hidden="true">
+                <g className="chart-grid">
+                  {[0, 1, 2, 3].map((line) => {
+                    const y = chartView.top + plotHeight * line / 3
+                    return <line key={line} className="chart-gridline" x1={chartView.left} y1={y} x2={chartView.width - chartView.right} y2={y} />
+                  })}
+                </g>
+                <g className="chart-bars">
+                  {chartData.map((item, index) => {
+                    const barHeight = plotHeight * item.runs / maximumReports
+                    const x = chartView.left + index * slotWidth + (slotWidth - barWidth) / 2
+                    const y = chartView.top + plotHeight - barHeight
+                    return (
+                      <rect
+                        key={item.date}
+                        className="activity-bar"
+                        x={x}
+                        y={y}
+                        width={barWidth}
+                        height={barHeight}
+                        rx={Math.min(4, barWidth / 2)}
+                      >
+                        <title>{`${item.day}: ${formatCount(item.runs)} relatórios`}</title>
+                      </rect>
+                    )
+                  })}
+                </g>
+              </svg>
+              <div className="chart-axis-labels" aria-hidden="true">
+                {chartData.map((item, index) => labelIndices.has(index) ? (
+                  <span key={item.date} className="chart-axis-label">{item.day}</span>
+                ) : null)}
+              </div>
+            </div>
             <div className="chart-summary"><span><i aria-hidden="true" /> Relatórios recebidos</span><strong>{formatCount(totalReports)} no recorte</strong><span className="chart-period">{periodLabel(search)}</span></div>
             <table className="sr-only"><caption>Quantidade de relatórios recebidos por dia</caption><thead><tr><th>Dia</th><th>Relatórios</th></tr></thead><tbody>{chartData.map((item) => <tr key={item.date}><td>{item.date}</td><td>{item.runs}</td></tr>)}</tbody></table>
           </CardContent>

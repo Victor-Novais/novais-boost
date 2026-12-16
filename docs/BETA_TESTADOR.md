@@ -2,7 +2,7 @@
 
 Atualizado em 16/12/2026. Este guia é para quem recebeu acesso privado ao beta do NOVAIS boost.
 
-> A preparação do código está concluída, mas o receptor e os convites ainda dependem de P-12/P-13, e a distribuição assinada depende de P-05. Só comece quando o organizador fornecer um executável confiável e o convite individual. Não ignore alertas do SmartScreen nem desligue proteções do Windows para abrir o programa.
+> O servidor beta só deve ser usado depois da entrada em produção assistida, que depende de P-13, P-14 e P-18. A distribuição assinada também depende de P-05. Só comece quando o organizador fornecer um executável confiável e o convite individual. Não ignore alertas do SmartScreen nem desligue proteções do Windows para abrir o programa.
 
 ## 1. Prepare um PC de teste
 
@@ -52,7 +52,7 @@ O padrão é simular. Não use `--confirmar` sem compreender que ele autoriza es
 
 ## 5. Decida sobre o envio
 
-A versão oficial já vem configurada com o servidor beta. Na primeira abertura, o app mostra o que é enviado e pergunta uma única vez se pode enviar. Com "sim", cada relatório redigido vai ao servidor no fim da execução. Para parar, desligue o beta em **11 — Configurações**.
+A versão oficial usa o servidor próprio NOVAIS por HTTPS. Quando ele estiver ativo, a primeira abertura mostra a URL de destino e o que é enviado, e pergunta uma única vez se pode enviar. Com "sim", cada relatório redigido vai ao servidor no fim da execução. Para parar, desligue o beta em **11 — Configurações**. O domínio e a hospedagem dependem da configuração do organizador; confira o endereço exibido antes de consentir.
 
 Se você compilou o código-fonte sem o destino embutido, o organizador fornece um arquivo JSON com `server` (URL HTTPS base) e `code`. Mantenha esse arquivo privado. Para importá-lo:
 
@@ -64,7 +64,7 @@ Importar o convite configura destino e código, sem ativar envios. Depois do con
 
 Rode `& ".\NOVAIS boost.exe" --beta-status` para ver, sem rede, servidor, consentimento, nome do PC, ID da instalação, quantidade na fila e o que falta. Se quiser testar disponibilidade, rode `& ".\NOVAIS boost.exe" --beta-status --testar`; essa opção consulta somente `/health`.
 
-O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O servidor associa os relatórios à instalação aleatória para permitir consulta e exclusão. Erros e base coletiva têm consentimentos separados. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
+O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O servidor associa os relatórios à instalação aleatória para permitir consulta e exclusão, mantém os dados por até 12 meses e não grava endereços IP. O operador autorizado pode consultar os dados pseudonimizados no painel privado. Erros e base coletiva têm consentimentos separados. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
 
 ## 6. Desfaça os ajustes
 

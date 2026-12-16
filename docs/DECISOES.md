@@ -748,3 +748,93 @@ Os scripts fixam o projeto de produção em `novais` e o banco de desenvolviment
 ## Decisão F64.5 · perfis de túnel e isolamento de hosts (16/12/2026)
 
 Cloudflare e Tailscale são perfis explícitos do Compose; seus tokens ficam somente no `.env` privado e cada script valida a credencial e os hosts do perfil selecionado antes de operar. Cloudflare usa dois hosts distintos: `api.<dominio>` encaminha somente `/v1/*` e `/health`, enquanto `painel.<dominio>` encaminha `/api/*` e nega `/v1`; a sessão da API continua obrigatória mesmo sem Access. Tailscale usa o MagicDNS do nó: Funnel público na porta HTTPS 443 alcança um listener Caddy dedicado, que encaminha só `/v1/*` e `/health`; a porta HTTPS 8443 serve o painel apenas à tailnet, e mantém a autenticação própria com senha e TOTP. `start.ps1` aguarda a configuração Serve aplicar as duas rotas antes de registrar a sessão. Um teste HTTP da CI publica Caddy apenas em loopback dentro do projeto efêmero `novais-test-caddy-*`, verifica os bloqueios dos dois perfis e confirma as rotas encaminhadas; o `trap` remove o projeto, volumes e override temporário.
+
+## Decisão F65.1 · checklist OWASP e recuperação de acesso (16/12/2026)
+
+O checklist usa a release OWASP ASVS 5.0.0, nível 1, e lista os 70 IDs do CSV oficial. `server/scripts/tests/security-doc.tests.ps1`
+compara os IDs, exige uma linha única e exige que cada requisito tenha teste ou justificativa; também confere as dez ameaças da
+seção 10. A tabela não declara conformidade automática: desvios de escopo ou operação ficam como justificativa explícita.
+
+A conta administrativa é única e não oferece troca self-service. Para recuperar ou rotacionar a senha, `admin reset-password`
+gera um segredo aleatório de 256 bits, grava somente o hash Argon2id, revoga as sessões, consome desafios pendentes e registra
+`admin.reset_password`; o operador recebe a senha uma única vez pela saída do CLI. O ASVS pede que a senha inicial não permaneça
+indefinidamente, então este fluxo offline é o controle compensatório para esse uso de operador único. A interoperabilidade TOTP
+mantém HMAC-SHA1 do RFC 6238; isso é documentado como decisão do mecanismo de OTP, enquanto senhas e tokens usam Argon2id e
+SHA-256. TLS público, Access e DNS continuam pendentes de P-14 e não são declarados verificados em produção.
+
+## Decisão F65.2 · limiar das varreduras da CI (16/12/2026)
+
+`pnpm audit` e o verificador JSON do NuGet incluem dependências transitivas; Trivy examina as imagens de API, painel/Caddy e
+backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção ainda não foi publicada. Não há exceções
+silenciosas nem `continue-on-error`; um achado só pode sair do gate por VEX versionado, específico ao produto e respaldado por
+uma configuração de runtime conferida em teste. A imagem web compila Caddy v2.11.9 com Go 1.27.5, `x/net` v0.64.0 e
+`klauspost/compress` v1.20.2 num runtime `scratch`. A única declaração VEX cobre o parser RSA JWK de `go-jose/v3`, que não
+fica acessível porque o Caddyfile do produto só ativa HTTP e não configura site TLS, PKI ou ACME; a VEX identifica somente o
+PURL exato do módulo v3.0.5 e a CI a aplica apenas ao scan da imagem web. `caddy-runtime-policy.tests.ps1` vincula essa justificativa
+à configuração e ao Compose. Qualquer rota TLS/PKI invalida a declaração e deve reabrir o gate. A CI fixa
+Trivy em v0.77.0 e a action `aquasecurity/trivy-action` no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`.
+
+## Decisão F65.4 · destino e linguagem da política beta (16/12/2026)
+
+A política e o guia apontam para a API própria NOVAIS em HTTPS e deixam explícito que o servidor ainda não está ativo: P-13 e
+P-14 precisam ser concluídos antes da coleta real. Não presumimos domínio, provedor ou localização dos dados antes da escolha do
+operador. Os documentos informam acesso do operador, retenção padrão de 12 meses, até 30 backups cifrados, fila local de 30
+dias, ausência de persistência de IP, pseudonimização e exclusão autenticada. O teste documental preserva essas declarações e
+as permissões de consentimento separadas; a configuração real permanece no roteiro assistido F67.
+
+## Decisão F65.5 · ponta a ponta isolada da CI (16/12/2026)
+
+O E2E usa um projeto Compose `novais-test-e2e-*` com porta de loopback e arquivo `.env` temporário em `%TEMP%`; o script só
+opera quando `GITHUB_ACTIONS=true` e remove containers, volumes e arquivos em `finally`. A CI cria administrador, TOTP e código
+beta aleatórios pelo CLI e mascara as credenciais. `fake-client.ps1` registra duas instalações sintéticas e envia relatórios
+pela API local; isso dispara o avaliador de alertas. Playwright acessa o painel por `localhost` sem sobrescrever o cabeçalho
+`Host`, permitindo que o navegador aceite o cookie de sessão `Secure` no HTTP de loopback do fixture. Verifica a sessão senha +
+TOTP, a visão geral, o detalhe da execução, o ajuste e o achado aberto. O teste não usa banco, rede ou segredos de produção.
+
+## Decisão F65.6 · varredura dos dados persistidos (16/12/2026)
+
+Os dois relatórios E2E carregam sentinelas para IP reservado (`192.0.2.42`), usuário Windows e MachineName como atribuições em
+texto, onde a redação compartilhada deve removê-las. Depois da navegação Playwright, `privacy-db-scan.tests.ps1` exige que os
+dois relatórios existam e percorre todas as colunas públicas de texto, JSON, arrays de texto e endereços de rede. A busca inclui
+os valores sentinela e os rótulos `MachineName`/`Username`; a varredura falha indicando apenas a tabela/coluna, sem repetir o
+conteúdo encontrado. Ela é executada dentro do projeto E2E descartável antes da limpeza dos volumes.
+
+## Decisão F65.3 · CSP estrita no Caddy (16/12/2026)
+
+A CSP é aplicada pelo Caddy aos hosts do painel, da API e ao listener Tailscale. Scripts, estilos e conexões ficam na mesma
+origem; objetos e enquadramento são proibidos. Imagens e fontes também aceitam `data:`. Como `style-src 'self'` bloqueia
+atributos de estilo inline, o gráfico diário e as barras de saúde usam geometria SVG e classes externas; isso mantém o desenho
+sem abrir exceções `unsafe-inline`. O teste Playwright executado contra o Caddy isolado confere todos os cabeçalhos dos dois
+hosts e prova que um script inline inserido depois do carregamento não executa. HSTS no proxy não comprova TLS público: a borda,
+o certificado, DNS e Access reais continuam pendentes de P-14.
+
+## Decisão F65 · limpeza do PostgreSQL Testcontainers na CI (16/12/2026)
+
+O passo de integração define `TESTCONTAINERS_RYUK_DISABLED=true` somente na GitHub Actions: os runners hospedados são efêmeros
+e o Docker Hub passou a responder `429 Too Many Requests` ao baixar o sidecar Ryuk fixado do Testcontainers. Cada fixture de
+integração implementa `IAsyncLifetime` e chama `DisposeAsync` no container PostgreSQL; ao final da tarefa, o runner descartável
+também é removido pelo GitHub. A configuração padrão local continua usando o Resource Reaper. A documentação do Testcontainers
+recomenda desativá-lo somente em nós efêmeros com limpeza própria:
+https://dotnet.testcontainers.org/api/resource_reaper/ e https://dotnet.testcontainers.org/custom_configuration/.
+
+O runner também passou a usar o prefixo `public.ecr.aws/docker/library/`, que remapeia a imagem `postgres` dos testes
+Testcontainers para o repositório Docker Official Images verificado na galeria ECR Pública. O registry confirmou o tag
+`17-alpine` usado por esses testes. Os testes de backup, roteamento Caddy e E2E Compose recebem `POSTGRES_IMAGE` apenas nos
+fixtures efêmeros;
+usam PostgreSQL 17.12 Alpine com o digest do índice publicado no ECR (`b1a82bbd...`). Os arquivos Compose mantêm como padrão
+o digest Docker Hub existente, portanto o destino de implantação e o ambiente local não mudam. Essa configuração responde ao
+HTTP 429 observado repetidamente no token do Docker Hub sem pular os testes ou afrouxar os gates. Os Dockerfiles web e backup
+também usam os repositórios ECR verificados para Node 26.13.0, Go 1.27.5 e Alpine 3.24; os digests foram conferidos e são
+idênticos aos que já estavam fixados. O build web subsequente confirmou HTTP 401 no token do Docker Hub; a primeira tentativa do
+teste de roteamento mostrou que aquele fixture Compose também precisava receber a variável. Com a correção, todos os pulls das
+imagens oficiais usados pelos testes e builds do pipeline ficam fora dessa dependência.
+Referências: https://gallery.ecr.aws/docker/ e https://dotnet.testcontainers.org/custom_configuration/.
+
+## Decisão F65.2 · atualizar pacotes do backup Alpine antes da varredura (16/12/2026)
+
+O Trivy do run 49902757101 encontrou sete resultados HIGH no backup: BusyBox `1.37.0-r31` e OpenSSL `3.5.9-r0`, incluindo
+duas falhas QUIC. O repositório oficial Alpine v3.24 já publicou BusyBox `1.37.0-r32` e OpenSSL `3.5.10-r0`; a imagem base
+continua fixada por digest, mas o build agora executa `apk upgrade --no-cache` antes de instalar as ferramentas do backup.
+O gate Trivy continua exigindo zero achados HIGH/CRITICAL sem VEX ou exceção. Referências: o
+[índice Alpine v3.24 de BusyBox](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=busybox) e o
+[índice Alpine v3.24 de OpenSSL](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=openssl).

@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_NAME:-novais}
 
 services:
   postgres:
-    image: postgres:17.12-alpine3.24@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c
+    image: ${POSTGRES_IMAGE:-postgres:17.12-alpine3.24@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c}
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in server/deploy/.env}

@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Victor-Novais/novais-boost/security/vex/caddy-2026-12",
+  "author": "NOVAIS boost security reviewers",
+  "timestamp": "2026-12-16T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116587"
+      },
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/go-jose/go-jose/v3@v3.0.5"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The NOVAIS web image uses the checked-in HTTP-only Caddyfile on ports 8080 and 8081. It configures no TLS-enabled site, PKI, or ACME issuer, and publishes no Caddy admin port. The optional RSA JWK parser is therefore not reachable through the routes or runtime configuration in this image."
+    }
+  ]
+}

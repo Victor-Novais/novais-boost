@@ -84,7 +84,12 @@
 .panel-description { margin-top: 4px; color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
 .panel-heading > .panel-eyebrow, .section-card-heading .panel-eyebrow { display: block; }
 .chart-card [data-slot=card-content] { padding: 4px 19px 15px; }
-.activity-chart { height: 205px; max-height: 205px; aspect-ratio: unset; }
+.activity-chart { display: flex; height: 205px; max-height: 205px; flex-direction: column; aspect-ratio: unset; }
+.activity-chart-svg { display: block; width: 100%; min-height: 0; flex: 1; overflow: visible; }
+.chart-axis-labels { display: flex; height: 25px; flex: 0 0 25px; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.chart-gridline { stroke: color-mix(in srgb, var(--border) 55%, transparent); stroke-dasharray: 3 3; stroke-width: 1; }
+.activity-bar { fill: var(--chart-1); }
+.chart-axis-label { color: var(--muted-foreground); font-size: 10px; line-height: 1.4; white-space: nowrap; }
 .chart-summary { display: flex; align-items: center; gap: 9px; padding-top: 11px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 10px; }
 .chart-summary > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
 .chart-summary i { width: 8px; height: 8px; border-radius: 2px; background: #7c3aed; }
@@ -193,8 +198,9 @@
 .pc-summary-strip > div { display: flex; align-items: center; gap: 8px; }
 .pc-summary-strip > div svg { color: var(--primary); }
 .health-value { display: inline-flex; align-items: center; gap: 7px; color: var(--foreground); font-variant-numeric: tabular-nums; }
-.health-track { width: 54px; height: 5px; display: inline-block; overflow: hidden; border-radius: 5px; background: var(--muted); }
-.health-track i { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #7c3aed, #c084fc); }
+.health-track { width: 54px; height: 5px; display: inline-block; overflow: hidden; border-radius: 5px; }
+.health-track svg { display: block; width: 100%; height: 100%; }
+.health-track-background { fill: var(--muted); }
 .health-track.wide { width: 100%; height: 7px; margin: 11px 0 16px; }
 .back-link { width: fit-content; display: inline-flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: 11px; text-decoration: none; }
 .back-link:hover { color: var(--primary); }

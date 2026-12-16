@@ -85,3 +85,11 @@ if [[ "$api_health" != "200" || "$api_host_denied" != "404" || "$panel_host_deni
 fi
 
 echo 'Caddy denied cross-host routes and the Tailscale Funnel API listener denied panel paths; allowed routes reached the API.'
+
+(
+    cd "$repo_root/server/web"
+    NOVAIS_CSP_PANEL_URL="http://painel.example.invalid:$test_port/" \
+    NOVAIS_CSP_API_URL="http://127.0.0.1:$test_port/health" \
+    NOVAIS_CSP_API_HOST=api.example.invalid \
+        pnpm exec playwright test e2e/security-headers.spec.ts
+)

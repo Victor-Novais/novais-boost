@@ -46,6 +46,9 @@ jobs:
       - name: Install dashboard dependencies
         working-directory: server/web
         run: pnpm install --frozen-lockfile
+      - name: Audit dashboard dependencies
+        working-directory: server/web
+        run: pnpm audit --audit-level high
       - name: Generate and verify the dashboard API client
         working-directory: server/web
         run: |
@@ -89,8 +92,17 @@ jobs:
           }
       - name: Test server unit project
         run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" "-p:ExcludeByFile=**/Migrations/*.cs%2C**/obj/**/*.cs" -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json
+      - name: Test NuGet vulnerability threshold parser
+        run: pwsh -NoProfile -File server/scripts/tests/security-scan.tests.ps1
+      - name: Audit direct and transitive NuGet dependencies
+        run: pwsh -NoProfile -File server/scripts/check-nuget-vulnerabilities.ps1
       - name: Test server integration project
         run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" "-p:ExcludeByFile=**/Migrations/*.cs%2C**/obj/**/*.cs" -p:MergeWith=../NovaisBoost.Server.Tests/TestResults/coverage.json -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json -p:Threshold=85 -p:ThresholdType=line
+        env:
+          # Hosted runners are ephemeral; each test fixture still disposes its PostgreSQL container.
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
+          # Use Docker's verified official-image mirror in ECR Public to avoid Docker Hub pull throttling.
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: public.ecr.aws/docker/library/
       - name: Upload server coverage
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,26 +125,74 @@ jobs:
         run: pwsh -NoProfile -File scripts/tests/server-field-evidence.tests.ps1
       - name: Test server operations PowerShell scripts
         run: pwsh -NoProfile -File server/scripts/tests/operations.tests.ps1
+      - name: Verify security threat and OWASP ASVS checklists
+        run: pwsh -NoProfile -File server/scripts/tests/security-doc.tests.ps1
+      - name: Verify Caddy runtime security policy
+        run: pwsh -NoProfile -File server/scripts/tests/caddy-runtime-policy.tests.ps1
+      - name: Verify beta privacy and destination policy
+        run: pwsh -NoProfile -File server/scripts/tests/privacy-policy.tests.ps1
       - name: Build API image
         run: >-
           docker build --pull
           --build-arg SERVER_VERSION=0.1.0
           --tag novais-server-api:ci
           --file server/src/NovaisBoost.Server.Api/Dockerfile .
+      - name: Scan API image for HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.77.0
+          image-ref: novais-server-api:ci
+          format: table
+          vuln-type: os,library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '1'
       - name: Build web image and validate Caddyfile
         run: >-
           docker build --pull
           --tag novais-server-web:ci
           --file server/web/Dockerfile .
+      - name: Scan web image for HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.77.0
+          skip-setup-trivy: true
+          image-ref: novais-server-web:ci
+          trivy-config: server/deploy/trivy.yaml
+          format: table
+          vuln-type: os,library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '1'
       - name: Test Caddy host routing in an isolated Compose project
         run: bash server/scripts/tests/caddy-host-routing.sh
+        env:
+          POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
       - name: Build backup image
         run: >-
           docker build --pull
           --tag novais-server-backup:ci
           --file server/deploy/backup/Dockerfile .
+      - name: Scan backup image for HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.77.0
+          skip-setup-trivy: true
+          image-ref: novais-server-backup:ci
+          format: table
+          vuln-type: os,library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '1'
       - name: Test encrypted backup, 30-file retention, and restore counts
         run: pwsh -NoProfile -File server/scripts/restore-test.ps1
+        env:
+          POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
+      - name: Test isolated server end-to-end
+        run: pwsh -NoProfile -File server/scripts/e2e.ps1
       - name: Scan repository with Gitleaks
         uses: gitleaks/gitleaks-action@v3
         env:

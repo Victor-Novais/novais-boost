@@ -1,0 +1,3 @@
+vulnerability:
+  vex:
+    - server/deploy/caddy.vex.json

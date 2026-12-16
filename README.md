@@ -38,8 +38,10 @@ Versões, Auditoria e Administração, sempre com consultas autenticadas. `audit
 anonimizados. `scripts/audit.ps1` e `scripts/lab-ingest.ps1` aceitam essa evidência de campo separada do laboratório; ela
 nunca valida o kit de laboratório nem promove ajustes. Fixtures sintéticas ficam somente nos testes de navegador. Nenhum
 domínio, túnel ou servidor de produção foi configurado ou iniciado. Consulte
-[a arquitetura](server/docs/ARQUITETURA.md), [as rotas](server/docs/API.md), [o painel](server/docs/PAINEL.md) e
-[o progresso](docs/PROGRESSO.md).
+[a arquitetura](server/docs/ARQUITETURA.md), [as rotas](server/docs/API.md), [o painel](server/docs/PAINEL.md),
+[a política de segurança](server/docs/SEGURANCA.md), [a privacidade](docs/PRIVACIDADE.md), [o guia beta](docs/BETA_TESTADOR.md)
+e [o progresso](docs/PROGRESSO.md). A segurança implementada inclui CSP estrita, varreduras de dependências/imagens e E2E de
+CI com PostgreSQL e dados sintéticos; a entrada em produção continua assistida e depende de P-13/P-14/P-16–P-18.
 
 O servidor de teste fica desligado fora das sessões. A preparação do `.env`, os perfis Cloudflare/Tailscale, início e
 encerramento, backups, atualização e desenvolvimento local estão em [server/docs/OPERACAO.md](server/docs/OPERACAO.md).

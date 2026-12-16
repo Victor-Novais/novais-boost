@@ -68,10 +68,58 @@ public sealed class ServerCliPostgresTests : IAsyncLifetime
             ["admin", "reset-totp", "--email", "missing@example.invalid"], "Development", _connectionString, TotpEncryptionKey, missingAdminOutput));
         Assert.Contains("Administrador não encontrado", missingAdminOutput.ToString(), StringComparison.Ordinal);
 
+        using var invalidPasswordResetOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["admin", "reset-password", "--email", "invalido"], "Development", _connectionString, TotpEncryptionKey,
+            invalidPasswordResetOutput));
+        Assert.Contains("Informe um e-mail válido", invalidPasswordResetOutput.ToString(), StringComparison.Ordinal);
+
+        using var missingPasswordResetOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["admin", "reset-password", "--email", "missing@example.invalid"], "Development", _connectionString,
+            TotpEncryptionKey, missingPasswordResetOutput));
+        Assert.Contains("Administrador não encontrado", missingPasswordResetOutput.ToString(), StringComparison.Ordinal);
+
+        var now = DateTimeOffset.UtcNow;
+        var session = new AdminAuthSessionRecord
+        {
+            Id = Guid.NewGuid(),
+            AdminId = admin.Id,
+            TokenHash = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32)),
+            CreatedAt = now,
+            ExpiresAt = now.AddHours(8)
+        };
+        var challenge = new AdminLoginChallengeRecord
+        {
+            Id = Guid.NewGuid(),
+            AdminId = admin.Id,
+            TokenHash = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32)),
+            ExpiresAt = now.AddMinutes(5)
+        };
+        adminDb.AdminAuthSessions.Add(session);
+        adminDb.AdminLoginChallenges.Add(challenge);
+        await adminDb.SaveChangesAsync();
+
+        using var resetPasswordOutput = new StringWriter();
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["admin", "reset-password", "--email", "admin@example.invalid"], "Development", _connectionString,
+            TotpEncryptionKey, resetPasswordOutput));
+        var replacementPassword = resetPasswordOutput.ToString().Split(Environment.NewLine)
+            .Single(line => line.StartsWith("Nova senha (guarde agora): ", StringComparison.Ordinal))
+            .Split(": ", 2)[1];
+        adminDb.ChangeTracker.Clear();
+        var resetPasswordAdmin = await adminDb.AdminUsers.SingleAsync();
+        Assert.False(await AdminPasswordHasher.VerifyAsync(password, resetPasswordAdmin.PasswordHash));
+        Assert.True(await AdminPasswordHasher.VerifyAsync(replacementPassword, resetPasswordAdmin.PasswordHash));
+        Assert.NotNull((await adminDb.AdminAuthSessions.SingleAsync()).RevokedAt);
+        Assert.NotNull((await adminDb.AdminLoginChallenges.SingleAsync()).ConsumedAt);
+        Assert.Contains(await adminDb.AuditLog.Select(row => row.Action).ToArrayAsync(), action => action == "admin.reset_password");
+
         using var resetOutput = new StringWriter();
         Assert.Equal(0, await ServerCli.RunAsync(
             ["admin", "reset-totp", "--email", "admin@example.invalid"], "Development", _connectionString, TotpEncryptionKey, resetOutput));
         Assert.Contains("Novo TOTP", resetOutput.ToString(), StringComparison.Ordinal);
+        adminDb.ChangeTracker.Clear();
         var resetAdmin = await adminDb.AdminUsers.SingleAsync();
         Assert.NotEqual(initialTotpCiphertext, resetAdmin.TotpSecretEnc);
 

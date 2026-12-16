@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PageHeading } from '@/components/page-heading'
 import { QueryState } from '@/components/query-state'
+import { HealthTrack } from '@/components/health-track'
 import { runSections } from '@/data/run-sections'
 import { formatDateTime, formatDelay, formatTime } from '@/lib/format'
 
@@ -107,7 +108,7 @@ function DetailPair({ label, value }: { label: string; value: string }) {
 }
 
 function ScorePair({ label, value }: { label: string; value: number }) {
-  return <div className="score-pair"><span>{label}</span><strong className="tabular">{value || '—'}<small>{value ? '/100' : ''}</small></strong><span className="health-track"><i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></span></div>
+  return <div className="score-pair"><span>{label}</span><strong className="tabular">{value || '—'}<small>{value ? '/100' : ''}</small></strong><HealthTrack value={value} /></div>
 }
 
 function JsonBlock({ value }: { value: unknown }) {
