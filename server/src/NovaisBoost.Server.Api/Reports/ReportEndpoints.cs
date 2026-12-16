@@ -16,10 +16,30 @@ public static class ReportEndpoints
     {
         endpoints.MapPost("/v1/reports", ReceiveReportAsync)
             .AllowAnonymous()
-            .WithName("ReceiveReport");
+            .WithName("ReceiveReport")
+            .WithSummary("Recebe e valida um relatório de execução")
+            .Accepts<RunReport>("application/json")
+            .Produces<ReportAcceptedResponse>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status401Unauthorized, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status403Forbidden, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status429TooManyRequests, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status500InternalServerError, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
         endpoints.MapPost("/v1/errors", ReceiveErrorReportAsync)
             .AllowAnonymous()
-            .WithName("ReceiveErrorReport");
+            .WithName("ReceiveErrorReport")
+            .WithSummary("Recebe um relatório de erro redigido")
+            .Accepts<ErrorReport>("application/json")
+            .Produces(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status401Unauthorized, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status403Forbidden, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status429TooManyRequests, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status500InternalServerError, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
 
         return endpoints;
     }

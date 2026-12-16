@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using NovaisBoost.Core;
 using NovaisBoost.Server.Api.Installations;
 
 namespace NovaisBoost.Server.Api.Community;
@@ -13,13 +14,30 @@ public static class CommunityEndpoints
     {
         endpoints.MapPost("/v1/community/results", StoreResultsAsync)
             .AllowAnonymous()
-            .WithName("StoreCommunityResults");
+            .WithName("StoreCommunityResults")
+            .WithSummary("Recebe resultados coletivos validados")
+            .Accepts<IReadOnlyList<CommunityResult>>("application/json")
+            .Produces(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status401Unauthorized, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status403Forbidden, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status429TooManyRequests, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status500InternalServerError, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
         endpoints.MapGet("/v1/community/evidence", GetEvidenceAsync)
             .AllowAnonymous()
-            .WithName("GetCommunityEvidence");
+            .WithName("GetCommunityEvidence")
+            .WithSummary("Consulta evidências coletivas por CPU e GPU")
+            .Produces<IReadOnlyList<CommunityEvidence>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
         endpoints.MapGet("/v1/community/summary", GetSummaryAsync)
             .AllowAnonymous()
-            .WithName("GetCommunitySummary");
+            .WithName("GetCommunitySummary")
+            .WithSummary("Consulta o resumo coletivo por classe de hardware")
+            .Produces<IReadOnlyList<CommunitySummaryResponse>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
 
         return endpoints;
     }
@@ -43,12 +61,17 @@ public static class CommunityEndpoints
             return authenticationFailure;
         }
 
+        if (authentication.Installation is null)
+        {
+            return Problem(StatusCodes.Status503ServiceUnavailable, "store_unavailable", "A base coletiva não está disponível.");
+        }
+
         if (!CommunityResultsLogic.TryParseBatch(body, out var rows))
         {
             return Problem(StatusCodes.Status400BadRequest, "invalid_schema", "Os resultados coletivos são inválidos.");
         }
 
-        var status = await store.StoreAsync(rows, cancellationToken);
+        var status = await store.StoreAsync(authentication.Installation.InstallationId, rows, cancellationToken);
         return status switch
         {
             CommunityWriteStatus.Stored => Results.StatusCode(StatusCodes.Status202Accepted),

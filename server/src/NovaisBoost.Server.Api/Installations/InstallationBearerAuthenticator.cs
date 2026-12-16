@@ -4,19 +4,33 @@ namespace NovaisBoost.Server.Api.Installations;
 
 public static class InstallationBearerAuthenticator
 {
+    private const string LookupContextKey = "NovaisBoost.InstallationTokenLookup";
+
     public static async ValueTask<InstallationTokenLookup> AuthenticateAsync(
         HttpContext context,
         IInstallationTokenStore installations,
         IInstallationTokenProtector tokenProtector,
         CancellationToken cancellationToken)
     {
-        if (!TryReadBearerToken(context, out var bearerToken) || !tokenProtector.TryHash(bearerToken, out var tokenHash))
+        if (context.Items.TryGetValue(LookupContextKey, out var cached) && cached is InstallationTokenLookup cachedLookup)
         {
-            return new InstallationTokenLookup(InstallationTokenLookupStatus.NotFound);
+            return cachedLookup;
         }
 
-        return await installations.FindByTokenHashAsync(tokenHash, cancellationToken);
+        if (!TryReadBearerToken(context, out var bearerToken) || !tokenProtector.TryHash(bearerToken, out var tokenHash))
+        {
+            var notFound = new InstallationTokenLookup(InstallationTokenLookupStatus.NotFound);
+            CacheLookup(context, notFound);
+            return notFound;
+        }
+
+        var lookup = await installations.FindByTokenHashAsync(tokenHash, cancellationToken);
+        CacheLookup(context, lookup);
+        return lookup;
     }
+
+    public static void CacheLookup(HttpContext context, InstallationTokenLookup lookup) =>
+        context.Items[LookupContextKey] = lookup;
 
     private static bool TryReadBearerToken(HttpContext context, out string token)
     {

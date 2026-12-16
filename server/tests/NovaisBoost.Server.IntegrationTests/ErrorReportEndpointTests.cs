@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -26,6 +27,7 @@ public sealed class ErrorReportEndpointTests
         var errorStore = new FakeErrorReportStore();
         using var factory = CreateFactory(errorStore, InstallationTokenLookupStatus.Active);
         using var client = CreateClient(factory);
+        client.DefaultRequestHeaders.Add("CF-Connecting-IP", "203.0.113.9");
         var report = ErrorReport() with
         {
             Message = "ALICE-DESKTOP failed at C:\\Users\\alice\\secret.txt; alice@example.com 192.168.1.50",
@@ -39,6 +41,12 @@ public sealed class ErrorReportEndpointTests
         Assert.NotNull(errorStore.Report);
         Assert.NotNull(errorStore.RedactedJson);
         Assert.NotEqual(default, errorStore.ReceivedAt);
+        Assert.DoesNotContain("203.0.113.9", JsonSerializer.Serialize(new
+        {
+            errorStore.InstallationId,
+            errorStore.Report,
+            errorStore.RedactedJson
+        }), StringComparison.Ordinal);
         foreach (var privateValue in new[]
         {
             "ALICE-DESKTOP", @"C:\Users\alice", "alice@example.com", "192.168.1.50", "CPU-SECRET-5544"
@@ -83,6 +91,26 @@ public sealed class ErrorReportEndpointTests
     }
 
     [Fact]
+    public async Task MalformedErrorJsonUsesProblemDetailsWithoutLeakingParserText()
+    {
+        var errorStore = new FakeErrorReportStore();
+        using var factory = CreateFactory(errorStore, InstallationTokenLookupStatus.Active);
+        using var client = CreateClient(factory);
+
+        using var response = await client.PostAsync(
+            "/v1/errors",
+            new StringContent("{", Encoding.UTF8, "application/json"));
+        var responseText = await response.Content.ReadAsStringAsync();
+        using var body = JsonDocument.Parse(responseText);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.EndsWith("/invalid_schema", body.RootElement.GetProperty("type").GetString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("JsonException", responseText, StringComparison.Ordinal);
+        Assert.Null(errorStore.Report);
+    }
+
+    [Fact]
     public async Task RevokedErrorReportTokenIsRejected()
     {
         var errorStore = new FakeErrorReportStore();
@@ -109,6 +137,29 @@ public sealed class ErrorReportEndpointTests
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.EndsWith("/store_unavailable", body.RootElement.GetProperty("type").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ErrorSendsAreLimitedPerInstallationAndReturnProblemDetails()
+    {
+        var errorStore = new FakeErrorReportStore();
+        using var factory = CreateFactory(errorStore, InstallationTokenLookupStatus.Active);
+        using var client = CreateClient(factory);
+        client.DefaultRequestHeaders.Add("CF-Connecting-IP", "203.0.113.10");
+
+        for (var index = 0; index < 30; index++)
+        {
+            using var accepted = await client.PostAsJsonAsync("/v1/errors", ErrorReport());
+            Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+        }
+
+        using var limited = await client.PostAsJsonAsync("/V1/ERRORS/", ErrorReport());
+        using var body = JsonDocument.Parse(await limited.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Equal("application/problem+json", limited.Content.Headers.ContentType?.MediaType);
+        Assert.EndsWith("/rate_limited", body.RootElement.GetProperty("type").GetString(), StringComparison.Ordinal);
+        Assert.NotNull(limited.Headers.RetryAfter?.Delta);
     }
 
     private static ErrorReport ErrorReport() => new(

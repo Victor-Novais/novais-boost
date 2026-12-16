@@ -40,6 +40,11 @@ jobs:
         run: npm test
       - name: Build server solution without warnings
         run: dotnet build server/NovaisBoost.Server.sln -c Release -warnaserror
+      - name: Verify committed OpenAPI matches the generated contract
+        run: |
+          test -s server/docs/openapi.json
+          git ls-files --error-unmatch server/docs/openapi.json
+          git diff --exit-code -- server/docs/openapi.json
       - name: Test server unit project
         run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build
       - name: Validate deployment Compose files without starting services

@@ -3,6 +3,7 @@ namespace NovaisBoost.Server.Api.Community;
 public interface ICommunityResultsStore
 {
     ValueTask<CommunityWriteStatus> StoreAsync(
+        Guid installationId,
         IReadOnlyList<CommunityResultRow> rows,
         CancellationToken cancellationToken);
 
@@ -53,6 +54,7 @@ public sealed record CommunityReadResult(CommunityReadStatus Status, IReadOnlyLi
 internal sealed class UnavailableCommunityResultsStore : ICommunityResultsStore
 {
     public ValueTask<CommunityWriteStatus> StoreAsync(
+        Guid installationId,
         IReadOnlyList<CommunityResultRow> rows,
         CancellationToken cancellationToken)
     {

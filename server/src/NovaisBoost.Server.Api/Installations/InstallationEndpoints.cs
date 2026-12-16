@@ -10,10 +10,25 @@ public static class InstallationEndpoints
     {
         endpoints.MapPost("/v1/installations", RegisterInstallationAsync)
             .AllowAnonymous()
-            .WithName("RegisterInstallation");
+            .WithName("RegisterInstallation")
+            .WithSummary("Registra uma instalação beta e emite um token")
+            .Accepts<InstallationRequest>("application/json")
+            .Produces<InstallationResponse>(StatusCodes.Status200OK)
+            .Produces<InstallationResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status403Forbidden, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status429TooManyRequests, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status500InternalServerError, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
         endpoints.MapDelete("/v1/installations/me", DeleteInstallationAsync)
             .AllowAnonymous()
-            .WithName("DeleteCurrentInstallation");
+            .WithName("DeleteCurrentInstallation")
+            .WithSummary("Exclui os dados da instalação autenticada")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status403Forbidden, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status500InternalServerError, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable, "application/problem+json");
 
         return endpoints;
     }

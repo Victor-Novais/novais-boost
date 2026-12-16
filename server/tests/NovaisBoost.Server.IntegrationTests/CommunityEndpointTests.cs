@@ -29,6 +29,7 @@ public sealed class CommunityEndpointTests
         var store = new FakeCommunityResultsStore();
         using var factory = CreateFactory(store);
         using var client = CreateClient(factory);
+        client.DefaultRequestHeaders.Add("CF-Connecting-IP", "203.0.113.11");
         var result = ValidResult() with { Tweaks = ["power-plan", "game-mode", "power-plan"] };
 
         using var response = await client.PostAsJsonAsync("/v1/community/results", new[] { result });
@@ -36,6 +37,9 @@ public sealed class CommunityEndpointTests
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Equal(["game-mode", "power-plan"], store.StoredRows.Select(row => row.Tweak).Order(StringComparer.Ordinal));
         Assert.Equal(32, Assert.Single(store.StoredRows, row => row.Tweak == "power-plan").RamGb);
+        Assert.All(store.StoredInstallationIds, id => Assert.Equal(InstallationId, id));
+        Assert.DoesNotContain(InstallationId.ToString(), JsonSerializer.Serialize(store.StoredRows), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("203.0.113.11", JsonSerializer.Serialize(store.StoredRows), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -193,6 +197,8 @@ public sealed class CommunityEndpointTests
 
         public IReadOnlyList<CommunityResultRow> StoredRows => _storedRows;
 
+        public List<Guid> StoredInstallationIds { get; } = [];
+
         public int LastEvidenceRowLimit { get; private set; }
 
         public int LastSummaryRowLimit { get; private set; }
@@ -211,10 +217,12 @@ public sealed class CommunityEndpointTests
         }
 
         public ValueTask<CommunityWriteStatus> StoreAsync(
+            Guid installationId,
             IReadOnlyList<CommunityResultRow> rows,
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            StoredInstallationIds.Add(installationId);
             _storedRows.AddRange(rows);
             return ValueTask.FromResult(CommunityWriteStatus.Stored);
         }

@@ -1,0 +1,1966 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "NOVAIS boost Server API",
+    "description": "API de beta para relatórios, erros e resultados coletivos do NOVAIS boost.",
+    "version": "v1"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "NovaisBoost.Server.Api"
+        ],
+        "summary": "Verifica se a API responde",
+        "operationId": "GetHealth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "NovaisBoost.Server.Api"
+        ],
+        "summary": "Verifica a conexão com o banco",
+        "operationId": "GetReadiness",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/installations": {
+      "post": {
+        "tags": [
+          "InstallationEndpoints"
+        ],
+        "summary": "Registra uma instalação beta e emite um token",
+        "operationId": "RegisterInstallation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/installations/me": {
+      "delete": {
+        "tags": [
+          "InstallationEndpoints"
+        ],
+        "summary": "Exclui os dados da instalação autenticada",
+        "operationId": "DeleteCurrentInstallation",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "InstallationBearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "summary": "Recebe e valida um relatório de execução",
+        "operationId": "ReceiveReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "InstallationBearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/errors": {
+      "post": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "summary": "Recebe um relatório de erro redigido",
+        "operationId": "ReceiveErrorReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ErrorReport"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "InstallationBearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/community/results": {
+      "post": {
+        "tags": [
+          "CommunityEndpoints"
+        ],
+        "summary": "Recebe resultados coletivos validados",
+        "operationId": "StoreCommunityResults",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "InstallationBearer": [ ]
+          }
+        ]
+      }
+    },
+    "/v1/community/evidence": {
+      "get": {
+        "tags": [
+          "CommunityEndpoints"
+        ],
+        "summary": "Consulta evidências coletivas por CPU e GPU",
+        "operationId": "GetCommunityEvidence",
+        "parameters": [
+          {
+            "name": "cpu",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gpu",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommunityEvidence"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/community/summary": {
+      "get": {
+        "tags": [
+          "CommunityEndpoints"
+        ],
+        "summary": "Consulta o resumo coletivo por classe de hardware",
+        "operationId": "GetCommunitySummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommunitySummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CommunityEvidence": {
+        "required": [
+          "tweak",
+          "samples",
+          "onePercentLowChange",
+          "ciLowPercent",
+          "ciHighPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "tweak": {
+            "type": "string"
+          },
+          "samples": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "onePercentLowChange": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ciLowPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ciHighPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "worse": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          }
+        }
+      },
+      "CommunitySummaryEvidence": {
+        "required": [
+          "tweak",
+          "samples",
+          "onePercentLowChange",
+          "ciLowPercent",
+          "ciHighPercent",
+          "worse",
+          "proven"
+        ],
+        "type": "object",
+        "properties": {
+          "tweak": {
+            "type": "string"
+          },
+          "samples": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "onePercentLowChange": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ciLowPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ciHighPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "worse": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "proven": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CommunitySummaryResponse": {
+        "required": [
+          "class",
+          "results",
+          "tweaks"
+        ],
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string"
+          },
+          "results": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "tweaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommunitySummaryEvidence"
+            }
+          }
+        }
+      },
+      "ErrorReport": {
+        "required": [
+          "version",
+          "windowsBuild",
+          "type",
+          "message",
+          "stack",
+          "when"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "windowsBuild": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "when": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FormFactor": {
+        "enum": [
+          "unknown",
+          "desktop",
+          "laptop",
+          null
+        ]
+      },
+      "HealthResponse": {
+        "required": [
+          "status",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "InstallationRequest": {
+        "required": [
+          "betaCode",
+          "installationId",
+          "pcName",
+          "appVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "betaCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "installationId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pcName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "appVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InstallationResponse": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonElement": { },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReadinessResponse": {
+        "required": [
+          "status",
+          "db"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "db": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportAcceptedResponse": {
+        "required": [
+          "runId",
+          "duplicate"
+        ],
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RunReport": {
+        "required": [
+          "identification",
+          "hardwareAndSystem",
+          "diagnosisBefore",
+          "plan",
+          "protection",
+          "repairs",
+          "diagnosisAfter",
+          "measurement",
+          "errorsAndWarnings",
+          "testerOpinion",
+          "consent"
+        ],
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/RunReportIdentification"
+          },
+          "hardwareAndSystem": {
+            "$ref": "#/components/schemas/RunReportHardwareSystem"
+          },
+          "diagnosisBefore": {
+            "$ref": "#/components/schemas/RunReportDiagnosis"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/RunReportPlan"
+          },
+          "protection": {
+            "$ref": "#/components/schemas/RunReportProtection"
+          },
+          "tweakResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportTweakResult"
+            }
+          },
+          "repairs": {
+            "$ref": "#/components/schemas/RunReportRepairs"
+          },
+          "diagnosisAfter": {
+            "$ref": "#/components/schemas/RunReportDiagnosis"
+          },
+          "measurement": {
+            "$ref": "#/components/schemas/RunReportMeasurement"
+          },
+          "errorsAndWarnings": {
+            "$ref": "#/components/schemas/RunReportErrorsAndWarnings"
+          },
+          "testerOpinion": {
+            "$ref": "#/components/schemas/RunReportTesterOpinion"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/RunReportConsent"
+          }
+        }
+      },
+      "RunReportAbMeasurement": {
+        "required": [
+          "game",
+          "rounds",
+          "averageFpsBefore",
+          "averageFpsAfter",
+          "onePercentLowFpsBefore",
+          "onePercentLowFpsAfter",
+          "latencyMsBefore",
+          "latencyMsAfter",
+          "gainIndex",
+          "gainIndexConfidenceInterval",
+          "coefficientOfVariationPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string"
+          },
+          "rounds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "averageFpsBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "averageFpsAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "onePercentLowFpsBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "onePercentLowFpsAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "latencyMsBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "latencyMsAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "gainIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "gainIndexConfidenceInterval": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RunReportConfidenceInterval"
+              }
+            ]
+          },
+          "coefficientOfVariationPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "RunReportConfidenceInterval": {
+        "required": [
+          "lowerBound",
+          "upperBound",
+          "confidencePercent"
+        ],
+        "type": "object",
+        "properties": {
+          "lowerBound": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "upperBound": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "confidencePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "RunReportConsent": {
+        "required": [
+          "userConsentGiven",
+          "dataSent",
+          "sentAt",
+          "payloadSha256"
+        ],
+        "type": "object",
+        "properties": {
+          "userConsentGiven": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "dataSent": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "payloadSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportDiagnosis": {
+        "required": [
+          "healthScore",
+          "problems",
+          "keyMetrics",
+          "resolvedProblems",
+          "continuingProblems",
+          "newProblems"
+        ],
+        "type": "object",
+        "properties": {
+          "healthScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportProblem"
+            }
+          },
+          "keyMetrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportMetric"
+            }
+          },
+          "resolvedProblems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportProblem"
+            }
+          },
+          "continuingProblems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportProblem"
+            }
+          },
+          "newProblems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportProblem"
+            }
+          }
+        }
+      },
+      "RunReportDisplay": {
+        "required": [
+          "name",
+          "currentRefreshRate",
+          "maximumRefreshRate"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentRefreshRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maximumRefreshRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "RunReportError": {
+        "required": [
+          "stage",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportErrorsAndWarnings": {
+        "required": [
+          "errors",
+          "warnings",
+          "stageDurations"
+        ],
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportError"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stageDurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportStageDuration"
+            }
+          }
+        }
+      },
+      "RunReportGpu": {
+        "required": [
+          "model",
+          "driverVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "driverVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportHardwareSystem": {
+        "required": [
+          "cpu",
+          "gpus",
+          "ramGigabytes",
+          "ramMegatransfersPerSecond",
+          "memoryChannels",
+          "memoryProfile",
+          "storageDevices",
+          "displays",
+          "formFactor",
+          "onBattery",
+          "windowsVersion",
+          "windowsBuild",
+          "windowsEdition",
+          "architecture",
+          "antiCheatsDetected"
+        ],
+        "type": "object",
+        "properties": {
+          "cpu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportGpu"
+            }
+          },
+          "ramGigabytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ramMegatransfersPerSecond": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "memoryChannels": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "memoryProfile": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "storageDevices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "displays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportDisplay"
+            }
+          },
+          "formFactor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormFactor"
+              }
+            ]
+          },
+          "onBattery": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "windowsVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "windowsBuild": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "windowsEdition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "architecture": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "antiCheatsDetected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RunReportIdentification": {
+        "required": [
+          "pcName",
+          "installationId",
+          "appVersion",
+          "startedAt",
+          "duration",
+          "mode",
+          "selectedLevel",
+          "game",
+          "profile"
+        ],
+        "type": "object",
+        "properties": {
+          "pcName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "installationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "appVersion": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/RunReportMode"
+          },
+          "selectedLevel": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TweakLevel"
+              }
+            ]
+          },
+          "game": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "profile": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportMeasurement": {
+        "required": [
+          "notMeasuredReason"
+        ],
+        "type": "object",
+        "properties": {
+          "notMeasuredReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "abTest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RunReportAbMeasurement"
+              }
+            ]
+          }
+        }
+      },
+      "RunReportMetric": {
+        "required": [
+          "id",
+          "name",
+          "value",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportMode": {
+        "enum": [
+          "simulation",
+          "apply"
+        ]
+      },
+      "RunReportPlan": {
+        "required": [
+          "included",
+          "excluded"
+        ],
+        "type": "object",
+        "properties": {
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportPlannedTweak"
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportPlannedTweak"
+            }
+          }
+        }
+      },
+      "RunReportPlannedTweak": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exclusionReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TweakOutcomeReason"
+              }
+            ]
+          },
+          "reasonDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportProblem": {
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "action",
+          "severity"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "estimatedCost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "RunReportProtection": {
+        "required": [
+          "restorePointCreated",
+          "restorePointSkipReason",
+          "backupId",
+          "savedValueCount"
+        ],
+        "type": "object",
+        "properties": {
+          "restorePointCreated": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "restorePointSkipReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "backupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "savedValueCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "RunReportRepairResult": {
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportRepairs": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunReportRepairResult"
+            }
+          }
+        }
+      },
+      "RunReportStageDuration": {
+        "required": [
+          "stage",
+          "duration"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "duration": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string"
+          }
+        }
+      },
+      "RunReportTesterOpinion": {
+        "required": [
+          "rating",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RunReportTweakResult": {
+        "required": [
+          "name",
+          "outcome",
+          "requiresRestart"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/TweakOutcome"
+          },
+          "requiresRestart": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Severity": {
+        "enum": [
+          "critical",
+          "warning",
+          "info"
+        ]
+      },
+      "TweakLevel": {
+        "enum": [
+          "safe",
+          "competitive",
+          "extreme",
+          null
+        ]
+      },
+      "TweakOutcome": {
+        "required": [
+          "tweakId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "tweakId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TweakOutcomeStatus"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TweakOutcomeReason"
+              }
+            ]
+          },
+          "values": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TweakValueOutcome"
+            }
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TweakOutcomeReason": {
+        "enum": [
+          "hardware",
+          "antiCheat",
+          "windowsVersion",
+          "level",
+          "experimental",
+          "userDeselected",
+          "unreadable",
+          "managedPc",
+          null
+        ]
+      },
+      "TweakOutcomeStatus": {
+        "enum": [
+          "appliedVerified",
+          "appliedUnverified",
+          "alreadySet",
+          "skipped",
+          "failed",
+          "reverted"
+        ]
+      },
+      "TweakValueOutcome": {
+        "required": [
+          "target",
+          "valueBefore",
+          "valueExpected",
+          "valueAfter",
+          "verified"
+        ],
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "valueBefore": {
+            "type": "string"
+          },
+          "valueExpected": {
+            "type": "string"
+          },
+          "valueAfter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verified": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TweakOutcomeReason"
+              }
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "InstallationBearer": {
+        "type": "http",
+        "description": "Token individual emitido durante o cadastro da instalação.",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "NovaisBoost.Server.Api"
+    },
+    {
+      "name": "InstallationEndpoints"
+    },
+    {
+      "name": "ReportEndpoints"
+    },
+    {
+      "name": "CommunityEndpoints"
+    }
+  ]
+}
