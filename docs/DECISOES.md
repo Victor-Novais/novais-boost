@@ -36,6 +36,10 @@ O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra
 
 `server/docs/ARQUITETURA.md` registra a topologia do Compose e a organização planejada das seções 3 e 4 do plano. Caddy escuta em 8080 como usuário não root; Cloudflare Access, WAF, DNS e limites externos são configuração da conta do usuário e não são provisionados pelo Compose. A aplicação ainda exigirá sua própria sessão para proteger o painel.
 
+## 16/12/2026 · F59.1 · Prontidão da API
+
+`GET /health` retorna `status: ok` e a versão do assembly, sem dependência do banco. `GET /health/ready` consulta `IDatabaseReadinessProbe` e retorna 503 com `not_ready`/`unavailable` enquanto a implementação PostgreSQL não existir em F60; assim, uma API sem banco não se declara pronta. Caddy não encaminha essa rota ao túnel público. Os dois contratos têm testes de integração via `WebApplicationFactory`.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

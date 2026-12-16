@@ -1,19 +1,22 @@
 # Progresso da Parte 7
 
-Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 concluída em código no branch `parte7-f58`; [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), [CI do app verde, run 49718503880, mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) e [CI Linux do servidor verde, run 49718503947](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). Aguarda merge para iniciar F59.
+Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 mesclada em `12a41c7` ([PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), [CI app verde, run 49720492626, mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626), [CI Linux do servidor verde, run 49720492580](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580)). F59 iniciada no branch `parte7-f59` a partir dessa `main`.
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: mesclar F58 e iniciar F59.** F58.1–F58.7 estão concluídas; ambas as CIs da PR #46 passaram. A correção do Dockerfile da web foi incluída após o primeiro build da imagem revelar que a base não cria o usuário `caddy`.
+**Baseline de entrada F59:** 27 Contracts + 1.081 Core + 760 App; Contracts 100% linhas / 97,36% branches; Core 92,44%, App 79,19%; 0 avisos; mutação 83,07%; auditoria 7,9. Solução do servidor passou no Linux, sem avisos; teste unitário passou. Nenhum contêiner foi iniciado.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59–F66 Pendente · F67 Pendente (assistida).
+**Próxima ação: F59.2.** F59.1 implementada: `/health` responde sem banco; `/health/ready` retorna 503 até o probe PostgreSQL de F60. 1 teste unitário e 2 de integração passaram na solução do servidor, Release `-warnaserror`, 0 avisos.
+
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 🛠 em andamento · F60–F66 Pendente · F67 Pendente (assistida).
 
 ## P7.0 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
-| F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46); CI app e servidor verdes; merge pendente. Baseline 1.081 Core + 758 App, 0 avisos. |
+| F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580) verdes. |
+| F59 | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline 27 Contracts + 1.081 Core + 760 App; 0 avisos. F59.1 concluída; próxima ação: F59.2. |
 
 ### F58 — tarefas
 
@@ -26,6 +29,19 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58.5 | ✅C | Compose com Postgres interno sem porta, API/Caddy, backup fail-closed opt-in e perfis Cloudflare/Tailscale; tags e digests externos fixos; `.env.example` sem credenciais reais. `compose.yaml` (todos os perfis) e `compose.dev.yaml` passaram em `docker compose config`; `check-no-env.ps1` passou. Nenhum container iniciado. |
 | F58.6 | ✅C | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%. App: matriz Windows, Linux e mutation gate passaram, Stryker 83,07%. [CI app](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503880) · [CI servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49718503947). |
 | F58.7 | ✅C | `server/docs/ARQUITETURA.md` documenta topologia, rede, rotas, perfis, componentes e árvore planejada das seções 3 e 4; explicita que Access/WAF/DNS dependem da conta do usuário e que o Caddy interno roda na porta 8080 sem privilégios. |
+
+### F59 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F59.1 | ✅C | `/health` retorna status e versão; `/health/ready` consulta probe de banco e responde 503 até a implementação Postgres de F60. 2 testes de integração passaram; suíte server total: 1 unitário + 2 integração, Release `-warnaserror`, 0 avisos. |
+| F59.2 | 🛠 em andamento | `POST /v1/installations`, hashes de `beta_codes` e tokens aleatórios por instalação. |
+| F59.3 | Pendente | `POST /v1/reports`, validação, redator, identidade, SHA-256 e idempotência. |
+| F59.4 | Pendente | `POST /v1/errors`. |
+| F59.5 | Pendente | Três rotas da base coletiva com paridade aos testes do Worker. |
+| F59.6 | Pendente | `DELETE /v1/installations/me`. |
+| F59.7 | Pendente | Limites, corpo máximo, problem details e IP só em memória. |
+| F59.8 | Pendente | OpenAPI gerado/comparado na CI e `server/docs/API.md`. |
 
 ---
 
