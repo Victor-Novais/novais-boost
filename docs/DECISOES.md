@@ -838,3 +838,18 @@ continua fixada por digest, mas o build agora executa `apk upgrade --no-cache` a
 O gate Trivy continua exigindo zero achados HIGH/CRITICAL sem VEX ou exceção. Referências: o
 [índice Alpine v3.24 de BusyBox](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=busybox) e o
 [índice Alpine v3.24 de OpenSSL](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=openssl).
+
+## Decisão F66 · imagens versionadas e receptor beta arquivado (16/12/2026)
+
+`server-release.yml` publica somente tags versionadas `server-vX.Y.Z` no GHCR, para API, painel e backup. `latest=false`
+impede um alias móvel; o resumo entrega a referência por digest que o `.env` exige. A tag pré-lançamento de teste
+[`server-v0.0.0-test.1`](https://github.com/Victor-Novais/novais-boost/actions/runs/49915863244), apontada para o commit F66 da
+branch de trabalho, construiu e publicou os três pacotes com sucesso e sem tag `latest`. Nenhum Compose de produção foi iniciado.
+
+O aplicativo já usa o cliente do servidor próprio desde a F61. O receptor Drive e seus testes históricos foram movidos para
+`archive/beta/drive-receiver`; o endpoint beta alternativo do Worker, sua tabela D1 e os testes de ingestão também foram
+removidos, pois não tinham mais cliente após a migração. Um teste de regressão confirma que a rota antiga retorna 404. O
+Worker continua apenas com a base coletiva pública. P-12 deixa a lista de
+ações pendentes. O marcador de host legado e seu teste de migração permanecem no app para impedir que configurações antigas
+voltem a enviar ao Apps Script. A entrada em produção, credenciais, domínio, imagem de uso real e sessão continuam tarefas
+da F67 com o usuário.
