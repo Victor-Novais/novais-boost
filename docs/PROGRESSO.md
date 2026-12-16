@@ -6,7 +6,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Baseline de entrada F59:** 27 Contracts + 1.081 Core + 760 App; Contracts 100% linhas / 97,36% branches; Core 92,44%, App 79,19%; 0 avisos; mutação 83,07%; auditoria 7,9. Solução do servidor passou no Linux, sem avisos; teste unitário passou. Nenhum contêiner foi iniciado.
 
-**Próxima ação: F59.2.** F59.1 implementada: `/health` responde sem banco; `/health/ready` retorna 503 até o probe PostgreSQL de F60. 1 teste unitário e 2 de integração passaram na solução do servidor, Release `-warnaserror`, 0 avisos.
+**Próxima ação: F59.3.** F59.1 implementada: `/health` responde sem banco; `/health/ready` retorna 503 até o probe PostgreSQL de F60. F59.2 implementada: `POST /v1/installations` valida/hash do convite beta e emite/rotaciona bearer aleatório; armazenamento indisponível e pepper inválido falham fechados até F60. Solução do servidor Release `-warnaserror`: 1 teste unitário e 6 de integração aprovados, 0 avisos.
 
 **Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 🛠 em andamento · F60–F66 Pendente · F67 Pendente (assistida).
 
@@ -16,7 +16,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 |---|---|---|
 | P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
 | F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580) verdes. |
-| F59 | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline 27 Contracts + 1.081 Core + 760 App; 0 avisos. F59.1 concluída; próxima ação: F59.2. |
+| F59 | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline 27 Contracts + 1.081 Core + 760 App; 0 avisos. F59.1–F59.2 concluídas localmente; próxima ação: F59.3. |
 
 ### F58 — tarefas
 
@@ -35,7 +35,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F59.1 | ✅C | `/health` retorna status e versão; `/health/ready` consulta probe de banco e responde 503 até a implementação Postgres de F60. 2 testes de integração passaram; suíte server total: 1 unitário + 2 integração, Release `-warnaserror`, 0 avisos. |
-| F59.2 | 🛠 em andamento | `POST /v1/installations`, hashes de `beta_codes` e tokens aleatórios por instalação. |
+| F59.2 | ✅C | `POST /v1/installations` consulta somente SHA-256 do código, emite token Base64URL de 32 bytes e persiste apenas HMAC-SHA-256 com pepper; repetição rotaciona token, código desconhecido/revogado falham com 400/403 e ausência de pepper/armazenamento retorna 503. 4 cenários de integração, total da solução: 1 unitário + 6 integração, Release `-warnaserror`, 0 avisos. O armazenamento durável de `beta_codes` e instalações será ligado em F60. |
 | F59.3 | Pendente | `POST /v1/reports`, validação, redator, identidade, SHA-256 e idempotência. |
 | F59.4 | Pendente | `POST /v1/errors`. |
 | F59.5 | Pendente | Três rotas da base coletiva com paridade aos testes do Worker. |

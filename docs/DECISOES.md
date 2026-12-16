@@ -644,3 +644,7 @@ Uma falha só vira `BUG-xx` no relatório agregado se o ID do mesmo ajuste falho
 ## Decisão F57.1 · distribuição segura do guia beta (07/12/2026)
 
 O guia só autoriza começar quando o organizador entregar um executável confiável, hash conferível e convite individual. Como P-05 ainda não forneceu assinatura de release e P-12/P-13 ainda não ativaram receptor/convites, o texto deixa claro que o beta não está pronto para distribuição pública. O testador deve manter SmartScreen e as proteções do Windows ativos, criar ponto de restauração e usar confirmação explícita para aplicar e enviar. Relatórios e logs ficam locais até o testador revisar e decidir compartilhá-los.
+
+## Decisão F59.2 · códigos beta e tokens de instalação (16/12/2026)
+
+`POST /v1/installations` calcula SHA-256 do código beta antes de consultar o repositório; o valor original nunca é persistido nem devolvido. Um token bearer de 32 bytes aleatórios é entregue em Base64URL uma única vez, enquanto a API armazena somente HMAC-SHA-256 com um pepper estável de pelo menos 32 bytes. Registrar novamente o mesmo GUID substitui o hash ativo e revoga o token anterior. Código desconhecido responde 400, código revogado responde 403. Pepper ausente/curto ou armazenamento indisponível falha fechado com 503; o armazenamento permanente entra em F60. Testes usam repositório falso e pepper temporário, sem códigos beta reais ou segredos de produção.

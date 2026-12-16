@@ -2,9 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NovaisBoost.Server.Api.Health;
+using NovaisBoost.Server.Api.Installations;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.TryAddSingleton<IDatabaseReadinessProbe, UnconfiguredDatabaseReadinessProbe>();
+builder.Services.TryAddSingleton<IInstallationRegistrationStore, UnavailableInstallationRegistrationStore>();
+builder.Services.TryAddSingleton<IInstallationTokenProtector>(_ =>
+    new InstallationTokenProtector(builder.Configuration["InstallationTokens:Pepper"]));
 
 var app = builder.Build();
 var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
@@ -26,6 +30,8 @@ app.MapGet("/health/ready", async (
     })
     .AllowAnonymous()
     .WithName("GetReadiness");
+
+app.MapInstallationEndpoints();
 
 app.Run();
 
