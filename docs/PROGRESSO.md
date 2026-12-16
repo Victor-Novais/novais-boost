@@ -10,9 +10,11 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **F61 concluída em código.** Branch `parte7-f61`, mesclada em `aa2f6a2`; [PR #49](https://github.com/Victor-Novais/novais-boost/pull/49) com [CI verde, Stryker 83,07%, run 49761737928](https://github.com/Victor-Novais/novais-boost/actions/runs/49761737928). Inclui cliente de relatório com bearer DPAPI, convite `{ server, code }`, migração do Apps Script, fila versionada de 30 dias com backoff e retry pelo Guardian, `--beta-status --testar`, erros/base coletiva no servidor com consentimentos separados e paridade pt-BR/en-US. Release `-warnaserror` sem avisos; 27 Contracts + 1.083 Core + 773 App passaram em pt-BR e en-US; Core 92,47%, App 79,19%, auditoria 7,9. Sem chamadas de rede antes do consentimento específico; nenhum servidor, ajuste ou contêiner foi iniciado localmente.
 
-**F62 — implementada localmente, CI pendente.** Branch `parte7-f62`, base `aa2f6a2`. Além do login Argon2id + TOTP, sessão, CSRF, filtros na URL, acessibilidade e estados vazios/erro, as telas agora consultam endpoints reais autenticados: indicadores/atividade, execuções por cursor, JSON redigido e PCs por página. Os 10 mil registros são fixtures exclusivas dos testes de navegador. Build Release do servidor `-warnaserror` passou com 0 avisos; 24 testes unitários e o teste OpenAPI passaram; 6 testes Vitest (100% linhas, 94,64% branches), lint, typecheck, build, 5 cenários Playwright e axe desktop/mobile passaram. LCP <2,5 s e interação amostrada <200 ms; script Python axe confirmou zero violações sérias/críticas e largura 1280/390 px. Compose, lockfile, `.env`, OpenAPI e migration foram verificados. O Docker local está desligado; os testes PostgreSQL/Testcontainers aguardam a CI. Próxima ação: abrir o PR F62 e corrigir os gates.
+**F62 concluída em código.** Branch `parte7-f62`, mesclada em `34af1e4`; [PR #50](https://github.com/Victor-Novais/novais-boost/pull/50), [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085689) e [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085788). O painel privado usa login Argon2id + TOTP, sessão, CSRF e auditoria; Visão geral, Execuções, detalhe/JSON redigido e PCs consultam a API real autenticada. Os 10 mil registros são fixtures exclusivas dos testes. Passaram 24 testes unitários do servidor, integração PostgreSQL/Testcontainers, teste OpenAPI, cobertura combinada acima de 85%, lint/typecheck/build, 6 Vitest (100% linhas, 94,64% branches), 5 cenários Playwright/axe e a matriz Windows/Linux, idiomas, instalador e arm64. LCP <2,5 s e interação <200 ms; smoke axe confirmou zero violações sérias/críticas em 1280/390 px. Compose, lockfile, `.env`, OpenAPI, migration, imagens e Gitleaks passaram na CI. Docker local permaneceu desligado; nenhum contêiner ou serviço de produção foi iniciado.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 🛠 em andamento · F63–F66 Pendente · F67 Pendente (assistida).
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 ✅C · F63 🛠 em andamento · F64–F66 Pendente · F67 Pendente (assistida).
+
+**F63 — implementação local concluída; CI pendente.** Branch `parte7-f63`. Ajustes, diagnóstico, ganho, erros, versões, auditoria e administração consultam rotas autenticadas e filtros globais. `audit.json` contém somente contagens agregadas e a ingestão grava evidência de campo separada de evidência de laboratório. Build Release do servidor `-warnaserror` sem avisos, 24 testes unitários, Compose config, lint/typecheck/build, 6 Vitest (100% linhas), 6 Playwright/axe em desktop e 390 px, detector visual sem achados, testes PowerShell e `scripts/audit.ps1` (nota 7,9) passaram. As integrações PostgreSQL/Testcontainers, cobertura do servidor e o p95 do endpoint com 10 mil resultados serão confirmados na CI; o Docker local permaneceu desligado. Próxima ação: abrir PR F63 e corrigir os gates.
 
 ## P7.0 — tarefas
 
@@ -23,19 +25,32 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F59 | ✅C | Branch `parte7-f59`; [PR #47, merge `cb4b355`](https://github.com/Victor-Novais/novais-boost/pull/47); [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203895), [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203919). 1 teste unitário + 40 integração; 0 avisos. |
 | F60 | ✅C | Branch `parte7-f60`; [PR #48, merge `9f8edbe`](https://github.com/Victor-Novais/novais-boost/pull/48). [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636865); [CI servidor, 87,54% linhas, 18 unitários e 46 integrações PostgreSQL](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636679). p95 <300 ms com 10 mil execuções aprovado. Nenhum contêiner iniciado localmente. |
 | F61 | ✅C | Branch `parte7-f61`, merge `aa2f6a2`; [PR #49](https://github.com/Victor-Novais/novais-boost/pull/49), [CI verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49761737928). Release `-warnaserror`, 27 Contracts + 1.083 Core + 773 App nos dois idiomas; Core 92,47%/App 79,19%, auditoria 7,9. |
-| F62 | 🛠 em andamento | Branch `parte7-f62`, base `aa2f6a2`; as telas estão ligadas a `/api/overview`, `/api/runs`, `/api/installations` e `/api/filter-options`, atrás da sessão. Build Release sem avisos, 24 unitários, teste OpenAPI, 6 Vitest, lint/typecheck/build, 5 Playwright/axe e smoke axe Python passaram. Testes Testcontainers e cobertura do servidor aguardam a CI. Próxima ação: abrir PR F62. |
+| F62 | ✅C | Branch `parte7-f62`; [PR #50, merge `34af1e4`](https://github.com/Victor-Novais/novais-boost/pull/50). [Servidor, integração PostgreSQL e cobertura combinada >85%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085689); [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085788). Rotas autenticadas usam dados reais; fixtures ficam em testes. |
 
 ### F62 — tarefas
 
 | ID | Estado local | Resultado / pendência |
 |---|---|---|
-| F62.1 | ✅ local | React 19, Vite 8, TypeScript estrito, Base UI/shadcn, TanStack Router/Query/Table, Recharts, cliente OpenAPI gerado, temas e tokens em `server/docs/PAINEL.md`; lint, typecheck e build verdes. |
-| F62.2 | ✅ local · CI pendente | Login de senha Argon2id + TOTP, bloqueio, sessão opaca, cookie seguro, CSRF, logout e auditoria. Testes unitários e de integração Postgres/Testcontainers cobrem autenticação; Playwright cobre login/logout/CSRF. Docker local desligado; a CI é o próximo gate de integração. |
-| F62.3 | ✅ local | Filtros de período, versão, hardware, Windows e modo; estado ativo na URL e preservado na navegação. Vitest cobre datas, hardware, modo e PCs. |
-| F62.4 | ✅ local | Visão geral escolhida pelo usuário: atividade de relatórios e envios atrasados, métricas, histórico diário e recebimento recente via `/api/overview`; Playwright usa 10 mil respostas sintéticas só para medir LCP <2,5 s e interação <200 ms. |
-| F62.5 | ✅ local | Execuções por cursor (100 máx.), busca, ordenação, CSV dos resultados carregados, detalhe de 12 seções e JSON redigido; rotas autenticadas `/api/runs`, `/{id}` e `/{id}/raw`. Integração com Postgres pendente da CI. |
-| F62.6 | ✅ local | PCs por páginas de 100, detalhe com hardware, atividade e linha do tempo filtrada por instalação; `/api/installations` e `/api/filter-options` usam dados reais. Integração com Postgres pendente da CI. |
-| F62.7 | ✅ local | Loading, vazio, erro, sessão expirada, logout, axe sem achado sério/crítico, 390 px sem overflow e tema claro/escuro. Revisão `web-design-guidelines` e smoke Python axe sem pendências conhecidas. |
+| F62.1 | ✅C | React 19, Vite 8, TypeScript estrito, Base UI/shadcn, TanStack Router/Query/Table, Recharts, cliente OpenAPI gerado, temas e tokens em `server/docs/PAINEL.md`; lint, typecheck e build na CI. |
+| F62.2 | ✅C | Login Argon2id + TOTP, bloqueio, sessão opaca, cookie seguro, CSRF, logout e auditoria. Integração Postgres/Testcontainers e Playwright passaram na CI. |
+| F62.3 | ✅C | Filtros de período, versão, hardware, Windows e modo; estado ativo na URL e preservado na navegação. Vitest passou na CI. |
+| F62.4 | ✅C | Visão geral escolhida pelo usuário: atividade de relatórios e envios atrasados, métricas, histórico diário e recebimento recente via `/api/overview`; LCP <2,5 s e interação <200 ms com 10 mil respostas sintéticas nos testes. |
+| F62.5 | ✅C | Execuções por cursor (100 máx.), busca, ordenação, CSV dos resultados carregados, detalhe de 12 seções e JSON redigido; rotas autenticadas `/api/runs`, `/{id}` e `/{id}/raw`; integração Postgres passou na CI. |
+| F62.6 | ✅C | PCs por páginas de 100, detalhe com hardware, atividade e linha do tempo filtrada por instalação; `/api/installations` e `/api/filter-options` consultam dados reais; integração Postgres passou na CI. |
+| F62.7 | ✅C | Loading, vazio, erro, sessão expirada, logout, axe sem achado sério/crítico, 390 px sem overflow e tema claro/escuro; revisão `web-design-guidelines` e smoke Python axe passaram. |
+
+### F63 — tarefas
+
+| ID | Estado local | Resultado / pendência |
+|---|---|---|
+| F63.1 | ✅ local | `/ajustes` e `/ajustes/:id` usam filtros globais e mostram execuções, resultados, falhas e detalhes por hardware, build do Windows e versão. |
+| F63.2 | ✅ local | `/diagnostico` compara disparos/resolução antes e depois, persistência, novas regras e suspeitas abertas. |
+| F63.3 | ✅ local | `/ganho` separa GN-01, IC por hardware e resultados A/B; IC que cruza zero não é ganho comprovado. |
+| F63.4 | ✅ local | `/erros` agrupa assinaturas redigidas, etapa, versão e contagens de ocorrências/instalações. |
+| F63.5 | ✅ local | `/versoes` compara falhas e regressão entre versões no recorte. |
+| F63.6 | ✅ local | `/auditoria` lista achados e ações sugeridas; `audit.json` exporta só contagens abertas por tipo/gravidade. |
+| F63.7 | ✅ local | `/admin` administra códigos beta, revoga/exclui instalações, retenção e webhook; ações mutáveis são auditadas. Código beta só aparece uma vez; webhook HTTPS exato é cifrado e nunca devolvido. |
+| F63.8 | ✅ local | CSV e exportação agregada; `lab-ingest.ps1` guarda resumo/hash em `fieldEvidence`, sem tocar `labEvidence`, notas ou promoção. Testes de script passam. Integração, cobertura e desempenho do servidor aguardam CI PostgreSQL/Testcontainers. |
 
 ### F58 — tarefas
 

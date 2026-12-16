@@ -33,11 +33,25 @@ O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura D
 
 A Parte 7 implementa o receptor próprio de relatórios em `server/`: API .NET 10, PostgreSQL, projeção dos relatórios
 redigidos e CLI `novais-server`. O app envia quando há convite e consentimento; a fila tenta novamente por até 30 dias.
-O painel privado tem login com senha e TOTP, Visão geral, Execuções e PCs, ligados às consultas autenticadas da API.
-Fixtures sintéticas ficam somente nos testes de navegador. Nenhum domínio, túnel ou servidor de produção foi configurado
-ou iniciado. Consulte
+O painel privado usa login com senha e TOTP. Ele cobre Visão geral, Execuções, PCs, Ajustes, Diagnóstico, Ganho, Erros,
+Versões, Auditoria e Administração, sempre com consultas autenticadas. `audit.json` exporta somente achados agregados e
+anonimizados. `scripts/audit.ps1` e `scripts/lab-ingest.ps1` aceitam essa evidência de campo separada do laboratório; ela
+nunca valida o kit de laboratório nem promove ajustes. Fixtures sintéticas ficam somente nos testes de navegador. Nenhum
+domínio, túnel ou servidor de produção foi configurado ou iniciado. Consulte
 [a arquitetura](server/docs/ARQUITETURA.md), [as rotas](server/docs/API.md), [o painel](server/docs/PAINEL.md) e
 [o progresso](docs/PROGRESSO.md).
+
+Para conferir e importar um `audit.json` exportado pelo painel, execute primeiro a validação sem gravação e depois a
+importação redigida:
+
+```powershell
+pwsh -NoProfile -File scripts/lab-ingest.ps1 -ServerExportPath .\audit.json -ValidateOnly
+pwsh -NoProfile -File scripts/lab-ingest.ps1 -ServerExportPath .\audit.json
+pwsh -NoProfile -File scripts/audit.ps1 -Quick -Output .\auditoria-campo.md
+```
+
+A importação guarda apenas hash, horário e contagens em `fieldEvidence`; não preenche `labEvidence`, não muda a nota e não
+promove ajustes. O último comando lê essa seção informativa, sem misturá-la às medições do laboratório.
 
 ## Como usar
 
