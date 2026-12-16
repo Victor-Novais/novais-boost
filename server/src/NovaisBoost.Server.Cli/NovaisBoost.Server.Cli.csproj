@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>NovaisBoost.Server.Cli</AssemblyName>
+    <RootNamespace>NovaisBoost.Server.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/NovaisBoost.Contracts/NovaisBoost.Contracts.csproj" />
+    <ProjectReference Include="../NovaisBoost.Server.Data/NovaisBoost.Server.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -16,6 +16,10 @@ O validador aceita corpos até 1 MiB, alinhado ao limite da API. Texto tem limit
 
 O app valida após aplicar o opt-in, nome e ID locais ao relatório que será enviado/enfileirado, e valida novamente cada arquivo lido da fila. Relatórios que falham não são gravados nem enviados. O validador não consulta relógio local de forma externa, hardware ou Windows.
 
+## 16/12/2026 · F58.4 · Isolamento de build do servidor
+
+`server/Directory.Build.props` mantém versão, alvo `net10.0`, nullable e analisadores como erro sem herdar o alvo Windows da solução do app. A API e o Data referenciam `NovaisBoost.Contracts`; a solução inclui API, Data, CLI, testes unitários, integração e o próprio Contracts. A verificação Linux fica na CI do servidor criada em F58.6.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não
