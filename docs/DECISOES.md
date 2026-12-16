@@ -20,6 +20,18 @@ O app valida após aplicar o opt-in, nome e ID locais ao relatório que será en
 
 `server/Directory.Build.props` mantém versão, alvo `net10.0`, nullable e analisadores como erro sem herdar o alvo Windows da solução do app. A API e o Data referenciam `NovaisBoost.Contracts`; a solução inclui API, Data, CLI, testes unitários, integração e o próprio Contracts. A verificação Linux fica na CI do servidor criada em F58.6.
 
+## 16/12/2026 · F58.5 · Imagens fixas e rede do Compose
+
+Postgres fica somente na rede interna, sem porta publicada. A API fica nas redes do banco e do Caddy, sem porta no host; o Caddy usa HTTP na porta 8080 apenas dentro do Docker e roteia `/v1/*` e `/health` pelo host da API, enquanto `/api` fica no host do painel. `/health/ready` não é roteado externamente. A borda entra apenas pelos perfis opt-in `cloudflare` ou `tailscale`; o último compartilha o namespace do Caddy e requer TUN/capacidades de rede.
+
+As referências oficiais externas usam tags e digests fixos: PostgreSQL 17.12 Alpine 3.24, Caddy 2.11.9, cloudflared 2026.12.0, Tailscale 1.104.7, .NET SDK/ASP.NET 10 e Alpine 3.24. API, painel e backup vêm do GHCR com tag e digest copiados de uma release para o `.env` privado; `.env.example` usa apenas digest zero como marcador de configuração ainda não publicada. O Postgres de desenvolvimento é um Compose separado (`novais-dev`) ligado somente a `127.0.0.1:5433`.
+
+O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra e cópia externa; assim o scaffold não pode indicar que um backup foi feito. O `check-no-env.ps1` falha se qualquer arquivo chamado `.env` estiver no índice do Git. Nenhum serviço foi iniciado nesta fase.
+
+## 16/12/2026 · F58.6 · CI do servidor e filtros
+
+`server.yml` roda em Ubuntu para mudanças em `server/**`, Contracts ou no próprio workflow. Compila e testa a solução, valida ambos os Compose sem iniciar serviços, rejeita `.env` rastreado, constrói as três imagens e roda Gitleaks. A CI do app exclui mudanças só em `server/**`, mas inclui Contracts e sua suíte com mínimo de 95% de linhas. Gitleaks usa a versão 3 porque o runtime Node 20 da versão 2 deixou de ser suportado pelos runners em setembro de 2026; comentários e upload SARIF ficam desativados, mantendo o token da CI sem permissão de escrita. [Release oficial v3](https://github.com/gitleaks/gitleaks-action/releases/tag/v3.0.0).
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

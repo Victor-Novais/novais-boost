@@ -4,7 +4,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: F58.5.** F58.1–F58.3 estão concluídas. A solução de servidor compila localmente em Release com `-warnaserror` e 0 avisos; a verificação em Linux será exercitada pelo workflow F58.6. Cobertura Contracts 100% linhas / 97,36% branches; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US.
+**Próxima ação: fechar F58.6.** F58.1–F58.3 e F58.5 estão concluídas. O workflow do servidor e os filtros estão implementados; falta a CI Linux confirmar build, imagens e secret scan. Compose de produção e desenvolvimento passaram em `config` com `.env.example`; nenhum contêiner foi iniciado. Cobertura Contracts 100% linhas / 97,36% branches; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US.
 
 **Parte 7 — estado:** P7.0 ✅C · F58 🛠 em andamento · F59–F66 Pendente · F67 Pendente (assistida).
 
@@ -23,8 +23,8 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58.2 | ✅C | `RunReport`, JSON e redator, `TweakOutcome*`, `TweakLevel`, `FormFactor`, `Severity`, três DTOs coletivos e `ErrorReport` movidos para Contracts, mantendo `NovaisBoost.Core`; redator recebe `replacement` e Core mantém `RunReportPrivacy` localizado. Contracts Release `-warnaserror` sem avisos com `EnableWindowsTargeting=false`; solução 0 avisos; 1.081 Core + 758 App passaram em pt-BR e en-US. |
 | F58.3 | ✅C | `ContractVersion` acompanha o schema v1; validador de seções, consentimento, PC/GUID, enums, limites e datas compartilhado pelo app e API. Valida antes de gravar e ao ler a fila. `NovaisBoost.Contracts.Tests`: 27 aprovados, cobertura 100% linhas / 97,36% branches; solução Release `-warnaserror`, 0 avisos; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US. |
 | F58.4 | 🛠 em andamento | Solução .NET 10 com API, Data, CLI, testes unitários/integração e referência ao Contracts; `Directory.Build.props` isolado com analisadores como erro. Build Release local com 0 avisos; falta confirmar Linux na CI de F58.6. |
-| F58.5 | Pendente | Compose, perfis, Caddyfile, `.env.example` e teste de segredo versionado. |
-| F58.6 | Pendente | Workflow `server.yml` e filtros de pasta em `ci.yml`. |
+| F58.5 | ✅C | Compose com Postgres interno sem porta, API/Caddy, backup fail-closed opt-in e perfis Cloudflare/Tailscale; tags e digests externos fixos; `.env.example` sem credenciais reais. `compose.yaml` (todos os perfis) e `compose.dev.yaml` passaram em `docker compose config`; `check-no-env.ps1` passou. Nenhum container iniciado. |
+| F58.6 | 🛠 em andamento | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%; fechar após PR/CI verde. |
 | F58.7 | Pendente | `server/docs/ARQUITETURA.md` cobrindo as seções 3 e 4 do plano. |
 
 ---

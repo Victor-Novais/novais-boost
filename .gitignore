@@ -8,6 +8,11 @@ backend/node_modules/
 dist/
 .vs/
 
+# Environment files can contain deployment credentials.
+.env
+.env.*
+!.env.example
+
 # F31: nunca versionar certificados de assinatura
 *.pfx
 *.p12

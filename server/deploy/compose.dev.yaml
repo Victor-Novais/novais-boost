@@ -1,0 +1,24 @@
+name: novais-dev
+
+services:
+  postgres:
+    image: postgres:17.12-alpine3.24@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-novais}
+      POSTGRES_USER: ${POSTGRES_USER:-novais}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/deploy/.env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres-dev-data:
