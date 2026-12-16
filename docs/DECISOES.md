@@ -821,5 +821,8 @@ Testcontainers para o repositório Docker Official Images verificado na galeria 
 `17-alpine` usado por esses testes. Os testes de backup e E2E Compose recebem `POSTGRES_IMAGE` apenas no fixture efêmero;
 usam PostgreSQL 17.12 Alpine com o digest do índice publicado no ECR (`b1a82bbd...`). Os arquivos Compose mantêm como padrão
 o digest Docker Hub existente, portanto o destino de implantação e o ambiente local não mudam. Essa configuração responde ao
-HTTP 429 observado repetidamente no token do Docker Hub sem pular os testes ou afrouxar os gates.
+HTTP 429 observado repetidamente no token do Docker Hub sem pular os testes ou afrouxar os gates. Os Dockerfiles web e backup
+também usam os repositórios ECR verificados para Node 26.13.0, Go 1.27.5 e Alpine 3.24; os digests foram conferidos e são
+idênticos aos que já estavam fixados. O build web subsequente confirmou HTTP 401 no token do Docker Hub, então todos os pulls
+das imagens oficiais usados pelo pipeline foram removidos dessa dependência.
 Referências: https://gallery.ecr.aws/docker/ e https://dotnet.testcontainers.org/custom_configuration/.

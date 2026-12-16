@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine3.23@sha256:44a3247313f9bc069a4ec25d01b66254ed7dc4d0408727d8720dc827f0753423 AS build
+FROM public.ecr.aws/docker/library/node:26.13.0-alpine3.23@sha256:44a3247313f9bc069a4ec25d01b66254ed7dc4d0408727d8720dc827f0753423 AS build
 
 WORKDIR /src/server/web
 RUN npm install --global pnpm@12.11.2
@@ -8,7 +8,7 @@ RUN pnpm install --frozen-lockfile
 COPY server/web/ ./
 RUN pnpm run generate:api && pnpm run build
 
-FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS caddy-build
+FROM --platform=$BUILDPLATFORM public.ecr.aws/docker/library/golang:1.27.5-alpine3.25@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS caddy-build
 
 ARG TARGETARCH
 RUN apk add --no-cache ca-certificates
