@@ -168,6 +168,8 @@ jobs:
           exit-code: '1'
       - name: Test Caddy host routing in an isolated Compose project
         run: bash server/scripts/tests/caddy-host-routing.sh
+        env:
+          POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
       - name: Build backup image
         run: >-
           docker build --pull
