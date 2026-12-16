@@ -8,16 +8,17 @@ declare global {
 
 const panelUrl = process.env.NOVAIS_CSP_PANEL_URL
 const apiUrl = process.env.NOVAIS_CSP_API_URL
+const apiHost = process.env.NOVAIS_CSP_API_HOST
 
 test('Caddy sends strict security headers and blocks an injected inline script', async ({ page }) => {
-  test.skip(!panelUrl || !apiUrl, 'Executed against the Caddy Compose fixture.')
+  test.skip(!panelUrl || !apiUrl || !apiHost, 'Executed against the Caddy Compose fixture.')
 
   const panelResponse = await page.goto(panelUrl!)
   expect(panelResponse?.status()).toBe(200)
   const panelHeaders = await panelResponse!.allHeaders()
   expectSecurityHeaders(panelHeaders)
 
-  const apiResponse = await page.request.get(apiUrl!)
+  const apiResponse = await page.request.get(apiUrl!, { headers: { Host: apiHost! } })
   expect(apiResponse.status()).toBe(200)
   expectSecurityHeaders(await apiResponse.allHeaders())
 
