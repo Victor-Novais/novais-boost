@@ -101,7 +101,7 @@ try {
         'config', 'create', 'retention-test', 'local'
     )
 
-    $seedBackups = 'set -eu; i=1; while [ "$i" -le 31 ]; do suffix=$(printf "%02d" "$i"); printf stale > "/backups/novais-0000000000-20000101T000000Z-${suffix}.dump.age"; printf stale > "/rclone/remote/novais-0000000000-20000101T000000Z-${suffix}.dump.age"; i=$((i + 1)); done'
+    $seedBackups = 'set -eu; mkdir -p /rclone/remote; i=1; while [ "$i" -le 31 ]; do suffix=$(printf "%02d" "$i"); printf stale > "/backups/novais-0000000000-20000101T000000Z-${suffix}.dump.age"; printf stale > "/rclone/remote/novais-0000000000-20000101T000000Z-${suffix}.dump.age"; i=$((i + 1)); done'
     $null = Invoke-Compose -ComposeArguments @(
         'run', '--rm', '--no-deps', '--entrypoint', '/bin/sh', 'backup', '-ec', $seedBackups
     )
