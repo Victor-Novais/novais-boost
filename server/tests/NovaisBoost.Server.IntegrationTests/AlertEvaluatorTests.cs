@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.AspNetCore.TestHost;
 using NovaisBoost.Server.Api.Data;
@@ -100,6 +101,12 @@ public sealed class AlertEvaluatorTests : IAsyncLifetime
             {
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(clock);
+                var alertJob = services.FirstOrDefault(descriptor =>
+                    descriptor.ServiceType == typeof(IHostedService) && descriptor.ImplementationType == typeof(AlertEvaluationJob));
+                if (alertJob is not null)
+                {
+                    services.Remove(alertJob);
+                }
             });
         });
         using var client = factory.CreateClient();
