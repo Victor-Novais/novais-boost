@@ -1,0 +1,87 @@
+name: Server images
+
+on:
+  push:
+    tags:
+      - 'server-v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            dockerfile: server/src/NovaisBoost.Server.Api/Dockerfile
+          - image: web
+            dockerfile: server/web/Dockerfile
+          - image: backup
+            dockerfile: server/deploy/backup/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Normalize image owner
+        id: owner
+        shell: bash
+        run: printf 'value=%s\n' "${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate server release tag
+        id: version
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^server-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid server image tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          printf 'value=%s\n' "${GITHUB_REF_NAME#server-v}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.owner.outputs.value }}/novais-server-${{ matrix.image }}
+          flavor: latest=false
+          tags: type=ref,event=tag
+          labels: |
+            org.opencontainers.image.title=NOVAIS Server ${{ matrix.image }}
+            org.opencontainers.image.description=Self-hosted NOVAIS beta server image
+
+      - name: Build and publish image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: SERVER_VERSION=${{ steps.version.outputs.value }}
+          cache-from: type=gha,scope=server-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=server-${{ matrix.image }}
+          provenance: true
+          sbom: true
+
+      - name: Record immutable image reference
+        shell: bash
+        env:
+          IMAGE: ghcr.io/${{ steps.owner.outputs.value }}/novais-server-${{ matrix.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          printf '| `%s` | `%s` |\n' "$IMAGE:${GITHUB_REF_NAME}" "$IMAGE@$DIGEST" >> "$GITHUB_STEP_SUMMARY"

@@ -225,7 +225,7 @@ Responde "ele consegue aplicar tudo?".
 | F55.3 | `BetaReportClient` no App: POST HTTPS com timeout de 15 s, sem cabeçalhos que identifiquem o usuário, resposta com o link do documento. | Teste com servidor falso |
 | F55.4 | Fila em `beta/fila` com reenvio na abertura e descarte após 7 dias; nunca bloqueia a tela. | Testes de rede fora, erro 5xx e sucesso |
 | F55.5 | Rotina de exclusão no receptor (`action: delete`, por ID da instalação). | Teste com mocks |
-| F55.6 | Alternativa no Worker (`backend/`): rota `POST /v1/beta-report` com o mesmo schema, guardando em D1. | Teste em Node |
+| F55.6 | Alternativa histórica no Worker (`backend/`): rota `POST /v1/beta-report` com o mesmo schema, guardando em D1. | Teste em Node; rota/tabela/testes retirados na F66 após a migração para o servidor próprio |
 
 ### F56 — Planilha-índice e análise dos dados do beta (1 semana)
 

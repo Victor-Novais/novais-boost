@@ -39,7 +39,8 @@ anonimizados. `scripts/audit.ps1` e `scripts/lab-ingest.ps1` aceitam essa evidê
 nunca valida o kit de laboratório nem promove ajustes. Fixtures sintéticas ficam somente nos testes de navegador. Nenhum
 domínio, túnel ou servidor de produção foi configurado ou iniciado. Consulte
 [a arquitetura](server/docs/ARQUITETURA.md), [as rotas](server/docs/API.md), [o painel](server/docs/PAINEL.md),
-[a política de segurança](server/docs/SEGURANCA.md), [a privacidade](docs/PRIVACIDADE.md), [o guia beta](docs/BETA_TESTADOR.md)
+[a política de segurança](server/docs/SEGURANCA.md), [a privacidade](docs/PRIVACIDADE.md), [o guia beta](docs/BETA_TESTADOR.md),
+[o roteiro de go-live assistido](server/docs/GO-LIVE.md)
 e [o progresso](docs/PROGRESSO.md). A segurança implementada inclui CSP estrita, varreduras de dependências/imagens e E2E de
 CI com PostgreSQL e dados sintéticos; a entrada em produção continua assistida e depende de P-13/P-14/P-16–P-18.
 
