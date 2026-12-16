@@ -62,7 +62,8 @@ All commands run in the terminal: `NOVAIS boost.exe <command>`. `--ajuda` lists 
 |---|---|
 | (none) | Opens the menu (asks for administrator). |
 | `--assistente` | Repeats the first-run assistant. |
-| `--beta-convite <arquivo.json>` | Imports `endpoint` (HTTPS) and `code` from the invitation; sending stays off until you allow it. |
+| `--beta-convite <arquivo.json>` | Imports `server` (HTTPS base URL) and `code` from the invitation; sending stays off until you allow it. |
+| `--beta-status [--testar]` | Shows consent, installation and queue without network use; `--testar` checks only `GET /health`. |
 | `--diagnostico [--json]` | Read-only diagnostic. |
 | `--doctor [--json]` | Checks the installation and the environment. |
 | `--metricas [--json]` | Lists the 162 metrics, the state of each and the coverage. |

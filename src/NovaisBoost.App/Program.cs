@@ -256,7 +256,7 @@ internal static class Program
             if (readOnly.Mode == ReadOnlyMode.ApplicationTest)
                 return ApplicationTestView.Run(app, readOnly.Json, host.RunReportsDirectory, host.UserReportsDirectory);
             if (Has("--beta-status"))
-                return BetaStatusCommand.Run(app);
+                return BetaStatusCommand.Run(app, Has("--testar"));
             if (Has("--beta-convite"))
             {
                 if (!FirstRun.EnsureTermsAccepted(app))
@@ -298,8 +298,8 @@ internal static class Program
             FirstRun.EnsurePcName(app);
             FirstRun.EnsureInstallationId(app);
             FirstRun.OfferUpdate(app);
-            FirstRun.OfferCommunity(app);
             BuiltInBeta.Apply(app);
+            FirstRun.OfferCommunity(app);
             FirstRun.OfferBeta(app);
             BetaReportQueue.RetryPendingAsync(app, BuiltInBeta.ApproveAutomatically).GetAwaiter().GetResult();
             HardwareCard.Draw(app.HardwareSummary());

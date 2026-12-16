@@ -91,15 +91,17 @@ public sealed class SettingsViewTests
     }
 
     [Fact]
-    public void CommunityToggleKeepsEndpointAndRecordsConsent()
+    public void CommunityToggleBindsConsentToTheBetaServer()
     {
-        var original = new CommunitySettings(Endpoint: "https://example.org");
-        var settings = new AppSettings(Community: original);
+        const string server = "https://beta.example.org";
+        var original = new CommunitySettings(Endpoint: "https://old.example.org");
+        var settings = new AppSettings(Community: original,
+            Beta: new BetaSettings(Endpoint: server, Code: "fake-beta-code"));
         var option = Assert.Single(SettingsView.Options(settings, () => new PcSettings()), item => item.Label == Strings.T("settings.community"));
         var changed = option.Toggle(settings).CommunityOrDefault;
         Assert.True(changed.Prompted);
         Assert.True(changed.Enabled);
-        Assert.Equal(original.Endpoint, changed.Endpoint);
+        Assert.Equal(server, changed.Endpoint);
     }
 
     [Fact]

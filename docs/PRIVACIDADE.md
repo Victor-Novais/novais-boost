@@ -1,6 +1,6 @@
 # Política de privacidade do NOVAIS boost
 
-Última atualização: 07/12/2026. Este texto segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+Última atualização: 16/12/2026. Este texto segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
 
 ## O que fica no seu PC
 
@@ -21,11 +21,11 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
 
 ## Programa beta
 
-O programa beta é opcional. A versão oficial já traz o destino HTTPS do beta; quem compila o código-fonte sem ele só envia
-depois de importar um convite. Na primeira abertura, uma tela mostra o destino e os dados enviados e pede o seu
-consentimento, uma única vez. Depois do "sim", cada relatório é enviado automaticamente ao fim da execução, e o app mostra o
-link do documento ou o erro. Configurar o destino ou responder à tela, por si só, não faz chamadas de rede. Você pode
-retirar o consentimento em [11] Configurações; a partir daí nada mais é enviado.
+O programa beta é opcional. A versão oficial recebe a URL HTTPS do servidor e o código de acesso como segredos de build;
+quem compila sem eles pode importar um convite. A primeira abertura mostra o destino e os dados enviados, e pede consentimento
+uma vez para aquele servidor. Só depois dessa autorização o app cadastra a instalação e envia relatórios redigidos. O beta
+pode ser desligado em [11] Configurações; erros e base coletiva têm controles de consentimento separados. `--beta-status`
+não usa a rede; `--beta-status --testar` faz uma consulta explícita somente a `/health`.
 
 O relatório pode incluir o nome do PC escolhido pelo testador, um ID aleatório da instalação, modelos de hardware, versão
 do Windows, ajustes e resultados. O aplicativo nunca preenche o nome escolhido com `MachineName`. Esses dados são
@@ -33,20 +33,29 @@ pseudonimizados, não anônimos: o ID aleatório agrupa envios da mesma instala�
 **Nunca** são enviados `MachineName`, nome de usuário, e-mail, número de série, endereço MAC, endereço IP, caminho pessoal
 ou lista de programas instalados.
 
-O endpoint e o código ficam em `settings.json`; o código não vai na URL nem nos relatórios. O código embutido na versão oficial
-serve para filtrar envios aleatórios e não é segredo forte: o receptor também limita tamanho, formato e quantidade por instalação. Relatórios redigidos
-aguardam localmente em `%ProgramData%\NOVAIS boost\beta\fila` quando o envio falha, e são reenviados na próxima abertura,
-sem nova pergunta, enquanto o consentimento estiver ativo. Falhas de conexão ficam na fila por até sete dias,
-e itens expirados são removidos. Os relatórios completos continuam no PC em `%ProgramData%\NOVAIS boost\relatorios`.
+O servidor e o código ficam em `settings.json`; o código não vai na URL nem nos relatórios. O token bearer da instalação é
+guardado separadamente sob `%LOCALAPPDATA%\NOVAIS boost\beta` e protegido com DPAPI CurrentUser. O servidor grava relatórios
+redigidos e projeções em PostgreSQL; a retenção padrão é de 12 meses, configurável pelo operador. Relatórios completos
+continuam no PC em `%ProgramData%\NOVAIS boost\relatorios`.
 
-O receptor Apps Script, quando implantado pelo responsável, grava os dados em `NovaisBoost_beta`, com documento por PC,
-arquivo JSON por execução em `dados/<id>` e linha no índice. A alternativa Worker em `/v1/beta-report` pode guardar os dados
-em D1; implantação e retenção dependem da revisão P-07. Não há receptor habilitado por este texto.
+Se o servidor ou a rede estiver indisponível, o relatório redigido fica em `%ProgramData%\NOVAIS boost\beta\fila` por até
+30 dias. As tentativas seguem 1 min, 10 min, 1 h, 6 h e depois a cada 24 h; o Guardian verifica a fila enquanto estiver
+ativo. O app exibe uma mensagem neutra quando o servidor está desligado. Itens vencidos são removidos.
 
-Para pedir exclusão, use [11] Configurações e confirme. O aplicativo envia ao mesmo destino apenas o ID aleatório e o código
-do convite, sem incluir relatório. O Apps Script remove as linhas de `Execuções` e `Ajustes` e move a pasta/arquivos e o
-documento do PC para a Lixeira do Drive; somente o proprietário pode esvaziá-la para tornar a remoção permanente. O Worker
-remove os registros correspondentes do D1. A exclusão depende de o receptor aceitar e processar o pedido.
+O relatório beta é pseudonimizado, não anônimo: pode conter o nome escolhido para o PC, GUID aleatório da instalação,
+hardware, versão do Windows, ajustes, resultados e opinião opcional. O redator do app e da API remove usuário, `MachineName`,
+caminhos pessoais, serial, MAC, IP, e-mail e lista de programas. O servidor usa o IP apenas em memória para limitar pedidos;
+não o grava no banco.
+
+Para pedir exclusão, use [11] Configurações e confirme. O app envia um `DELETE /v1/installations/me` autenticado pelo token
+da instalação, sem relatório ou código beta. A API remove dados associados àquela instalação; o token local só é removido
+depois de a API confirmar. A exclusão depende do servidor estar disponível e processar o pedido.
+
+**Relatórios de erro** só são enviados quando a opção própria está ligada. Incluem tipo da exceção, mensagem e stack trace
+sanitizados, versão do app, build do Windows e horário; ficam também guardados localmente. **Base coletiva** tem uma opção
+separada: envia classe ampla de hardware e medidas do A/B, e lê agregados públicos. Nenhuma dessas opções é ligada pelo
+consentimento beta de execução. Erros e base coletiva vinculam o consentimento ao servidor vigente; ao trocar o convite, a
+autorização anterior é removida e precisa ser dada de novo.
 
 ## Base legal e finalidade
 

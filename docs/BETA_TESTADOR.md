@@ -1,6 +1,6 @@
 # Guia do testador beta
 
-Atualizado em 07/12/2026. Este guia é para quem recebeu acesso privado ao beta do NOVAIS boost.
+Atualizado em 16/12/2026. Este guia é para quem recebeu acesso privado ao beta do NOVAIS boost.
 
 > A preparação do código está concluída, mas o receptor e os convites ainda dependem de P-12/P-13, e a distribuição assinada depende de P-05. Só comece quando o organizador fornecer um executável confiável e o convite individual. Não ignore alertas do SmartScreen nem desligue proteções do Windows para abrir o programa.
 
@@ -52,19 +52,19 @@ O padrão é simular. Não use `--confirmar` sem compreender que ele autoriza es
 
 ## 5. Decida sobre o envio
 
-A versão oficial já vem com o destino do beta. Na primeira abertura, o app mostra o que é enviado e pergunta uma única vez se pode enviar. Com "sim", cada relatório vai sozinho ao Drive do beta no fim da execução, e o app mostra o link ou o erro. Para parar, desligue o envio em **11 — Configurações**.
+A versão oficial já vem configurada com o servidor beta. Na primeira abertura, o app mostra o que é enviado e pergunta uma única vez se pode enviar. Com "sim", cada relatório redigido vai ao servidor no fim da execução. Para parar, desligue o beta em **11 — Configurações**.
 
-Se você compilou o código-fonte sem o destino embutido, o organizador fornece um arquivo JSON com um endpoint HTTPS e um código. Mantenha esse arquivo privado. Para importá-lo:
+Se você compilou o código-fonte sem o destino embutido, o organizador fornece um arquivo JSON com `server` (URL HTTPS base) e `code`. Mantenha esse arquivo privado. Para importá-lo:
 
 ```powershell
 & ".\NOVAIS boost.exe" --beta-convite "$env:USERPROFILE\Downloads\convite.json"
 ```
 
-Importar o convite configura o destino e o código e mostra a mesma pergunta de consentimento. Depois do "sim", o envio é automático ao fim de cada execução (otimizar, aplicar, reparar ou provar). Se falhar, o relatório fica na fila e é reenviado na próxima abertura; itens expirados são removidos após sete dias.
+Importar o convite configura destino e código, sem ativar envios. Depois do consentimento, o envio é automático ao fim de cada execução (otimizar, aplicar, reparar ou provar). Se o servidor estiver desligado, o relatório fica na fila por até 30 dias e tenta novamente após 1 min, 10 min, 1 h, 6 h e, depois, a cada 24 h. O Guardian reenvia quando está ativo. A mensagem de servidor desligado é informativa; itens expirados são removidos.
 
-Se nada chegar ao Drive, rode `& ".\NOVAIS boost.exe" --beta-status`. Ele mostra, sem usar a rede, o receptor, se há código, consentimento, nome do PC, ID da instalação, quantos relatórios estão na fila e o que falta.
+Rode `& ".\NOVAIS boost.exe" --beta-status` para ver, sem rede, servidor, consentimento, nome do PC, ID da instalação, quantidade na fila e o que falta. Se quiser testar disponibilidade, rode `& ".\NOVAIS boost.exe" --beta-status --testar`; essa opção consulta somente `/health`.
 
-O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O envio, quando habilitado pelo responsável, cria ou atualiza no Drive os dados associados ao PC escolhido e acrescenta a execução à planilha-índice. Não há envio sem o seu consentimento. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
+O relatório completo permanece no PC em `%ProgramData%\NOVAIS boost\relatorios`. Itens aguardando envio ficam em `%ProgramData%\NOVAIS boost\beta\fila`. O servidor associa os relatórios à instalação aleatória para permitir consulta e exclusão. Erros e base coletiva têm consentimentos separados. Nunca envie o código do convite por issue, e-mail público ou comentário de suporte.
 
 ## 6. Desfaça os ajustes
 
@@ -78,6 +78,6 @@ Confirme a elevação do Windows se for solicitada. Reinicie o PC se o aplicativ
 
 ## 7. Retire consentimento ou peça exclusão
 
-Em **11 — Configurações**, desligue o consentimento para interromper envios futuros. Para pedir a exclusão dos dados beta enviados, escolha a opção de exclusão e confirme. O pedido envia o ID aleatório da instalação e o código do convite, sem anexar relatório. A exclusão depende do receptor processar o pedido; no Apps Script, os arquivos vão para a Lixeira do Drive e o proprietário precisa esvaziá-la para remoção permanente.
+Em **11 — Configurações**, desligue o consentimento desejado para interromper futuros envios de beta, erros ou base coletiva. Para excluir dados beta enviados, escolha a opção de exclusão e confirme. O app envia um pedido autenticado ao servidor, sem anexar relatório ou código do convite. A exclusão depende de o servidor estar disponível e processar o pedido.
 
 Antes de compartilhar qualquer relatório ou log para suporte, abra-o e remova informações que possam identificar você ou seu PC. Consulte [a política de privacidade](PRIVACIDADE.md) para os detalhes do envio, da fila e da exclusão.

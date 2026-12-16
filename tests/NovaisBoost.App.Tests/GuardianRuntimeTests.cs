@@ -7,6 +7,21 @@ namespace NovaisBoost.App.Tests;
 public sealed class GuardianRuntimeTests
 {
     [Fact]
+    public void GuardianRunsItsBackgroundWorkHookOnEachTick()
+    {
+        using var log = new MenuFixture();
+        var runtime = new Runtime();
+        var policy = new GuardianPolicy(new ProcessCatalog([]), []);
+        var ticks = 0;
+        var loops = 0;
+        var guardian = new GuardianService(policy, log, echo: false, runtime, () => ticks++);
+
+        guardian.RunWhile(() => loops < 3, _ => loops++);
+
+        Assert.Equal(3, ticks);
+    }
+
+    [Fact]
     public void GuardianRestoresOnlyItsChangesAfterTheGameCloses()
     {
         using var log = new MenuFixture();

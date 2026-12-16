@@ -62,7 +62,8 @@ Todos os comandos abaixo rodam no terminal: `NOVAIS boost.exe <comando>`. `--aju
 |---|---|
 | (nenhum) | Abre o menu (pede administrador). |
 | `--assistente` | Repete o assistente do primeiro uso. |
-| `--beta-convite <arquivo.json>` | Importa `endpoint` (HTTPS) e `code` do convite; o envio continua desligado até você permitir. |
+| `--beta-convite <arquivo.json>` | Importa `server` (URL HTTPS base) e `code` do convite; o envio continua desligado até você permitir. |
+| `--beta-status [--testar]` | Mostra consentimento, instalação e fila sem rede; `--testar` consulta apenas `GET /health`. |
 | `--diagnostico [--json]` | Diagnóstico somente leitura. |
 | `--doctor [--json]` | Verifica a instalação e o ambiente. |
 | `--metricas [--json]` | Lista as 162 métricas, o estado de cada uma e a cobertura. |

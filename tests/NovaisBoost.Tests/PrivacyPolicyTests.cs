@@ -18,7 +18,7 @@ public sealed class PrivacyPolicyTests
         foreach (var keyword in new[]
         {
             "consentimento", "pseudonimizados", "MachineName", "HTTPS", "ID aleatório", "fila",
-            "sete dias", "exclusão", "Execuções", "Ajustes"
+            "30 dias", "exclusão", "PostgreSQL", "DPAPI", "token"
         })
             Assert.Contains(keyword, section, StringComparison.OrdinalIgnoreCase);
     }
