@@ -122,8 +122,11 @@ termina TLS público e encaminha ao Caddy em rede privada. O listener Tailscale 
 
 ## Componentes e resposta a vulnerabilidades
 
-Dependências diretas e transitivas são examinadas em cada CI. A equipe revisa alertas mensalmente e em cada atualização de
-imagem/base. Prazo máximo a partir da confirmação:
+Dependências diretas e transitivas passam por `pnpm audit --audit-level high` e `dotnet list package --vulnerable
+--include-transitive --format json`; o parser da solução também tem teste com achados críticos, altos e moderados. Trivy v0.77.0,
+chamado pela action fixada no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`, examina as imagens API, web/Caddy e backup
+com os tipos de vulnerabilidade de sistema operacional e bibliotecas. As três ferramentas falham em HIGH/CRITICAL e não há
+allowlist nem `continue-on-error`. A equipe revisa alertas mensalmente e em cada atualização de imagem/base. Prazo máximo a partir da confirmação:
 
 | Severidade | Ação |
 |---|---|

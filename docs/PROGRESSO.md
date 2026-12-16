@@ -43,14 +43,14 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F63 | ✅C | Branch `parte7-f63`, merge `0084b74`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51); [servidor: 24 unitários, 51 integrações PostgreSQL, cobertura ≥85% e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420293); [app: quatro cenários Windows/idioma, Linux, instalador, arm64 e mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420024). Auditoria 7,9; nenhum contêiner local iniciado. |
 | F64 | ✅C | Branch `parte7-f64`; [PR #52](https://github.com/Victor-Novais/novais-boost/pull/52); [CI app + Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49858855176); [servidor, 45 unitários + 56 integrações PostgreSQL, cobertura ≥85%, backup/restore e Caddy](https://github.com/Victor-Novais/novais-boost/actions/runs/49858855166). `scripts/audit.ps1`: nota 7,9. |
 | F64 | ✅C | Branch `parte7-f64`, merge `971fb86`; [PR #52](https://github.com/Victor-Novais/novais-boost/pull/52); [CI app + Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49863257337); [servidor, 45 unitários + 56 integrações PostgreSQL, cobertura ≥85%, backup/restore e Caddy](https://github.com/Victor-Novais/novais-boost/actions/runs/49863257202). `scripts/audit.ps1`: nota 7,9. |
-| F65 | 🛠 em andamento | Branch `parte7-f65`, base `971fb86`; próxima ação: F65.2 — scans de dependências e imagens na CI. Baseline da aplicação e do servidor registrado acima. |
+| F65 | 🛠 em andamento | Branch `parte7-f65`, base `971fb86`; F65.1 concluída localmente; F65.2 aguarda a varredura das imagens na CI. Próxima ação: F65.3 — CSP e cabeçalhos no Caddy. Baseline registrado acima. |
 
 ### F65 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F65.1 | ✅C local | `server/docs/SEGURANCA.md` documenta as ameaças da seção 10 e os 70 requisitos L1 do OWASP ASVS 5.0.0; `security-doc.tests.ps1` confere IDs e justificativas. Release `-warnaserror` sem avisos, 45 testes unitários e verificador documental passaram. Testes PostgreSQL ficam na CI; nenhum contêiner local foi iniciado. |
-| F65.2 | 🛠 em andamento | Próxima ação: adicionar Trivy, `pnpm audit` e `dotnet list package --vulnerable` à CI, com falha para HIGH/CRITICAL. |
+| F65.2 | ✅ local | `pnpm audit --audit-level high` e `dotnet list package --vulnerable --include-transitive --format json` não acharam vulnerabilidade HIGH/CRITICAL; parser NuGet aceita MODERATE e rejeita HIGH/CRITICAL em dependências transitivas. Trivy v0.77.0 está fixado para as três imagens na CI; essa varredura roda somente no runner. |
 | F65.3 | Pendente | CSP e cabeçalhos de segurança no Caddy com verificação Playwright. |
 | F65.4 | Pendente | Atualizar política de privacidade e guia beta para o destino do servidor. |
 | F65.5 | Pendente | Compose E2E isolado na CI, cliente falso e Playwright contra API/painel reais. |

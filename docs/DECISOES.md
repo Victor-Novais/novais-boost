@@ -761,3 +761,10 @@ gera um segredo aleatório de 256 bits, grava somente o hash Argon2id, revoga as
 indefinidamente, então este fluxo offline é o controle compensatório para esse uso de operador único. A interoperabilidade TOTP
 mantém HMAC-SHA1 do RFC 6238; isso é documentado como decisão do mecanismo de OTP, enquanto senhas e tokens usam Argon2id e
 SHA-256. TLS público, Access e DNS continuam pendentes de P-14 e não são declarados verificados em produção.
+
+## Decisão F65.2 · limiar das varreduras da CI (16/12/2026)
+
+`pnpm audit` e o verificador JSON do NuGet incluem dependências transitivas; Trivy examina as imagens de API, painel/Caddy e
+backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção ainda não foi publicada. Não há exceções
+silenciosas nem `continue-on-error`; se uma base trouxer achado alto, a imagem precisa ser atualizada antes do merge. A CI fixa
+Trivy em v0.77.0 e a action `aquasecurity/trivy-action` no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`.
