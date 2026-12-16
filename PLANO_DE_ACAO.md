@@ -980,6 +980,7 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
+| P7.0 | Roadmap, pendências e decisão de repositório único | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45); [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). |
 | F58 | Fundação: decisão, Contracts, server/, Compose e CI | ✅C | [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580). |
 | F59 | API de ingestão e segurança de entrada | ✅C | Branch `parte7-f59`; [PR #47, merge `cb4b355`](https://github.com/Victor-Novais/novais-boost/pull/47); [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203895), [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203919). |
 | F60 | Banco, projeção, estatísticas, retenção e CLI | ✅C | Branch `parte7-f60`; [PR #48, merge `9f8edbe`](https://github.com/Victor-Novais/novais-boost/pull/48); [CI servidor: 18 unitários, 46 integrações PostgreSQL, 87,54% cobertura e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636679); [CI app: Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636865). |
