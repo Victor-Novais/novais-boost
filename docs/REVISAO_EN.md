@@ -78,10 +78,10 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `benchmark.stutters` | Travadas por gravidade · {0} leves · {1} médias · {2} graves | Stutters by severity · {0} mild · {1} moderate · {2} severe |
 | `benchmark.stuttersAfter` | Depois | After |
 | `benchmark.stuttersBefore` | Antes | Before |
-| `beta.afterRun.failed` | Relatório não enviado ({0}). Ele fica na fila e é reenviado quando o app abrir de novo. | Report not sent ({0}). It stays in the queue and is sent again the next time the app opens. |
+| `beta.afterRun.failed` | Relatório não enviado ({0}). Ele ficou na fila para uma nova tentativa. | Report not sent ({0}). It stays in the queue for another attempt. |
 | `beta.afterRun.notSent` | Relatório salvo só neste PC; não foi enviado ao beta: {0} Veja --beta-status. | Report saved on this PC only; not sent to the beta: {0} See --beta-status. |
-| `beta.afterRun.sending` | Enviando o relatório ao Drive do beta... | Sending the report to the beta Drive... |
-| `beta.afterRun.sent` | Relatório enviado ao Drive do beta: {0} | Report sent to the beta Drive: {0} |
+| `beta.afterRun.sending` | Enviando o relatório ao servidor do beta... | Sending the report to the beta server... |
+| `beta.afterRun.sent` | Relatório enviado ao servidor do beta (execução {0}). | Report sent to the beta server (run {0}). |
 | `beta.builtInApplied` | Receptor do beta embutido na versão oficial configurado; o consentimento ainda será pedido. | Built-in beta receiver from the official release configured; consent will still be asked. |
 | `beta.consent.ask` | Permitir o envio automático dos relatórios a este destino? Você pode desligar em [11] Configurações. | Allow reports to be sent automatically to this destination? You can turn this off in [11] Settings. |
 | `beta.consent.data` | Os relatórios podem incluir o nome que você escolheu para este PC, um ID aleatório da instalação, modelos de hardware, versão do Windows, ajustes e resultados. Nunca usamos MachineName, nome de usuário, número de série, MAC, IP, e-mail ou caminho pessoal. Antes de cada envio, você poderá revisar o relatório e o JSON exato. | Reports may include the PC name you chose, a random installation ID, hardware models, Windows version, adjustments, and results. We never use MachineName, account name, serial number, MAC address, IP address, email, or personal paths. Before each send, you can review the report and its exact JSON. |
@@ -119,17 +119,19 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.pcNameSuggested` | Meu PC | My PC |
 | `beta.pcNameTitle` | Dê um nome a este PC | Name this PC |
 | `beta.queue.confirm` | Confira o JSON e escolha se deseja enviar este relatório beta agora. | Review the JSON and choose whether to send this beta report now. |
-| `beta.queue.expired` | Um relatório beta local expirou após sete dias e foi removido. | A local beta report expired after seven days and was removed. |
+| `beta.queue.expired` | Um relatório beta local expirou após 30 dias e foi removido. | A local beta report expired after 30 days and was removed. |
 | `beta.queue.failed` | Não foi possível guardar ou ler a fila beta ({0}). | Could not save or read the beta queue ({0}). |
 | `beta.queue.invalidRemoved` | Um item inválido da fila beta foi removido. | An invalid beta queue item was removed. |
 | `beta.queue.keep` | Manter na fila | Keep in queue |
-| `beta.queue.queued` | Relatório beta redigido e mantido na fila local para revisão. | The redacted beta report was kept in the local queue for review. |
+| `beta.queue.queued` | Relatório beta redigido e mantido na fila local por até 30 dias. | The redacted beta report was kept in the local queue for up to 30 days. |
 | `beta.queue.removeFailed` | O envio terminou, mas não foi possível remover o item local ({0}). | The report was sent, but its local queue item could not be removed ({0}). |
 | `beta.queue.reviewTitle` | JSON exato do relatório beta | Exact beta report JSON |
 | `beta.queue.send` | Enviar agora | Send now |
 | `beta.queue.summary` | {0} · {1} · {2} ajustes · modo {3} · destino {4} | {0} · {1} · {2} adjustments · mode {3} · destination {4} |
+| `beta.receiverMigrated` | O destino antigo foi removido. A mudança de servidor exige novos consentimentos. | The old destination was removed. Changing servers requires new consent. |
 | `beta.report.failed` | Envio do relatório beta não concluído ({0}). | Beta report was not sent ({0}). |
 | `beta.report.sent` | Relatório beta enviado. | Beta report sent. |
+| `beta.server.offline` | O servidor de testes está desligado agora. O relatório ficou guardado e será reenviado automaticamente quando o servidor voltar. | The test server is offline now. The report was saved and will be retried automatically when the server is back. |
 | `beta.status.absent` | ausente | missing |
 | `beta.status.code` | Código do beta | Beta code |
 | `beta.status.consent` | Consentimento | Consent |
@@ -143,6 +145,9 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `beta.status.pending` | Relatórios na fila | Reports in the queue |
 | `beta.status.present` | presente | present |
 | `beta.status.receiver` | Receptor | Receiver |
+| `beta.status.server` | Servidor de testes | Test server |
+| `beta.status.server.offline` | sem resposta em /health | no response at /health |
+| `beta.status.server.online` | respondendo em /health | responding at /health |
 | `beta.status.state.consentDeclined` | O envio foi recusado. Ative o beta em [11] Configurações. | Sending was declined. Turn the beta on in [11] Settings. |
 | `beta.status.state.consentForAnotherReceiver` | O consentimento foi dado a outro receptor. Ative o beta de novo em [11] Configurações. | Consent was given to another receiver. Turn the beta on again in [11] Settings. |
 | `beta.status.state.consentNotAsked` | O consentimento ainda não foi pedido. Abra o app e responda à tela do beta. | Consent has not been asked yet. Open the app and answer the beta screen. |
@@ -1839,7 +1844,7 @@ O manual em inglês está em [MANUAL.en.md](MANUAL.en.md).
 | `settings.browsers` | Limpar cache dos navegadores | Clean browser caches |
 | `settings.community` | Base anônima de resultados (F21) | Anonymous results database (F21) |
 | `settings.efficiency` | Modo de eficiência no segundo plano | Efficiency mode for background apps |
-| `settings.errors` | Relatório de erros (só exceção e versão) | Error reports (exception and version only) |
+| `settings.errors` | Relatório de erros (exceção e rastreamento sanitizado) | Error reports (exception and sanitized stack trace) |
 | `settings.gameCpuSets` | Jogo fixo nos P-cores / V-Cache (experimental) | Pin the game to P-cores / V-Cache (experimental) |
 | `settings.gamePriority` | Prioridade do jogo no Guardian | Game priority in the Guardian |
 | `settings.high` | Alta | High |

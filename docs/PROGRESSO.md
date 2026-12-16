@@ -6,11 +6,11 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Baseline de entrada F59:** 27 Contracts + 1.081 Core + 760 App; Contracts 100% linhas / 97,36% branches; Core 92,44%, App 79,19%; 0 avisos; mutação 83,07%; auditoria 7,9. Solução do servidor passou no Linux, sem avisos; teste unitário passou. Nenhum contêiner foi iniciado.
 
-**Concluída em código: F60 — banco, projeção, estatísticas, retenção, CLI e paginação.** O PR #48 foi mesclado em `9f8edbe`. Build Release do servidor com 0 avisos; 18 testes unitários e 46 integrações com PostgreSQL 17/Testcontainers passaram; cobertura combinada de linhas 87,54%; teste de 10 mil execuções e p95 <300 ms aprovado; imagens API, painel e backup construídas na CI. A CI do app passou em quatro combinações Windows/idioma, Core Linux, instalador e mutação do Core (83,07%). Localmente passaram 42 integrações sem Docker, 25 testes Node, configurações Compose e verificação de migration. Docker local segue desligado; nenhum contêiner foi iniciado. Baseline de entrada F61: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%, auditoria 7,9. Próxima ação: F61.4.
+**Concluída em código: F60 — banco, projeção, estatísticas, retenção, CLI e paginação.** O PR #48 foi mesclado em `9f8edbe`. Build Release do servidor com 0 avisos; 18 testes unitários e 46 integrações com PostgreSQL 17/Testcontainers passaram; cobertura combinada de linhas 87,54%; teste de 10 mil execuções e p95 <300 ms aprovado; imagens API, painel e backup construídas na CI. A CI do app passou em quatro combinações Windows/idioma, Core Linux, instalador e mutação do Core (83,07%). Localmente passaram 42 integrações sem Docker, 25 testes Node, configurações Compose e verificação de migration. Docker local segue desligado; nenhum contêiner foi iniciado. Baseline de entrada F61: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%, auditoria 7,9.
 
-**Em andamento: F61 — app enviando ao servidor.** Branch `parte7-f61`, iniciada a partir da `main` `9f8edbe`; F61.1–F61.3 implementadas: relatório redigido enviado à API com bearer individual DPAPI CurrentUser; convite `{ server, code }` usa `NOVAIS_SERVER_URL`/`NOVAIS_BETA_CODE`; migração remove o Apps Script e invalida os consentimentos antigos de beta, erros e base coletiva. A migração roda antes de qualquer pergunta ou cliente de rede. Sem rede antes do consentimento. Build App Release sem avisos; testes de cliente, convite e migração passaram localmente. Próxima ação: F61.4 fila de 30 dias com backoff e retry pelo Guardian.
+**F61 concluída em código; CI/PR pendentes.** Branch `parte7-f61`, base `main` `9f8edbe`. Inclui cliente de relatório com bearer DPAPI, convite `{ server, code }`, migração do Apps Script, fila versionada de 30 dias com backoff e retry pelo Guardian, `--beta-status --testar`, erros/base coletiva no servidor com consentimentos separados e paridade pt-BR/en-US. Release `-warnaserror` sem avisos; 27 Contracts + 1.083 Core + 773 App passaram em pt-BR e en-US; Core 92,47%, App 79,19%, auditoria 7,9. Sem chamadas de rede antes do consentimento específico; nenhum servidor, ajuste ou contêiner foi iniciado localmente. Próxima ação: push/PR da F61 e aguardar CI verde.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 🛠 em andamento · F62–F66 Pendente · F67 Pendente (assistida).
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 🛠 em andamento (CI/PR pendentes) · F62–F66 Pendente · F67 Pendente (assistida).
 
 ## P7.0 — tarefas
 
@@ -20,7 +20,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580) verdes. |
 | F59 | ✅C | Branch `parte7-f59`; [PR #47, merge `cb4b355`](https://github.com/Victor-Novais/novais-boost/pull/47); [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203895), [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203919). 1 teste unitário + 40 integração; 0 avisos. |
 | F60 | ✅C | Branch `parte7-f60`; [PR #48, merge `9f8edbe`](https://github.com/Victor-Novais/novais-boost/pull/48). [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636865); [CI servidor, 87,54% linhas, 18 unitários e 46 integrações PostgreSQL](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636679). p95 <300 ms com 10 mil execuções aprovado. Nenhum contêiner iniciado localmente. |
-| F61 | 🛠 em andamento | Branch `parte7-f61`, base `main` `9f8edbe`; baseline: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%; auditoria 7,9. F61.1–F61.3 implementadas localmente; próxima ação F61.4. |
+| F61 | 🛠 em andamento | Branch `parte7-f61`, base `main` `9f8edbe`; código F61.1–F61.7 implementado. Release `-warnaserror`, 27 Contracts + 1.083 Core + 773 App, Core 92,47%/App 79,19%, auditoria 7,9. Push, CI e PR pendentes. |
 
 ### F58 — tarefas
 
@@ -62,10 +62,13 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| F61.1 | Implementada; CI da fase pendente | `ReportServerClient` cadastra a instalação após consentimento, envia `RunReport` já redigido em `POST /v1/reports` com bearer e reutiliza token protegido com DPAPI CurrentUser. Build Release sem avisos; 7 testes focados locais usam handler e protetor falsos. |
-| F61.2 | Implementada; CI da fase pendente | `BuiltInBeta` lê metadata `NovaisServerUrl`/`NovaisBetaCode`; release recebe `NOVAIS_SERVER_URL` e `NOVAIS_BETA_CODE`; convite estrito `{ "server", "code" }`. 16 testes Core, 2 de convite e 1 de metadata passaram. |
-| F61.3 | Implementada; CI da fase pendente | Detecta e remove `script.google.com`/`script.googleusercontent.com`, substitui pelo servidor embutido e apaga os consentimentos antigos de beta, erros e base coletiva. A migração precede as perguntas de consentimento; testes cobrem instalação com e sem URL embutida. |
-| F61.4–F61.7 | Pendente | Fila de 30 dias com backoff e retry pelo Guardian, `--beta-status --testar`, envio separado de erros/base coletiva e paridade pt-BR/en-US. Próxima ação F61.4. |
+| F61.1 | Implementada; CI da fase pendente | `ReportServerClient` cadastra a instalação após consentimento, envia `RunReport` redigido em `POST /v1/reports` com bearer e reutiliza token DPAPI CurrentUser. Testes cobrem registro, redação, token e ausência de rede sem consentimento. |
+| F61.2 | Implementada; CI da fase pendente | `BuiltInBeta` lê `NovaisServerUrl`/`NovaisBetaCode`; release recebe `NOVAIS_SERVER_URL`/`NOVAIS_BETA_CODE`; convite estrito `{ "server", "code" }`. |
+| F61.3 | Implementada; CI da fase pendente | Remove `script.google.com`/`script.googleusercontent.com`, substitui pelo servidor embutido e invalida consentimentos antigos de beta, erros e base coletiva antes das ofertas. |
+| F61.4 | Implementada; CI da fase pendente | Envelope v2 com migração do schema 1, retenção de 30 dias e backoff de 1 min/10 min/1 h/6 h/24 h. Guardian agenda retry a cada minuto quando ativo; falha de conexão, 502, 503 e 530 mostra mensagem neutra de uma linha. Testes cobrem cada estado e a sequência/cap. |
+| F61.5 | Implementada; CI da fase pendente | `--beta-status --testar` consulta só `GET /health`; o status padrão continua sem rede. Três testes cobrem online, indisponível e padrão sem transporte. |
+| F61.6 | Implementada; CI da fase pendente | Erros e base coletiva derivam `Beta.Endpoint`, usam bearer e exigem seus próprios consentimentos. Redação de erros e rotas coletivas foram verificadas com handlers falsos; exclusão usa `DELETE /v1/installations/me`. |
+| F61.7 | Implementada; CI da fase pendente | Mensagens pt-BR/en-US atualizadas; revisão inglesa regenerada para 1.954 chaves e teste de paridade passou. README, changelog, manuais e privacidade atualizados. |
 
 ---
 
