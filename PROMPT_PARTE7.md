@@ -1,6 +1,6 @@
 # Prompt contínuo — Parte 7 inteira (F58 a F66, servidor próprio de auditoria)
 
-Você vai executar o `PLANO_PARTE7_SERVIDOR.md` (versão 2) inteiro, da F58 à F66, **sem parar entre as fases**. A F67 (entrada
+Você vai executar o `PLANO_PARTE7_SERVIDOR.md` (versão 2.1, servidor sob demanda) inteiro, da F58 à F66, **sem parar entre as fases**. A F67 (entrada
 em produção) não é sua: ela é feita com o usuário presente, pelo roteiro `server/docs/GO-LIVE.md` que você escreve na F66.
 
 Tudo fica neste repositório. A decisão de não dividir em três repositórios está na seção 1 do plano: não a reabra.
@@ -40,7 +40,7 @@ Tudo fica neste repositório. A decisão de não dividir em três repositórios 
 **P7.0 → F58 → F59 → F60 → F61 → F62 → F63 → F64 → F65 → F66**
 
 P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F67, `Pendente`; F67 é assistida), seção "Parte 7" no
-`docs/PROGRESSO.md` com "Próxima ação: F58.1", P-14 a P-18 no `docs/PENDENCIAS_USUARIO.md` e a linha da Parte 7 no
+`docs/PROGRESSO.md` com "Próxima ação: F58.1", P-14, P-16 a P-18 no `docs/PENDENCIAS_USUARIO.md` e a linha da Parte 7 no
 `AGENTS.md`. PR, CI verde, merge.
 
 ## 3. Ciclo de cada fase
@@ -63,8 +63,8 @@ P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F67,
 
 ## 4. O que depende do usuário (não pare por isso)
 
-Domínio, conta Cloudflare ou Tailscale, DNS, túnel real, monitor externo, destino do backup, primeiro administrador, energia
-do PC e segredos da CI são do usuário (P-13 a P-18). Deixe tudo pronto, com o passo a passo exato em
+Domínio, conta Cloudflare ou Tailscale, DNS, túnel real, destino do backup, webhook opcional, primeiro administrador e
+segredos da CI são do usuário (P-13, P-14 e P-16 a P-18). Deixe tudo pronto, com o passo a passo exato em
 `server/docs/GO-LIVE.md`, `server/docs/OPERACAO.md` e `docs/PENDENCIAS_USUARIO.md`, marque `⛔ (P-xx)` e siga.
 
 ## 5. Regras inegociáveis
@@ -73,7 +73,7 @@ do PC e segredos da CI são do usuário (P-13 a P-18). Deixe tudo pronto, com o 
 - **Nenhuma credencial real no repositório**: só `.env.example` com valores de exemplo (`example.invalid`, `troque-isto`).
   URL do servidor, códigos, senhas, tokens do túnel e chaves de backup ficam no `.env` local do usuário e nos segredos da CI.
 - **O agente não cria contas, não registra domínio, não altera DNS, não abre túnel de produção, não instala serviços do
-  Windows, não muda o plano de energia e não sobe o servidor de produção.** `docker compose` só em ambiente de teste (CI ou
+  Windows e não sobe o servidor de produção (o projeto Compose `novais`).** `docker compose` só em ambiente de teste (CI ou
   projeto temporário com nome próprio, derrubado ao fim).
 - O app continua sem nenhuma chamada de rede sem consentimento; o redator roda no app e na API; a API não grava IP.
 - O painel nunca fica acessível só com uma camada de login.
@@ -98,7 +98,7 @@ Conserte a causa. Depois de três tentativas honestas, reproduza num teste, regi
 Os 10 itens da seção 18 do `PLANO_PARTE7_SERVIDOR.md`, conferidos um a um no código, nos testes e na CI (não pela memória),
 mais:
 
-1. P7.0 e F58 a F66 com `✅C` na P7.2; F67 marcada `⛔ (P-13 a P-18)` com o roteiro pronto.
+1. P7.0 e F58 a F66 com `✅C` na P7.2; F67 marcada `⛔ (P-13, P-14 e P-16 a P-18)` com o roteiro pronto.
 2. `docs/DECISOES.md` com a decisão de um repositório e as escolhas feitas durante a execução.
 3. Nenhum projeto Compose de teste ou contêiner de teste sobrando na máquina.
 
@@ -107,4 +107,4 @@ mais:
 - fases: estado, PR e link da CI;
 - como subir o servidor em casa, em ordem, com os comandos;
 - o que cada página do painel responde;
-- o passo a passo de P-13 a P-18.
+- o passo a passo de P-13, P-14 e P-16 a P-18.

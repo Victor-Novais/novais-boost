@@ -1,10 +1,13 @@
 # NOVAIS boost — Plano de Ação da Parte 7: servidor próprio de auditoria
 
-Versão 2 · 15/12/2026 · Substitui a versão 1 (PR #43). Ponto de partida: `main` com a Parte 6 e o envio automático do beta.
+Versão 2.1 · 15/12/2026 · Substitui a versão 1 (PR #43). Ponto de partida: `main` com a Parte 6 e o envio automático do beta.
+
+**Modo de operação: sob demanda.** O servidor roda no PC e no Docker do desenvolvedor só quando ele chamar alguém para testar.
+Fora dessas sessões o Docker fica desligado. O app guarda os relatórios e envia quando o servidor voltar.
 
 A Parte 6 manda os relatórios para uma pasta do Google Drive, onde cada execução vira um documento solto. A Parte 7 troca o
 destino por um **servidor próprio em Docker, no PC do desenvolvedor**, com banco, API e painel web acessível de qualquer lugar.
-Todo relatório de quem roda o NOVAIS boost vai para a API, é guardado no banco e aparece no painel já cruzado por ajuste, por
+Durante uma sessão de testes, todo relatório de quem roda o NOVAIS boost vai para a API, é guardado no banco e aparece no painel já cruzado por ajuste, por
 regra de diagnóstico, por hardware, por versão do app e por PC, com a lista do que precisa de atenção.
 
 Este documento é a especificação completa: estrutura do repositório, contratos, banco, rotas, telas, alertas, testes, CI,
@@ -23,7 +26,7 @@ operação e entrada em produção. Um agente deve conseguir implementar tudo a 
 8. Painel
 9. Alertas e achados de auditoria
 10. Segurança e LGPD
-11. Operação 24 × 7
+11. Operação sob demanda
 12. Desenvolvimento local
 13. Testes e CI
 14. Regras de execução
@@ -87,9 +90,9 @@ gravada no exe nunca muda).
 |---|---|---|
 | Acesso de fora de casa | IP dinâmico e, muitas vezes, CGNAT | Cloudflare Tunnel (recomendado) ou Tailscale Funnel |
 | URL gravada no exe | Trocar a URL obriga a mandar exe novo | Domínio próprio desde o primeiro exe |
-| PC desligado, reiniciando ou sem internet | Relatórios daquele momento não chegam | Fila de 30 dias no app; heartbeat para monitor externo |
-| Reinício do Windows Update | Docker Desktop só sobe depois do login | Roteiro de PC sempre ligado e alerta |
-| Energia | Desktop ligado 24 h: cerca de 40 a 90 kWh por mês | Estimativa na 2.3; alternativa de mini PC ou VPS |
+| Servidor desligado fora das sessões | Quem rodar o app nessa hora não envia na hora | O app guarda na fila por 30 dias, avisa o testador em uma linha e envia na próxima abertura com o servidor ligado |
+| Sessão de teste | O desenvolvedor precisa lembrar de ligar e desligar | `start.ps1` liga tudo e mostra as URLs; `stop.ps1` faz backup e desliga |
+| Energia | Só gasta durante as sessões | Sem custo fixo |
 | Exposição | Serviço aberto a partir de casa | Só `/v1/*` e `/health` públicos; painel atrás de Access + login com TOTP; banco interno |
 | Dados falsos | Quem extrair o código do beta do exe pode enviar lixo | Token por instalação, revogação, limites, validação estrita |
 | LGPD | Destino muda do Google para o desenvolvedor | Política nova, consentimento pedido de novo, retenção, exclusão |
@@ -99,8 +102,8 @@ gravada no exe nunca muda).
 
 | Opção | Custo mensal | Observação |
 |---|---|---|
-| PC de casa 24 h | Energia: R$ 35 a R$ 80 | Confirmar com medidor de tomada e tarifa local |
-| Mini PC ou notebook dedicado | Energia: R$ 5 a R$ 15 | Mesmo compose |
+| PC de casa, só nas sessões (escolhido) | Energia das horas de sessão | Sem custo fixo |
+| Mini PC ou VPS, se um dia precisar de 24 h | R$ 5 a R$ 60 | Mesmo compose; migração = backup + DNS |
 | VPS | R$ 25 a R$ 60 | Migração = backup + DNS |
 | Domínio `.com.br` | cerca de R$ 40 por ano | Necessário para URL fixa |
 | Cloudflare (Tunnel, Access, WAF) ou Tailscale | R$ 0 nos planos grátis | Exige conta |
@@ -119,7 +122,7 @@ Você ── HTTPS painel.<dominio> ──► Cloudflare Access (código por e-m
 │                    └─ painel.<dominio>/*           ──► arquivos do painel   │
 │  api ──► postgres :5432 (rede "data", sem porta publicada)                  │
 │  backup: pg_dump diário → age → rclone → nuvem do usuário                   │
-│  api: heartbeat a cada 5 min ──► monitor externo                            │
+│  ligado só nas sessões: start.ps1 ... stop.ps1 (backup ao desligar)         │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -202,6 +205,7 @@ Nomes em `snake_case`. Todas as datas `timestamptz` em UTC. Chaves `uuid` gerada
 | `error_reports` | `id`, `installation_id`, `received_at`, `app_version`, `windows_build`, `type`, `message`, `stack_signature`, `body jsonb` | `stack_signature` |
 | `community_results` | campos do `CommunityResult` + `installation_id`, `received_at` | `(tweak, hw_class)` |
 | `alerts` | `id`, `kind`, `key`, `severity`, `opened_at`, `last_seen_at`, `resolved_at`, `details jsonb` | `(kind, key)` único enquanto aberto |
+| `server_sessions` | `id`, `started_at`, `stopped_at`, `label`, `backup_ok` | `started_at` |
 | `admin_users` | `id`, `email`, `password_hash` (Argon2id), `totp_secret_enc`, `failed_attempts`, `locked_until`, `created_at` | `email` único |
 | `audit_log` | `id`, `at`, `admin_id`, `action`, `target`, `details jsonb` | `at` |
 | `settings` | `key`, `value jsonb` (retenção, alertas, webhook) | — |
@@ -255,7 +259,7 @@ em memória para o limite e nunca é gravado.
 | Erros | `GET /api/errors`, `GET /api/errors/{signature}` |
 | Versões | `GET /api/versions`, `GET /api/versions/compare?a&b` |
 | Auditoria | `GET /api/audit/findings`, `GET /api/alerts`, `POST /api/alerts/{id}/resolve` |
-| Administração | `GET/POST /api/admin/beta-codes`, `POST /api/admin/beta-codes/{id}/revoke`, `POST /api/admin/installations/{id}/revoke`, `DELETE /api/admin/installations/{id}`, `GET/PUT /api/admin/settings`, `GET /api/admin/audit-log`, `GET /api/admin/health` (backup, disco, heartbeat) |
+| Administração | `GET/POST /api/admin/beta-codes`, `POST /api/admin/beta-codes/{id}/revoke`, `POST /api/admin/installations/{id}/revoke`, `DELETE /api/admin/installations/{id}`, `GET/PUT /api/admin/settings`, `GET /api/admin/audit-log`, `GET /api/admin/health` (backup, disco, sessão ativa) |
 | Exportação | `GET /api/export/runs.csv`, `GET /api/export/audit.json` (para `audit.ps1` e `lab-ingest.ps1`, também por chave de API de leitura definida no `.env`) |
 
 O contrato OpenAPI é gerado no build, salvo em `server/docs/openapi.json` e comparado na CI. O cliente TypeScript do painel é
@@ -267,8 +271,7 @@ gerado desse arquivo (`openapi-typescript`).
 |---|---|---|
 | `StatsRefresher` | 5 min | Atualiza as visões materializadas |
 | `AlertEvaluator` | 5 min e após cada relatório | Abre, atualiza e fecha alertas (seção 9) |
-| `RetentionJob` | diário 03:30 | Apaga dados vencidos |
-| `Heartbeat` | 5 min | `GET` na URL do monitor externo, se configurada |
+| `RetentionJob` | ao iniciar e a cada 24 h ligado | Apaga dados vencidos |
 | `WebhookNotifier` | ao abrir alerta | Discord ou Telegram, se configurado |
 
 ### 7.4 CLI de administração (`novais-server`)
@@ -309,7 +312,7 @@ NOVAIS: roxo da marca como acento, tipografia forte nos títulos, tema claro e e
 | Erros | `/erros` | Assinaturas: tipo, etapa, versões, PCs, primeira e última vez |
 | Versões | `/versoes` | Comparação N × N−1 com diferenças destacadas |
 | Auditoria | `/auditoria` | Achados abertos (seção 9) com a ação sugerida e o link para a evidência |
-| Administração | `/admin` | Códigos do beta, instalações (revogar, excluir), retenção, webhook, estado do backup, disco e heartbeat, registro de auditoria |
+| Administração | `/admin` | Códigos do beta, instalações (revogar, excluir), retenção, webhook, estado do backup e do disco, sessões de teste, registro de auditoria |
 
 ## 9. Alertas e achados de auditoria
 
@@ -324,7 +327,7 @@ NOVAIS: roxo da marca como acento, tipografia forte nos títulos, tema claro e e
 | `rule_suspect` | Regra que dispara em ≥ 5 execuções com opinião 5 e nenhuma ação associada aplicada | baixa |
 | `gain_negative` | GN-01 com IC inteiro abaixo de zero numa classe de hardware com ≥ 5 A/B | alta |
 | `installation_suspect` | Instalação com envios fora do padrão (limite atingido, schema inválido repetido) | média |
-| `server_backup_stale` | Último backup com mais de 26 h | alta |
+| `server_backup_stale` | Mais de 7 dias de sessões sem backup concluído | alta |
 | `server_disk` | Disco do volume acima de 85% | alta |
 
 Alerta abre uma vez por chave, atualiza enquanto a condição continua e fecha sozinho quando ela some. Cada um aparece na
@@ -348,21 +351,24 @@ Auditoria com a evidência e a ação sugerida (ex.: "Rodar `kit-vm.ps1` com o a
 LGPD: `docs/PRIVACIDADE.md` passa a dizer que os dados ficam num servidor do desenvolvedor no Brasil, por quanto tempo, como
 excluir pelo app ([11] Configurações) e como falar com o responsável. Como o destino muda, o app pede o consentimento de novo.
 
-## 11. Operação 24 × 7
+## 11. Operação sob demanda
 
-Roteiro completo em `server/docs/OPERACAO.md`:
+O servidor só fica ligado durante uma **sessão de teste**: o desenvolvedor liga, avisa os testadores, acompanha no painel e
+desliga. Roteiro completo em `server/docs/OPERACAO.md`.
 
-| Item | Como |
+| Momento | Como |
 |---|---|
-| Subir | `server/scripts/start.ps1` (confere `.env`, `docker compose --profile cloudflare up -d`, espera `/health/ready`) |
-| Docker sobe sozinho | Docker Desktop com "Start when you sign in"; serviços com `restart: unless-stopped` |
-| PC não dorme | Plano de energia sem suspensão e sem hibernação; feito pelo usuário (o agente não muda energia) |
-| Reinício do Windows Update | Horário ativo; heartbeat avisa quando o servidor some |
-| Atualizar | `update.ps1`: backup agora → `docker compose pull` → migrations → `/health/ready` → se falhar, volta para as imagens anteriores e restaura o backup |
-| Backup | Diário 03:00; retenção 30 diários e 12 mensais; `backup-now.ps1` sob demanda |
-| Restauração | `restore-test.ps1` mensal num banco temporário, compara contagens |
+| Ligar uma sessão | `server/scripts/start.ps1 [-Label "beta com João"]`: abre o Docker Desktop se estiver fechado, confere o `.env`, `docker compose --profile cloudflare up -d`, aplica migrations, espera `/health/ready`, registra a sessão (`server_sessions`) e mostra as URLs do painel e da API |
+| Durante a sessão | O painel mostra "sessão ativa desde ..." e os relatórios chegando; o testador vê o link do documento no fim de cada execução |
+| Desligar | `stop.ps1`: backup agora (pg_dump + age, cópia externa se configurada), fecha a sessão em `server_sessions`, `docker compose down` (os volumes ficam) |
+| Fora das sessões | Docker desligado. O túnel não responde e o app guarda o relatório na fila por 30 dias, com a mensagem: "O servidor de testes está desligado agora. O relatório ficou guardado e será enviado na próxima vez que você abrir o NOVAIS boost." |
+| Relatórios atrasados | Chegam quando o testador abre o app com o servidor ligado; o painel marca a execução com "recebida com atraso" (diferença entre `started_at` e `received_at`) |
+| Atualizar | `update.ps1`: backup → `docker compose pull` → migrations → `/health/ready` → se falhar, volta para as imagens anteriores e restaura o backup |
+| Backup | Ao desligar cada sessão e por `backup-now.ps1`; retenção dos 30 últimos; restauração testada por `restore-test.ps1` |
 | Logs | `logs.ps1 [serviço]`; nenhum dado pessoal em log |
-| Migrar para VPS ou mini PC | Copiar `server/deploy`, `.env` e o último backup; `restore.sh`; trocar o destino do túnel |
+| Se um dia precisar de 24 h | Mesmo compose numa VPS ou num mini PC: copiar `server/deploy`, `.env` e o último backup, `restore.sh`, trocar o destino do túnel |
+
+Não há Docker no login, PC sempre ligado nem monitor externo: o servidor estar desligado é o estado normal.
 
 ## 12. Desenvolvimento local
 
@@ -414,7 +420,7 @@ Valem o `AGENTS.md` e a seção 4 do `PLANO_PARTE5.md`. Além disso:
 | 4 | F61 | App enviando ao servidor | 1 semana |
 | 5 | F62 | Painel: base, login, visão geral, execuções, PCs | 2 semanas |
 | 6 | F63 | Painel: ajustes, diagnóstico, ganho, erros, versões, auditoria, administração | 2 semanas |
-| 7 | F64 | Alertas, operação, backup, monitor, túnel | 1 semana |
+| 7 | F64 | Alertas, sessões de teste, backup, túnel | 1 semana |
 | 8 | F65 | Segurança, LGPD e ponta a ponta | 1 semana |
 | 9 | F66 | Prontidão: documentação, imagens, desligamento do Drive | 0,5 semana |
 | 10 | F67 | Entrada em produção assistida (com o usuário) | 1 dia |
@@ -462,7 +468,7 @@ Valem o `AGENTS.md` e a seção 4 do `PLANO_PARTE5.md`. Além disso:
 | F61.1 | `ReportServerClient`: registra a instalação, guarda o token com DPAPI do usuário, envia relatório, erro e base coletiva | Testes com servidor falso |
 | F61.2 | `BuiltInBeta` lê `NovaisServerUrl` e `NovaisBetaCode` (segredos `NOVAIS_SERVER_URL`, `NOVAIS_BETA_CODE`); `--beta-convite` aceita `{ "server", "code" }` | Testes |
 | F61.3 | Migração das configurações: receptor do Apps Script descartado; consentimento pedido de novo para o servidor novo | Teste |
-| F61.4 | Fila de 30 dias com espera crescente (1 min, 10 min, 1 h, 6 h, 24 h) e reenvio pelo Guardian quando ativo | Testes |
+| F61.4 | Fila de 30 dias com espera crescente (1 min, 10 min, 1 h, 6 h, 24 h) e reenvio pelo Guardian quando ativo. Falha de conexão, 502, 503 ou 530 do túnel = "servidor desligado": mensagem de uma linha ao testador (seção 11), sem tom de erro | Testes de cada código |
 | F61.5 | `--beta-status --testar`: `GET /health` e diz se o servidor responde | Teste |
 | F61.6 | Relatório de erro e base coletiva derivam a URL do servidor; cada um com seu consentimento | Teste de "nenhuma rede sem consentimento" verde |
 | F61.7 | Textos novos em pt-BR e en-US | Paridade de i18n |
@@ -499,9 +505,9 @@ Carregar antes: `frontend-design`, `impeccable`, `shadcn`. Fechar com `web-desig
 | Tarefa | O que fazer | Critério de pronto |
 |---|---|---|
 | F64.1 | `AlertEvaluator` com as regras da seção 9 e `WebhookNotifier` | Teste de cada regra (abre, atualiza, fecha) |
-| F64.2 | Imagem `backup` (pg_dump + age + rclone), agenda e retenção | `restore-test.ps1` restaura e confere contagens no Compose de teste |
-| F64.3 | `Heartbeat` e tela de estado | Teste |
-| F64.4 | Scripts `start`, `stop`, `update` (com volta automática), `logs`, `backup-now`, `dev`, todos com `-WhatIf` | Testes em PowerShell |
+| F64.2 | Imagem `backup` (pg_dump + age + rclone), chamada pelo `stop.ps1` e pelo `backup-now.ps1`; retenção dos 30 últimos | `restore-test.ps1` restaura e confere contagens no Compose de teste |
+| F64.3 | Sessões de teste (`server_sessions`, CLI `session start/stop`) e tela de estado com a sessão ativa | Teste |
+| F64.4 | Scripts `start` (abre o Docker Desktop se preciso, sobe, registra a sessão, mostra URLs), `stop` (backup, fecha a sessão, `down`), `update` (com volta automática), `logs`, `backup-now`, `dev`, todos com `-WhatIf` | Testes em PowerShell |
 | F64.5 | Configuração do túnel por `.env` (Cloudflare e Tailscale) e regras do Caddy por host | Teste do Caddyfile: `/api` negado em `api.<dominio>`, `/v1` negado em `painel.<dominio>` |
 | F64.6 | `server/docs/OPERACAO.md` | Revisão |
 
@@ -541,15 +547,15 @@ Não faz parte da execução autônoma. Roteiro em `server/docs/GO-LIVE.md`:
 8. Gerar o exe (`build.ps1` com as variáveis ou tag de release), `--beta-status --testar`, rodar uma simulação e ver a
    execução no painel.
 9. Configurar o backup externo (`rclone config`) e rodar `restore-test.ps1`.
-10. Configurar o monitor externo e o webhook; desligar o PC da tomada por 10 minutos e conferir o alerta.
+10. `stop.ps1`, rodar uma simulação no exe com o servidor desligado (deve aparecer a mensagem de servidor desligado), `start.ps1`,
+    abrir o exe de novo e conferir no painel a execução marcada "recebida com atraso".
 
 ## 16. O que depende do usuário
 
 | ID | O que fazer | Tempo | Destrava |
 |---|---|---|---|
 | P-14 | Registrar domínio e criar conta Cloudflare (ou conta Tailscale, sem custo) | 30 min a 1 dia | URL fixa, túnel, Access |
-| P-15 | Docker Desktop no login e PC sem suspensão | 20 min | Servidor 24 × 7 |
-| P-16 | Monitor externo e canal de alerta (e-mail, Telegram ou Discord) | 15 min | Saber quando cai |
+| P-16 | Opcional: webhook de alerta (Discord ou Telegram) para saber de achados sem abrir o painel | 10 min | Avisos no celular |
 | P-17 | Destino do backup externo no `rclone` | 15 min | Backup fora de casa |
 | P-18 | Primeiro administrador e TOTP | 5 min | Login no painel |
 | P-13 | Segredos `NOVAIS_SERVER_URL` e `NOVAIS_BETA_CODE` | 5 min | Exe oficial enviando |
@@ -558,7 +564,8 @@ Não faz parte da execução autônoma. Roteiro em `server/docs/GO-LIVE.md`:
 
 | Risco | Efeito | Mitigação |
 |---|---|---|
-| PC de casa fora do ar | Relatórios atrasam | Fila de 30 dias; heartbeat; migração simples |
+| Testador roda o app com o servidor desligado | Relatório atrasa | Fila de 30 dias, mensagem clara, marcação "recebida com atraso"; combinar as sessões com os testadores |
+| Testador nunca mais abre o app | Relatório daquela execução não chega | Pedir que o teste seja feito durante a sessão; o painel mostra o que chegou |
 | URL muda | Exes antigos param | Domínio próprio desde o primeiro exe |
 | Dados falsos | Estatísticas poluídas | Token por instalação, revogação, limites, suspeitos |
 | Atualização quebra o banco | Perda | Backup antes e volta automática |
