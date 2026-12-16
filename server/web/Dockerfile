@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine3.23@sha256:85da0f93e6de147126cec60bb8b2128d0b0d2f3111ac6cc583ff1604878f9c44 AS build
+FROM node:26.13.0-alpine3.23@sha256:44a3247313f9bc069a4ec25d01b66254ed7dc4d0408727d8720dc827f0753423 AS build
 
 WORKDIR /src/server/web
 RUN npm install --global pnpm@12.11.2
