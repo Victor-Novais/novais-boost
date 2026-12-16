@@ -12,7 +12,7 @@ internal static class BuiltInBeta
     {
         var values = metadata.GroupBy(item => item.Key, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Last().Value, StringComparer.Ordinal);
-        return BetaInvitation.FromBuiltIn(values.GetValueOrDefault("NovaisBetaEndpoint"), values.GetValueOrDefault("NovaisBetaCode"));
+        return BetaInvitation.FromBuiltIn(values.GetValueOrDefault("NovaisServerUrl"), values.GetValueOrDefault("NovaisBetaCode"));
     }
 
     /// <summary>Saves the built-in receiver when this PC has none, so the one-time consent screen can be shown.</summary>

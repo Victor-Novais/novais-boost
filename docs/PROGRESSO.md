@@ -8,7 +8,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Concluída em código: F60 — banco, projeção, estatísticas, retenção, CLI e paginação.** O PR #48 foi mesclado em `9f8edbe`. Build Release do servidor com 0 avisos; 18 testes unitários e 46 integrações com PostgreSQL 17/Testcontainers passaram; cobertura combinada de linhas 87,54%; teste de 10 mil execuções e p95 <300 ms aprovado; imagens API, painel e backup construídas na CI. A CI do app passou em quatro combinações Windows/idioma, Core Linux, instalador e mutação do Core (83,07%). Localmente passaram 42 integrações sem Docker, 25 testes Node, configurações Compose e verificação de migration. Docker local segue desligado; nenhum contêiner foi iniciado. Baseline de entrada F61: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%, auditoria 7,9. Próxima ação: F61.1.
 
-**Em andamento: F61 — app enviando ao servidor.** Branch `parte7-f61`, iniciada a partir da `main` `9f8edbe`; F61.1 implementada: relatório redigido enviado à API com bearer individual guardado em arquivo protegido por DPAPI CurrentUser, sem qualquer chamada antes do consentimento. Build App Release sem avisos; os 7 testes do cliente passaram com handler e protetor falsos. Próxima ação: F61.2 variáveis de build e convite `{ server, code }`.
+**Em andamento: F61 — app enviando ao servidor.** Branch `parte7-f61`, iniciada a partir da `main` `9f8edbe`; F61.1–F61.2 implementadas: relatório redigido enviado à API com bearer individual guardado em arquivo protegido por DPAPI CurrentUser; convite `{ server, code }` e release usam `NOVAIS_SERVER_URL`/`NOVAIS_BETA_CODE`. Sem rede antes do consentimento. Build App Release sem avisos; 7 testes do cliente, 16 testes Core de convite, 2 testes de importação e 1 teste de metadata passaram localmente. Próxima ação: F61.3 migração do destino e novo consentimento.
 
 **Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 🛠 em andamento · F62–F66 Pendente · F67 Pendente (assistida).
 
@@ -20,7 +20,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58 | ✅C | Branch `parte7-f58`, [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580) verdes. |
 | F59 | ✅C | Branch `parte7-f59`; [PR #47, merge `cb4b355`](https://github.com/Victor-Novais/novais-boost/pull/47); [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203895), [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49732203919). 1 teste unitário + 40 integração; 0 avisos. |
 | F60 | ✅C | Branch `parte7-f60`; [PR #48, merge `9f8edbe`](https://github.com/Victor-Novais/novais-boost/pull/48). [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636865); [CI servidor, 87,54% linhas, 18 unitários e 46 integrações PostgreSQL](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636679). p95 <300 ms com 10 mil execuções aprovado. Nenhum contêiner iniciado localmente. |
-| F61 | 🛠 em andamento | Branch `parte7-f61`, base `main` `9f8edbe`; baseline: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%; auditoria 7,9. F61.1 implementada; próxima ação F61.2. |
+| F61 | 🛠 em andamento | Branch `parte7-f61`, base `main` `9f8edbe`; baseline: Core 92,47%, App 79,26%, Contracts 100% linhas/97,36% branches, Stryker 83,07%; auditoria 7,9. F61.1–F61.2 implementadas localmente; próxima ação F61.3. |
 
 ### F58 — tarefas
 
@@ -63,7 +63,8 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | F61.1 | Implementada; CI da fase pendente | `ReportServerClient` cadastra a instalação após consentimento, envia `RunReport` já redigido em `POST /v1/reports` com bearer e reutiliza token protegido com DPAPI CurrentUser. Build Release sem avisos; 7 testes focados locais usam handler e protetor falsos. |
-| F61.2–F61.7 | Pendente | Atualizar o convite e configuração do receptor, migração de consentimento, fila com reenvio, estado de saúde, relatório de erros/base coletiva e textos pt-BR/en-US. Próxima ação F61.2. |
+| F61.2 | Implementada; CI da fase pendente | `BuiltInBeta` lê metadata `NovaisServerUrl`/`NovaisBetaCode`; release recebe `NOVAIS_SERVER_URL` e `NOVAIS_BETA_CODE`; convite estrito `{ "server", "code" }`. 16 testes Core, 2 de convite e 1 de metadata passaram. |
+| F61.3–F61.7 | Pendente | Migrar receptor Apps Script e consentimento, fila com reenvio, estado de saúde, relatório de erros/base coletiva e textos pt-BR/en-US. Próxima ação F61.3. |
 
 ---
 

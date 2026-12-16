@@ -14,7 +14,7 @@ public sealed class BetaInvitationCommandTests
         new AppSettings(Beta: new BetaSettings(PcName: "Meu PC", InstallationId: Guid.NewGuid().ToString("D"), Enabled: true,
             Prompted: true, Endpoint: previousEndpoint, Code: "old-beta-code", ConsentEndpoint: previousEndpoint)).Save(fixture.Directory);
         var invitePath = Path.Combine(fixture.Directory, "invite.json");
-        File.WriteAllText(invitePath, """{"endpoint":"https://example.invalid/new","code":"fake-beta-code"}""");
+        File.WriteAllText(invitePath, """{"server":"https://example.invalid/new","code":"fake-beta-code"}""");
 
         var imported = BetaInvitationCommand.ImportFile(invitePath, app);
         var beta = app.Settings.BetaOrDefault;
@@ -36,7 +36,7 @@ public sealed class BetaInvitationCommandTests
         var before = new AppSettings(Beta: new BetaSettings(PcName: "Meu PC")).Serialize();
         AppSettings.Parse(before).Save(fixture.Directory);
         var invalidPath = Path.Combine(fixture.Directory, "invalid.json");
-        File.WriteAllText(invalidPath, """{"endpoint":"http://example.invalid","code":"fake-beta-code"}""");
+        File.WriteAllText(invalidPath, """{"server":"http://example.invalid","code":"fake-beta-code"}""");
         Assert.Throws<InvalidDataException>(() => BetaInvitationCommand.ImportFile(invalidPath, app));
         Assert.Equal(before, app.Settings.Serialize());
 

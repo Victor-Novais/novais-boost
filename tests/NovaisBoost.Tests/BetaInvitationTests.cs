@@ -7,7 +7,7 @@ public sealed class BetaInvitationTests
     [Fact]
     public void ParsesOnlyHttpsReceiverUrlsAndStoresTheCodeSeparately()
     {
-        var invitation = BetaInvitation.Parse("""{"endpoint":"https://example.invalid/receiver/","code":"fake-beta-code_7"}""");
+        var invitation = BetaInvitation.Parse("""{"server":"https://example.invalid/receiver/","code":"fake-beta-code_7"}""");
 
         Assert.Equal("https://example.invalid/receiver/", invitation.Endpoint);
         Assert.Equal("fake-beta-code_7", invitation.Code);
@@ -23,15 +23,16 @@ public sealed class BetaInvitationTests
     [InlineData("https://example.invalid/receiver#fragment", "fake-beta-code")]
     [InlineData("https://example.invalid/receiver", "")]
     [InlineData("https://example.invalid/receiver", "code with spaces")]
-    public void RejectsUnsafeOrMalformedInvitationValues(string endpoint, string code)
+    public void RejectsUnsafeOrMalformedInvitationValues(string server, string code)
     {
-        var json = System.Text.Json.JsonSerializer.Serialize(new { endpoint, code });
+        var json = System.Text.Json.JsonSerializer.Serialize(new { server, code });
         Assert.Throws<InvalidDataException>(() => BetaInvitation.Parse(json));
     }
 
     [Theory]
-    [InlineData("""{"endpoint":"https://example.invalid","code":"fake-beta-code","googleCredential":"not-accepted"}""")]
-    [InlineData("""{"endpoint":"https://example.invalid","endpoint":"https://example.invalid/other","code":"fake-beta-code"}""")]
+    [InlineData("""{"server":"https://example.invalid","code":"fake-beta-code","googleCredential":"not-accepted"}""")]
+    [InlineData("""{"server":"https://example.invalid","server":"https://example.invalid/other","code":"fake-beta-code"}""")]
+    [InlineData("""{"endpoint":"https://example.invalid","code":"fake-beta-code"}""")]
     [InlineData("[]")]
     public void InvitationSchemaAcceptsOnlyOneEndpointAndOneCode(string json) =>
         Assert.Throws<InvalidDataException>(() => BetaInvitation.Parse(json));

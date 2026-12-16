@@ -311,10 +311,10 @@ public sealed class BetaReportQueueTests
     public void BuiltInReceiverIsReadFromAssemblyMetadataAndAskedOnce()
     {
         var builtIn = BuiltInBeta.Read([
-            new System.Reflection.AssemblyMetadataAttribute("NovaisBetaEndpoint", "https://example.invalid/receiver"),
+            new System.Reflection.AssemblyMetadataAttribute("NovaisServerUrl", "https://example.invalid/receiver"),
             new System.Reflection.AssemblyMetadataAttribute("NovaisBetaCode", Code)]);
         Assert.NotNull(builtIn);
-        Assert.Null(BuiltInBeta.Read([new System.Reflection.AssemblyMetadataAttribute("NovaisBetaEndpoint", "https://example.invalid/receiver")]));
+        Assert.Null(BuiltInBeta.Read([new System.Reflection.AssemblyMetadataAttribute("NovaisServerUrl", "https://example.invalid/receiver")]));
 
         using var fixture = new MenuFixture();
         new AppSettings(Beta: new BetaSettings("PC beta", Guid.NewGuid().ToString("D"))).Save(fixture.Directory);
