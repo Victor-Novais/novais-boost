@@ -1,7 +1,17 @@
+FROM node:26.13.0-alpine3.23@sha256:85da0f93e6de147126cec60bb8b2128d0b0d2f3111ac6cc583ff1604878f9c44 AS build
+
+WORKDIR /src/server/web
+RUN npm install --global pnpm@12.11.2
+COPY server/web/package.json server/web/pnpm-lock.yaml server/web/pnpm-workspace.yaml ./
+COPY server/docs/openapi.json /src/server/docs/openapi.json
+RUN pnpm install --frozen-lockfile
+COPY server/web/ ./
+RUN pnpm run generate:api && pnpm run build
+
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
 COPY server/deploy/Caddyfile /etc/caddy/Caddyfile
-COPY server/web/index.html /srv/index.html
+COPY --from=build /src/server/web/dist/ /srv/
 RUN addgroup -g 10001 -S caddy \
     && adduser -u 10001 -S -D -G caddy caddy \
     && mkdir -p /data /config /srv \

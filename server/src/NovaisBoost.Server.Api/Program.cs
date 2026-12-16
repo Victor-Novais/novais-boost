@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 using NovaisBoost.Server.Api.Community;
+using NovaisBoost.Server.Api.Dashboard;
 using NovaisBoost.Server.Api.Data;
 using NovaisBoost.Server.Api.Health;
 using NovaisBoost.Server.Api.Installations;
@@ -49,7 +50,7 @@ builder.Services.AddOpenApi(options =>
     {
         document.Info.Title = "NOVAIS boost Server API";
         document.Info.Version = "v1";
-        document.Info.Description = "API de beta para relatórios, erros e resultados coletivos do NOVAIS boost.";
+        document.Info.Description = "API beta e painel administrativo do NOVAIS boost. O painel usa sessão TOTP, cookie seguro e proteção CSRF.";
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes["InstallationBearer"] = new OpenApiSecurityScheme
@@ -57,6 +58,13 @@ builder.Services.AddOpenApi(options =>
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             Description = "Token individual emitido durante o cadastro da instalação."
+        };
+        document.Components.SecuritySchemes["AdminSession"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            In = ParameterLocation.Cookie,
+            Name = AdminSessionSecurity.CookieName,
+            Description = "Cookie de sessão emitido depois da autenticação com senha e TOTP."
         };
 
         return Task.CompletedTask;
@@ -70,6 +78,15 @@ builder.Services.AddOpenApi(options =>
             ("DELETE", "v1/installations/me") => true,
             _ => false
         };
+
+        if (path?.StartsWith("api/", StringComparison.Ordinal) == true && path is not ("api/auth/login" or "api/auth/totp"))
+        {
+            operation.Security ??= [];
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("AdminSession", context.Document)] = []
+            });
+        }
 
         if (requiresBearer)
         {
@@ -92,6 +109,7 @@ if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 }
 
 app.UseMiddleware<ApiRequestGuardMiddleware>();
+app.UseMiddleware<AdminSessionMiddleware>();
 var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
 
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", version)))
@@ -125,6 +143,8 @@ if (app.Environment.IsEnvironment("OpenApiTests"))
 app.MapInstallationEndpoints();
 app.MapReportEndpoints();
 app.MapCommunityEndpoints();
+app.MapAdminAuthEndpoints();
+app.MapAdminDashboardEndpoints();
 
 app.Run();
 

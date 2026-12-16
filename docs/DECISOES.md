@@ -6,6 +6,16 @@
 
 **Condição para rever:** somente se o servidor virar produto separado, outras pessoas precisarem trabalhar nele sem acesso ao app, ou o repositório do app precisar ficar privado; nesse caso, usar `git subtree split` e publicar Contracts como pacote NuGet, conforme a seção 1 do `PLANO_PARTE7_SERVIDOR.md`.
 
+## 16/12/2026 · F62 · Painel de auditoria e autenticação do operador
+
+**Direção visual:** a tela Visão geral destaca a atividade diária dos relatórios e os envios atrasados, conforme escolha explícita do usuário. As listas e os detalhes conectam PC, execução e horários de início/recebimento. O painel consulta dados recebidos pela API; dados sintéticos são limitados aos testes.
+
+**Filtros e dados de teste:** filtros ativos ficam na URL e são preservados ao navegar entre listas e detalhes. O padrão de sete dias é aplicado sem acrescentar parâmetros artificiais ao endereço. As 10 mil execuções e os 12 PCs são fixtures determinísticas exclusivas de Playwright; nenhum dado coletado foi usado como amostra. Consultas do painel usam endpoints de sessão protegida, com paginação por cursor/offset e sem fallback sintético.
+
+**Autenticação:** o painel exige senha Argon2id e TOTP antes de criar uma sessão opaca de oito horas. Só o hash do token de sessão é persistido. O cookie é `HttpOnly`, `Secure`, `SameSite=Strict`; alterações exigem CSRF derivado da sessão e comparado em tempo constante. Cinco falhas bloqueiam a conta por 15 minutos; tentativas por IP são limitadas em memória sem salvar IP. O TOTP usa HMAC-SHA1 segundo RFC 6238 para interoperar com autenticadores `otpauth`, com janela de um período e rejeição de replay. O segredo é cifrado no banco; provisionamento e reset são feitos pela CLI. As telas continuam atrás da autenticação da aplicação mesmo quando a camada externa de acesso for configurada.
+
+**Validação:** Vitest cobre os filtros e agregações do painel com 100% de linhas; Playwright verifica login, logout com CSRF, navegação, relatórios, PC, filtros, axe, LCP e interação usando respostas sintéticas apenas nos testes. Testes de integração exercitam as consultas autenticadas e a autenticação com PostgreSQL/Testcontainers na CI; o Docker local não foi iniciado.
+
 ## 16/12/2026 · F58.2 · Dependências portáveis do contrato
 
 `TweakLevel`, `Severity` e `FormFactor` pertencem a Contracts porque os DTOs compartilhados usam esses enums; mantêm o namespace `NovaisBoost.Core` e não dependem do Windows. `TweakOutcomeCoverage` também foi movido por ser um resultado determinístico sobre os DTOs `TweakOutcome`. `TweakApplyResult` permanece no Core porque guarda uma `SettingChange` e a exceção original, dados de execução do motor e não do contrato de rede. O redator em Contracts exige `replacement`; `RunReportPrivacy` no Core mantém o atalho localizado via `Strings`.

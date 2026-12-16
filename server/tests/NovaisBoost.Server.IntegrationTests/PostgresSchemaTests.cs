@@ -59,7 +59,7 @@ public sealed class PostgresSchemaTests : IAsyncLifetime
 
         var expectedTables = new[]
         {
-            "admin_users", "alerts", "audit_log", "beta_codes", "community_results", "error_reports", "installations",
+            "admin_auth_sessions", "admin_login_challenges", "admin_users", "alerts", "audit_log", "beta_codes", "community_results", "error_reports", "installations",
             "reports_raw", "run_errors", "run_metrics", "run_problems", "run_repairs", "run_tweaks", "runs",
             "server_sessions", "settings"
         };
@@ -80,6 +80,9 @@ public sealed class PostgresSchemaTests : IAsyncLifetime
         Assert.Contains(columns, column => column is ("reports_raw", "body", "jsonb"));
         Assert.Contains(columns, column => column is ("reports_raw", "received_at", "timestamp with time zone"));
         Assert.Contains(columns, column => column is ("installations", "token_hash", "text"));
+        Assert.Contains(columns, column => column is ("admin_auth_sessions", "token_hash", "text"));
+        Assert.Contains(columns, column => column is ("admin_login_challenges", "token_hash", "text"));
+        Assert.Contains(columns, column => column is ("admin_users", "last_totp_step", "bigint"));
         Assert.DoesNotContain(columns, column => column.Column.Contains("ip", StringComparison.OrdinalIgnoreCase));
 
         var now = DateTimeOffset.UtcNow;

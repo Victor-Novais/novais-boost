@@ -32,9 +32,41 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+          cache-dependency-path: server/web/pnpm-lock.yaml
+      - name: Install dashboard dependencies
+        working-directory: server/web
+        run: pnpm install --frozen-lockfile
+      - name: Generate and verify the dashboard API client
+        working-directory: server/web
+        run: |
+          pnpm run generate:api
+          git diff --exit-code -- src/api/generated.ts
+      - name: Lint dashboard
+        working-directory: server/web
+        run: pnpm run lint
+      - name: Typecheck dashboard
+        working-directory: server/web
+        run: pnpm run typecheck
+      - name: Test dashboard with coverage
+        working-directory: server/web
+        run: pnpm run test:coverage
+      - name: Build dashboard
+        working-directory: server/web
+        run: pnpm run build
+      - name: Install Playwright Chromium
+        working-directory: server/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run dashboard browser and accessibility tests
+        working-directory: server/web
+        run: pnpm run e2e
       - name: Verify Worker parity tests
         working-directory: backend
         run: npm test
@@ -49,7 +81,10 @@ jobs:
         run: |
           test -s server/docs/openapi.json
           git ls-files --error-unmatch server/docs/openapi.json
-          git diff --exit-code -- server/docs/openapi.json
+          cmp --silent server/src/NovaisBoost.Server.Api/obj/OpenApi/NovaisBoost.Server.Api.json server/docs/openapi.json || {
+            diff -u server/docs/openapi.json server/src/NovaisBoost.Server.Api/obj/OpenApi/NovaisBoost.Server.Api.json
+            exit 1
+          }
       - name: Test server unit project
         run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" "-p:ExcludeByFile=**/Migrations/*.cs%2C**/obj/**/*.cs" -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json
       - name: Test server integration project

@@ -19,6 +19,8 @@ public sealed class NovaisBoostDbContext(DbContextOptions<NovaisBoostDbContext> 
     public DbSet<AlertRecord> Alerts => Set<AlertRecord>();
     public DbSet<ServerSessionRecord> ServerSessions => Set<ServerSessionRecord>();
     public DbSet<AdminUserRecord> AdminUsers => Set<AdminUserRecord>();
+    public DbSet<AdminLoginChallengeRecord> AdminLoginChallenges => Set<AdminLoginChallengeRecord>();
+    public DbSet<AdminAuthSessionRecord> AdminAuthSessions => Set<AdminAuthSessionRecord>();
     public DbSet<AuditLogRecord> AuditLog => Set<AuditLogRecord>();
     public DbSet<SettingRecord> Settings => Set<SettingRecord>();
 
@@ -86,6 +88,16 @@ public sealed class NovaisBoostDbContext(DbContextOptions<NovaisBoostDbContext> 
 
         modelBuilder.Entity<AdminUserRecord>().ToTable("admin_users").HasKey(row => row.Id);
         modelBuilder.Entity<AdminUserRecord>().HasIndex(row => row.Email).IsUnique();
+
+        modelBuilder.Entity<AdminLoginChallengeRecord>().ToTable("admin_login_challenges").HasKey(row => row.Id);
+        modelBuilder.Entity<AdminLoginChallengeRecord>().HasIndex(row => row.TokenHash).IsUnique();
+        modelBuilder.Entity<AdminLoginChallengeRecord>().HasIndex(row => row.ExpiresAt);
+        modelBuilder.Entity<AdminLoginChallengeRecord>().HasOne<AdminUserRecord>().WithMany().HasForeignKey(row => row.AdminId).OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<AdminAuthSessionRecord>().ToTable("admin_auth_sessions").HasKey(row => row.Id);
+        modelBuilder.Entity<AdminAuthSessionRecord>().HasIndex(row => row.TokenHash).IsUnique();
+        modelBuilder.Entity<AdminAuthSessionRecord>().HasIndex(row => row.ExpiresAt);
+        modelBuilder.Entity<AdminAuthSessionRecord>().HasOne<AdminUserRecord>().WithMany().HasForeignKey(row => row.AdminId).OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<AuditLogRecord>().ToTable("audit_log").HasKey(row => row.Id);
         modelBuilder.Entity<AuditLogRecord>().HasIndex(row => row.At);
