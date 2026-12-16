@@ -101,6 +101,8 @@ jobs:
         env:
           # Hosted runners are ephemeral; each test fixture still disposes its PostgreSQL container.
           TESTCONTAINERS_RYUK_DISABLED: 'true'
+          # Use Docker's verified official-image mirror in ECR Public to avoid Docker Hub pull throttling.
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: public.ecr.aws/docker/library/
       - name: Upload server coverage
         if: always()
         uses: actions/upload-artifact@v4
@@ -185,6 +187,8 @@ jobs:
           exit-code: '1'
       - name: Test encrypted backup, 30-file retention, and restore counts
         run: pwsh -NoProfile -File server/scripts/restore-test.ps1
+        env:
+          POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7
       - name: Test isolated server end-to-end
         run: pwsh -NoProfile -File server/scripts/e2e.ps1
       - name: Scan repository with Gitleaks

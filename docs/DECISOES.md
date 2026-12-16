@@ -767,7 +767,7 @@ SHA-256. TLS público, Access e DNS continuam pendentes de P-14 e não são decl
 `pnpm audit` e o verificador JSON do NuGet incluem dependências transitivas; Trivy examina as imagens de API, painel/Caddy e
 backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção ainda não foi publicada. Não há exceções
 silenciosas nem `continue-on-error`; um achado só pode sair do gate por VEX versionado, específico ao produto e respaldado por
-uma configuração de runtime conferida em teste. A imagem web compila Caddy v2.11.9 com Go 1.27.5, `x/net` v0.62.0 e
+uma configuração de runtime conferida em teste. A imagem web compila Caddy v2.11.9 com Go 1.27.5, `x/net` v0.64.0 e
 `klauspost/compress` v1.20.2 num runtime `scratch`. A única declaração VEX cobre o parser RSA JWK de `go-jose/v3`, que não
 fica acessível porque o Caddyfile do produto só ativa HTTP e não configura site TLS, PKI ou ACME; a VEX identifica somente o
 PURL exato do módulo v3.0.5 e a CI a aplica apenas ao scan da imagem web. `caddy-runtime-policy.tests.ps1` vincula essa justificativa
@@ -815,3 +815,11 @@ integração implementa `IAsyncLifetime` e chama `DisposeAsync` no container Pos
 também é removido pelo GitHub. A configuração padrão local continua usando o Resource Reaper. A documentação do Testcontainers
 recomenda desativá-lo somente em nós efêmeros com limpeza própria:
 https://dotnet.testcontainers.org/api/resource_reaper/ e https://dotnet.testcontainers.org/custom_configuration/.
+
+O runner também passou a usar o prefixo `public.ecr.aws/docker/library/`, que remapeia a imagem `postgres` dos testes
+Testcontainers para o repositório Docker Official Images verificado na galeria ECR Pública. O registry confirmou o tag
+`17-alpine` usado por esses testes. Os testes de backup e E2E Compose recebem `POSTGRES_IMAGE` apenas no fixture efêmero;
+usam PostgreSQL 17.12 Alpine com o digest do índice publicado no ECR (`b1a82bbd...`). Os arquivos Compose mantêm como padrão
+o digest Docker Hub existente, portanto o destino de implantação e o ambiente local não mudam. Essa configuração responde ao
+HTTP 429 observado repetidamente no token do Docker Hub sem pular os testes ou afrouxar os gates.
+Referências: https://gallery.ecr.aws/docker/ e https://dotnet.testcontainers.org/custom_configuration/.

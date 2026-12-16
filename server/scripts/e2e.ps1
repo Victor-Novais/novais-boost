@@ -123,6 +123,7 @@ try {
         'PANEL_DOMAIN=painel.example.invalid'
         'POSTGRES_DB=novais_e2e'
         'POSTGRES_USER=novais_e2e'
+        'POSTGRES_IMAGE=public.ecr.aws/docker/library/postgres:17.12-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7'
         "POSTGRES_PASSWORD=$databasePassword"
         'AGE_RECIPIENT=age1test-only-not-used'
         'RCLONE_REMOTE='
