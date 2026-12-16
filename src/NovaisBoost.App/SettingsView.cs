@@ -122,7 +122,12 @@ internal static class FirstRun
             AnsiConsole.Write(new Panel(Markup.Escape(Community.ToJson(sample))).Header(global::NovaisBoost.Core.Strings.T("legacy.073fcfc331b6ec7f")).Border(BoxBorder.Rounded));
         }
         var enabled = ConsoleUi.Confirm(global::NovaisBoost.Core.Strings.T("legacy.f5582aa9ce4331c8"));
-        (settings with { Community = settings.CommunityOrDefault with { Enabled = enabled, Prompted = true } }).Save(app.DataDirectory);
+        (settings with { Community = settings.CommunityOrDefault with
+        {
+            Enabled = enabled,
+            Prompted = true,
+            Endpoint = enabled ? CommunityClient.Configured(settings) : null
+        } }).Save(app.DataDirectory);
         app.Log.Info($"Base anônima: {(enabled ? "ativada" : "recusada")} pelo usuário.");
     }
 
@@ -281,12 +286,21 @@ internal sealed class SettingsView(AppServices app)
             (Strings.T("settings.updates"), OnOff(settings.UpdatesOrDefault.Check), s => s with { Updates = settings.UpdatesOrDefault with { Check = !settings.UpdatesOrDefault.Check } }),
             (Strings.T("formFactor.label"), Strings.T(formLabel), s => s with { Pc = s.PcOrDefault with { FormFactor = nextForm } }),
             (Strings.T("settings.community"), OnOff(settings.CommunityOrDefault.Enabled),
-                s => s with { Community = settings.CommunityOrDefault with { Enabled = !settings.CommunityOrDefault.Enabled, Prompted = true } }),
+                s => s with { Community = settings.CommunityOrDefault with
+                {
+                    Enabled = !settings.CommunityOrDefault.Enabled,
+                    Prompted = true,
+                    Endpoint = !settings.CommunityOrDefault.Enabled ? CommunityClient.Configured(s) : null
+                } }),
             (Strings.T("settings.pcName"), beta.PcName ?? Strings.T("beta.pcNameSuggested"), s => RenamePc(s, askPcName ?? AskPcName)),
             (Strings.T("settings.beta"), betaHasInvitation ? OnOff(BetaConsentGate.IsAllowed(settings)) : Strings.T("beta.inviteMissing"), ToggleBetaConsent),
             (Strings.T("settings.betaDelete"), CanRequestDeletion(beta) ? Strings.T("beta.deletionAvailable") : Strings.T("beta.deletionUnavailable"), s => s),
             (Strings.T("settings.errors"), OnOff(settings.ErrorReportsOrDefault.Enabled),
-                s => s with { ErrorReports = settings.ErrorReportsOrDefault with { Enabled = !settings.ErrorReportsOrDefault.Enabled } }),
+                s => s with { ErrorReports = settings.ErrorReportsOrDefault with
+                {
+                    Enabled = !settings.ErrorReportsOrDefault.Enabled,
+                    Endpoint = !settings.ErrorReportsOrDefault.Enabled ? s.BetaOrDefault.Endpoint : null
+                } }),
             (Strings.T("settings.psu"), settings.PcOrDefault.PsuWatts is { } watts ? $"{watts} W {settings.PcOrDefault.PsuRating}" : Strings.T("settings.psuUnknown"),
                 s => s with { Pc = askPsu() with { FormFactor = s.PcOrDefault.FormFactor } }),
             (Strings.T("settings.language"), settings.Language ?? "auto",

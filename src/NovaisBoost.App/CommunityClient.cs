@@ -1,37 +1,35 @@
 using System.Net.Http;
-using System.Text;
 using NovaisBoost.Core;
 
 namespace NovaisBoost.App;
 
-/// <summary>F21 client: POST /v1/results after an A/B test, GET /v1/evidence?cpu=&amp;gpu= for the review. Opt-in only.</summary>
+/// <summary>Opt-in community client backed by the beta server's anonymous community endpoints.</summary>
 internal static class CommunityClient
 {
-    /// <summary>
-    /// Address of the deployed backend (backend/README.md). Null until the service exists: then nothing is ever sent and the
-    /// consent screen is not shown. community.endpoint in settings.json overrides it.
-    /// </summary>
-    public const string? DefaultEndpoint = null;
-
     public static string? Configured(AppSettings settings)
     {
-        var endpoint = settings.CommunityOrDefault.Endpoint ?? DefaultEndpoint;
-        return BetaInvitation.IsLegacyAppsScriptEndpoint(endpoint) ? null : endpoint?.TrimEnd('/');
+        var endpoint = settings.BetaOrDefault.Endpoint;
+        return !BetaInvitation.IsValidEndpoint(endpoint) || BetaInvitation.IsLegacyAppsScriptEndpoint(endpoint)
+            ? null : endpoint!.TrimEnd('/');
     }
 
-    private static string? Endpoint(AppServices app) =>
-        app.Settings is var settings && settings.CommunityOrDefault.Enabled ? Configured(settings) : null;
+    private static string? Endpoint(AppServices app)
+    {
+        var settings = app.Settings;
+        var server = Configured(settings);
+        return settings.CommunityOrDefault.Enabled &&
+            string.Equals(settings.CommunityOrDefault.Endpoint, server, StringComparison.Ordinal) ? server : null;
+    }
 
-    public static void Send(AppServices app, IReadOnlyList<LocalEvidenceEntry> entries, HttpMessageHandler? transport = null)
+    public static void Send(AppServices app, IReadOnlyList<LocalEvidenceEntry> entries, HttpMessageHandler? transport = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
         if (Endpoint(app) is not { } endpoint || entries.Count == 0)
             return;
         try
         {
-            var json = Community.ToJson(Community.Build(app.Pc, entries, Program.Version));
-            using var http = Client(transport);
-            using var response = http.PostAsync($"{endpoint}/v1/results", new StringContent(json, Encoding.UTF8, "application/json")).GetAwaiter().GetResult();
-            app.Log.Info($"Base anônima: resultado enviado ({(int)response.StatusCode}).");
+            var result = Community.Build(app.Pc, entries, Program.Version);
+            ReportServerClient.SendCommunityResults(app.Settings, [result], transport, tokenStore, app.Log);
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or ArgumentException)
         {
@@ -46,7 +44,7 @@ internal static class CommunityClient
         try
         {
             var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
-            var url = $"{endpoint}/v1/evidence?cpu={Uri.EscapeDataString(Community.Model(app.Pc.Cpu?.Name))}&gpu={Uri.EscapeDataString(Community.Model(gpu?.Name))}";
+            var url = $"{endpoint}/v1/community/evidence?cpu={Uri.EscapeDataString(Community.Model(app.Pc.Cpu?.Name))}&gpu={Uri.EscapeDataString(Community.Model(gpu?.Name))}";
             using var http = Client(transport);
             return Community.ParseEvidence(http.GetStringAsync(url).GetAwaiter().GetResult())
                 .GroupBy(item => item.Tweak, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
@@ -65,7 +63,7 @@ internal static class CommunityClient
         try
         {
             using var http = Client(transport);
-            var summaries = Community.ParseClassSummaries(http.GetStringAsync($"{endpoint}/v1/summary").GetAwaiter().GetResult());
+            var summaries = Community.ParseClassSummaries(http.GetStringAsync($"{endpoint}/v1/community/summary").GetAwaiter().GetResult());
             var gpu = app.Pc.Gpus.FirstOrDefault(item => item.IsDiscrete) ?? (app.Pc.Gpus.Count > 0 ? app.Pc.Gpus[0] : null);
             var hardwareClass = Community.HardwareClass(app.Pc.Cpu?.Name, gpu?.Name);
             return summaries.Where(summary => string.Equals(summary.HardwareClass, hardwareClass,

@@ -25,8 +25,14 @@ internal static class BuiltInBeta
         var oldBetaReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(beta.Endpoint);
         var oldCommunityReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(settings.CommunityOrDefault.Endpoint);
         var oldErrorReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(settings.ErrorReportsOrDefault.Endpoint);
+        var server = oldBetaReceiver || string.IsNullOrWhiteSpace(beta.Endpoint) ? invitation?.Endpoint : beta.Endpoint;
+        var betaWithBuiltIn = BetaInvitation.WithBuiltIn(settings, invitation)?.Beta;
+        var communityServerChanged = (settings.CommunityOrDefault.Enabled || settings.CommunityOrDefault.Prompted) &&
+            !string.Equals(settings.CommunityOrDefault.Endpoint, server, StringComparison.Ordinal);
+        var errorServerChanged = settings.ErrorReportsOrDefault.Enabled &&
+            !string.Equals(settings.ErrorReportsOrDefault.Endpoint, server, StringComparison.Ordinal);
 
-        if (oldBetaReceiver || oldCommunityReceiver || oldErrorReceiver)
+        if (oldBetaReceiver || oldCommunityReceiver || oldErrorReceiver || communityServerChanged || errorServerChanged)
         {
             var migrated = settings with
             {
@@ -39,11 +45,11 @@ internal static class BuiltInBeta
                         Prompted = false,
                         ConsentEndpoint = null
                     }
-                    : beta,
-                Community = oldCommunityReceiver
+                    : betaWithBuiltIn ?? beta,
+                Community = oldCommunityReceiver || communityServerChanged
                     ? settings.CommunityOrDefault with { Endpoint = null, Enabled = false, Prompted = false }
                     : settings.Community,
-                ErrorReports = oldErrorReceiver
+                ErrorReports = oldErrorReceiver || errorServerChanged
                     ? settings.ErrorReportsOrDefault with { Endpoint = null, Enabled = false }
                     : settings.ErrorReports
             };

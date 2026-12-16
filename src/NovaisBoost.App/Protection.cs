@@ -425,10 +425,11 @@ internal sealed partial class WindowsUpdateSystem : IUpdateSystem
     private static partial int WinVerifyTrust(IntPtr window, ref Guid action, IntPtr data);
 }
 
-/// <summary>20.7: opt-in error report. Saved locally always; sent only with an endpoint configured.</summary>
+/// <summary>20.7: saves an opted-in error report locally and sends it only with error consent to the beta server.</summary>
 internal static class ErrorReporter
 {
-    public static void Report(Exception error, string? dataDirectory)
+    public static void Report(Exception error, string? dataDirectory, HttpMessageHandler? transport = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
         if (dataDirectory is null)
             return;
@@ -441,17 +442,8 @@ internal static class ErrorReporter
         var folder = Path.Combine(dataDirectory, "reports", "errors");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, $"erro-{DateTime.Now:yyyyMMdd-HHmmss}.json"), json);
-        if (settings.Endpoint is null || BetaInvitation.IsLegacyAppsScriptEndpoint(settings.Endpoint))
-            return;
-        try
-        {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-            http.PostAsync(settings.Endpoint, new StringContent(json, Encoding.UTF8, "application/json")).GetAwaiter().GetResult();
-        }
-        catch (Exception sendError) when (sendError is HttpRequestException or TaskCanceledException)
-        {
-            // Kept on disk; nothing else to do.
-        }
+        var allSettings = AppSettings.Load(dataDirectory, new NullLog());
+        ReportServerClient.SendError(allSettings, report, transport, tokenStore, new NullLog());
     }
 }
 

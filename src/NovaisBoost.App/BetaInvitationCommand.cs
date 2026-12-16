@@ -52,7 +52,18 @@ internal static class BetaInvitationCommand
             Code = invitation.Code,
             ConsentEndpoint = null
         };
-        (settings with { Beta = beta }).Save(app.DataDirectory);
+        var community = settings.CommunityOrDefault;
+        var errors = settings.ErrorReportsOrDefault;
+        (settings with
+        {
+            Beta = beta,
+            Community = !string.Equals(community.Endpoint, invitation.Endpoint, StringComparison.Ordinal)
+                ? community with { Endpoint = null, Enabled = false, Prompted = false }
+                : settings.Community,
+            ErrorReports = !string.Equals(errors.Endpoint, invitation.Endpoint, StringComparison.Ordinal)
+                ? errors with { Endpoint = null, Enabled = false }
+                : settings.ErrorReports
+        }).Save(app.DataDirectory);
         app.Log.Info(Strings.T("beta.inviteImportedLog"));
         return invitation;
     }

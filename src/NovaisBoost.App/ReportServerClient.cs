@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -71,6 +70,11 @@ internal static class ReportServerClient
             app.Log.Info(Strings.T("beta.report.sent"));
             return new(true, RunId: result.RunId);
         }
+        catch (JsonException)
+        {
+            app.Log.Warning(Strings.T("beta.report.failed", "invalid_response"));
+            return new(false, ErrorCode: "invalid_response");
+        }
         catch (Exception error) when (IsTransportFailure(error))
         {
             app.Log.Info(Strings.T("beta.server.offline"));
@@ -84,6 +88,7 @@ internal static class ReportServerClient
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(report);
         if (!settings.ErrorReportsOrDefault.Enabled || !TryInvitation(settings, out var beta) ||
+            !string.Equals(settings.ErrorReportsOrDefault.Endpoint, beta.Endpoint, StringComparison.Ordinal) ||
             !TryIdentity(beta, out var installationId))
             return false;
         return SendProtected(settings, beta, installationId, "/v1/errors", JsonSerializer.Serialize(report, Json),
@@ -96,6 +101,7 @@ internal static class ReportServerClient
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(results);
         if (!settings.CommunityOrDefault.Enabled || results.Count == 0 || !TryInvitation(settings, out var beta) ||
+            !string.Equals(settings.CommunityOrDefault.Endpoint, beta.Endpoint, StringComparison.Ordinal) ||
             !TryIdentity(beta, out var installationId))
             return false;
         return SendProtected(settings, beta, installationId, "/v1/community/results", JsonSerializer.Serialize(results, Json),
@@ -201,7 +207,9 @@ internal static class ReportServerClient
             Content = new StringContent(requestBody, Encoding.UTF8, "application/json")
         };
         using var response = client.SendAsync(request).GetAwaiter().GetResult();
-        if (IsServerUnavailable(response.StatusCode) || !response.IsSuccessStatusCode)
+        if (IsServerUnavailable(response.StatusCode))
+            throw new HttpRequestException(Strings.T("beta.server.offline"));
+        if (!response.IsSuccessStatusCode)
             return null;
         var registration = JsonSerializer.Deserialize<ReportServerRegistrationResponse>(response.Content.ReadAsStringAsync().GetAwaiter().GetResult(), Json);
         if (registration?.Token is not { Length: > 0 and <= 256 } value)
@@ -213,7 +221,8 @@ internal static class ReportServerClient
     private static bool TryInvitation(AppSettings settings, out BetaSettings beta)
     {
         beta = settings.BetaOrDefault;
-        return BetaInvitation.IsValidEndpoint(beta.Endpoint) && BetaInvitation.IsValidCode(beta.Code);
+        return BetaInvitation.IsValidEndpoint(beta.Endpoint) && !BetaInvitation.IsLegacyAppsScriptEndpoint(beta.Endpoint) &&
+            BetaInvitation.IsValidCode(beta.Code);
     }
 
     private static bool TryIdentity(BetaSettings beta, out string installationId)
@@ -243,8 +252,7 @@ internal static class ReportServerClient
 
     private static string Url(string server, string path) => server.TrimEnd('/') + path;
     private static bool IsServerUnavailable(HttpStatusCode status) => (int)status is 502 or 503 or 530;
-    private static bool IsTransportFailure(Exception error) => error is HttpRequestException or TaskCanceledException or
-        JsonException or InvalidOperationException or ArgumentException or UriFormatException or CryptographicException or IOException;
+    private static bool IsTransportFailure(Exception error) => error is HttpRequestException or TaskCanceledException;
 
     private static BetaReportSendResult ServerUnavailable(AppServices app)
     {

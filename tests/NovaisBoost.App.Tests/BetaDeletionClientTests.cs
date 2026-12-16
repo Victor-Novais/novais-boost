@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http;
-using System.Text.Json;
 using NovaisBoost.App;
 using NovaisBoost.Core;
 
@@ -10,14 +9,15 @@ namespace NovaisBoost.App.Tests;
 public sealed class BetaDeletionClientTests
 {
     [Fact]
-    public void ExplicitDeletionRequestSendsOnlyTheInstallationIdAndCodeToTheFakeReceiver()
+    public void ExplicitDeletionRequestSendsOnlyTheProtectedBearerToTheServer()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
         var id = Guid.NewGuid().ToString("D");
         const string endpoint = "https://example.invalid/receiver";
         const string code = "fake-beta-code";
-        new AppSettings(Beta: new BetaSettings(InstallationId: id, Endpoint: endpoint, Code: code)).Save(fixture.Directory);
+        new AppSettings(Beta: new BetaSettings("PC beta", id, Endpoint: endpoint, Code: code)).Save(fixture.Directory);
+        var tokenStore = TokenStore(fixture, endpoint, id);
         using var handler = new RecordingHandler();
         string? question = null;
 
@@ -26,19 +26,18 @@ public sealed class BetaDeletionClientTests
         {
             question = text;
             return true;
-        }, handler), app, "");
+        }, handler, tokenStore), app, "");
 
         Assert.True(sent);
         Assert.Contains(id, question, StringComparison.Ordinal);
         Assert.Contains(endpoint, question, StringComparison.Ordinal);
         Assert.Equal(1, handler.Calls);
-        Assert.Equal(endpoint, handler.RequestUri!.AbsoluteUri);
+        Assert.Equal(HttpMethod.Delete, handler.Method);
+        Assert.Equal(endpoint + "/v1/installations/me", handler.RequestUri!.AbsoluteUri);
         Assert.Empty(handler.RequestUri.Query);
-        using var body = JsonDocument.Parse(handler.Body!);
-        Assert.Equal("delete", body.RootElement.GetProperty("action").GetString());
-        Assert.Equal(id, body.RootElement.GetProperty("installationId").GetString());
-        Assert.Equal(code, body.RootElement.GetProperty("code").GetString());
-        Assert.Equal(3, body.RootElement.EnumerateObject().Count());
+        Assert.Equal("Bearer fixture-token", handler.Authorization);
+        Assert.Null(handler.Body);
+        Assert.False(File.Exists(TokenPath(fixture)));
     }
 
     [Fact]
@@ -61,36 +60,64 @@ public sealed class BetaDeletionClientTests
     }
 
     [Fact]
-    public void HttpSuccessWithReceiverErrorDoesNotReportDeletionAsComplete()
+    public void HttpFailureDoesNotReportDeletionAsComplete()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        new AppSettings(Beta: new BetaSettings(InstallationId: Guid.NewGuid().ToString("D"),
-            Endpoint: "https://example.invalid/receiver", Code: "fake-beta-code")).Save(fixture.Directory);
-        using var handler = new RecordingHandler("{\"ok\":false,\"error\":\"receiver_error\"}");
+        using var handler = new RecordingHandler(status: HttpStatusCode.BadRequest);
+        var endpoint = "https://example.invalid/receiver";
+        var id = Guid.NewGuid().ToString("D");
+        new AppSettings(Beta: new BetaSettings("PC beta", id, Endpoint: endpoint, Code: "fake-beta-code")).Save(fixture.Directory);
+        var tokenStore = TokenStore(fixture, endpoint, id);
 
         var deleted = false;
-        ConsoleReviewTests.Draw(_ => deleted = BetaDeletionClient.RequestDeletion(app, _ => true, handler), app, "");
+        ConsoleReviewTests.Draw(_ => deleted = BetaDeletionClient.RequestDeletion(app, _ => true, handler, tokenStore), app, "");
 
         Assert.False(deleted);
         Assert.Equal(1, handler.Calls);
     }
 
-    private sealed class RecordingHandler(string body = "{\"ok\":true,\"deleted\":true}") : HttpMessageHandler
+    private sealed class RecordingHandler(string body = "", HttpStatusCode status = HttpStatusCode.NoContent) : HttpMessageHandler
     {
         public int Calls { get; private set; }
+        public HttpMethod? Method { get; private set; }
         public Uri? RequestUri { get; private set; }
+        public string? Authorization { get; private set; }
         public string? Body { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
+            Method = request.Method;
             RequestUri = request.RequestUri;
-            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            return new HttpResponseMessage(HttpStatusCode.OK)
+            Authorization = request.Headers.Authorization?.ToString();
+            Body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(status)
             {
-                Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+                Content = string.IsNullOrEmpty(body) ? null : new StringContent(body, System.Text.Encoding.UTF8, "application/json")
             };
+        }
+    }
+
+    private static BetaInstallationTokenStore TokenStore(MenuFixture fixture, string server, string id)
+    {
+        var store = new BetaInstallationTokenStore(TokenPath(fixture), new TestProtector());
+        store.Save(new BetaInstallationToken(server, id, "fixture-token"));
+        return store;
+    }
+
+    private static string TokenPath(MenuFixture fixture) => Path.Combine(fixture.Directory, "beta-token.dat");
+
+    private sealed class TestProtector : NovaisBoost.App.Telemetry.IUserDataProtector
+    {
+        public byte[] Protect(ReadOnlySpan<byte> data) => Transform(data);
+        public byte[] Unprotect(ReadOnlySpan<byte> data) => Transform(data);
+        private static byte[] Transform(ReadOnlySpan<byte> data)
+        {
+            var result = data.ToArray();
+            for (var index = 0; index < result.Length; index++)
+                result[index] ^= 0xA5;
+            return result;
         }
     }
 }

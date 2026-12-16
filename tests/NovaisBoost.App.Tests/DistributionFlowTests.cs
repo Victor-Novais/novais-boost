@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -121,6 +122,43 @@ public sealed class DistributionFlowTests
     }
 
     [Fact]
+    public void ErrorReportsUseTheirOwnConsentAndTheBetaServerAddress()
+    {
+        using var fixture = new MenuFixture();
+        var installationId = Guid.NewGuid().ToString("D");
+        const string server = "https://beta.invalid";
+        new AppSettings(Beta: new BetaSettings("PC beta", installationId, Enabled: false, Prompted: true,
+                Endpoint: server, Code: "fake-beta-code"),
+            ErrorReports: new ErrorReportSettings(Enabled: true, Endpoint: server))
+            .Save(fixture.Directory);
+        var store = new BetaInstallationTokenStore(Path.Combine(fixture.Directory, "beta-token.dat"), new TestProtector());
+        store.Save(new BetaInstallationToken(server, installationId, "fixture-token"));
+        using var handler = new CapturingHandler();
+
+        ErrorReporter.Report(new IOException("fixture failure"), fixture.Directory, handler, store);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("https://beta.invalid/v1/errors", request.Uri!.AbsoluteUri);
+        Assert.Equal("Bearer fixture-token", request.Authorization);
+        Assert.DoesNotContain("old-endpoint.invalid", request.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ErrorReportConsentOffMakesNoNetworkCall()
+    {
+        using var fixture = new MenuFixture();
+        new AppSettings(Beta: new BetaSettings("PC beta", Guid.NewGuid().ToString("D"),
+                Endpoint: "https://beta.invalid", Code: "fake-beta-code"),
+            ErrorReports: new ErrorReportSettings(Enabled: false)).Save(fixture.Directory);
+        using var handler = new CapturingHandler();
+
+        ErrorReporter.Report(new IOException("fixture failure"), fixture.Directory, handler);
+
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
     public void TermsArePersistedOnlyOnInteractiveAcceptance()
     {
         using var fixture = new MenuFixture();
@@ -140,7 +178,8 @@ public sealed class DistributionFlowTests
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        new AppSettings(Community: new CommunitySettings(Endpoint: "https://example.org")).Save(fixture.Directory);
+        new AppSettings(Community: new CommunitySettings(Endpoint: "https://example.org"),
+            Beta: new BetaSettings(Endpoint: "https://example.org", Code: "fake-beta-code")).Save(fixture.Directory);
 
         var text = ConsoleReviewTests.Draw(_ => FirstRun.OfferCommunity(app, redirected: false), app, "S\nN\n");
 
@@ -236,6 +275,35 @@ public sealed class DistributionFlowTests
                 File.Move(source, destination, overwrite: true);
             else
                 File.Move(source, destination);
+        }
+    }
+
+    private sealed record CapturedRequest(HttpMethod Method, Uri? Uri, string? Authorization, string? Body);
+
+    private sealed class CapturingHandler : HttpMessageHandler
+    {
+        public List<CapturedRequest> Requests { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            Requests.Add(new CapturedRequest(request.Method, request.RequestUri,
+                request.Headers.Authorization?.ToString(), body));
+            return new HttpResponseMessage(HttpStatusCode.Accepted);
+        }
+    }
+
+    private sealed class TestProtector : NovaisBoost.App.Telemetry.IUserDataProtector
+    {
+        public byte[] Protect(ReadOnlySpan<byte> data) => Transform(data);
+        public byte[] Unprotect(ReadOnlySpan<byte> data) => Transform(data);
+
+        private static byte[] Transform(ReadOnlySpan<byte> data)
+        {
+            var protectedData = data.ToArray();
+            for (var index = 0; index < protectedData.Length; index++)
+                protectedData[index] ^= 0xA5;
+            return protectedData;
         }
     }
 

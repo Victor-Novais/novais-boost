@@ -54,4 +54,45 @@ public sealed class BuiltInBetaMigrationTests
         Assert.False(app.Settings.BetaOrDefault.Enabled);
         Assert.False(app.Settings.BetaOrDefault.Prompted);
     }
+
+    [Fact]
+    public void ChangingTheBetaServerInvalidatesSeparateErrorAndCommunityConsent()
+    {
+        using var fixture = new MenuFixture();
+        new AppSettings(
+            ErrorReports: new ErrorReportSettings(Enabled: true, Endpoint: "https://old-server.invalid"),
+            Community: new CommunitySettings(Enabled: true, Prompted: true, Endpoint: "https://old-server.invalid"),
+            Beta: new BetaSettings("PC beta", Guid.NewGuid().ToString("D"),
+                Endpoint: NewServer, Code: "new-beta-code")).Save(fixture.Directory);
+        var app = fixture.Create([]);
+
+        Assert.True(BuiltInBeta.Apply(app, new BetaInvitation(NewServer, "new-beta-code")));
+
+        Assert.False(app.Settings.ErrorReportsOrDefault.Enabled);
+        Assert.Null(app.Settings.ErrorReportsOrDefault.Endpoint);
+        Assert.False(app.Settings.CommunityOrDefault.Enabled);
+        Assert.False(app.Settings.CommunityOrDefault.Prompted);
+        Assert.Null(app.Settings.CommunityOrDefault.Endpoint);
+    }
+
+    [Fact]
+    public void BuiltInInvitationIsAppliedWhileStaleIndependentConsentsAreCleared()
+    {
+        using var fixture = new MenuFixture();
+        var installationId = Guid.NewGuid().ToString("D");
+        new AppSettings(
+            ErrorReports: new ErrorReportSettings(Enabled: true, Endpoint: "https://old-server.invalid"),
+            Community: new CommunitySettings(Enabled: true, Prompted: true, Endpoint: "https://old-server.invalid"),
+            Beta: new BetaSettings("PC beta", installationId)).Save(fixture.Directory);
+        var app = fixture.Create([]);
+
+        Assert.True(BuiltInBeta.Apply(app, new BetaInvitation(NewServer, "new-beta-code")));
+
+        Assert.Equal(NewServer, app.Settings.BetaOrDefault.Endpoint);
+        Assert.Equal("new-beta-code", app.Settings.BetaOrDefault.Code);
+        Assert.Equal(installationId, app.Settings.BetaOrDefault.InstallationId);
+        Assert.False(app.Settings.CommunityOrDefault.Enabled);
+        Assert.False(app.Settings.CommunityOrDefault.Prompted);
+        Assert.False(app.Settings.ErrorReportsOrDefault.Enabled);
+    }
 }
