@@ -119,6 +119,7 @@ public sealed class ServerCliPostgresTests : IAsyncLifetime
         Assert.Equal(0, await ServerCli.RunAsync(
             ["admin", "reset-totp", "--email", "admin@example.invalid"], "Development", _connectionString, TotpEncryptionKey, resetOutput));
         Assert.Contains("Novo TOTP", resetOutput.ToString(), StringComparison.Ordinal);
+        adminDb.ChangeTracker.Clear();
         var resetAdmin = await adminDb.AdminUsers.SingleAsync();
         Assert.NotEqual(initialTotpCiphertext, resetAdmin.TotpSecretEnc);
 
