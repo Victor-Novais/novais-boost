@@ -748,3 +748,16 @@ Os scripts fixam o projeto de produção em `novais` e o banco de desenvolviment
 ## Decisão F64.5 · perfis de túnel e isolamento de hosts (16/12/2026)
 
 Cloudflare e Tailscale são perfis explícitos do Compose; seus tokens ficam somente no `.env` privado e cada script valida a credencial e os hosts do perfil selecionado antes de operar. Cloudflare usa dois hosts distintos: `api.<dominio>` encaminha somente `/v1/*` e `/health`, enquanto `painel.<dominio>` encaminha `/api/*` e nega `/v1`; a sessão da API continua obrigatória mesmo sem Access. Tailscale usa o MagicDNS do nó: Funnel público na porta HTTPS 443 alcança um listener Caddy dedicado, que encaminha só `/v1/*` e `/health`; a porta HTTPS 8443 serve o painel apenas à tailnet, e mantém a autenticação própria com senha e TOTP. `start.ps1` aguarda a configuração Serve aplicar as duas rotas antes de registrar a sessão. Um teste HTTP da CI publica Caddy apenas em loopback dentro do projeto efêmero `novais-test-caddy-*`, verifica os bloqueios dos dois perfis e confirma as rotas encaminhadas; o `trap` remove o projeto, volumes e override temporário.
+
+## Decisão F65.1 · checklist OWASP e recuperação de acesso (16/12/2026)
+
+O checklist usa a release OWASP ASVS 5.0.0, nível 1, e lista os 70 IDs do CSV oficial. `server/scripts/tests/security-doc.tests.ps1`
+compara os IDs, exige uma linha única e exige que cada requisito tenha teste ou justificativa; também confere as dez ameaças da
+seção 10. A tabela não declara conformidade automática: desvios de escopo ou operação ficam como justificativa explícita.
+
+A conta administrativa é única e não oferece troca self-service. Para recuperar ou rotacionar a senha, `admin reset-password`
+gera um segredo aleatório de 256 bits, grava somente o hash Argon2id, revoga as sessões, consome desafios pendentes e registra
+`admin.reset_password`; o operador recebe a senha uma única vez pela saída do CLI. O ASVS pede que a senha inicial não permaneça
+indefinidamente, então este fluxo offline é o controle compensatório para esse uso de operador único. A interoperabilidade TOTP
+mantém HMAC-SHA1 do RFC 6238; isso é documentado como decisão do mecanismo de OTP, enquanto senhas e tokens usam Argon2id e
+SHA-256. TLS público, Access e DNS continuam pendentes de P-14 e não são declarados verificados em produção.

@@ -73,6 +73,7 @@ public static class ServerCli
             return args[0] switch
             {
                 "admin" when args[1] == "create" => await CreateAdminAsync(database, args[3], totpEncryptionKey, output, cancellationToken),
+                "admin" when args[1] == "reset-password" => await ResetPasswordAsync(database, args[3], output, cancellationToken),
                 "admin" => await ResetTotpAsync(database, args[3], totpEncryptionKey, output, cancellationToken),
                 "beta-code" => await CreateBetaCodeAsync(database, args[3], output, cancellationToken),
                 "session" when args[1] == "start" => await StartSessionAsync(
@@ -182,6 +183,53 @@ public static class ServerCli
         {
             CryptographicOperations.ZeroMemory(secretBytes);
         }
+    }
+
+    private static async Task<int> ResetPasswordAsync(
+        NovaisBoostDbContext database,
+        string emailInput,
+        TextWriter output,
+        CancellationToken cancellationToken)
+    {
+        if (!TryNormalizeEmail(emailInput, out var email))
+        {
+            await output.WriteLineAsync("Informe um e-mail válido para o administrador.");
+            return 2;
+        }
+
+        var admin = await database.AdminUsers.SingleOrDefaultAsync(row => row.Email == email, cancellationToken);
+        if (admin is null)
+        {
+            await output.WriteLineAsync("Administrador não encontrado.");
+            return 2;
+        }
+
+        var password = GenerateSecret(32);
+        var passwordHash = await AdminPasswordHasher.HashAsync(password);
+        var now = DateTimeOffset.UtcNow;
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        admin.PasswordHash = passwordHash;
+        admin.FailedAttempts = 0;
+        admin.LockedUntil = null;
+        foreach (var session in await database.AdminAuthSessions
+                     .Where(row => row.AdminId == admin.Id && row.RevokedAt == null)
+                     .ToArrayAsync(cancellationToken))
+        {
+            session.RevokedAt = now;
+        }
+
+        foreach (var challenge in await database.AdminLoginChallenges
+                     .Where(row => row.AdminId == admin.Id && row.ConsumedAt == null)
+                     .ToArrayAsync(cancellationToken))
+        {
+            challenge.ConsumedAt = now;
+        }
+
+        database.AuditLog.Add(CreateAudit(admin.Id, "admin.reset_password", admin.Id.ToString("D"), "{}"));
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        await output.WriteLineAsync($"Nova senha (guarde agora): {password}");
+        return 0;
     }
 
     private static async Task<int> CreateBetaCodeAsync(
@@ -452,6 +500,7 @@ public static class ServerCli
     private static bool IsValidCommand(string[] args) => args switch
     {
         ["admin", "create", "--email", _] => true,
+        ["admin", "reset-password", "--email", _] => true,
         ["admin", "reset-totp", "--email", _] => true,
         ["beta-code", "create", "--label", _] => true,
         ["session", "start"] => true,
@@ -519,6 +568,7 @@ public static class ServerCli
     private static async Task WriteUsageAsync(TextWriter output)
     {
         await output.WriteLineAsync("novais-server admin create --email <e-mail>");
+        await output.WriteLineAsync("novais-server admin reset-password --email <e-mail>");
         await output.WriteLineAsync("novais-server admin reset-totp --email <e-mail>");
         await output.WriteLineAsync("novais-server beta-code create --label <rótulo>");
         await output.WriteLineAsync("novais-server session start [--label <rótulo>]");

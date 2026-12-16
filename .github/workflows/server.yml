@@ -113,6 +113,8 @@ jobs:
         run: pwsh -NoProfile -File scripts/tests/server-field-evidence.tests.ps1
       - name: Test server operations PowerShell scripts
         run: pwsh -NoProfile -File server/scripts/tests/operations.tests.ps1
+      - name: Verify security threat and OWASP ASVS checklists
+        run: pwsh -NoProfile -File server/scripts/tests/security-doc.tests.ps1
       - name: Build API image
         run: >-
           docker build --pull

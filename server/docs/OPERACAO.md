@@ -83,6 +83,13 @@ Crie o primeiro administrador com o e-mail do responsável e cadastre o segredo 
 docker compose --project-name novais --env-file .\server\deploy\.env --file .\server\deploy\compose.yaml --profile cloudflare exec api novais-server admin create --email admin@example.invalid
 ```
 
+Se a senha inicial for perdida ou precisar ser rotacionada, gere uma nova senha aleatória pelo CLI. O comando revoga as sessões
+e desafios de login existentes, registra a ação e mostra a senha somente uma vez:
+
+```powershell
+docker compose --project-name novais --env-file .\server\deploy\.env --file .\server\deploy\compose.yaml --profile cloudflare exec api novais-server admin reset-password --email admin@example.invalid
+```
+
 Crie um código beta para a sessão e entregue-o pelo canal privado de convite:
 
 ```powershell
