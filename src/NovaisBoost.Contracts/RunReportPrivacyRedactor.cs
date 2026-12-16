@@ -31,11 +31,10 @@ public static partial class RunReportPrivacyRedactor
         "(?i)(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}(?![a-z0-9._%+-])",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    public static RunReport Redact(RunReport report, IEnumerable<string>? privateValues = null, string? language = null)
+    public static RunReport Redact(RunReport report, string replacement, IEnumerable<string>? privateValues = null)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var actualLanguage = language ?? Strings.Language;
-        var replacement = Strings.In(actualLanguage, "runReport.value.redacted");
+        ArgumentException.ThrowIfNullOrWhiteSpace(replacement);
         var values = PrivateValueExpressions(privateValues);
 
         var node = JsonSerializer.SerializeToNode(report, RunReportJson.SerializerOptions)
@@ -45,12 +44,11 @@ public static partial class RunReportPrivacyRedactor
             ?? throw new JsonException("Redacted run report could not be read back.");
     }
 
-    public static string RedactText(string value, IEnumerable<string>? privateValues = null, string? language = null)
+    public static string RedactText(string value, string replacement, IEnumerable<string>? privateValues = null)
     {
         ArgumentNullException.ThrowIfNull(value);
-        var actualLanguage = language ?? Strings.Language;
-        return RedactText(value, Strings.In(actualLanguage, "runReport.value.redacted"),
-            PrivateValueExpressions(privateValues));
+        ArgumentException.ThrowIfNullOrWhiteSpace(replacement);
+        return RedactText(value, replacement, PrivateValueExpressions(privateValues));
     }
 
     private static Regex[] PrivateValueExpressions(IEnumerable<string>? privateValues) => (privateValues ?? [])

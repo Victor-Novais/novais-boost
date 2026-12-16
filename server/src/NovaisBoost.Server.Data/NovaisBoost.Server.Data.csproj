@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>NovaisBoost.Server.Data</AssemblyName>
+    <RootNamespace>NovaisBoost.Server.Data</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/NovaisBoost.Contracts/NovaisBoost.Contracts.csproj" />
+  </ItemGroup>
+</Project>

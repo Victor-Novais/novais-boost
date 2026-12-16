@@ -109,8 +109,6 @@ public static partial class Updates
 // ---------------------------------------------------------------- 20.7 opt-in error report
 
 /// <summary>What an error report contains: never paths, user names, the PC name or the list of programs.</summary>
-public sealed record ErrorReport(string Version, string WindowsBuild, string Type, string Message, string[] Stack, DateTimeOffset When);
-
 public static partial class ErrorReports
 {
     public static ErrorReport Create(Exception error, string version, string windowsBuild, DateTimeOffset when, string? userName = null, string? machine = null) =>

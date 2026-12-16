@@ -34,7 +34,7 @@ internal static class RunReportFileStore
             Environment.UserDomainName,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
         };
-        var safeReport = RunReportPrivacyRedactor.Redact(report, privateValues);
+        var safeReport = RunReportPrivacy.Redact(report, privateValues);
         try
         {
             return SaveToDirectory(safeReport, preferredDirectory, log);
@@ -59,7 +59,7 @@ internal static class RunReportFileStore
 
     public static void Update(RunReportFileSet files, RunReport report, IActionLog log)
     {
-        var safeReport = RunReportPrivacyRedactor.Redact(report, new[]
+        var safeReport = RunReportPrivacy.Redact(report, new[]
         {
             Environment.UserName,
             Environment.MachineName,
