@@ -169,7 +169,10 @@ internal sealed class PostgresInstallationDeletionStore(NovaisBoostDbContext dat
     }
 }
 
-internal sealed class PostgresReportIngestionStore(NovaisBoostDbContext database, TimeProvider clock) : IReportIngestionStore
+internal sealed class PostgresReportIngestionStore(
+    NovaisBoostDbContext database,
+    TimeProvider clock,
+    IAlertEvaluationSignal alertEvaluationSignal) : IReportIngestionStore
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
     {
@@ -238,6 +241,7 @@ internal sealed class PostgresReportIngestionStore(NovaisBoostDbContext database
             ProjectedRunStorage.Add(database, projection);
             await database.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+            alertEvaluationSignal.RequestEvaluation();
             return new StoredReportResult(StoredReportStatus.Accepted, runId);
         }
         catch (DbUpdateException exception) when (exception.GetBaseException() is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
@@ -281,7 +285,7 @@ internal sealed class PostgresReportIngestionStore(NovaisBoostDbContext database
 
 }
 
-internal sealed class PostgresErrorReportStore(NovaisBoostDbContext database) : IErrorReportStore
+internal sealed class PostgresErrorReportStore(NovaisBoostDbContext database, IAlertEvaluationSignal alertEvaluationSignal) : IErrorReportStore
 {
     public async ValueTask<ErrorReportStoreStatus> StoreAsync(
         Guid installationId,
@@ -307,6 +311,7 @@ internal sealed class PostgresErrorReportStore(NovaisBoostDbContext database) : 
                 Body = redactedJson
             });
             await database.SaveChangesAsync(cancellationToken);
+            alertEvaluationSignal.RequestEvaluation();
             return ErrorReportStoreStatus.Stored;
         }
         catch (Exception exception) when (PostgresDatabaseReadinessProbe.IsDatabaseUnavailable(exception) || exception is DbUpdateException)

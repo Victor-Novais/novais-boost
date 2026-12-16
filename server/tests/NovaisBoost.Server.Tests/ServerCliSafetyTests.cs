@@ -18,6 +18,9 @@ public sealed class ServerCliSafetyTests
 
         Assert.Equal(0, exitCode);
         Assert.Contains("novais-server admin create", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("novais-server session start", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("novais-server session stop", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("novais-server health ready", output.ToString(), StringComparison.Ordinal);
         Assert.Contains("novais-server seed-demo", output.ToString(), StringComparison.Ordinal);
     }
 
@@ -52,5 +55,19 @@ public sealed class ServerCliSafetyTests
 
         Assert.Equal(2, exitCode);
         Assert.Contains("recusado em Production", output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("10001")]
+    [InlineData("invalid")]
+    public async Task DemoSeedCountMustBeWithinTheSupportedRange(string count)
+    {
+        using var output = new StringWriter();
+
+        var exitCode = await ServerCli.RunAsync(["seed-demo", "--count", count], "Development", null, null, output);
+
+        Assert.Equal(2, exitCode);
+        Assert.Contains("inteiro entre 1 e 10000", output.ToString(), StringComparison.Ordinal);
     }
 }

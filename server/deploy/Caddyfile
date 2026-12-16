@@ -1,5 +1,5 @@
 http://{$API_DOMAIN:api.example.invalid}:8080 {
-	@api path /v1/* /health
+	@api path /v1 /v1/* /health
 	handle @api {
 		reverse_proxy api:8080
 	}
@@ -9,7 +9,11 @@ http://{$API_DOMAIN:api.example.invalid}:8080 {
 }
 
 http://{$PANEL_DOMAIN:painel.example.invalid}:8080 {
+    @blockedApi path /v1 /v1/*
 	@panelApi path /api /api/*
+    handle @blockedApi {
+        respond "Not Found" 404
+    }
 	handle @panelApi {
 		reverse_proxy api:8080
 	}
@@ -17,5 +21,16 @@ http://{$PANEL_DOMAIN:painel.example.invalid}:8080 {
 		root * /srv
 		try_files {path} /index.html
 		file_server
+	}
+}
+
+# Tailscale Funnel targets this API-only listener; the panel remains private on the Tailscale Serve port.
+:8081 {
+	@api path /v1 /v1/* /health
+	handle @api {
+		reverse_proxy api:8080
+	}
+	handle {
+		respond "Not Found" 404
 	}
 }

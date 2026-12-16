@@ -401,6 +401,8 @@ namespace NovaisBoost.Server.Data.Migrations
 
                     b.HasIndex("InstallationId");
 
+                    b.HasIndex("ReceivedAt");
+
                     b.HasIndex("StackSignature");
 
                     b.ToTable("error_reports", (string)null);
@@ -426,6 +428,14 @@ namespace NovaisBoost.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("hw_class");
 
+                    b.Property<int>("InvalidSchemaCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("invalid_schema_count");
+
+                    b.Property<DateTimeOffset?>("InvalidSchemaWindowStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invalid_schema_window_started_at");
+
                     b.Property<DateTimeOffset>("LastSeen")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_seen");
@@ -442,6 +452,10 @@ namespace NovaisBoost.Server.Data.Migrations
                     b.Property<bool>("Suspect")
                         .HasColumnType("boolean")
                         .HasColumnName("suspect");
+
+                    b.Property<DateTimeOffset?>("SuspectMarkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suspect_marked_at");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -894,6 +908,10 @@ namespace NovaisBoost.Server.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("StartedAt");
+
+                    b.HasIndex("StoppedAt")
+                        .IsUnique()
+                        .HasFilter("stopped_at IS NULL");
 
                     b.ToTable("server_sessions", (string)null);
                 });

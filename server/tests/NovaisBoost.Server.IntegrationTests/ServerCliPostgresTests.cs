@@ -143,6 +143,94 @@ public sealed class ServerCliPostgresTests : IAsyncLifetime
         Assert.Contains("seed_demo", auditOutput.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task CliStartsAndStopsSessionsAndTracksBackupOutcome()
+    {
+        using var emptyLabelOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["session", "start", "--label", "  "], "Development", _connectionString, TotpEncryptionKey, emptyLabelOutput));
+        Assert.Contains("entre 1 e 100 caracteres", emptyLabelOutput.ToString(), StringComparison.Ordinal);
+
+        using var longLabelOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["session", "start", "--label", new string('x', 101)], "Development", _connectionString, TotpEncryptionKey, longLabelOutput));
+        Assert.Contains("entre 1 e 100 caracteres", longLabelOutput.ToString(), StringComparison.Ordinal);
+
+        using var missingStopOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["session", "stop"], "Development", _connectionString, TotpEncryptionKey, missingStopOutput));
+        Assert.Contains("Não há sessão de teste ativa", missingStopOutput.ToString(), StringComparison.Ordinal);
+
+        using var startOutput = new StringWriter();
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["session", "start", "--label", "beta smoke"], "Development", _connectionString, TotpEncryptionKey, startOutput));
+        Assert.Contains("Sessão de teste iniciada: beta smoke", startOutput.ToString(), StringComparison.Ordinal);
+        var firstSession = await QueryAsync(database => database.ServerSessions.SingleAsync());
+        Assert.Equal("beta smoke", firstSession.Label);
+        Assert.Null(firstSession.StoppedAt);
+        Assert.False(firstSession.BackupOk);
+
+        using var duplicateStartOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["session", "start"], "Development", _connectionString, TotpEncryptionKey, duplicateStartOutput));
+        Assert.Contains("Já existe uma sessão de teste ativa", duplicateStartOutput.ToString(), StringComparison.Ordinal);
+        Assert.Single(await QueryAsync(database => database.ServerSessions.ToListAsync()));
+
+        using var successfulStopOutput = new StringWriter();
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["session", "stop", "--backup-ok"], "Development", _connectionString, TotpEncryptionKey, successfulStopOutput));
+        Assert.Contains("backup concluído", successfulStopOutput.ToString(), StringComparison.Ordinal);
+        var firstStoppedSession = await QueryAsync(database => database.ServerSessions.SingleAsync());
+        Assert.NotNull(firstStoppedSession.StoppedAt);
+        Assert.True(firstStoppedSession.BackupOk);
+
+        using var secondStartOutput = new StringWriter();
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["session", "start"], "Development", _connectionString, TotpEncryptionKey, secondStartOutput));
+        using var unbackedStopOutput = new StringWriter();
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["session", "stop"], "Development", _connectionString, TotpEncryptionKey, unbackedStopOutput));
+        Assert.Contains("sem backup confirmado", unbackedStopOutput.ToString(), StringComparison.Ordinal);
+
+        using var repeatedStopOutput = new StringWriter();
+        Assert.Equal(2, await ServerCli.RunAsync(
+            ["session", "stop"], "Development", _connectionString, TotpEncryptionKey, repeatedStopOutput));
+        var backedUpSession = await QueryAsync(database => database.ServerSessions.SingleAsync(row => row.Label == "beta smoke"));
+        var unbackedSession = await QueryAsync(database => database.ServerSessions.SingleAsync(row => row.Label == "Sessão de teste"));
+        Assert.NotNull(backedUpSession.StoppedAt);
+        Assert.True(backedUpSession.BackupOk);
+        Assert.NotNull(unbackedSession.StoppedAt);
+        Assert.False(unbackedSession.BackupOk);
+        var sessionActions = await QueryAsync(database => database.AuditLog
+            .Where(row => row.Action.StartsWith("server_session."))
+            .Select(row => row.Action)
+            .ToListAsync());
+        Assert.Equal(4, sessionActions.Count);
+        Assert.Equal(2, sessionActions.Count(action => action == "server_session.start"));
+        Assert.Equal(2, sessionActions.Count(action => action == "server_session.stop"));
+    }
+
+    [Fact]
+    public async Task CliSeedsTheRequestedNumberOfDemoRuns()
+    {
+        using var output = new StringWriter();
+
+        Assert.Equal(0, await ServerCli.RunAsync(
+            ["seed-demo", "--count", "2"], "Development", _connectionString, TotpEncryptionKey, output));
+
+        Assert.Contains("2 execuções", output.ToString(), StringComparison.Ordinal);
+        await using var database = CreateDatabase();
+        Assert.Equal(2, await database.Runs.CountAsync());
+        Assert.Equal(2, await database.ReportsRaw.CountAsync());
+        Assert.Equal(1, await database.Installations.CountAsync(row => row.Id == Guid.Parse("b45d6078-9eb0-4dbd-a02c-b29ac1a2fa21")));
+    }
+
     private NovaisBoostDbContext CreateDatabase() => new(
         new DbContextOptionsBuilder<NovaisBoostDbContext>().UseNpgsql(_connectionString).Options);
+
+    private async Task<TResult> QueryAsync<TResult>(Func<NovaisBoostDbContext, Task<TResult>> query)
+    {
+        await using var database = CreateDatabase();
+        return await query(database);
+    }
 }

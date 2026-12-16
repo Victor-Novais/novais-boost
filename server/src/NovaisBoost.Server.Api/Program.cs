@@ -14,6 +14,7 @@ using NovaisBoost.Server.Api.Health;
 using NovaisBoost.Server.Api.Installations;
 using NovaisBoost.Server.Api.Reports;
 using NovaisBoost.Server.Api.Security;
+using NovaisBoost.Server.Api.Webhooks;
 using NovaisBoost.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,11 +32,24 @@ builder.Services.TryAddScoped<IDatabaseReadinessProbe, PostgresDatabaseReadiness
 builder.Services.TryAddScoped<IInstallationRegistrationStore, PostgresInstallationRegistrationStore>();
 builder.Services.TryAddScoped<IInstallationDeletionStore, PostgresInstallationDeletionStore>();
 builder.Services.TryAddScoped<IInstallationTokenStore, PostgresInstallationTokenStore>();
+builder.Services.TryAddScoped<IInstallationRiskStore, PostgresInstallationRiskStore>();
 builder.Services.TryAddSingleton<IInstallationTokenProtector>(services =>
     new InstallationTokenProtector(services.GetRequiredService<IConfiguration>()["InstallationTokens:Pepper"]));
 builder.Services.TryAddScoped<IReportIngestionStore, PostgresReportIngestionStore>();
 builder.Services.TryAddScoped<IErrorReportStore, PostgresErrorReportStore>();
 builder.Services.TryAddScoped<ICommunityResultsStore, PostgresCommunityResultsStore>();
+builder.Services.AddScoped<AlertEvaluator>();
+builder.Services.AddSingleton<IAlertEvaluationSignal, AlertEvaluationSignal>();
+builder.Services.AddHostedService<AlertEvaluationJob>();
+builder.Services.AddHttpClient<WebhookNotifier>(client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        ConnectTimeout = TimeSpan.FromSeconds(5),
+        MaxConnectionsPerServer = 2
+    });
+builder.Services.AddTransient<IWebhookNotifier>(services => services.GetRequiredService<WebhookNotifier>());
 builder.Services.AddSingleton<StatsRefresher>();
 builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<StatsRefresher>());
 builder.Services.AddSingleton<RetentionJob>();

@@ -186,6 +186,8 @@ public sealed class CommunityEndpointTests
                 services.AddSingleton<IInstallationTokenStore>(store);
                 services.RemoveAll<ICommunityResultsStore>();
                 services.AddSingleton<ICommunityResultsStore>(store);
+                services.RemoveAll<IInstallationRiskStore>();
+                services.AddSingleton<IInstallationRiskStore, FakeInstallationRiskStore>();
             });
         }
     }

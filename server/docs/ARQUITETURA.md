@@ -27,14 +27,22 @@ host da API encaminha apenas
 `/v1/*` e `/health`; `/health/ready` permanece interno. O host do painel encaminha `/api` e `/api/*` à API e serve os
 demais caminhos como arquivos do painel.
 
+No perfil Tailscale, o mesmo Caddy também abre o listener `:8081`, que encaminha somente `/v1/*` e `/health`; a configuração
+Serve envia HTTPS/443 do Funnel para esse listener. HTTPS/8443 encaminha para `:8080` apenas dentro da tailnet, preservando
+o acesso privado ao painel. A configuração versionada está em `deploy/tailscale/serve.json`; `start.ps1` confirma os
+destinos antes de abrir a sessão. Esse perfil usa networking em userspace e não adiciona `NET_ADMIN`, `NET_RAW` ou
+`/dev/net/tun` ao host.
+
 Cloudflare Access, WAF e limite por IP são configurados na conta Cloudflare e apontam para o túnel; eles não são recursos
 provisionados pelo Compose. Access protege o host do painel, e a aplicação também exige sua própria sessão autenticada.
 Essas configurações externas dependem do domínio e da conta do usuário e ainda não foram criadas.
 
 O `postgres` está na rede `database`, marcada como interna, sem publicação de porta. A API é o único serviço normal com
 acesso simultâneo ao banco e ao Caddy; não há porta direta para a API no host. `cloudflared` só entra no perfil
-`cloudflare`. O perfil `tailscale` compartilha o namespace do `web` e requer suporte a TUN e capacidades de rede do Docker.
-Ambos são opt-in e dependem de credenciais que o usuário ainda precisa fornecer.
+`cloudflare`. O perfil `tailscale` compartilha o namespace do `web`, usa a auth key privada do `.env` e exige MagicDNS,
+certificados HTTPS e permissão Funnel na tailnet; `API_DOMAIN` e `PANEL_DOMAIN` usam o mesmo hostname MagicDNS completo.
+A porta 443 é pública somente para rotas do app; 8443 fica privada à tailnet. Ambos os perfis são opt-in e dependem de
+credenciais e configuração que o usuário ainda precisa fornecer.
 
 O projeto Compose de produção se chama `novais` por padrão e só será iniciado pelos comandos de operação durante sessões de
 teste. A imagem de desenvolvimento do Postgres é um compose separado (`novais-dev`) e publica somente
@@ -48,7 +56,7 @@ ao terminar.
 | Banco | PostgreSQL 17, rede interna e volume persistente. |
 | Painel e proxy | React 19, Vite, TypeScript estrito, shadcn/ui, TanStack Router/Query/Table e Recharts; servido pelo Caddy. |
 | CLI | Comandos administrativos para contas, códigos, reprocessamento, retenção, exportação e dados de demonstração. |
-| Backup | `pg_dump`, cifra com `age` e cópia via `rclone`; perfil opt-in, acionado no desligamento e por pedido. |
+| Backup | `pg_dump`, cifra com `age` e cópia via `rclone`; perfil opt-in, acionado no desligamento e por pedido. Arquivos locais e remotos mantêm os 30 mais recentes. |
 | Túnel | cloudflared ou Tailscale, ativado por perfil e sem porta pública publicada no host. |
 | Contrato | `NovaisBoost.Contracts` compartilhado pelo app e API; `RunReportValidator` e redator de privacidade iguais nos dois lados. |
 | Logs | Serilog em JSON no stdout; Docker controla rotação. Nenhum IP de cliente é persistido. |
@@ -95,8 +103,8 @@ server/
 ```
 
 Os arquivos são adicionados nas fases indicadas no plano: a API de ingestão em F59, banco e projeção em F60, envio do app
-em F61, painel em F62–F63, operação e backup em F64 e o workflow de publicação e roteiro final em F66. O scaffold de
-backup permanece fail-closed até F64.1.
+em F61, painel em F62–F63, operação e backup em F64 e o workflow de publicação e roteiro final em F66. A imagem de backup
+é construída em F64.2 e permanece opt-in no perfil `backup`.
 
 ## Persistência e consultas (F60)
 

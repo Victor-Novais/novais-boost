@@ -84,11 +84,19 @@ services:
       PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in server/deploy/.env}
       PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in server/deploy/.env}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/deploy/.env}
+      AGE_RECIPIENT: ${AGE_RECIPIENT:?Set AGE_RECIPIENT in server/deploy/.env}
+      BACKUP_DIR: /backups
+      RCLONE_CONFIG: /run/rclone/rclone.conf
+      RCLONE_REMOTE: ${RCLONE_REMOTE:-}
+    volumes:
+      - backup-data:/backups
+      - ./rclone:/run/rclone:rw
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - database
+      - backup-egress
     read_only: true
     tmpfs:
       - /tmp
@@ -124,17 +132,15 @@ services:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:?Set TAILSCALE_AUTH_KEY in server/deploy/.env}
       TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-novais-server}
       TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: "false"
+      TS_USERSPACE: "true"
       TS_EXTRA_ARGS: --accept-dns=false
+      TS_SERVE_CONFIG: /config/serve.json
     volumes:
       - tailscale-state:/var/lib/tailscale
-      - /dev/net/tun:/dev/net/tun
+      - ./tailscale:/config:ro
     network_mode: service:web
     depends_on:
       - web
-    cap_add:
-      - NET_ADMIN
-      - NET_RAW
     security_opt:
       - no-new-privileges:true
 
@@ -142,6 +148,7 @@ volumes:
   postgres-data:
   caddy-data:
   caddy-config:
+  backup-data:
   tailscale-state:
 
 networks:
@@ -150,3 +157,4 @@ networks:
   backend:
     internal: true
   edge:
+  backup-egress:

@@ -1,0 +1,66 @@
+name: ${COMPOSE_PROJECT_NAME:-novais-backup-test}
+
+services:
+  postgres-source:
+    image: postgres:17.12-alpine3.24@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c
+    environment:
+      POSTGRES_DB: backup_test
+      POSTGRES_USER: backup_test
+      POSTGRES_PASSWORD: backup-test-only
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    security_opt:
+      - no-new-privileges:true
+
+  postgres-restore:
+    image: postgres:17.12-alpine3.24@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c
+    environment:
+      POSTGRES_DB: backup_test
+      POSTGRES_USER: backup_test
+      POSTGRES_PASSWORD: backup-test-only
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    security_opt:
+      - no-new-privileges:true
+
+  backup:
+    image: ${BACKUP_TEST_IMAGE:-novais-server-backup:ci}
+    environment:
+      PGHOST: postgres-source
+      PGPORT: "5432"
+      PGDATABASE: backup_test
+      PGUSER: backup_test
+      PGPASSWORD: backup-test-only
+      AGE_RECIPIENT: ${AGE_RECIPIENT:-}
+      BACKUP_DIR: /backups
+      RCLONE_CONFIG: /test-keys/rclone.conf
+    volumes:
+      - backup-data:/backups
+      - test-keys:/test-keys
+      - remote-data:/rclone
+    networks:
+      - database
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  backup-data:
+  test-keys:
+  remote-data:
+
+networks:
+  database:
+    internal: true

@@ -16,13 +16,31 @@
 
 **Validação:** Vitest cobre os filtros e agregações do painel com 100% de linhas; Playwright verifica login, logout com CSRF, navegação, relatórios, PC, filtros, axe, LCP e interação usando respostas sintéticas apenas nos testes. Testes de integração exercitam as consultas autenticadas e a autenticação com PostgreSQL/Testcontainers na CI; o Docker local não foi iniciado.
 
+## 16/12/2026 · F64.1 · Avaliação e envio de alertas
+
+O `AlertEvaluator` calcula as 11 regras com consultas do PostgreSQL, grava evidência redigida e ação sugerida no alerta e reconcilia o ciclo: abre uma ocorrência, atualiza a ocorrência ativa e a resolve quando a condição desaparece. Somente alertas novos disparam webhook; falha de entrega fica no log sem URL, corpo ou mensagem de exceção, e não apaga o alerta. O worker avalia ao iniciar, após ingestão aceita e a cada cinco minutos, somente quando a migração automática habilita o servidor.
+
+`installation_suspect` é marcado após três schemas inválidos em uma janela de 24 horas ou limite por instalação excedido. Persistimos apenas contagem e horários, nunca corpo ou IP. A suspeita expira em sete dias. Para `rule_persistent`, a relação entre regra e ação é a igualdade entre `RunProblem.RuleId` e `RunTweak.TweakId` na mesma execução; só resultados `appliedVerified` e `appliedUnverified` contam como ação associada, pois o contrato `RunReport` não define uma relação explícita.
+
+Discord aceita apenas URL sem query; Telegram aceita somente `?chat_id=` numérico (incluindo ID negativo de grupo) ou `@canal`. O destino inteiro é cifrado com AES-GCM, não é devolvido pela API, não segue redirects e o envio tem timeout de cinco segundos. Discord envia `allowed_mentions.parse=[]`; ambos recebem apenas tipo, gravidade e chave sanitizada do alerta. O formulário do painel explica o `chat_id` junto ao campo.
+
+**Validação local:** Release do servidor com `-warnaserror` sem avisos, 42 testes unitários, migrações sem mudanças pendentes, lint/typecheck/build do painel, Vitest, smoke desktop/mobile com axe e detector visual sem achados. Testes de ciclo dos 11 alertas e de expiração usam PostgreSQL/Testcontainers na CI; nenhum container local foi iniciado.
+
+## 16/12/2026 · F64.2 · Backup cifrado e restauração protegida
+
+O backup usa `pg_dump` custom, cifra cada arquivo com `age` usando apenas o destinatário público da configuração e pode copiar para um remote do `rclone`. Mantém no máximo os 30 arquivos mais recentes por nome monotônico tanto no volume local quanto no destino remoto. `backup-now.ps1` executa o serviço do Compose e `stop.ps1` só derruba o projeto após o backup terminar. O segredo do `rclone` fica em `server/deploy/rclone/rclone.conf`, ignorado pelo Git; o volume externo continua opt-in até P-17 configurar um destino. A identidade privada do `age` não entra no `.env` nem na imagem.
+
+A restauração só aceita um arquivo `.dump.age` dentro do volume de backup, exige a identidade montada em uma chamada explícita e a opção `--confirm-database-replacement`, valida a descriptografia e o catálogo do `pg_restore` e cria um backup cifrado do banco-alvo antes de executar a restauração em transação única. A retenção preserva o arquivo de origem e limita o total a 30. `restore-test.ps1` usa projeto Compose temporário `novais-test-backup-*`, chaves efêmeras e Postgres de origem/destino separados; remove somente os volumes daquele projeto em `finally`. A CI verifica a retenção local/remota em 30 arquivos e as contagens após restaurar.
+
+**Validação:** shell check, teste `-WhatIf` sem Docker local, configuração Compose e execução completa de dump/cifra/remote/restauração na CI. Docker e containers locais permaneceram desligados.
+
 ## 16/12/2026 · F63 · Análise do servidor e evidência de campo
 
 As novas páginas usam consultas agregadas da API autenticada e os filtros globais de data, versão, hardware, Windows e modo. A busca, a ordenação, a direção e a página da tabela ficam no endereço; cada tabela mostra até 50 linhas por vez, e a API mantém limites de resposta para impedir que o navegador monte listas extensas. `audit.json` é uma exportação schema 1 com somente contagens abertas por tipo e gravidade: não inclui nomes, IDs, assinaturas brutas, ações administrativas nem detalhes.
 
 `lab-ingest.ps1` valida o schema, a data e a soma das contagens, calcula o SHA-256 da exportação e salva somente o resumo redigido em `fieldEvidence`. Esse campo fica separado de `labEvidence`; não valida P-01, não altera a nota de `audit.ps1` e não promove medições ou níveis de ajustes. `-ValidateOnly` não grava arquivos. Os testes incluem um JSON malicioso com identificadores para provar que eles não são persistidos.
 
-O webhook aceita apenas HTTPS em `discord.com` ou `api.telegram.org`, porta padrão 443 e caminho exato no formato de cada serviço; rejeita credenciais, query, fragmento, caminho adicional e segmentos inválidos. A URL é protegida com AES-GCM por `TotpSecretProtector`, usando chave local Base64 de 32 bytes (`Webhook:EncryptionKey`), e a API retorna somente estado e host. Nenhum envio automático foi ativado nesta fase. Criações/revogações, retenção, webhook e exclusão são gravadas no log administrativo; o código beta aparece em texto apenas na resposta de criação.
+O webhook aceita apenas HTTPS em `discord.com` ou `api.telegram.org`, porta padrão 443 e caminho exato no formato de cada serviço. Discord rejeita query; Telegram exige somente `chat_id` numérico ou `@canal`. Credenciais, fragmentos, caminhos adicionais e parâmetros extras são rejeitados. A URL completa, incluindo token do bot e `chat_id`, é protegida com AES-GCM por `TotpSecretProtector`, usando chave local Base64 de 32 bytes (`Webhook:EncryptionKey`), e a API retorna somente estado e host. O envio não segue redirects, não permite menções Discord e transmite só tipo, gravidade e chave do alerta. Criações/revogações, retenção, webhook e exclusão são gravadas no log administrativo; o código beta aparece em texto apenas na resposta de criação.
 
 **Validação local:** build Release do servidor com `-warnaserror` e 0 avisos, 24 testes unitários, Compose config, lint/typecheck/build do painel, 6 Vitest (100% linhas), 6 Playwright/axe, detecção visual sem achados e testes PowerShell de schema, hash, privacidade, `ValidateOnly`, separação do laboratório e ausência de promoção. Integrações PostgreSQL/Testcontainers, cobertura combinada e desempenho de 10 mil resultados são gates obrigatórios do runner Linux com Docker; não iniciamos o Docker local.
 
@@ -46,7 +64,7 @@ Postgres fica somente na rede interna, sem porta publicada. A API fica nas redes
 
 As referências oficiais externas usam tags e digests fixos: PostgreSQL 17.12 Alpine 3.24, Caddy 2.11.9, cloudflared 2026.12.0, Tailscale 1.104.7, .NET SDK/ASP.NET 10 e Alpine 3.24. API, painel e backup vêm do GHCR com tag e digest copiados de uma release para o `.env` privado; `.env.example` usa apenas digest zero como marcador de configuração ainda não publicada. O Postgres de desenvolvimento é um Compose separado (`novais-dev`) ligado somente a `127.0.0.1:5433`.
 
-O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra e cópia externa; assim o scaffold não pode indicar que um backup foi feito. O `check-no-env.ps1` falha se qualquer arquivo chamado `.env` estiver no índice do Git. Nenhum serviço foi iniciado nesta fase.
+Em F58.5, o scaffold de backup permanecia fail-closed para não indicar sucesso antes de existir dump e cifra; F64.2 implementou o fluxo. O `check-no-env.ps1` falha se qualquer arquivo chamado `.env` estiver no índice do Git. Nenhum serviço foi iniciado naquela fase.
 
 ## 16/12/2026 · F58.6 · CI do servidor e filtros
 
@@ -712,3 +730,21 @@ Na primeira abertura após a migração, qualquer destino `script.google.com`/`s
 A fila usa schema 2 com `attempts` e `nextAttemptAt`; itens da fila antiga (schema 1, sete dias) são lidos como tentativa zero e imediatamente elegíveis. A retenção agora é de 30 dias. Após falha, o app espera 1 min, 10 min, 1 h, 6 h e limita novas tentativas a 24 h; o Guardian verifica no máximo uma vez por minuto enquanto está ativo. Conexão, 502, 503 e 530 são tratados como servidor desligado, com mensagem informativa única. `--beta-status` permanece sem rede; só `--beta-status --testar` consulta `/health`.
 
 Relatórios de erro e a base coletiva derivam a URL de `Beta.Endpoint`, mas mantêm controles de consentimento separados. Os campos antigos `ErrorReports.Endpoint` e `Community.Endpoint` funcionam como vínculo do consentimento: só permitem rede se forem iguais ao convite atual; importar outro servidor invalida a autorização anterior. O erro passa pelo redator local e pelo redator da API; a base coletiva envia apenas seus DTOs e lê as rotas públicas agregadas. As URLs antigas individuais dessas opções nunca direcionam pedidos. Os testes confirmam que consentimento desligado ou vinculado a outro servidor não alcança o transporte e que falhar a conexão conserva o item local.
+
+## Decisão F64.3 · ciclo e estado das sessões de teste (16/12/2026)
+
+`novais-server session start [--label <rótulo>]` cria uma sessão UTC com rótulo de até 100 caracteres (padrão `Sessão de teste`) e `backup_ok=false`. O PostgreSQL impõe uma única sessão ativa por índice único parcial em `stopped_at IS NULL`, inclusive sob chamadas concorrentes. `session stop` encerra a sessão e mantém `backup_ok=false`; somente `session stop --backup-ok`, chamado depois que o backup terminou com sucesso, registra `true`. Cada transição grava uma linha genérica em `audit_log`; iniciar quando já há uma sessão ou encerrar sem sessão falha sem criar registro.
+
+O endpoint administrativo escolhe separadamente a sessão ativa e o resultado do backup da sessão concluída mais recente. Assim, uma sessão em curso não aparece como backup falho na tela `/admin`; sem sessão concluída, o resultado do último backup continua desconhecido. O campo de estado já existente na tela apresenta “Ativa desde …” e reflete `server_sessions`.
+
+## Decisão F64.4 · operação sob demanda e rollback (16/12/2026)
+
+Os scripts fixam o projeto de produção em `novais` e o banco de desenvolvimento em `novais-dev`, evitando que uma variável de ambiente redirecione operações ao projeto errado. `start.ps1` espera a mesma rota interna `/health/ready` via `novais-server health ready`, sem publicar a porta do API; só então registra a sessão. `stop.ps1` exige que o serviço confirme o nome do backup cifrado antes de marcar `backup_ok=true` e chamar `compose down`; qualquer falha mantém o projeto ativo para inspeção.
+
+`update.ps1` exige `-AgeIdentityPath` apontando para a identidade privada offline. A identidade é montada somente como leitura durante a restauração em caso de falha; não entra no `.env`, na imagem ou no repositório. O backup anterior é feito antes de atualizar; o rollback restaura os refs exatos das imagens API/painel em execução e restaura o banco ao dump pré-atualização. Sem a identidade, a atualização falha antes de alterar imagens ou banco.
+
+`dev.ps1` usa Compose próprio, abre `dotnet watch` e Vite em janelas visíveis para controle do desenvolvedor e semeia 10.000 execuções sintéticas por padrão. `seed-demo --count` aceita de 1 a 10.000; o padrão sem argumento continua uma única execução para chamadas manuais e testes.
+
+## Decisão F64.5 · perfis de túnel e isolamento de hosts (16/12/2026)
+
+Cloudflare e Tailscale são perfis explícitos do Compose; seus tokens ficam somente no `.env` privado e cada script valida a credencial e os hosts do perfil selecionado antes de operar. Cloudflare usa dois hosts distintos: `api.<dominio>` encaminha somente `/v1/*` e `/health`, enquanto `painel.<dominio>` encaminha `/api/*` e nega `/v1`; a sessão da API continua obrigatória mesmo sem Access. Tailscale usa o MagicDNS do nó: Funnel público na porta HTTPS 443 alcança um listener Caddy dedicado, que encaminha só `/v1/*` e `/health`; a porta HTTPS 8443 serve o painel apenas à tailnet, e mantém a autenticação própria com senha e TOTP. `start.ps1` aguarda a configuração Serve aplicar as duas rotas antes de registrar a sessão. Um teste HTTP da CI publica Caddy apenas em loopback dentro do projeto efêmero `novais-test-caddy-*`, verifica os bloqueios dos dois perfis e confirma as rotas encaminhadas; o `trap` remove o projeto, volumes e override temporário.

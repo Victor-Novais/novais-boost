@@ -12,6 +12,9 @@ public sealed class InstallationRecord
     public string? WindowsBuild { get; set; }
     public DateTimeOffset? RevokedAt { get; set; }
     public bool Suspect { get; set; }
+    public int InvalidSchemaCount { get; set; }
+    public DateTimeOffset? InvalidSchemaWindowStartedAt { get; set; }
+    public DateTimeOffset? SuspectMarkedAt { get; set; }
 }
 
 public sealed class BetaCodeRecord
