@@ -159,6 +159,55 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AdminStateShowsTheActiveSessionAndTheLatestCompletedBackupSeparately()
+    {
+        var activeSessionId = Guid.NewGuid();
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>();
+            database.ServerSessions.AddRange(
+                new ServerSessionRecord
+                {
+                    Id = Guid.NewGuid(),
+                    StartedAt = _now.AddDays(-3),
+                    StoppedAt = _now.AddDays(-2),
+                    Label = "completed",
+                    BackupOk = true
+                },
+                new ServerSessionRecord
+                {
+                    Id = activeSessionId,
+                    StartedAt = _now.AddMinutes(-10),
+                    Label = "active",
+                    BackupOk = false
+                });
+            await database.SaveChangesAsync();
+        }
+
+        using var activeResponse = await SendWithSessionAsync("/api/admin/state");
+        Assert.Equal(HttpStatusCode.OK, activeResponse.StatusCode);
+        var activeState = await activeResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(activeState.GetProperty("sessionActive").GetBoolean());
+        Assert.Equal(_now.AddMinutes(-10), activeState.GetProperty("sessionStartedAt").GetDateTimeOffset());
+        Assert.True(activeState.GetProperty("latestBackupOk").GetBoolean());
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>();
+            var activeSession = await database.ServerSessions.SingleAsync(row => row.Id == activeSessionId);
+            activeSession.StoppedAt = _now;
+            activeSession.BackupOk = false;
+            await database.SaveChangesAsync();
+        }
+
+        using var stoppedResponse = await SendWithSessionAsync("/api/admin/state");
+        var stoppedState = await stoppedResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(stoppedState.GetProperty("sessionActive").GetBoolean());
+        Assert.True(stoppedState.GetProperty("sessionStartedAt").ValueKind == JsonValueKind.Null);
+        Assert.False(stoppedState.GetProperty("latestBackupOk").GetBoolean());
+    }
+
+    [Fact]
     public async Task AnalysisEndpointsReturnGroupedEvidenceAndPreserveGlobalFilters()
     {
         using var tweaksResponse = await SendWithSessionAsync("/api/tweaks?from=2026-12-16&to=2026-12-16&version=0.1.0-test");

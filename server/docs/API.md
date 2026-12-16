@@ -47,11 +47,15 @@ Todas as rotas usam JSON UTF-8, exceto respostas `204` e `202` sem corpo. Erros 
 | `DELETE /api/admin/installations/{id}` | Cookie + CSRF | `204` | Exclui instalação, relatórios, erros e resultados associados; mantém o evento administrativo de exclusão. |
 | `GET/PUT /api/admin/retention` | Cookie; PUT + CSRF | `200 { months, minimumMonths, maximumMonths }` | Lê/altera a retenção de 1 a 120 meses; cada alteração é auditada. |
 | `GET/PUT /api/admin/webhook` | Cookie; PUT + CSRF | `200 { configured, host }` | Aceita HTTPS na porta 443 e caminho exato Discord sem query, ou Telegram com somente `?chat_id=<id>` ou `?chat_id=@canal`. A API não devolve a URL; persiste o destino inteiro cifrado e exige chave local. |
-| `GET /api/admin/state` | Cookie de sessão | `200 { databaseReady, sessionActive, sessionStartedAt, latestBackupOk, diskUsagePercent }` | Estado de conexão, sessão, último backup e leitura de disco disponível. Campos ausentes permanecem `null`. |
+| `GET /api/admin/state` | Cookie de sessão | `200 { databaseReady, sessionActive, sessionStartedAt, latestBackupOk, diskUsagePercent }` | Estado do banco e da sessão ativa; `latestBackupOk` descreve a sessão concluída mais recente, não a sessão que está rodando. Sem sessão concluída, fica `null`. |
 | `GET /api/admin/audit-log` | Cookie de sessão | `200 { items, page, pageSize, totalCount }` | Lista até 100 ações administrativas recentes por página. A exportação identificável dessa lista é separada de `audit.json`. |
 
 Os campos, tipos JSON, parâmetros, autenticação bearer/cookie e respostas descritos nos endpoints também estão no arquivo
 [openapi.json](openapi.json). A especificação é consumida pelo gerador do cliente TypeScript do painel.
+
+## CLI de sessão de teste
+
+Execute no contêiner da API: `docker compose exec api novais-server session start [--label <rótulo>]` registra início em UTC (rótulo opcional de até 100 caracteres) e `docker compose exec api novais-server session stop --backup-ok` encerra após o backup confirmar sucesso. `session stop` sem essa opção encerra sem marcar backup concluído. O PostgreSQL permite somente uma sessão ativa; cada início e encerramento também gera uma ação genérica no log administrativo.
 
 ## Limites e erros
 

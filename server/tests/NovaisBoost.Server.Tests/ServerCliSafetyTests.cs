@@ -18,6 +18,8 @@ public sealed class ServerCliSafetyTests
 
         Assert.Equal(0, exitCode);
         Assert.Contains("novais-server admin create", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("novais-server session start", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("novais-server session stop", output.ToString(), StringComparison.Ordinal);
         Assert.Contains("novais-server seed-demo", output.ToString(), StringComparison.Ordinal);
     }
 

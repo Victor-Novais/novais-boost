@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using NovaisBoost.Core;
 using NovaisBoost.Server.Data;
 
@@ -61,6 +62,9 @@ public static class ServerCli
                 "admin" when args[1] == "create" => await CreateAdminAsync(database, args[3], totpEncryptionKey, output, cancellationToken),
                 "admin" => await ResetTotpAsync(database, args[3], totpEncryptionKey, output, cancellationToken),
                 "beta-code" => await CreateBetaCodeAsync(database, args[3], output, cancellationToken),
+                "session" when args[1] == "start" => await StartSessionAsync(
+                    database, args.Length == 4 ? args[3] : null, output, cancellationToken),
+                "session" => await StopSessionAsync(database, args.Length == 3, output, cancellationToken),
                 "reprocess" => await ReprocessAsync(database, args, output, cancellationToken),
                 "retention" => await RunRetentionAsync(database, output, cancellationToken),
                 "export" => await ExportAuditAsync(database, output, cancellationToken),
@@ -197,6 +201,90 @@ public static class ServerCli
         return 0;
     }
 
+    private static async Task<int> StartSessionAsync(
+        NovaisBoostDbContext database,
+        string? labelInput,
+        TextWriter output,
+        CancellationToken cancellationToken)
+    {
+        var label = labelInput is null ? "Sessão de teste" : labelInput.Trim();
+        if (label.Length is < 1 or > 100)
+        {
+            await output.WriteLineAsync("O rótulo da sessão deve ter entre 1 e 100 caracteres.");
+            return 2;
+        }
+
+        if (await database.ServerSessions.AnyAsync(row => row.StoppedAt == null, cancellationToken))
+        {
+            await output.WriteLineAsync("Já existe uma sessão de teste ativa. Encerre-a antes de iniciar outra.");
+            return 2;
+        }
+
+        var session = new ServerSessionRecord
+        {
+            Id = Guid.NewGuid(),
+            StartedAt = DateTimeOffset.UtcNow,
+            Label = label,
+            BackupOk = false
+        };
+        database.ServerSessions.Add(session);
+        database.AuditLog.Add(CreateAudit(null, "server_session.start", session.Id.ToString("D"), "{\"started\":true}"));
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            await output.WriteLineAsync("Já existe uma sessão de teste ativa. Encerre-a antes de iniciar outra.");
+            return 2;
+        }
+
+        await output.WriteLineAsync($"Sessão de teste iniciada: {label}.");
+        return 0;
+    }
+
+    private static async Task<int> StopSessionAsync(
+        NovaisBoostDbContext database,
+        bool backupOk,
+        TextWriter output,
+        CancellationToken cancellationToken)
+    {
+        var activeSessionId = await database.ServerSessions.AsNoTracking()
+            .Where(row => row.StoppedAt == null)
+            .OrderByDescending(row => row.StartedAt)
+            .Select(row => (Guid?)row.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (activeSessionId is null)
+        {
+            await output.WriteLineAsync("Não há sessão de teste ativa para encerrar.");
+            return 2;
+        }
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var stoppedAt = DateTimeOffset.UtcNow;
+        var updated = await database.ServerSessions
+            .Where(row => row.Id == activeSessionId.Value && row.StoppedAt == null)
+            .ExecuteUpdateAsync(update => update
+                .SetProperty(row => row.StoppedAt, stoppedAt)
+                .SetProperty(row => row.BackupOk, backupOk), cancellationToken);
+        if (updated != 1)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            await output.WriteLineAsync("A sessão de teste já foi encerrada.");
+            return 2;
+        }
+
+        database.AuditLog.Add(CreateAudit(null, "server_session.stop", activeSessionId.Value.ToString("D"),
+            JsonSerializer.Serialize(new { backupOk })));
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        await output.WriteLineAsync(backupOk
+            ? "Sessão encerrada; backup concluído."
+            : "Sessão encerrada sem backup confirmado.");
+        return 0;
+    }
+
     private static async Task<int> ReprocessAsync(
         NovaisBoostDbContext database,
         string[] args,
@@ -312,6 +400,10 @@ public static class ServerCli
         ["admin", "create", "--email", _] => true,
         ["admin", "reset-totp", "--email", _] => true,
         ["beta-code", "create", "--label", _] => true,
+        ["session", "start"] => true,
+        ["session", "start", "--label", _] => true,
+        ["session", "stop"] => true,
+        ["session", "stop", "--backup-ok"] => true,
         ["reprocess"] => true,
         ["reprocess", "--since", _] => true,
         ["retention", "run"] => true,
@@ -373,6 +465,8 @@ public static class ServerCli
         await output.WriteLineAsync("novais-server admin create --email <e-mail>");
         await output.WriteLineAsync("novais-server admin reset-totp --email <e-mail>");
         await output.WriteLineAsync("novais-server beta-code create --label <rótulo>");
+        await output.WriteLineAsync("novais-server session start [--label <rótulo>]");
+        await output.WriteLineAsync("novais-server session stop [--backup-ok]");
         await output.WriteLineAsync("novais-server reprocess [--since <ISO-8601>]");
         await output.WriteLineAsync("novais-server retention run");
         await output.WriteLineAsync("novais-server export audit");

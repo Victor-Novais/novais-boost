@@ -20,7 +20,9 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **F64.1 concluída em código.** `AlertEvaluator` abre, atualiza e resolve as 11 regras; ingestões aceitas sinalizam uma fila coalescida, com avaliação na inicialização e a cada cinco minutos. `WebhookNotifier` envia só alertas novos a Discord ou Telegram por HTTPS, com destino AES-GCM, sem redirects, timeout de cinco segundos e logs sem URL ou mensagem de exceção. Três schemas inválidos em 24 horas ou limite por instalação marcam suspeita, armazenando apenas contagem/horários e expirando em sete dias. Build Release `-warnaserror` sem avisos; 42 unitários passaram; painel lint/typecheck/build, Vitest, smoke desktop/mobile axe e detector visual passaram. Integração PostgreSQL/Testcontainers ficará para a CI. Nenhum container local iniciado. **Próxima ação: F64.2 — imagem e fluxo de backup/restauração.**
 
-**F64.2 concluída em código.** Imagem não root usa `pg_dump`, `age` e `rclone`; cifra antes de gravar, mantém 30 arquivos locais/remotos, e a restauração exige confirmação, valida o archive e cria um backup do banco-alvo antes de substituir dados. `restore-test.ps1` usa Compose isolado, duas bases, recipient/identidade efêmeros, valida contagens e limpa volumes próprios. PowerShell parse/`-WhatIf`, `bash -n`, Compose config e `git diff --check` passaram; a execução completa roda na CI. Docker local permaneceu desligado. **Próxima ação: F64.3 — sessões de teste e estado da sessão ativa no painel.**
+**F64.2 concluída em código.** Imagem não root usa `pg_dump`, `age` e `rclone`; cifra antes de gravar, mantém 30 arquivos locais/remotos, e a restauração exige confirmação, valida o archive e cria um backup do banco-alvo antes de substituir dados. `restore-test.ps1` usa Compose isolado, duas bases, recipient/identidade efêmeros, valida contagens e limpa volumes próprios. PowerShell parse/`-WhatIf`, `bash -n`, Compose config e `git diff --check` passaram; a execução completa roda na CI. Docker local permaneceu desligado.
+
+**F64.3 implementada em código.** CLI `session start/stop`, sessão ativa única no PostgreSQL, auditoria das transições e estado administrativo distinguindo sessão ativa do último backup concluído. Build Release `-warnaserror` com zero avisos e 42 unitários aprovados; integrações PostgreSQL/Testcontainers acrescentadas para a CI. Docker local permanece desligado. **Próxima ação: F64.4 — scripts de operação.**
 
 ## P7.0 — tarefas
 
@@ -66,7 +68,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 |---|---|---|
 | F64.1 | ✅C | `AlertEvaluator` reconcilia as 11 regras e o `WebhookNotifier` envia apenas alertas novos; integração cobre abrir, atualizar, fechar, expiração e falha de entrega. 42 unitários passaram localmente; integração PostgreSQL fica para CI. |
 | F64.2 | ✅C | Imagem não root com dump cifrado, upload opcional, retenção local/remota em 30 e restore destrutivo com confirmação e backup prévio; Compose temporário cobre contagens e limpeza. Validação de execução completa fica na CI. |
-| F64.3 | Pendente | Sessões `start/stop` no CLI e estado da sessão ativa no painel. |
+| F64.3 | ✅ código (CI pendente) | CLI `session start/stop`, sessão ativa única no PostgreSQL, auditoria das transições e painel separando a sessão atual do último backup concluído; integrações PostgreSQL/Testcontainers entram no workflow de F64. |
 | F64.4 | Pendente | Scripts start/stop/update/logs/backup-now/dev com `-WhatIf` e testes PowerShell. |
 | F64.5 | Pendente | Configuração Cloudflare/Tailscale via `.env` e regras de host do Caddy testadas. |
 | F64.6 | Pendente | `server/docs/OPERACAO.md` revisado. |

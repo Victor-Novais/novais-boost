@@ -909,6 +909,10 @@ namespace NovaisBoost.Server.Data.Migrations
 
                     b.HasIndex("StartedAt");
 
+                    b.HasIndex("StoppedAt")
+                        .IsUnique()
+                        .HasFilter("stopped_at IS NULL");
+
                     b.ToTable("server_sessions", (string)null);
                 });
 

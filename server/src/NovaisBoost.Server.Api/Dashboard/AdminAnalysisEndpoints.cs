@@ -501,12 +501,19 @@ public static class AdminAnalysisEndpoints
     {
         var databaseReady = await database.Database.CanConnectAsync(cancellationToken);
         if (!databaseReady) return Results.Ok(new ServerStateResponse(false, false, null, null, null));
-        var latestSession = await database.ServerSessions.AsNoTracking().OrderByDescending(row => row.StartedAt).FirstOrDefaultAsync(cancellationToken);
+        var activeSession = await database.ServerSessions.AsNoTracking()
+            .Where(row => row.StoppedAt == null)
+            .OrderByDescending(row => row.StartedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        var latestCompletedSession = await database.ServerSessions.AsNoTracking()
+            .Where(row => row.StoppedAt != null)
+            .OrderByDescending(row => row.StoppedAt)
+            .FirstOrDefaultAsync(cancellationToken);
         var disk = await database.Settings.AsNoTracking().SingleOrDefaultAsync(row => row.Key == "disk_usage_percent", cancellationToken);
         double? diskUsage = null;
         if (disk is not null && double.TryParse(disk.Value, CultureInfo.InvariantCulture, out var parsed) && parsed is >= 0 and <= 100) diskUsage = parsed;
-        return Results.Ok(new ServerStateResponse(databaseReady, latestSession is { StoppedAt: null },
-            latestSession?.StartedAt, latestSession?.BackupOk, diskUsage));
+        return Results.Ok(new ServerStateResponse(databaseReady, activeSession is not null,
+            activeSession?.StartedAt, latestCompletedSession?.BackupOk, diskUsage));
     }
 
     private static async Task<IResult> GetAuditLogAsync(

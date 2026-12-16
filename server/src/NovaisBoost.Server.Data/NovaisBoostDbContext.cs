@@ -86,6 +86,7 @@ public sealed class NovaisBoostDbContext(DbContextOptions<NovaisBoostDbContext> 
 
         modelBuilder.Entity<ServerSessionRecord>().ToTable("server_sessions").HasKey(row => row.Id);
         modelBuilder.Entity<ServerSessionRecord>().HasIndex(row => row.StartedAt);
+        modelBuilder.Entity<ServerSessionRecord>().HasIndex(row => row.StoppedAt).IsUnique().HasFilter("stopped_at IS NULL");
 
         modelBuilder.Entity<AdminUserRecord>().ToTable("admin_users").HasKey(row => row.Id);
         modelBuilder.Entity<AdminUserRecord>().HasIndex(row => row.Email).IsUnique();
