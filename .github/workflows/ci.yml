@@ -2,7 +2,15 @@ name: CI
 
 on:
   push:
+    paths:
+      - '**'
+      - '!server/**'
+      - 'src/NovaisBoost.Contracts/**'
   pull_request:
+    paths:
+      - '**'
+      - '!server/**'
+      - 'src/NovaisBoost.Contracts/**'
 
 jobs:
   build-and-test:
@@ -68,6 +76,16 @@ jobs:
           dotnet test tests/NovaisBoost.App.Tests -c Release
           --filter "FullyQualifiedName~ProofWaitsForRebootBeforeCapturingAfter|FullyQualifiedName~InputCommandIsReadOnlyAndReturnsJsonWithFindings|FullyQualifiedName~EmbeddedScreensRenderAsPlainTextAndTerminalOnesAreHandedOff|FullyQualifiedName~UpdateKeepsTheCurrentExeWhenTheNewOneCannotBePutInPlace"
           --logger "trx;LogFileName=app-portable.trx"
+      - name: Testes Contracts (cobertura mínima de 95%)
+        run: >-
+          dotnet test tests/NovaisBoost.Contracts.Tests -c Release
+          --logger "trx;LogFileName=contracts-linux.trx"
+          -p:CollectCoverage=true
+          "-p:Include=[NovaisBoost.Contracts]*"
+          -p:CoverletOutput=TestResults/
+          -p:CoverletOutputFormat=cobertura
+          -p:Threshold=95
+          -p:ThresholdType=line
       - name: Resultados Core no Linux
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +94,7 @@ jobs:
           path: |
             tests/NovaisBoost.Tests/TestResults/*
             tests/NovaisBoost.App.Tests/TestResults/*
+            tests/NovaisBoost.Contracts.Tests/TestResults/*
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 5
