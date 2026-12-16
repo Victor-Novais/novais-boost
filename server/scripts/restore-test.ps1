@@ -66,12 +66,12 @@ function Get-Count {
     param([Parameter(Mandatory)][string[]] $ComposeArguments)
 
     $lines = Invoke-Compose -ComposeArguments $ComposeArguments
-    $value = ($lines -join "`n").Trim()
-    if ($value -notmatch '^\d+(\|\d+)*$') {
-        throw "Compose count query returned an unexpected value: $value"
+    $values = @($lines | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\d+(\|\d+)*$' })
+    if ($values.Count -ne 1) {
+        throw "Compose count query returned an unexpected value: $($lines -join "`n")"
     }
 
-    return $value
+    return $values[0]
 }
 
 try {
