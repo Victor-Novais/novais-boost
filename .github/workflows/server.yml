@@ -47,6 +47,8 @@ jobs:
           git diff --exit-code -- server/docs/openapi.json
       - name: Test server unit project
         run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build
+      - name: Test server integration project
+        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build
       - name: Validate deployment Compose files without starting services
         run: |
           docker compose --project-name "novais-test-${GITHUB_RUN_ID}" --profile cloudflare --profile tailscale --profile backup --env-file server/deploy/.env.example -f server/deploy/compose.yaml config --quiet
