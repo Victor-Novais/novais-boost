@@ -7,20 +7,29 @@ using Spectre.Console;
 
 namespace NovaisBoost.App;
 
-internal sealed record BetaQueuedReport(string Path, DateTimeOffset QueuedAt, RunReport Report);
+internal sealed record BetaQueuedReport(string Path, DateTimeOffset QueuedAt, int Attempts,
+    DateTimeOffset NextAttemptAt, RunReport Report);
 
 /// <summary>Stores only redacted reports locally and retries them after a fresh review on the next interactive opening.</summary>
 internal static class BetaReportQueue
 {
-    internal static readonly TimeSpan Retention = TimeSpan.FromDays(7);
-    private const int SchemaVersion = 1;
+    internal static readonly TimeSpan Retention = TimeSpan.FromDays(30);
+    internal static readonly TimeSpan[] RetryDelays =
+    [
+        TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10), TimeSpan.FromHours(1), TimeSpan.FromHours(6), TimeSpan.FromHours(24)
+    ];
+    private const int SchemaVersion = 2;
+    private static readonly object RetryLock = new();
+    private static bool _retryScheduled;
+    private static bool _sendWorkerRunning;
+    private static DateTimeOffset _lastGuardianRetryCheck = DateTimeOffset.MinValue;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
     };
 
-    internal static bool Enqueue(AppServices app, RunReport report)
+    internal static bool Enqueue(AppServices app, RunReport report, DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(app);
         ArgumentNullException.ThrowIfNull(report);
@@ -48,14 +57,15 @@ internal static class BetaReportQueue
         }
 
         var directory = DirectoryPath(app);
-        var fileName = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) +
+        var queuedAt = (now ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        var fileName = queuedAt.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) +
             "-" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture) + ".json";
         var path = Path.Combine(directory, fileName);
         var temporary = path + ".tmp";
         try
         {
             Directory.CreateDirectory(directory);
-            var envelope = new QueueEnvelope(SchemaVersion, DateTimeOffset.UtcNow, safeReport);
+            var envelope = new QueueEnvelope(SchemaVersion, queuedAt, safeReport, Attempts: 0, NextAttemptAt: queuedAt);
             File.WriteAllText(temporary, JsonSerializer.Serialize(envelope, Json), new UTF8Encoding(false));
             File.Move(temporary, path);
             app.Log.Info(Strings.T("beta.queue.queued"));
@@ -102,7 +112,7 @@ internal static class BetaReportQueue
             var temporary = item.Path + ".tmp";
             try
             {
-                var envelope = new QueueEnvelope(SchemaVersion, item.QueuedAt, safeReport);
+                var envelope = new QueueEnvelope(SchemaVersion, item.QueuedAt, safeReport, item.Attempts, item.NextAttemptAt);
                 File.WriteAllText(temporary, JsonSerializer.Serialize(envelope, Json), new UTF8Encoding(false));
                 File.Move(temporary, item.Path, overwrite: true);
             }
@@ -146,8 +156,8 @@ internal static class BetaReportQueue
             try
             {
                 var envelope = JsonSerializer.Deserialize<QueueEnvelope>(File.ReadAllText(path), Json);
-                if (envelope is null || envelope.SchemaVersion != SchemaVersion || envelope.QueuedAt == default ||
-                    envelope.Report is null || !HasRequiredSections(envelope.Report) ||
+                if (envelope is null || envelope.SchemaVersion is not (1 or SchemaVersion) || envelope.QueuedAt == default ||
+                    envelope.Attempts < 0 || envelope.Report is null || !HasRequiredSections(envelope.Report) ||
                     RunReportValidator.Validate(envelope.Report).Count > 0)
                 {
                     RemoveFile(path);
@@ -162,7 +172,8 @@ internal static class BetaReportQueue
                     app.Log.Info(Strings.T("beta.queue.expired"));
                     continue;
                 }
-                pending.Add(new BetaQueuedReport(path, queuedAt, envelope.Report));
+                var nextAttemptAt = envelope.NextAttemptAt?.ToUniversalTime() ?? queuedAt;
+                pending.Add(new BetaQueuedReport(path, queuedAt, envelope.Attempts, nextAttemptAt, envelope.Report));
             }
             catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
             {
@@ -175,11 +186,52 @@ internal static class BetaReportQueue
     }
 
     internal static async Task RetryPendingAsync(AppServices app, Func<string, string, Task<bool>> confirm,
-        HttpMessageHandler? transport = null)
+        HttpMessageHandler? transport = null, DateTimeOffset? now = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
-        var approved = await ApproveAsync(app, confirm).ConfigureAwait(true);
+        var approved = await ApproveAsync(app, confirm, now).ConfigureAwait(true);
         if (approved.Count > 0)
-            ScheduleSends(app, approved, transport);
+            ScheduleSends(app, approved, transport, tokenStore);
+    }
+
+    internal static void ScheduleRetry(AppServices app, HttpMessageHandler? transport = null,
+        bool fromGuardian = false, DateTimeOffset? now = null, BetaInstallationTokenStore? tokenStore = null)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var currentTime = (now ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        lock (RetryLock)
+        {
+            if (_sendWorkerRunning || _retryScheduled ||
+                fromGuardian && currentTime - _lastGuardianRetryCheck < TimeSpan.FromMinutes(1))
+                return;
+            if (fromGuardian)
+                _lastGuardianRetryCheck = currentTime;
+            _retryScheduled = true;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var approved = await ApproveAsync(app, BuiltInBeta.ApproveAutomatically, currentTime).ConfigureAwait(false);
+                lock (RetryLock)
+                {
+                    if (approved.Count == 0)
+                        return;
+                    _sendWorkerRunning = true;
+                }
+                foreach (var (item, prepared) in approved)
+                    SendQueuedSafely(app, item, prepared, transport, tokenStore);
+            }
+            finally
+            {
+                lock (RetryLock)
+                {
+                    _retryScheduled = false;
+                    _sendWorkerRunning = false;
+                }
+            }
+        });
     }
 
     /// <summary>
@@ -187,14 +239,15 @@ internal static class BetaReportQueue
     /// exits (a command such as --otimizar would end the process before a background send finished).
     /// </summary>
     internal static IReadOnlyList<BetaReportSendResult> SendPendingNow(AppServices app, Func<string, string, Task<bool>> confirm,
-        HttpMessageHandler? transport = null)
+        HttpMessageHandler? transport = null, DateTimeOffset? now = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
         var results = new List<BetaReportSendResult>();
-        foreach (var (item, prepared) in ApproveAsync(app, confirm).GetAwaiter().GetResult())
+        foreach (var (item, prepared) in ApproveAsync(app, confirm, now).GetAwaiter().GetResult())
         {
             try
             {
-                results.Add(SendQueued(app, item, prepared, transport));
+                results.Add(SendQueued(app, item, prepared, transport, now, tokenStore));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
@@ -209,7 +262,8 @@ internal static class BetaReportQueue
     /// Shown after every interactive run: once the tester consented, the report is sent automatically and the result is shown;
     /// otherwise one line says why it stays on this PC.
     /// </summary>
-    internal static void OfferAfterRun(AppServices app, HttpMessageHandler? transport = null)
+    internal static void OfferAfterRun(AppServices app, HttpMessageHandler? transport = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
         ArgumentNullException.ThrowIfNull(app);
         var state = BetaReadiness.Check(app.Settings);
@@ -220,23 +274,31 @@ internal static class BetaReportQueue
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("beta.afterRun.notSent", Strings.T(BetaReadiness.TextKey(state))))}[/]");
             return;
         }
-        AnsiConsole.MarkupLine($"[grey]{Markup.Escape(Strings.T("beta.afterRun.sending"))}[/]");
-        foreach (var result in SendPendingNow(app, BuiltInBeta.ApproveAutomatically, transport))
+        foreach (var result in SendPendingNow(app, BuiltInBeta.ApproveAutomatically, transport,
+                     tokenStore: tokenStore))
         {
-            AnsiConsole.MarkupLine(result.Succeeded
-                ? $"[green]{Markup.Escape(Strings.T("beta.afterRun.sent", result.DocumentUrl ?? "-"))}[/]"
-                : $"[yellow]{Markup.Escape(Strings.T("beta.afterRun.failed", result.ErrorCode ?? "-"))}[/]");
+            var message = result.Succeeded
+                ? Strings.T("beta.afterRun.sent", result.RunId ?? "-")
+                : result.ErrorCode == "server_offline"
+                    ? Strings.T("beta.server.offline")
+                    : Strings.T("beta.afterRun.failed", result.ErrorCode ?? "-");
+            AnsiConsole.MarkupLine(result.ErrorCode == "server_offline"
+                ? $"[grey]{Markup.Escape(message)}[/]"
+                : result.Succeeded
+                    ? $"[green]{Markup.Escape(message)}[/]"
+                    : $"[yellow]{Markup.Escape(message)}[/]");
         }
     }
 
     private static async Task<IReadOnlyList<(BetaQueuedReport Item, PreparedBetaReport Prepared)>> ApproveAsync(AppServices app,
-        Func<string, string, Task<bool>> confirm)
+        Func<string, string, Task<bool>> confirm, DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(app);
         ArgumentNullException.ThrowIfNull(confirm);
         var approved = new List<(BetaQueuedReport Item, PreparedBetaReport Prepared)>();
-        var pending = LoadPending(app);
-        if (pending.Count == 0 || !BetaConsentGate.IsAllowed(app.Settings))
+        var currentTime = (now ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        var pending = LoadPending(app, currentTime).Where(item => item.NextAttemptAt <= currentTime).ToArray();
+        if (pending.Length == 0 || !BetaConsentGate.IsAllowed(app.Settings))
             return approved;
 
         foreach (var item in pending)
@@ -259,11 +321,23 @@ internal static class BetaReportQueue
     internal static int PendingCount(AppServices app) => LoadPending(app).Count;
 
     internal static BetaReportSendResult SendQueued(AppServices app, BetaQueuedReport item, PreparedBetaReport prepared,
-        HttpMessageHandler? transport = null)
+        HttpMessageHandler? transport = null, DateTimeOffset? now = null,
+        BetaInstallationTokenStore? tokenStore = null)
     {
-        var result = BetaReportClient.SendPrepared(app, prepared, transport);
+        var currentTime = (now ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        if (item.NextAttemptAt > currentTime)
+            return new(false, ErrorCode: "retry_not_due");
+        var result = BetaReportClient.SendPrepared(app, prepared, transport, tokenStore);
         if (!result.Succeeded)
+        {
+            if (result.ErrorCode is not ("consent_required" or "consent_changed"))
+            {
+                var attempts = item.Attempts + 1;
+                var delay = RetryDelays[Math.Min(attempts - 1, RetryDelays.Length - 1)];
+                SaveEnvelope(app, item, attempts, currentTime.Add(delay));
+            }
             return result;
+        }
         try
         {
             RemoveFile(item.Path);
@@ -276,22 +350,65 @@ internal static class BetaReportQueue
     }
 
     private static void ScheduleSends(AppServices app, IReadOnlyList<(BetaQueuedReport Item, PreparedBetaReport Prepared)> approved,
-        HttpMessageHandler? transport)
+        HttpMessageHandler? transport, BetaInstallationTokenStore? tokenStore)
     {
+        lock (RetryLock)
+        {
+            if (_sendWorkerRunning)
+                return;
+            _sendWorkerRunning = true;
+        }
         _ = Task.Run(() =>
         {
-            foreach (var (item, prepared) in approved)
+            try
             {
-                try
+                foreach (var (item, prepared) in approved)
                 {
-                    SendQueued(app, item, prepared, transport);
-                }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
-                {
-                    app.Log.Warning(Strings.T("beta.queue.failed", error.GetType().Name));
+                    SendQueuedSafely(app, item, prepared, transport, tokenStore);
                 }
             }
+            finally
+            {
+                lock (RetryLock)
+                    _sendWorkerRunning = false;
+            }
         });
+    }
+
+    private static void SendQueuedSafely(AppServices app, BetaQueuedReport item, PreparedBetaReport prepared,
+        HttpMessageHandler? transport, BetaInstallationTokenStore? tokenStore)
+    {
+        try
+        {
+            SendQueued(app, item, prepared, transport, tokenStore: tokenStore);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            app.Log.Warning(Strings.T("beta.queue.failed", error.GetType().Name));
+        }
+    }
+
+    private static void SaveEnvelope(AppServices app, BetaQueuedReport item, int attempts, DateTimeOffset nextAttemptAt)
+    {
+        var temporary = item.Path + ".tmp";
+        try
+        {
+            var envelope = new QueueEnvelope(SchemaVersion, item.QueuedAt, item.Report, attempts, nextAttemptAt);
+            File.WriteAllText(temporary, JsonSerializer.Serialize(envelope, Json), new UTF8Encoding(false));
+            File.Move(temporary, item.Path, overwrite: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            app.Log.Warning(Strings.T("beta.queue.failed", error.GetType().Name));
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+            {
+                try { File.Delete(temporary); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            }
+        }
     }
 
     private static string Summary(RunReport report, string endpoint) => Strings.T("beta.queue.summary",
@@ -324,5 +441,6 @@ internal static class BetaReportQueue
         if (File.Exists(path)) File.Delete(path);
     }
 
-    private sealed record QueueEnvelope(int SchemaVersion, DateTimeOffset QueuedAt, RunReport Report);
+    private sealed record QueueEnvelope(int SchemaVersion, DateTimeOffset QueuedAt, RunReport Report,
+        int Attempts = 0, DateTimeOffset? NextAttemptAt = null);
 }

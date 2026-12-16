@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -70,7 +71,7 @@ public sealed class BetaReportQueueTests
     }
 
     [Fact]
-    public void QueueRemovesReportsAfterSevenDays()
+    public void QueueRemovesReportsAfterThirtyDays()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
@@ -80,6 +81,27 @@ public sealed class BetaReportQueueTests
 
         Assert.Empty(BetaReportQueue.LoadPending(app, queued.QueuedAt.Add(BetaReportQueue.Retention)));
         Assert.False(File.Exists(queued.Path));
+    }
+
+    [Fact]
+    public void QueueReadsPreviousSevenDayEnvelopeAsImmediatelyDue()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        ConfigureConsent(fixture, "https://example.invalid/receiver");
+        var queuedAt = DateTimeOffset.Parse("2026-12-16T12:00:00Z", CultureInfo.InvariantCulture);
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app), queuedAt));
+        var path = Assert.Single(QueueFiles(app));
+        var envelope = JsonNode.Parse(File.ReadAllText(path))!;
+        envelope["schemaVersion"] = 1;
+        envelope.AsObject().Remove("attempts");
+        envelope.AsObject().Remove("nextAttemptAt");
+        File.WriteAllText(path, envelope.ToJsonString());
+
+        var migrated = Assert.Single(BetaReportQueue.LoadPending(app, queuedAt));
+
+        Assert.Equal(0, migrated.Attempts);
+        Assert.Equal(queuedAt, migrated.NextAttemptAt);
     }
 
     [Fact]
@@ -146,26 +168,62 @@ public sealed class BetaReportQueueTests
     }
 
     [Fact]
-    public void OfflineOrServerFailureKeepsTheQueueItemForRetry()
+    public void ConnectionFailureAndTunnelStatusesUseTheServerOfflineResultAndFirstBackoff()
+    {
+        foreach (var status in new[] { 0, 502, 503, 530 })
+        {
+            using var fixture = new MenuFixture();
+            var app = fixture.Create([]);
+            var id = ConfigureConsent(fixture, "https://example.invalid/receiver");
+            var now = DateTimeOffset.Parse("2026-12-16T12:00:00Z", CultureInfo.InvariantCulture);
+            Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app), now));
+            var queued = Assert.Single(BetaReportQueue.LoadPending(app, now));
+            var prepared = Assert.IsType<PreparedBetaReport>(BetaReportClient.PrepareRequest(app.Settings, queued.Report));
+            using var handler = status == 0
+                ? new FixedHandler(_ => throw new HttpRequestException("offline"))
+                : new FixedHandler(_ => Json((HttpStatusCode)status, "{\"error\":\"offline\"}"));
+
+            var result = BetaReportQueue.SendQueued(app, queued, prepared, handler, now, TokenStore(fixture, id));
+
+            Assert.False(result.Succeeded);
+            Assert.Equal("server_offline", result.ErrorCode);
+            var pending = Assert.Single(BetaReportQueue.LoadPending(app, now.AddMinutes(1)));
+            Assert.Equal(1, pending.Attempts);
+            Assert.Equal(now.AddMinutes(1), pending.NextAttemptAt);
+            Assert.True(File.Exists(queued.Path));
+        }
+    }
+
+    [Fact]
+    public void RetryBackoffUsesTheConfiguredSequenceAndCapsAtOneDay()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        ConfigureConsent(fixture, "https://example.invalid/receiver");
-        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
-        var queued = Assert.Single(BetaReportQueue.LoadPending(app));
-        var prepared = Assert.IsType<PreparedBetaReport>(BetaReportClient.PrepareRequest(app.Settings, queued.Report));
+        var id = ConfigureConsent(fixture, "https://example.invalid/receiver");
+        var now = DateTimeOffset.Parse("2026-12-16T12:00:00Z", CultureInfo.InvariantCulture);
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app), now));
+        var store = TokenStore(fixture, id);
 
-        using var offline = new FixedHandler(_ => throw new HttpRequestException("offline"));
-        var offlineResult = BetaReportQueue.SendQueued(app, queued, prepared, offline);
-        Assert.False(offlineResult.Succeeded);
-        Assert.Equal("transport_failed", offlineResult.ErrorCode);
-        Assert.True(File.Exists(queued.Path));
+        for (var attempt = 1; attempt <= 7; attempt++)
+        {
+            var queued = Assert.Single(BetaReportQueue.LoadPending(app, now));
+            var prepared = Assert.IsType<PreparedBetaReport>(BetaReportClient.PrepareRequest(app.Settings, queued.Report));
+            using var handler = new FixedHandler(_ => Json(HttpStatusCode.ServiceUnavailable, "{}"));
+            var result = BetaReportQueue.SendQueued(app, queued, prepared, handler, now, store);
 
-        using var unavailable = new FixedHandler(_ => Json(HttpStatusCode.ServiceUnavailable, "{\"error\":\"offline\"}"));
-        var serverResult = BetaReportQueue.SendQueued(app, queued, prepared, unavailable);
-        Assert.False(serverResult.Succeeded);
-        Assert.Equal("receiver_rejected", serverResult.ErrorCode);
-        Assert.True(File.Exists(queued.Path));
+            Assert.Equal("server_offline", result.ErrorCode);
+            Assert.Equal(1, handler.Calls);
+            var expectedDelay = BetaReportQueue.RetryDelays[Math.Min(attempt - 1, BetaReportQueue.RetryDelays.Length - 1)];
+            var updated = Assert.Single(BetaReportQueue.LoadPending(app, now.Add(expectedDelay)));
+            Assert.Equal(attempt, updated.Attempts);
+            Assert.Equal(now.Add(expectedDelay), updated.NextAttemptAt);
+
+            using var tooSoon = new FixedHandler(_ => throw new InvalidOperationException("must not be sent early"));
+            var early = BetaReportQueue.SendQueued(app, updated, prepared, tooSoon, updated.NextAttemptAt.AddTicks(-1), store);
+            Assert.Equal("retry_not_due", early.ErrorCode);
+            Assert.Equal(0, tooSoon.Calls);
+            now = updated.NextAttemptAt;
+        }
     }
 
     [Fact]
@@ -177,10 +235,10 @@ public sealed class BetaReportQueueTests
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
         var queued = Assert.Single(BetaReportQueue.LoadPending(app));
         var prepared = Assert.IsType<PreparedBetaReport>(BetaReportClient.PrepareRequest(app.Settings, queued.Report));
-        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created,
-            "{\"ok\":true,\"documentUrl\":\"https://docs.google.com/document/d/fake/edit\",\"runId\":\"run-success\"}"));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Accepted, "{\"runId\":\"run-success\",\"duplicate\":false}"));
 
-        var result = BetaReportQueue.SendQueued(app, queued, prepared, handler);
+        var id = app.Settings.BetaOrDefault.InstallationId!;
+        var result = BetaReportQueue.SendQueued(app, queued, prepared, handler, tokenStore: TokenStore(fixture, id));
 
         Assert.True(result.Succeeded);
         Assert.False(File.Exists(queued.Path));
@@ -195,9 +253,10 @@ public sealed class BetaReportQueueTests
         ConfigureConsent(fixture, "https://example.invalid/receiver");
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
         var queued = Assert.Single(BetaReportQueue.LoadPending(app));
-        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created, "{\"ok\":true}"));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Accepted, "{\"runId\":\"run-background\",\"duplicate\":false}"));
 
-        await BetaReportQueue.RetryPendingAsync(app, (_, _) => Task.FromResult(false), handler);
+        await BetaReportQueue.RetryPendingAsync(app, (_, _) => Task.FromResult(false), handler,
+            tokenStore: TokenStore(fixture, app.Settings.BetaOrDefault.InstallationId!));
 
         Assert.Equal(0, handler.Calls);
         Assert.True(File.Exists(queued.Path));
@@ -211,38 +270,39 @@ public sealed class BetaReportQueueTests
         ConfigureConsent(fixture, "https://example.invalid/receiver");
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
         using var handler = new BlockingHandler();
+        var id = app.Settings.BetaOrDefault.InstallationId!;
 
         await BetaReportQueue.RetryPendingAsync(app, (summary, json) =>
         {
             Assert.Contains("PC beta", summary, StringComparison.Ordinal);
             Assert.Contains("example.invalid", summary, StringComparison.Ordinal);
             using var payload = JsonDocument.Parse(json);
-            Assert.Equal("report", payload.RootElement.GetProperty("action").GetString());
+            Assert.True(payload.RootElement.TryGetProperty("identification", out _));
             return Task.FromResult(true);
-        }, handler).WaitAsync(TimeSpan.FromSeconds(2));
+        }, handler, tokenStore: TokenStore(fixture, id)).WaitAsync(TimeSpan.FromSeconds(2));
         await handler.RequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.Single(QueueFiles(app));
 
-        handler.Complete(Json(HttpStatusCode.Created, "{\"ok\":true,\"documentUrl\":null,\"runId\":\"run-background\"}"));
+        handler.Complete(Json(HttpStatusCode.Accepted, "{\"runId\":\"run-background\",\"duplicate\":false}"));
         await WaitUntilAsync(() => QueueFiles(app).Length == 0);
         Assert.Empty(BetaReportQueue.LoadPending(app));
     }
 
     [Fact]
-    public void SendPendingNowWaitsForTheSendAndReturnsTheDocumentLink()
+    public void SendPendingNowWaitsForTheSendAndReturnsTheRunId()
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
         ConfigureConsent(fixture, "https://example.invalid/receiver");
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
-        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created,
-            "{\"ok\":true,\"documentUrl\":\"https://docs.google.com/document/d/fake/edit\",\"runId\":\"run-now\"}"));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Accepted, "{\"runId\":\"run-now\",\"duplicate\":false}"));
 
-        var results = BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler);
+        var results = BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler,
+            tokenStore: TokenStore(fixture, app.Settings.BetaOrDefault.InstallationId!));
 
         var result = Assert.Single(results);
         Assert.True(result.Succeeded);
-        Assert.Equal("https://docs.google.com/document/d/fake/edit", result.DocumentUrl);
+        Assert.Equal("run-now", result.RunId);
         Assert.Equal(1, handler.Calls);
         Assert.Empty(QueueFiles(app));
     }
@@ -256,9 +316,11 @@ public sealed class BetaReportQueueTests
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
         using var handler = new FixedHandler(_ => Json(HttpStatusCode.ServiceUnavailable, "{\"error\":\"offline\"}"));
 
-        var result = Assert.Single(BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler));
+        var result = Assert.Single(BetaReportQueue.SendPendingNow(app, (_, _) => Task.FromResult(true), handler,
+            tokenStore: TokenStore(fixture, app.Settings.BetaOrDefault.InstallationId!)));
 
         Assert.False(result.Succeeded);
+        Assert.Equal("server_offline", result.ErrorCode);
         Assert.Single(QueueFiles(app));
     }
 
@@ -267,7 +329,7 @@ public sealed class BetaReportQueueTests
     {
         using var fixture = new MenuFixture();
         var app = fixture.Create([]);
-        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created, "{\"ok\":true}"));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Accepted, "{\"runId\":\"run-auto\",\"duplicate\":false}"));
 
         var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler), app, "", width: 200);
 
@@ -297,14 +359,32 @@ public sealed class BetaReportQueueTests
         var app = fixture.Create([]);
         ConfigureConsent(fixture, "https://example.invalid/receiver");
         Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
-        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Created,
-            "{\"ok\":true,\"documentUrl\":\"https://docs.google.com/document/d/auto/edit\",\"runId\":\"run-auto\"}"));
+        using var handler = new FixedHandler(_ => Json(HttpStatusCode.Accepted, "{\"runId\":\"run-auto\",\"duplicate\":false}"));
 
-        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler), app, "", width: 400);
+        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler,
+            TokenStore(fixture, app.Settings.BetaOrDefault.InstallationId!)), app, "", width: 400);
 
         Assert.Equal(1, handler.Calls);
-        Assert.Contains("https://docs.google.com/document/d/auto/edit", output, StringComparison.Ordinal);
+        Assert.Contains("run-auto", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("docs.google.com", output, StringComparison.Ordinal);
         Assert.Empty(QueueFiles(app));
+    }
+
+    [Fact]
+    public void OfflineMessageIsNeutralAndDisplayedOnOneLine()
+    {
+        using var fixture = new MenuFixture();
+        var app = fixture.Create([]);
+        var id = ConfigureConsent(fixture, "https://example.invalid/receiver");
+        Assert.True(BetaReportQueue.Enqueue(app, CreateReport(app)));
+        using var handler = new FixedHandler(_ => throw new HttpRequestException("offline"));
+
+        var output = ConsoleReviewTests.Draw(_ => BetaReportQueue.OfferAfterRun(app, handler, TokenStore(fixture, id)), app, "", width: 300);
+
+        Assert.Contains(Strings.T("beta.server.offline"), output, StringComparison.Ordinal);
+        Assert.DoesNotContain("failed", output, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("sending", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Single(output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
     }
 
     [Fact]
@@ -333,6 +413,13 @@ public sealed class BetaReportQueueTests
         new AppSettings(Beta: new BetaSettings("PC beta", id, Enabled: true, Prompted: true,
             Endpoint: endpoint, Code: Code, ConsentEndpoint: endpoint)).Save(fixture.Directory);
         return id;
+    }
+
+    private static BetaInstallationTokenStore TokenStore(MenuFixture fixture, string id)
+    {
+        var store = new BetaInstallationTokenStore(Path.Combine(fixture.Directory, "beta-token.dat"), new TestProtector());
+        store.Save(new BetaInstallationToken("https://example.invalid/receiver", id, "fake-installation-token"));
+        return store;
     }
 
     private static RunReport CreateReport(AppServices app) => RunReportFactory.Create(app,
@@ -383,5 +470,19 @@ public sealed class BetaReportQueueTests
         }
 
         public void Complete(HttpResponseMessage response) => _response.TrySetResult(response);
+    }
+
+    private sealed class TestProtector : NovaisBoost.App.Telemetry.IUserDataProtector
+    {
+        public byte[] Protect(ReadOnlySpan<byte> data) => Transform(data);
+        public byte[] Unprotect(ReadOnlySpan<byte> data) => Transform(data);
+
+        private static byte[] Transform(ReadOnlySpan<byte> data)
+        {
+            var protectedData = data.ToArray();
+            for (var index = 0; index < protectedData.Length; index++)
+                protectedData[index] ^= 0xA5;
+            return protectedData;
+        }
     }
 }

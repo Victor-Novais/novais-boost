@@ -10,7 +10,8 @@ namespace NovaisBoost.App;
 /// Background loop (F17): waits for process start events (no polling while idle), applies GuardianPolicy while a game runs
 /// and restores everything it changed when the game closes or the Guardian stops.
 /// </summary>
-internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, bool echo, IGuardianRuntime runtime)
+internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, bool echo, IGuardianRuntime runtime,
+    Action? onTick = null)
 {
     private static readonly TimeSpan ActiveTick = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan IdleFallback = TimeSpan.FromSeconds(15);
@@ -60,6 +61,7 @@ internal sealed class GuardianService(GuardianPolicy policy, IActionLog log, boo
             while (running())
             {
                 Tick();
+                onTick?.Invoke();
                 wait(_gameRunning);
             }
         }

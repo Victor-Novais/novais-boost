@@ -166,5 +166,6 @@ internal sealed class AppServices
     }
 
     public GuardianService Guardian(bool echo) => new(GuardianPolicy(), Log, echo,
-        _runtime.GuardianRuntime ?? new WindowsGuardianRuntime(new GuardianEnvironment(Settings.PcOrDefault.FormFactor, Log)));
+        _runtime.GuardianRuntime ?? new WindowsGuardianRuntime(new GuardianEnvironment(Settings.PcOrDefault.FormFactor, Log)),
+        () => BetaReportQueue.ScheduleRetry(this, fromGuardian: true));
 }

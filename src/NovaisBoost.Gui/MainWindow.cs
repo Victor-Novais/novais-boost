@@ -362,7 +362,9 @@ internal sealed class MainWindow : Window
             foreach (var sent in await Task.Run(() => BetaReportQueue.SendPendingNow(_app, BuiltInBeta.ApproveAutomatically)))
                 _content.Children.Add(new TextBlock
                 {
-                    Text = sent.Succeeded ? T("beta.afterRun.sent", sent.DocumentUrl ?? "-") : T("beta.afterRun.failed", sent.ErrorCode ?? "-"),
+                    Text = sent.Succeeded ? T("beta.afterRun.sent", sent.RunId ?? "-")
+                        : sent.ErrorCode == "server_offline" ? T("beta.server.offline")
+                        : T("beta.afterRun.failed", sent.ErrorCode ?? "-"),
                     Foreground = Grey, TextWrapping = TextWrapping.Wrap
                 });
         }
