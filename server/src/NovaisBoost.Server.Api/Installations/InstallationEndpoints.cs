@@ -11,8 +11,50 @@ public static class InstallationEndpoints
         endpoints.MapPost("/v1/installations", RegisterInstallationAsync)
             .AllowAnonymous()
             .WithName("RegisterInstallation");
+        endpoints.MapDelete("/v1/installations/me", DeleteInstallationAsync)
+            .AllowAnonymous()
+            .WithName("DeleteCurrentInstallation");
 
         return endpoints;
+    }
+
+    private static async Task<IResult> DeleteInstallationAsync(
+        HttpContext context,
+        IInstallationTokenStore installations,
+        IInstallationTokenProtector tokenProtector,
+        IInstallationDeletionStore deletionStore,
+        CancellationToken cancellationToken)
+    {
+        var lookup = await InstallationBearerAuthenticator.AuthenticateAsync(
+            context,
+            installations,
+            tokenProtector,
+            cancellationToken);
+        switch (lookup.Status)
+        {
+            case InstallationTokenLookupStatus.NotFound:
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+                return Problem(StatusCodes.Status401Unauthorized, "unauthorized", "É necessário um token de instalação válido.");
+            case InstallationTokenLookupStatus.Revoked:
+                return Problem(StatusCodes.Status403Forbidden, "revoked", "A instalação foi revogada.");
+            case InstallationTokenLookupStatus.Unavailable:
+                return Problem(StatusCodes.Status503ServiceUnavailable, "store_unavailable", "A exclusão não está disponível.");
+            case InstallationTokenLookupStatus.Active when lookup.Installation is not null:
+                break;
+            default:
+                return Problem(StatusCodes.Status500InternalServerError, "deletion_failed", "Não foi possível excluir a instalação.");
+        }
+
+        var status = await deletionStore.DeleteAllAsync(lookup.Installation!.InstallationId, cancellationToken);
+        return status switch
+        {
+            InstallationDeletionStatus.Deleted or InstallationDeletionStatus.AlreadyDeleted => Results.NoContent(),
+            InstallationDeletionStatus.Unavailable => Problem(
+                StatusCodes.Status503ServiceUnavailable,
+                "store_unavailable",
+                "A exclusão não está disponível."),
+            _ => Problem(StatusCodes.Status500InternalServerError, "deletion_failed", "Não foi possível excluir a instalação.")
+        };
     }
 
     private static async Task<IResult> RegisterInstallationAsync(

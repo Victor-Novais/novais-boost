@@ -660,3 +660,7 @@ O guia só autoriza começar quando o organizador entregar um executável confi�
 ## Decisão F59.5 · paridade da base coletiva (16/12/2026)
 
 As rotas do plano validam uma lista de até 100 `CommunityResult`; cada registro aceita os mesmos campos, faixas, regexes e intervalo ordenado do Worker. IDs de ajuste repetidos viram uma única linha; o repositório recebe apenas os dados coletivos e nenhum GUID de instalação. As consultas usam a aproximação normal de IC 95%, excluem ajustes com menos de três amostras, contam resultados `Worse` e agrupam a visão pública em pares amplos CPU/GPU; `proven` exige N ≥ 30, limite inferior positivo e zero resultados piores. O filtro de mês mantém a validação por formato `YYYY-MM` do Worker. Evidência e resumo recebem cache público por 5 minutos. O Server CI executa também `npm test` para manter a referência de paridade Worker; ambos os conjuntos de testes usam armazenamento em memória.
+
+## Decisão F59.6 · exclusão de instalação pelo bearer (16/12/2026)
+
+`DELETE /v1/installations/me` usa o mesmo lookup HMAC do bearer e só chama a exclusão quando a instalação está ativa. O store remove em uma transação a instalação e todos os dados dependentes (relatórios, erros, projeções e linhas coletivas), invalida o token e grava em `audit_log` somente a ação genérica `installation.self_delete`, sem ID nem conteúdo apagado. Repetição depois da exclusão também responde `204`; store ausente falha com `503` sem alegar que excluiu. Os testes usam duas instalações para provar que a outra permanece intacta e não criam dados reais.

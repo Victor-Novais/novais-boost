@@ -11,6 +11,7 @@ using NovaisBoost.Server.Api.Reports;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.TryAddSingleton<IDatabaseReadinessProbe, UnconfiguredDatabaseReadinessProbe>();
 builder.Services.TryAddSingleton<IInstallationRegistrationStore, UnavailableInstallationRegistrationStore>();
+builder.Services.TryAddSingleton<IInstallationDeletionStore, UnavailableInstallationDeletionStore>();
 builder.Services.TryAddSingleton<IInstallationTokenStore, UnavailableInstallationTokenStore>();
 builder.Services.TryAddSingleton<IInstallationTokenProtector>(_ =>
     new InstallationTokenProtector(builder.Configuration["InstallationTokens:Pepper"]));
