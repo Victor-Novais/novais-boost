@@ -7,8 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/NovaisBoost.Server.Data/NovaisBoost.Server.Data.csproj" />
+    <ProjectReference Include="../../src/NovaisBoost.Server.Cli/NovaisBoost.Server.Cli.csproj" />
     <ProjectReference Include="../../../src/NovaisBoost.Contracts/NovaisBoost.Contracts.csproj" />
+    <Content Include="../../../beta/samples/*.json" Link="Samples/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="coverlet.msbuild" Version="6.0.4" PrivateAssets="all" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
     <Using Include="Xunit" />

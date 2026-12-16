@@ -1,7 +1,8 @@
 # API do servidor NOVAIS boost
 
 Contrato HTTP da API beta. O [OpenAPI 3.1](openapi.json) é gerado no build a partir dos metadados dos endpoints. A CI gera
-uma cópia e falha quando ela difere deste arquivo versionado. A API não publica uma rota de documentação em runtime.
+uma cópia e falha quando ela difere deste arquivo versionado. A API não publica uma rota de documentação em runtime; `/openapi/v1.json`
+é mapeada somente no environment isolado `OpenApiTests` para conferir o contrato e a autenticação em testes HTTP.
 
 Todas as rotas usam JSON UTF-8, exceto respostas `204` e `202` sem corpo. Erros usam `application/problem+json` e um campo
 `type` estável em `https://novais.invalid/problems/{código}`; detalhes internos e pilhas não são retornados.
@@ -33,7 +34,9 @@ Os campos, tipos JSON, parâmetros, autenticação bearer e respostas descritos 
 
 O IP para quota é lido de `CF-Connecting-IP` quando a API está atrás do túnel Cloudflare; ele permanece somente na memória do
 processo e nunca é gravado em tabelas, relatórios, auditoria ou logs. O token da instalação é armazenado como hash com pepper;
-seu valor original não é persistido.
+seu valor original não é persistido. Instalações, códigos beta, relatórios brutos já redigidos, projeções, erros, resultados
+coletivos e auditoria são persistidos em PostgreSQL. A prontidão consulta o banco real e retorna indisponível quando ele não
+responde.
 
 ## Segurança e privacidade
 

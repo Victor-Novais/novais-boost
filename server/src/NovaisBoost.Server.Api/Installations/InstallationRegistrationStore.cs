@@ -21,6 +21,7 @@ public enum InstallationRegistrationStatus
     Rotated,
     InvalidBetaCode,
     RevokedBetaCode,
+    RevokedInstallation,
     Unavailable
 }
 

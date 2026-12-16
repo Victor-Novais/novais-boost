@@ -11,7 +11,6 @@ namespace NovaisBoost.Server.Api.Security;
 public sealed class ApiRequestGuardMiddleware(
     RequestDelegate next,
     IRequestRateLimiter rateLimiter,
-    IInstallationTokenStore installations,
     IInstallationTokenProtector tokenProtector,
     TimeProvider timeProvider)
 {
@@ -20,9 +19,9 @@ public sealed class ApiRequestGuardMiddleware(
     private static readonly TimeSpan InstallationSubmissionWindow = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan IpSubmissionWindow = TimeSpan.FromHours(1);
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, IInstallationTokenStore installations)
     {
-        if (await IsRateLimitedAsync(context))
+        if (await IsRateLimitedAsync(context, installations))
         {
             return;
         }
@@ -98,7 +97,7 @@ public sealed class ApiRequestGuardMiddleware(
         }
     }
 
-    private async ValueTask<bool> IsRateLimitedAsync(HttpContext context)
+    private async ValueTask<bool> IsRateLimitedAsync(HttpContext context, IInstallationTokenStore installations)
     {
         var method = context.Request.Method;
         var endpointName = context.GetEndpoint()?.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName;

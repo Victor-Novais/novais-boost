@@ -116,6 +116,10 @@ public static class InstallationEndpoints
                 StatusCodes.Status403Forbidden,
                 "revoked",
                 "O código beta foi revogado."),
+            InstallationRegistrationStatus.RevokedInstallation => Problem(
+                StatusCodes.Status403Forbidden,
+                "revoked",
+                "A instalação foi revogada."),
             InstallationRegistrationStatus.Unavailable => Problem(
                 StatusCodes.Status503ServiceUnavailable,
                 "registration_store_unavailable",

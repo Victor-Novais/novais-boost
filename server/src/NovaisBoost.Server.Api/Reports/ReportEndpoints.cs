@@ -125,7 +125,11 @@ public static class ReportEndpoints
             return Problem(StatusCodes.Status400BadRequest, "pc_name_mismatch", "O nome do PC não corresponde à instalação.");
         }
 
-        var redactedReport = RunReportPrivacyRedactor.Redact(report, "[redigido]");
+        var redacted = RunReportPrivacyRedactor.Redact(report, "[redigido]", [installation.PcName]);
+        var redactedReport = redacted with
+        {
+            Identification = redacted.Identification with { PcName = "[redigido]" }
+        };
         var redactedJson = RunReportJson.Serialize(redactedReport);
         var stored = await store.StoreAsync(
             installation.InstallationId,
