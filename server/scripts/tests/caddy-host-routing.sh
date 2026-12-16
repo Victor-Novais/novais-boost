@@ -88,9 +88,7 @@ echo 'Caddy denied cross-host routes and the Tailscale Funnel API listener denie
 
 (
     cd "$repo_root/server/web"
-    NOVAIS_CSP_PANEL_URL="http://127.0.0.1:$test_port/" \
-    NOVAIS_CSP_PANEL_HOST=painel.example.invalid \
-    NOVAIS_CSP_API_URL="http://127.0.0.1:$test_port/health" \
-    NOVAIS_CSP_API_HOST=api.example.invalid \
+    NOVAIS_CSP_PANEL_URL="http://painel.example.invalid:$test_port/" \
+    NOVAIS_CSP_API_URL="http://api.example.invalid:$test_port/health" \
         pnpm exec playwright test e2e/security-headers.spec.ts
 )

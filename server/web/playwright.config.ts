@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 const serverE2eUrl = process.env.NOVAIS_E2E_BASE_URL
+const caddySecurityTest = Boolean(process.env.NOVAIS_CSP_PANEL_URL)
 
 export default defineConfig({
   testDir: './e2e',
@@ -11,6 +12,9 @@ export default defineConfig({
   use: {
     baseURL: serverE2eUrl ?? 'http://127.0.0.1:5173',
     extraHTTPHeaders: serverE2eUrl ? { Host: process.env.NOVAIS_E2E_PANEL_HOST ?? 'painel.example.invalid' } : undefined,
+    launchOptions: caddySecurityTest ? {
+      args: ['--host-resolver-rules=MAP painel.example.invalid 127.0.0.1, MAP api.example.invalid 127.0.0.1'],
+    } : undefined,
     trace: 'retain-on-failure',
   },
   webServer: process.env.NOVAIS_CSP_PANEL_URL || serverE2eUrl ? undefined : {
