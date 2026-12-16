@@ -90,37 +90,43 @@ public static class AdminAnalysisEndpoints
         var tweaks = database.RunTweaks.AsNoTracking().Where(row => row.TweakId == id && runIds.Contains(row.RunId));
         var total = await tweaks.CountAsync(cancellationToken);
         if (total == 0) return Results.NotFound();
-        var reasons = await tweaks.Where(row => row.Status == "skipped" || row.Status == "pending" || row.Status == "failed")
+        var reasonRows = await tweaks.Where(row => row.Status == "skipped" || row.Status == "pending" || row.Status == "failed")
             .GroupBy(row => new { row.Status, row.Reason })
-            .Select(group => new TweakReasonCount(group.Key.Status, group.Key.Reason, group.Count()))
+            .Select(group => new { group.Key.Status, group.Key.Reason, Count = group.Count() })
             .OrderByDescending(row => row.Count).ThenBy(row => row.Reason)
             .ToArrayAsync(cancellationToken);
-        var byHardware = await (from tweak in tweaks
+        var reasons = reasonRows.Select(row => new TweakReasonCount(row.Status, row.Reason, row.Count)).ToArray();
+        var hardwareRows = await (from tweak in tweaks
             join run in database.Runs.AsNoTracking() on tweak.RunId equals run.Id
             where tweak.Status == "failed"
             group tweak by new { run.CpuVendor, run.GpuVendor } into grouped
-            select new TweakFailureBreakdown(
-                (grouped.Key.CpuVendor ?? "other") + "/" + (grouped.Key.GpuVendor ?? "other"),
-                null, null, grouped.Count())
+            select new
+            {
+                HardwareClass = (grouped.Key.CpuVendor ?? "other") + "/" + (grouped.Key.GpuVendor ?? "other"),
+                Count = grouped.Count()
+            }
             into row
             orderby row.Count descending
             select row).ToArrayAsync(cancellationToken);
-        var byWindows = await (from tweak in tweaks
+        var byHardware = hardwareRows.Select(row => new TweakFailureBreakdown(row.HardwareClass, null, null, row.Count)).ToArray();
+        var windowsRows = await (from tweak in tweaks
             join run in database.Runs.AsNoTracking() on tweak.RunId equals run.Id
             where tweak.Status == "failed"
             group tweak by (run.WindowsBuild ?? run.WindowsVersion ?? "desconhecido") into grouped
-            select new TweakFailureBreakdown(null, grouped.Key, null, grouped.Count())
+            select new { WindowsBuild = grouped.Key, Count = grouped.Count() }
             into row
             orderby row.Count descending
             select row).ToArrayAsync(cancellationToken);
-        var byVersion = await (from tweak in tweaks
+        var byWindows = windowsRows.Select(row => new TweakFailureBreakdown(null, row.WindowsBuild, null, row.Count)).ToArray();
+        var versionRows = await (from tweak in tweaks
             join run in database.Runs.AsNoTracking() on tweak.RunId equals run.Id
             where tweak.Status == "failed"
             group tweak by run.AppVersion into grouped
-            select new TweakFailureBreakdown(null, null, grouped.Key, grouped.Count())
+            select new { AppVersion = grouped.Key, Count = grouped.Count() }
             into row
             orderby row.Count descending
             select row).ToArrayAsync(cancellationToken);
+        var byVersion = versionRows.Select(row => new TweakFailureBreakdown(null, null, row.AppVersion, row.Count)).ToArray();
         var recentRuns = await (from tweak in tweaks
                                 join run in database.Runs.AsNoTracking() on tweak.RunId equals run.Id
                                 orderby run.StartedAt descending, run.Id descending
@@ -136,24 +142,27 @@ public static class AdminAnalysisEndpoints
     {
         if (!TryFilter(from, to, version, hw, windows, mode, out var filter, out var problem)) return problem!;
         var runIds = ApplyFilters(database.Runs.AsNoTracking(), filter!).Select(run => run.Id);
-        var items = await database.RunProblems.AsNoTracking().Where(row => runIds.Contains(row.RunId))
+        var groupedItems = await database.RunProblems.AsNoTracking().Where(row => runIds.Contains(row.RunId))
             .GroupBy(row => new { row.RuleId, row.Title, row.Severity })
-            .Select(group => new DiagnosticSummary(
+            .Select(group => new
+            {
                 group.Key.RuleId,
                 group.Key.Title,
                 group.Key.Severity,
-                group.Count(row => row.Phase == "before"),
-                group.Count(row => row.Phase == "after"),
-                group.Count(row => row.State == "resolved"),
-                group.Count(row => row.State == "continuing"),
-                group.Count(row => row.State == "new"),
-                0,
-                0))
+                TriggeredBefore = group.Count(row => row.Phase == "before"),
+                TriggeredAfter = group.Count(row => row.Phase == "after"),
+                Resolved = group.Count(row => row.State == "resolved"),
+                Persistent = group.Count(row => row.State == "continuing"),
+                NewAfter = group.Count(row => row.State == "new")
+            })
             .OrderByDescending(row => row.Persistent)
             .ThenByDescending(row => row.TriggeredBefore)
             .ThenBy(row => row.RuleId)
             .Take(500)
             .ToArrayAsync(cancellationToken);
+        var items = groupedItems.Select(row => new DiagnosticSummary(
+            row.RuleId, row.Title, row.Severity, row.TriggeredBefore, row.TriggeredAfter,
+            row.Resolved, row.Persistent, row.NewAfter, 0, 0)).ToArray();
         var suspectCounts = await database.Alerts.AsNoTracking()
             .Where(row => row.ResolvedAt == null && row.Kind == "rule_suspect")
             .GroupBy(row => row.Key)
@@ -187,15 +196,25 @@ public static class AdminAnalysisEndpoints
         if (filter.AppVersion is { } appVersion) community = community.Where(row => row.AppVersion == appVersion);
         if (filter.HardwareClass is { } hardware) community = community.Where(row => row.HwClass == hardware);
         if (filter.WindowsBuild is { } build) community = community.Where(row => row.WindowsBuild == build);
-        var communityGroups = await community.GroupBy(row => new { row.HwClass, row.Group, row.Game })
-            .Select(group => new CommunityGainGroup(
-                group.Key.HwClass, group.Key.Group, group.Key.Game, group.Count(),
-                group.Average(row => row.AverageFpsChange), group.Average(row => row.OnePercentLowChange),
-                group.Average(row => row.CiLowPercent), group.Average(row => row.CiHighPercent),
-                group.Count(row => row.CiLowPercent > 0)))
+        var communityRows = await community.GroupBy(row => new { row.HwClass, row.Group, row.Game })
+            .Select(group => new
+            {
+                group.Key.HwClass,
+                group.Key.Group,
+                group.Key.Game,
+                Count = group.Count(),
+                AverageFpsChange = group.Average(row => row.AverageFpsChange),
+                AverageOnePercentLowChange = group.Average(row => row.OnePercentLowChange),
+                AverageCiLow = group.Average(row => row.CiLowPercent),
+                AverageCiHigh = group.Average(row => row.CiHighPercent),
+                ProvenGainCount = group.Count(row => row.CiLowPercent > 0)
+            })
             .OrderByDescending(row => row.Count)
             .Take(500)
             .ToArrayAsync(cancellationToken);
+        var communityGroups = communityRows.Select(row => new CommunityGainGroup(
+            row.HwClass, row.Group, row.Game, row.Count, row.AverageFpsChange,
+            row.AverageOnePercentLowChange, row.AverageCiLow, row.AverageCiHigh, row.ProvenGainCount)).ToArray();
         return Results.Ok(new GainAnalysisResponse(runGain, communityGroups,
             communityGroups.Sum(row => row.Count - row.ProvenGainCount)));
     }
@@ -241,16 +260,24 @@ public static class AdminAnalysisEndpoints
     {
         if (!TryFilter(from, to, version, hw, windows, mode, out var filter, out var problem)) return problem!;
         var runs = ApplyFilters(database.Runs.AsNoTracking(), filter!);
-        var summaries = await runs.GroupBy(run => run.AppVersion)
-            .Select(group => new VersionSummary(
-                group.Key, group.Count(), group.Min(row => row.StartedAt), group.Max(row => row.StartedAt),
-                group.Select(row => row.InstallationId).Distinct().Count(),
-                group.Sum(run => database.RunTweaks.Count(tweak => tweak.RunId == run.Id && tweak.Status == "failed")),
-                group.Sum(run => database.RunTweaks.Count(tweak => tweak.RunId == run.Id &&
-                    (tweak.Status == "appliedVerified" || tweak.Status == "appliedUnverified")))))
+        var versionRows = await runs.GroupBy(run => run.AppVersion)
+            .Select(group => new
+            {
+                Version = group.Key,
+                Runs = group.Count(),
+                FirstRunAt = group.Min(row => row.StartedAt),
+                LastRunAt = group.Max(row => row.StartedAt),
+                Installations = group.Select(row => row.InstallationId).Distinct().Count(),
+                FailedTweaks = group.Sum(run => database.RunTweaks.Count(tweak => tweak.RunId == run.Id && tweak.Status == "failed")),
+                AppliedTweaks = group.Sum(run => database.RunTweaks.Count(tweak => tweak.RunId == run.Id &&
+                    (tweak.Status == "appliedVerified" || tweak.Status == "appliedUnverified")))
+            })
             .OrderByDescending(row => row.LastRunAt)
             .Take(20)
             .ToArrayAsync(cancellationToken);
+        var summaries = versionRows.Select(row => new VersionSummary(
+            row.Version, row.Runs, row.FirstRunAt, row.LastRunAt, row.Installations,
+            row.FailedTweaks, row.AppliedTweaks)).ToArray();
         if (summaries.Length < 2) return Results.Ok(new VersionComparisonResponse(summaries, null));
         var current = summaries[0];
         var previous = summaries[1];
@@ -283,11 +310,12 @@ public static class AdminAnalysisEndpoints
     private static async Task<IResult> GetFieldAuditExportAsync(
         TimeProvider timeProvider, NovaisBoostDbContext database, CancellationToken cancellationToken)
     {
-        var groups = await database.Alerts.AsNoTracking().Where(row => row.ResolvedAt == null)
+        var groupedFindings = await database.Alerts.AsNoTracking().Where(row => row.ResolvedAt == null)
             .GroupBy(row => new { row.Kind, row.Severity })
-            .Select(group => new FieldFindingCount(group.Key.Kind, group.Key.Severity, group.Count()))
+            .Select(group => new { group.Key.Kind, group.Key.Severity, Count = group.Count() })
             .OrderBy(row => row.Kind).ThenBy(row => row.Severity)
             .ToArrayAsync(cancellationToken);
+        var groups = groupedFindings.Select(row => new FieldFindingCount(row.Kind, row.Severity, row.Count)).ToArray();
         return Results.Ok(new FieldAuditExport(1, "novais-server-field-audit", timeProvider.GetUtcNow(),
             groups.Sum(row => row.Count), groups));
     }

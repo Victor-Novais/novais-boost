@@ -162,9 +162,7 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
     public async Task AnalysisEndpointsReturnGroupedEvidenceAndPreserveGlobalFilters()
     {
         using var tweaksResponse = await SendWithSessionAsync("/api/tweaks?from=2026-12-16&to=2026-12-16&version=0.1.0-test");
-        var tweaksBody = await tweaksResponse.Content.ReadAsStringAsync();
-        Assert.True(tweaksResponse.StatusCode == HttpStatusCode.OK,
-            $"Expected /api/tweaks to succeed; received {(int)tweaksResponse.StatusCode} {tweaksResponse.StatusCode}: {tweaksBody[..Math.Min(tweaksBody.Length, 3000)]}");
+        await AssertOkAsync(tweaksResponse);
         var tweaks = await tweaksResponse.Content.ReadFromJsonAsync<JsonElement>();
         var tweak = Assert.Single(tweaks.GetProperty("items").EnumerateArray());
         Assert.Equal("test-tweak", tweak.GetProperty("tweakId").GetString());
@@ -172,14 +170,14 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         Assert.Equal(100, tweak.GetProperty("failureRatePercent").GetDouble());
 
         using var tweakDetailResponse = await SendWithSessionAsync("/api/tweaks/test-tweak?from=2026-12-16&to=2026-12-16");
-        Assert.Equal(HttpStatusCode.OK, tweakDetailResponse.StatusCode);
+        await AssertOkAsync(tweakDetailResponse);
         var tweakDetail = await tweakDetailResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Teste", tweakDetail.GetProperty("name").GetString());
         Assert.Equal("amd/nvidia", tweakDetail.GetProperty("failuresByHardware")[0].GetProperty("hardwareClass").GetString());
         Assert.Equal("26100", tweakDetail.GetProperty("failuresByWindows")[0].GetProperty("windowsBuild").GetString());
 
         using var diagnosticsResponse = await SendWithSessionAsync("/api/diagnostics?from=2026-12-16&to=2026-12-16");
-        Assert.Equal(HttpStatusCode.OK, diagnosticsResponse.StatusCode);
+        await AssertOkAsync(diagnosticsResponse);
         var diagnostics = await diagnosticsResponse.Content.ReadFromJsonAsync<JsonElement>();
         var diagnostic = Assert.Single(diagnostics.GetProperty("items").EnumerateArray());
         Assert.Equal("gpu-driver", diagnostic.GetProperty("ruleId").GetString());
@@ -188,27 +186,27 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         Assert.Equal(1, diagnostic.GetProperty("suspectCount").GetInt32());
 
         using var gainResponse = await SendWithSessionAsync("/api/gain?from=2026-12-16&to=2026-12-16");
-        Assert.Equal(HttpStatusCode.OK, gainResponse.StatusCode);
+        await AssertOkAsync(gainResponse);
         var gain = await gainResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(1, gain.GetProperty("runs")[0].GetProperty("count").GetInt32());
         Assert.Equal("grupo-grafico", gain.GetProperty("community")[0].GetProperty("group").GetString());
         Assert.Equal(0, gain.GetProperty("abWithoutProvenGain").GetInt32());
 
         using var errorsResponse = await SendWithSessionAsync("/api/errors?from=2026-12-16&to=2026-12-16");
-        Assert.Equal(HttpStatusCode.OK, errorsResponse.StatusCode);
+        await AssertOkAsync(errorsResponse);
         var errors = await errorsResponse.Content.ReadFromJsonAsync<JsonElement>();
         var error = Assert.Single(errors.GetProperty("items").EnumerateArray());
         Assert.Equal("sig-test", error.GetProperty("signature").GetString());
         Assert.Equal(1, error.GetProperty("installations").GetInt32());
 
         using var versionsResponse = await SendWithSessionAsync("/api/versions?from=2026-12-16&to=2026-12-16");
-        Assert.Equal(HttpStatusCode.OK, versionsResponse.StatusCode);
+        await AssertOkAsync(versionsResponse);
         var versions = await versionsResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Single(versions.GetProperty("versions").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, versions.GetProperty("latestDifference").ValueKind);
 
         using var findingsResponse = await SendWithSessionAsync("/api/audit/findings?severity=high");
-        Assert.Equal(HttpStatusCode.OK, findingsResponse.StatusCode);
+        await AssertOkAsync(findingsResponse);
         var findings = await findingsResponse.Content.ReadFromJsonAsync<JsonElement>();
         var finding = Assert.Single(findings.GetProperty("items").EnumerateArray());
         Assert.Equal("tweak_failure_multi_pc", finding.GetProperty("kind").GetString());
@@ -217,7 +215,7 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         using var unauthenticatedExport = await _client.GetAsync("/api/audit/export");
         Assert.Equal(HttpStatusCode.Unauthorized, unauthenticatedExport.StatusCode);
         using var exportResponse = await SendWithSessionAsync("/api/audit/export");
-        Assert.Equal(HttpStatusCode.OK, exportResponse.StatusCode);
+        await AssertOkAsync(exportResponse);
         var fieldExportText = await exportResponse.Content.ReadAsStringAsync();
         using var fieldExportDocument = JsonDocument.Parse(fieldExportText);
         var fieldExport = fieldExportDocument.RootElement;
@@ -430,6 +428,13 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("Cookie", _cookie);
         return await _client.SendAsync(request);
+    }
+
+    private static async Task AssertOkAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK,
+            $"Expected {response.RequestMessage?.RequestUri?.PathAndQuery} to succeed; received {(int)response.StatusCode} {response.StatusCode}: {body[..Math.Min(body.Length, 3000)]}");
     }
 
     private Task<HttpResponseMessage> SendAdminAsync(HttpMethod method, string path, object? body = null, bool includeCsrf = true)
