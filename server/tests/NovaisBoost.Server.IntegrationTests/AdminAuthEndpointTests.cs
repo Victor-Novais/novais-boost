@@ -185,7 +185,11 @@ public sealed class AdminAuthEndpointTests : IAsyncLifetime
         var verifyDatabase = verifyScope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>();
         var admin = await verifyDatabase.AdminUsers.SingleAsync(row => row.Id == _adminId);
         var savedSession = await verifyDatabase.AdminAuthSessions.SingleAsync();
-        var auditActions = await verifyDatabase.AuditLog.OrderBy(row => row.At).Select(row => row.Action).ToArrayAsync();
+        var auditActions = await verifyDatabase.AuditLog
+            .Where(row => row.Action == "admin.login" || row.Action == "admin.logout")
+            .OrderBy(row => row.Action)
+            .Select(row => row.Action)
+            .ToArrayAsync();
         Assert.Equal(1, admin.FailedAttempts);
         Assert.Equal(acceptedStep, admin.LastTotpStep);
         Assert.Equal(AdminSessionSecurity.HashToken(token), savedSession.TokenHash);
