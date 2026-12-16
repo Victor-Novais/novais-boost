@@ -41,6 +41,9 @@ domínio, túnel ou servidor de produção foi configurado ou iniciado. Consulte
 [a arquitetura](server/docs/ARQUITETURA.md), [as rotas](server/docs/API.md), [o painel](server/docs/PAINEL.md) e
 [o progresso](docs/PROGRESSO.md).
 
+O servidor de teste fica desligado fora das sessões. A preparação do `.env`, os perfis Cloudflare/Tailscale, início e
+encerramento, backups, atualização e desenvolvimento local estão em [server/docs/OPERACAO.md](server/docs/OPERACAO.md).
+
 Para conferir e importar um `audit.json` exportado pelo painel, execute primeiro a validação sem gravação e depois a
 importação redigida:
 
