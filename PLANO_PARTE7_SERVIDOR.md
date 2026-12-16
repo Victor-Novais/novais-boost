@@ -535,20 +535,17 @@ Carregar antes: `frontend-design`, `impeccable`, `shadcn`. Fechar com `web-desig
 
 Não faz parte da execução autônoma. Roteiro em `server/docs/GO-LIVE.md`:
 
-1. P-14 pronto: domínio na Cloudflare.
-2. Cloudflare Zero Trust: criar o túnel `novais`, copiar o token para `CLOUDFLARE_TUNNEL_TOKEN` no `.env`; hostnames
-   `api.<dominio>` e `painel.<dominio>` apontando para `http://caddy:80`; aplicação do Access para `painel.<dominio>` liberando
-   só o e-mail do usuário.
-3. `cd server/deploy`, `copy .env.example .env`, preencher; `pwsh ../scripts/start.ps1`.
-4. `docker compose exec api novais-server admin create --email <seu e-mail>`; cadastrar o TOTP no celular.
-5. `docker compose exec api novais-server beta-code create --label beta-1`.
-6. Conferir `https://api.<dominio>/health` e entrar em `https://painel.<dominio>`.
-7. `gh secret set NOVAIS_SERVER_URL --body "https://api.<dominio>"` e `gh secret set NOVAIS_BETA_CODE`.
-8. Gerar o exe (`build.ps1` com as variáveis ou tag de release), `--beta-status --testar`, rodar uma simulação e ver a
-   execução no painel.
-9. Configurar o backup externo (`rclone config`) e rodar `restore-test.ps1`.
-10. `stop.ps1`, rodar uma simulação no exe com o servidor desligado (deve aparecer a mensagem de servidor desligado), `start.ps1`,
-    abrir o exe de novo e conferir no painel a execução marcada "recebida com atraso".
+1. Escolher Cloudflare com domínio e Access no painel, ou Tailscale com API pública pelo Funnel e painel privado na tailnet.
+2. Configurar segredos e imagens por digest no `.env` privado; gerar e preservar offline a identidade de backup.
+3. Revisar `start.ps1 -WhatIf`, iniciar uma sessão e verificar `/health/ready`.
+4. Criar o administrador e cadastrar TOTP; opcionalmente configurar webhook e backup externo.
+5. Gerar código beta por sessão, cadastrar `NOVAIS_SERVER_URL` e `NOVAIS_BETA_CODE` por prompts seguros do GitHub CLI,
+   montar o exe pela workflow `release.yml` e validar `--beta-status --testar`.
+6. Fazer uma simulação consentida, conferir o relatório no painel, validar backup/restauração, desligamento e a fila atrasada.
+
+Siga [`server/docs/GO-LIVE.md`](server/docs/GO-LIVE.md) para todos os comandos e passos de cada perfil. Não use argumentos
+de linha de comando para valores secretos, não crie tag pública do app antes de resolver assinatura P-05 e não faça ajustes
+reais durante a validação.
 
 ## 16. O que depende do usuário
 

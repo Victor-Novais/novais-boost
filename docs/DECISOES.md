@@ -841,9 +841,10 @@ O gate Trivy continua exigindo zero achados HIGH/CRITICAL sem VEX ou exceção. 
 
 ## Decisão F66 · imagens versionadas e receptor beta arquivado (16/12/2026)
 
-`server-release.yml` publica somente tags imutáveis `server-vX.Y.Z` no GHCR, para API, painel e backup. `latest=false` impede
-um alias móvel; o resumo entrega a referência por digest que o `.env` exige. A F66 valida a workflow com uma tag de teste
-pré-lançamento apontada para a branch de trabalho, sem criar `latest` nem iniciar o Compose de produção.
+`server-release.yml` publica somente tags versionadas `server-vX.Y.Z` no GHCR, para API, painel e backup. `latest=false`
+impede um alias móvel; o resumo entrega a referência por digest que o `.env` exige. A tag pré-lançamento de teste
+[`server-v0.0.0-test.1`](https://github.com/Victor-Novais/novais-boost/actions/runs/49915863244), apontada para o commit F66 da
+branch de trabalho, construiu e publicou os três pacotes com sucesso e sem tag `latest`. Nenhum Compose de produção foi iniciado.
 
 O aplicativo já usa o cliente do servidor próprio desde a F61. O receptor Drive e seus testes históricos foram movidos para
 `archive/beta/drive-receiver`; o endpoint beta alternativo do Worker, sua tabela D1 e os testes de ingestão também foram

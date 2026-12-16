@@ -30,7 +30,7 @@ A F49 recalculou a auditoria a partir de `data/audit.json`: P-03 destrava 18 cri
 
 ## Estado atual
 
-Em 16/12/2026, P-01 a P-11, P-13, P-14 e P-16 a P-18 continuam pendentes; P-12 foi retirado na F66 e P-15 não está definido. O workspace não contém `lab/` com evidência externa. Código, fixtures e testes de laboratório estão prontos; rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` depois de trazer os resultados do kit. As pendências da Parte 7 são executadas pelo responsável durante a F67, conforme `server/docs/GO-LIVE.md`. Não criar contas, aceitar termos, comprar recursos, publicar release ou fazer deploy em nome do usuário.
+Em 16/12/2026, P-01 a P-11, P-13, P-14 e P-16 a P-18 continuam pendentes; P-12 foi retirado na F66 e P-15 não está definido. O workspace não contém `lab/` com evidência externa. Código, fixtures e testes de laboratório estão prontos; rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` depois de trazer os resultados do kit. As pendências da Parte 7 são executadas pelo responsável durante a F67, conforme `server/docs/GO-LIVE.md`. Não criar contas, aceitar termos, comprar recursos, publicar release pública ou fazer deploy em nome do usuário.
 ## Permissão do GitHub Actions para F41.6
 
 O token do workflow atualizou `automation/mutation-evidence`. O GitHub recusou a criação do PR. A opção
