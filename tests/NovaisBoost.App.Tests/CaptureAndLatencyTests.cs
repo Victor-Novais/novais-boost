@@ -123,6 +123,8 @@ public sealed class CaptureAndLatencyTests
                     throw new IOException("simulated connection loss");
                 using var stream = new MemoryStream(new byte[150_000]);
                 await NetworkTools.ReadLoad(stream, count, token);
+                ready.Set();
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
             }
             finally { ready.Set(); }
         }, token => Assert.True(ready.Wait(TimeSpan.FromSeconds(5), token)), TimeSpan.FromSeconds(5));
