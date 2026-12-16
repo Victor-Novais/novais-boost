@@ -785,6 +785,14 @@ beta aleatórios pelo CLI e mascara as credenciais. `fake-client.ps1` registra d
 pela API local; isso dispara o avaliador de alertas. Playwright entra pelo Caddy com Host do painel e verifica a sessão senha +
 TOTP, a visão geral, o detalhe da execução, o ajuste e o achado aberto. O teste não usa banco, rede ou segredos de produção.
 
+## Decisão F65.6 · varredura dos dados persistidos (16/12/2026)
+
+Os dois relatórios E2E carregam sentinelas para IP reservado (`192.0.2.42`), usuário Windows e MachineName como atribuições em
+texto, onde a redação compartilhada deve removê-las. Depois da navegação Playwright, `privacy-db-scan.tests.ps1` exige que os
+dois relatórios existam e percorre todas as colunas públicas de texto, JSON, arrays de texto e endereços de rede. A busca inclui
+os valores sentinela e os rótulos `MachineName`/`Username`; a varredura falha indicando apenas a tabela/coluna, sem repetir o
+conteúdo encontrado. Ela é executada dentro do projeto E2E descartável antes da limpeza dos volumes.
+
 ## Decisão F65.3 · CSP estrita no Caddy (16/12/2026)
 
 A CSP é aplicada pelo Caddy aos hosts do painel, da API e ao listener Tailscale. Scripts, estilos e conexões ficam na mesma

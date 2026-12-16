@@ -25,7 +25,7 @@ com a razão e eventual controle compensatório. Justificativa não significa qu
 | Painel publicado sem controle externo | Sessão exigida pela API; Caddy separa os hosts e nega rotas administrativas na origem da API | `AdminAuthEndpointTests`, `caddy-host-routing.sh` |
 | Credenciais commitadas ou imagem vulnerável | `.env` ignorado, Gitleaks, pnpm audit, auditoria NuGet e Trivy nas três imagens | workflow `server.yml` |
 | Perda ou alteração de backup | Arquivo `age` cifrado, retenção local/remota limitada a 30, restore com confirmação e backup prévio | `restore-test.ps1` na CI |
-| Dados pessoais gravados ou expostos | Redação no app/API, retenção, exclusão autenticada; IP só participa do rate limit em memória | `PostgresIngestionTests`, `InstallationDeletionTests`, F65.6 |
+| Dados pessoais gravados ou expostos | Redação no app/API, retenção, exclusão autenticada; IP só participa do rate limit em memória | `PostgresIngestionTests`, `InstallationDeletionTests`, `privacy-db-scan.tests.ps1` após o E2E |
 
 ## OWASP ASVS 5.0.0 — nível 1
 

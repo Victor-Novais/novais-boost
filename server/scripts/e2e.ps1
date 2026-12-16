@@ -178,7 +178,8 @@ services:
         Pop-Location
     }
 
-    Write-Output 'F65.5: Compose E2E, cliente falso e painel real passaram.'
+    & (Join-Path $PSScriptRoot 'tests/privacy-db-scan.tests.ps1') -ProjectName $projectName -EnvFile $envFile -ComposeOverride $composeOverride
+    Write-Output 'F65.5/F65.6: Compose E2E, cliente falso, painel real e varredura do banco passaram.'
 }
 finally {
     foreach ($name in $environmentNames) {
