@@ -769,6 +769,14 @@ backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção
 silenciosas nem `continue-on-error`; se uma base trouxer achado alto, a imagem precisa ser atualizada antes do merge. A CI fixa
 Trivy em v0.77.0 e a action `aquasecurity/trivy-action` no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`.
 
+## Decisão F65.4 · destino e linguagem da política beta (16/12/2026)
+
+A política e o guia apontam para a API própria NOVAIS em HTTPS e deixam explícito que o servidor ainda não está ativo: P-13 e
+P-14 precisam ser concluídos antes da coleta real. Não presumimos domínio, provedor ou localização dos dados antes da escolha do
+operador. Os documentos informam acesso do operador, retenção padrão de 12 meses, até 30 backups cifrados, fila local de 30
+dias, ausência de persistência de IP, pseudonimização e exclusão autenticada. O teste documental preserva essas declarações e
+as permissões de consentimento separadas; a configuração real permanece no roteiro assistido F67.
+
 ## Decisão F65.3 · CSP estrita no Caddy (16/12/2026)
 
 A CSP é aplicada pelo Caddy aos hosts do painel, da API e ao listener Tailscale. Scripts, estilos e conexões ficam na mesma

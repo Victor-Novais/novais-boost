@@ -122,6 +122,8 @@ jobs:
         run: pwsh -NoProfile -File server/scripts/tests/operations.tests.ps1
       - name: Verify security threat and OWASP ASVS checklists
         run: pwsh -NoProfile -File server/scripts/tests/security-doc.tests.ps1
+      - name: Verify beta privacy and destination policy
+        run: pwsh -NoProfile -File server/scripts/tests/privacy-policy.tests.ps1
       - name: Build API image
         run: >-
           docker build --pull

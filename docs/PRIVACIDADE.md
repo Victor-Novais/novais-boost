@@ -21,11 +21,19 @@ Os envios opcionais ficam **desligados por padrão**. Você pode ligar ou deslig
 
 ## Programa beta
 
-O programa beta é opcional. A versão oficial recebe a URL HTTPS do servidor e o código de acesso como segredos de build;
-quem compila sem eles pode importar um convite. A primeira abertura mostra o destino e os dados enviados, e pede consentimento
-uma vez para aquele servidor. Só depois dessa autorização o app cadastra a instalação e envia relatórios redigidos. O beta
-pode ser desligado em [11] Configurações; erros e base coletiva têm controles de consentimento separados. `--beta-status`
-não usa a rede; `--beta-status --testar` faz uma consulta explícita somente a `/health`.
+O programa beta é opcional e envia à API do servidor próprio NOVAIS por HTTPS. A versão oficial recebe a URL e o código de
+acesso como segredos de build; quem compila sem eles pode importar um convite. A primeira abertura mostra o destino e os dados
+enviados, e pede consentimento uma vez para aquele servidor. Só depois dessa autorização o app cadastra a instalação e envia
+relatórios redigidos. O beta pode ser desligado em [11] Configurações; erros e base coletiva têm controles de consentimento
+separados. `--beta-status` não usa a rede; `--beta-status --testar` faz uma consulta explícita somente a `/health`.
+
+### Destino e tratamento no servidor
+
+O domínio e a hospedagem são escolhidos pelo operador do projeto na entrada em produção assistida; não são fixados nesta
+política. A implantação depende de concluir P-13 e P-14. Até esse passo, não há servidor de produção ativo nem coleta remota
+do beta. Quando ativo, o PostgreSQL guarda relatórios redigidos e dados necessários ao painel privado, acessível ao operador
+com senha, TOTP e a camada externa de acesso. O servidor aplica retenção padrão de 12 meses. Os backups são cifrados e mantidos
+em até 30 arquivos; o destino externo depende da configuração local do operador.
 
 O relatório pode incluir o nome do PC escolhido pelo testador, um ID aleatório da instalação, modelos de hardware, versão
 do Windows, ajustes e resultados. O aplicativo nunca preenche o nome escolhido com `MachineName`. Esses dados são
