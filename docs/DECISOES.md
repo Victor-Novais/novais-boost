@@ -777,6 +777,14 @@ operador. Os documentos informam acesso do operador, retenção padrão de 12 me
 dias, ausência de persistência de IP, pseudonimização e exclusão autenticada. O teste documental preserva essas declarações e
 as permissões de consentimento separadas; a configuração real permanece no roteiro assistido F67.
 
+## Decisão F65.5 · ponta a ponta isolada da CI (16/12/2026)
+
+O E2E usa um projeto Compose `novais-test-e2e-*` com porta de loopback e arquivo `.env` temporário em `%TEMP%`; o script só
+opera quando `GITHUB_ACTIONS=true` e remove containers, volumes e arquivos em `finally`. A CI cria administrador, TOTP e código
+beta aleatórios pelo CLI e mascara as credenciais. `fake-client.ps1` registra duas instalações sintéticas e envia relatórios
+pela API local; isso dispara o avaliador de alertas. Playwright entra pelo Caddy com Host do painel e verifica a sessão senha +
+TOTP, a visão geral, o detalhe da execução, o ajuste e o achado aberto. O teste não usa banco, rede ou segredos de produção.
+
 ## Decisão F65.3 · CSP estrita no Caddy (16/12/2026)
 
 A CSP é aplicada pelo Caddy aos hosts do painel, da API e ao listener Tailscale. Scripts, estilos e conexões ficam na mesma

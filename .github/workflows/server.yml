@@ -179,6 +179,8 @@ jobs:
           exit-code: '1'
       - name: Test encrypted backup, 30-file retention, and restore counts
         run: pwsh -NoProfile -File server/scripts/restore-test.ps1
+      - name: Test isolated server end-to-end
+        run: pwsh -NoProfile -File server/scripts/e2e.ps1
       - name: Scan repository with Gitleaks
         uses: gitleaks/gitleaks-action@v3
         env:
