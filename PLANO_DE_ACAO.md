@@ -980,7 +980,7 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
-| F58 | Fundação: decisão, Contracts, server/, Compose e CI | Pendente | |
+| F58 | Fundação: decisão, Contracts, server/, Compose e CI | 🛠 em andamento | Branch `parte7-f58`, a partir da `main` `3ca1548`. |
 | F59 | API de ingestão e segurança de entrada | Pendente | |
 | F60 | Banco, projeção, estatísticas, retenção e CLI | Pendente | |
 | F61 | App enviando ao servidor | Pendente | |

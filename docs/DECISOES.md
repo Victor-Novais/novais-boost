@@ -6,6 +6,10 @@
 
 **Condição para rever:** somente se o servidor virar produto separado, outras pessoas precisarem trabalhar nele sem acesso ao app, ou o repositório do app precisar ficar privado; nesse caso, usar `git subtree split` e publicar Contracts como pacote NuGet, conforme a seção 1 do `PLANO_PARTE7_SERVIDOR.md`.
 
+## 16/12/2026 · F58.2 · Dependências portáveis do contrato
+
+`TweakLevel`, `Severity` e `FormFactor` pertencem a Contracts porque os DTOs compartilhados usam esses enums; mantêm o namespace `NovaisBoost.Core` e não dependem do Windows. `TweakOutcomeCoverage` também foi movido por ser um resultado determinístico sobre os DTOs `TweakOutcome`. `TweakApplyResult` permanece no Core porque guarda uma `SettingChange` e a exceção original, dados de execução do motor e não do contrato de rede. O redator em Contracts exige `replacement`; `RunReportPrivacy` no Core mantém o atalho localizado via `Strings`.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

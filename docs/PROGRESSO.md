@@ -1,16 +1,31 @@
 # Progresso da Parte 7
 
-Atualizado em 16/12/2026 · P7.0 iniciado no branch `parte7-p70`, a partir da `main` `8a756e3`; sem alterações locais na retomada e sem PR aberto da Parte 7.
+Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde, run 49708258879](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879)). F58 iniciada no branch `parte7-f58`, a partir da `main` `3ca1548`.
 
-**Próxima ação: F58.1.** A Parte 7 não havia começado. O P7.0 registra F58–F67 na P7.2, mantém este repositório único, documenta a decisão e prepara as pendências externas. F67 será assistida com o usuário presente; nenhuma conta, credencial, DNS, túnel ou servidor de produção será criado nesta execução.
+**Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Parte 7 — estado:** P7.0 🛠 em andamento · F58–F66 Pendente · F67 Pendente (assistida).
+**Próxima ação: F58.3.** F58.1 e F58.2 estão concluídas. O contrato e o redator compilam sem dependência de Windows; as suítes existentes passaram em pt-BR e en-US.
+
+**Parte 7 — estado:** P7.0 ✅C · F58 🛠 em andamento · F59–F66 Pendente · F67 Pendente (assistida).
 
 ## P7.0 — tarefas
 
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
-| P7.0 | 🛠 em andamento | Branch `parte7-p70`; tabela P7.2, linha da Parte 7 no AGENTS, pendências do novo servidor e decisão de repositório único em atualização. Próxima ação: F58.1 após merge. |
+| P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
+| F58 | 🛠 em andamento | Branch `parte7-f58`, base `main` `3ca1548`; baseline 1.081 Core + 758 App, 0 avisos. F58.2 concluída; próxima ação: F58.3. |
+
+### F58 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| F58.1 | ✅C | Decisão da seção 1 do plano registrada em `docs/DECISOES.md` no P7.0; PR #45 e CI verde. |
+| F58.2 | ✅C | `RunReport`, JSON e redator, `TweakOutcome*`, `TweakLevel`, `FormFactor`, `Severity`, três DTOs coletivos e `ErrorReport` movidos para Contracts, mantendo `NovaisBoost.Core`; redator recebe `replacement` e Core mantém `RunReportPrivacy` localizado. Contracts Release `-warnaserror` sem avisos com `EnableWindowsTargeting=false`; solução 0 avisos; 1.081 Core + 758 App passaram em pt-BR e en-US. |
+| F58.3 | 🛠 em andamento | Criar `RunReportValidator`, `ContractVersion`, testes e validação do app antes de enfileirar; cobertura Contracts ≥ 95%. |
+| F58.4 | Pendente | Criar solução e estrutura server com analisadores como erro; build Linux sem avisos. |
+| F58.5 | Pendente | Compose, perfis, Caddyfile, `.env.example` e teste de segredo versionado. |
+| F58.6 | Pendente | Workflow `server.yml` e filtros de pasta em `ci.yml`. |
+| F58.7 | Pendente | `server/docs/ARQUITETURA.md` cobrindo as seções 3 e 4 do plano. |
 
 ---
 

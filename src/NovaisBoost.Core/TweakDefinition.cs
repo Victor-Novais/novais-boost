@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace NovaisBoost.Core;
 
-public enum TweakLevel { Safe, Competitive, Extreme }
 public enum RegistryHiveName { CurrentUser, LocalMachine }
 public enum RegistryOperation { Set, Delete }
 public enum RegistryValueType { String, ExpandString, Dword, Qword, MultiString, Binary, None }

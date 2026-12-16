@@ -1,6 +1,5 @@
 namespace NovaisBoost.Core;
 
-public enum FormFactor { Unknown, Desktop, Laptop }
 public enum FormFactorPreference { Auto, Desktop, Laptop }
 public enum PlatformRole { Unknown, Desktop, Mobile, Workstation, Slate }
 

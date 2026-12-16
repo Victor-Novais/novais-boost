@@ -58,7 +58,7 @@ public sealed class RunReportTests
             Consent = report.Consent with { DataSent = ["alice@example.com"] }
         };
 
-        var redacted = RunReportPrivacyRedactor.Redact(report, ["alice", "ALICE-DESKTOP"], "en-US");
+        var redacted = RunReportPrivacy.Redact(report, ["alice", "ALICE-DESKTOP"], "en-US");
         var json = RunReportJson.Serialize(redacted);
 
         Assert.Contains("[redacted]", json, StringComparison.Ordinal);
@@ -87,7 +87,7 @@ public sealed class RunReportTests
             }
         };
 
-        var json = RunReportJson.Serialize(RunReportPrivacyRedactor.Redact(report, ["NOVAIS"], "pt-BR"));
+        var json = RunReportJson.Serialize(RunReportPrivacy.Redact(report, ["NOVAIS"], "pt-BR"));
 
         Assert.Contains("Plano de energia NOVAIS boost", json, StringComparison.Ordinal);
         Assert.Contains("Ligar o Modo de Jogo", json, StringComparison.Ordinal);

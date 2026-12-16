@@ -3,8 +3,6 @@ using NovaisBoost.Core.Telemetry;
 
 namespace NovaisBoost.Core;
 
-public enum Severity { Critical, Warning, Info }
-
 public enum FindingCategory { Stability, Memory, Graphics, Storage, Display, Power, Windows, Network, Software, Audio }
 
 /// <param name="Source">Where the data behind the finding comes from (WMI class, event log, registry...).</param>

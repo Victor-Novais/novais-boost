@@ -24,9 +24,9 @@ internal static class ApplicationTestReportPrivacyRedactor
         {
             Results = report.Results.Select(row => row with
             {
-                TweakId = RunReportPrivacyRedactor.RedactText(row.TweakId, values),
-                Name = RunReportPrivacyRedactor.RedactText(row.Name, values),
-                Error = row.Error is null ? null : RunReportPrivacyRedactor.RedactText(row.Error, values)
+                TweakId = RunReportPrivacy.RedactText(row.TweakId, values),
+                Name = RunReportPrivacy.RedactText(row.Name, values),
+                Error = row.Error is null ? null : RunReportPrivacy.RedactText(row.Error, values)
             }).ToArray()
         };
     }
@@ -140,7 +140,7 @@ internal static class ApplicationTestReportStore
     {
         var values = privateValues?.ToArray() ?? ApplicationTestReportPrivacyRedactor.PrivateValues();
         return new(1, ApplicationTestReportPrivacyRedactor.Redact(report, values),
-            RunReportPrivacyRedactor.Redact(runReport, values));
+            RunReportPrivacy.Redact(runReport, values));
     }
 
     internal static SavedApplicationTestReport Save(ApplicationTestReport report, RunReport runReport,

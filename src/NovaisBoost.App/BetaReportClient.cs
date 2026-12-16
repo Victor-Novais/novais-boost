@@ -165,7 +165,7 @@ internal static class BetaReportClient
                 ? new RunReportConsent(true, [], null, null)
                 : new RunReportConsent(true, DataSent, DateTimeOffset.UtcNow, null)
         };
-        var safe = RunReportPrivacyRedactor.Redact(stamped,
+        var safe = RunReportPrivacy.Redact(stamped,
         [
             Environment.UserName,
             Environment.MachineName,
