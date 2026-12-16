@@ -806,3 +806,12 @@ atributos de estilo inline, o gráfico diário e as barras de saúde usam geomet
 sem abrir exceções `unsafe-inline`. O teste Playwright executado contra o Caddy isolado confere todos os cabeçalhos dos dois
 hosts e prova que um script inline inserido depois do carregamento não executa. HSTS no proxy não comprova TLS público: a borda,
 o certificado, DNS e Access reais continuam pendentes de P-14.
+
+## Decisão F65 · limpeza do PostgreSQL Testcontainers na CI (16/12/2026)
+
+O passo de integração define `TESTCONTAINERS_RYUK_DISABLED=true` somente na GitHub Actions: os runners hospedados são efêmeros
+e o Docker Hub passou a responder `429 Too Many Requests` ao baixar o sidecar Ryuk fixado do Testcontainers. Cada fixture de
+integração implementa `IAsyncLifetime` e chama `DisposeAsync` no container PostgreSQL; ao final da tarefa, o runner descartável
+também é removido pelo GitHub. A configuração padrão local continua usando o Resource Reaper. A documentação do Testcontainers
+recomenda desativá-lo somente em nós efêmeros com limpeza própria:
+https://dotnet.testcontainers.org/api/resource_reaper/ e https://dotnet.testcontainers.org/custom_configuration/.
