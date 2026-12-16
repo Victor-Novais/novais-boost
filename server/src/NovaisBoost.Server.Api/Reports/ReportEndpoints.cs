@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http;
@@ -16,6 +17,9 @@ public static class ReportEndpoints
         endpoints.MapPost("/v1/reports", ReceiveReportAsync)
             .AllowAnonymous()
             .WithName("ReceiveReport");
+        endpoints.MapPost("/v1/errors", ReceiveErrorReportAsync)
+            .AllowAnonymous()
+            .WithName("ReceiveErrorReport");
 
         return endpoints;
     }
@@ -23,27 +27,26 @@ public static class ReportEndpoints
     private static async Task<IResult> ReceiveReportAsync(
         HttpContext context,
         HttpRequest request,
+        IInstallationTokenStore installations,
         IReportIngestionStore store,
         IInstallationTokenProtector tokenProtector,
         CancellationToken cancellationToken)
     {
-        if (!TryReadBearerToken(context, out var bearerToken) || !tokenProtector.TryHash(bearerToken, out var tokenHash))
-        {
-            context.Response.Headers.WWWAuthenticate = "Bearer";
-            return Problem(StatusCodes.Status401Unauthorized, "unauthorized", "É necessário um token de instalação válido.");
-        }
-
-        var installationLookup = await store.FindInstallationByTokenHashAsync(tokenHash, cancellationToken);
+        var installationLookup = await InstallationBearerAuthenticator.AuthenticateAsync(
+            context,
+            installations,
+            tokenProtector,
+            cancellationToken);
         switch (installationLookup.Status)
         {
-            case ReportInstallationLookupStatus.Unavailable:
+            case InstallationTokenLookupStatus.Unavailable:
                 return Problem(StatusCodes.Status503ServiceUnavailable, "store_unavailable", "O recebimento de relatórios não está disponível.");
-            case ReportInstallationLookupStatus.NotFound:
+            case InstallationTokenLookupStatus.NotFound:
                 context.Response.Headers.WWWAuthenticate = "Bearer";
                 return Problem(StatusCodes.Status401Unauthorized, "unauthorized", "É necessário um token de instalação válido.");
-            case ReportInstallationLookupStatus.Revoked:
+            case InstallationTokenLookupStatus.Revoked:
                 return Problem(StatusCodes.Status403Forbidden, "revoked", "A instalação foi revogada.");
-            case ReportInstallationLookupStatus.Active when installationLookup.Installation is not null:
+            case InstallationTokenLookupStatus.Active when installationLookup.Installation is not null:
                 break;
             default:
                 return Problem(StatusCodes.Status500InternalServerError, "report_rejected", "Não foi possível receber o relatório.");
@@ -123,18 +126,86 @@ public static class ReportEndpoints
         };
     }
 
-    private static bool TryReadBearerToken(HttpContext context, out string token)
+    private static async Task<IResult> ReceiveErrorReportAsync(
+        HttpContext context,
+        ErrorReport? report,
+        IInstallationTokenStore installations,
+        IInstallationTokenProtector tokenProtector,
+        IErrorReportStore store,
+        CancellationToken cancellationToken)
     {
-        token = string.Empty;
-        var authorization = context.Request.Headers.Authorization.ToString();
-        const string prefix = "Bearer ";
-        if (!authorization.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        var installationLookup = await InstallationBearerAuthenticator.AuthenticateAsync(
+            context,
+            installations,
+            tokenProtector,
+            cancellationToken);
+        switch (installationLookup.Status)
         {
-            return false;
+            case InstallationTokenLookupStatus.Unavailable:
+                return Problem(StatusCodes.Status503ServiceUnavailable, "store_unavailable", "O recebimento de relatórios não está disponível.");
+            case InstallationTokenLookupStatus.NotFound:
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+                return Problem(StatusCodes.Status401Unauthorized, "unauthorized", "É necessário um token de instalação válido.");
+            case InstallationTokenLookupStatus.Revoked:
+                return Problem(StatusCodes.Status403Forbidden, "revoked", "A instalação foi revogada.");
+            case InstallationTokenLookupStatus.Active when installationLookup.Installation is not null:
+                break;
+            default:
+                return Problem(StatusCodes.Status500InternalServerError, "report_rejected", "Não foi possível receber o relatório.");
         }
 
-        token = authorization[prefix.Length..].Trim();
-        return token.Length > 0;
+        if (report is null || !IsValidErrorReport(report))
+        {
+            return Problem(StatusCodes.Status400BadRequest, "invalid_schema", "O relatório de erro é inválido.");
+        }
+
+        var installation = installationLookup.Installation!;
+        var redacted = RedactErrorReport(report, installation.PcName);
+        var json = JsonSerializer.Serialize(redacted, ReportSerializerOptions);
+        if (Encoding.UTF8.GetByteCount(json) > RunReportValidator.MaximumPayloadBytes)
+        {
+            return Problem(StatusCodes.Status413PayloadTooLarge, "payload_too_large", "O relatório excede o tamanho máximo permitido.");
+        }
+
+        var storeStatus = await store.StoreAsync(
+            installation.InstallationId,
+            redacted,
+            json,
+            TimeProvider.System.GetUtcNow(),
+            cancellationToken);
+        return storeStatus switch
+        {
+            ErrorReportStoreStatus.Stored => Results.StatusCode(StatusCodes.Status202Accepted),
+            ErrorReportStoreStatus.Unavailable => Problem(
+                StatusCodes.Status503ServiceUnavailable,
+                "store_unavailable",
+                "O recebimento de relatórios não está disponível."),
+            _ => Problem(StatusCodes.Status500InternalServerError, "report_rejected", "Não foi possível receber o relatório.")
+        };
+    }
+
+    private static bool IsValidErrorReport(ErrorReport report)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        return !string.IsNullOrWhiteSpace(report.Version) && report.Version.Length <= 64 &&
+            !string.IsNullOrWhiteSpace(report.WindowsBuild) && report.WindowsBuild.Length <= 64 &&
+            !string.IsNullOrWhiteSpace(report.Type) && report.Type.Length <= 256 &&
+            !string.IsNullOrWhiteSpace(report.Message) && report.Message.Length <= 4_096 &&
+            report.Stack is { Length: <= 30 } && report.Stack.All(line => !string.IsNullOrWhiteSpace(line) && line.Length <= 4_096) &&
+            report.When != default && report.When <= now + TimeSpan.FromMinutes(5) && report.When >= now - TimeSpan.FromDays(365);
+    }
+
+    private static ErrorReport RedactErrorReport(ErrorReport report, string pcName)
+    {
+        var privateValues = new[] { pcName };
+        return report with
+        {
+            Version = RunReportPrivacyRedactor.RedactText(report.Version, "[redigido]", privateValues),
+            WindowsBuild = RunReportPrivacyRedactor.RedactText(report.WindowsBuild, "[redigido]", privateValues),
+            Type = RunReportPrivacyRedactor.RedactText(report.Type, "[redigido]", privateValues),
+            Message = RunReportPrivacyRedactor.RedactText(report.Message, "[redigido]", privateValues),
+            Stack = report.Stack.Select(line => RunReportPrivacyRedactor.RedactText(line, "[redigido]", privateValues)).ToArray()
+        };
     }
 
     private static async ValueTask<byte[]?> ReadRequestBodyAsync(Stream body, CancellationToken cancellationToken)

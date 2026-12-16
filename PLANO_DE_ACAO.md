@@ -981,7 +981,7 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 | Fase | Nome | Status | Observações |
 |---|---|---|---|
 | F58 | Fundação: decisão, Contracts, server/, Compose e CI | ✅C | [PR #46](https://github.com/Victor-Novais/novais-boost/pull/46), merge `12a41c7`; [CI app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492626) e [CI Linux do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49720492580). |
-| F59 | API de ingestão e segurança de entrada | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline de 27 Contracts + 1.081 Core + 760 App; F59.1 health, F59.2 cadastro/rotação e F59.3 ingestão de relatórios implementados/testados; F59.4 erros é a próxima tarefa. |
+| F59 | API de ingestão e segurança de entrada | 🛠 em andamento | Branch `parte7-f59`, base `main` `12a41c7`; baseline de 27 Contracts + 1.081 Core + 760 App; F59.1–F59.4 implementadas/testadas; F59.5 base coletiva em andamento. |
 | F60 | Banco, projeção, estatísticas, retenção e CLI | Pendente | |
 | F61 | App enviando ao servidor | Pendente | |
 | F62 | Painel: base, login, visão geral, execuções e PCs | Pendente | |

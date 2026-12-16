@@ -278,15 +278,17 @@ public sealed class ReportIngestionTests
 
             builder.ConfigureTestServices(services =>
             {
+                services.RemoveAll<IInstallationTokenStore>();
                 services.RemoveAll<IReportIngestionStore>();
+                services.AddSingleton<IInstallationTokenStore>(store);
                 services.AddSingleton<IReportIngestionStore>(store);
             });
         }
     }
 
-    private sealed class FakeReportIngestionStore : IReportIngestionStore
+    private sealed class FakeReportIngestionStore : IReportIngestionStore, IInstallationTokenStore
     {
-        private readonly Dictionary<string, ReportInstallationLookup> _installations = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, InstallationTokenLookup> _installations = new(StringComparer.Ordinal);
         private readonly Dictionary<string, StoredReportResult> _reports = new(StringComparer.Ordinal);
 
         public IReadOnlyCollection<(string Sha256, string RedactedJson)> StoredReports => _storedReports;
@@ -299,19 +301,19 @@ public sealed class ReportIngestionTests
         {
             var protector = new InstallationTokenProtector(Pepper);
             Assert.True(protector.TryHash(token, out var tokenHash));
-            _installations.Add(tokenHash, new ReportInstallationLookup(
-                revoked ? ReportInstallationLookupStatus.Revoked : ReportInstallationLookupStatus.Active,
-                new ReportInstallation(installationId, pcName)));
+            _installations.Add(tokenHash, new InstallationTokenLookup(
+                revoked ? InstallationTokenLookupStatus.Revoked : InstallationTokenLookupStatus.Active,
+                new InstallationTokenIdentity(installationId, pcName)));
         }
 
-        public ValueTask<ReportInstallationLookup> FindInstallationByTokenHashAsync(
+        public ValueTask<InstallationTokenLookup> FindByTokenHashAsync(
             string tokenHash,
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             return ValueTask.FromResult(_installations.TryGetValue(tokenHash, out var installation)
                 ? installation
-                : new ReportInstallationLookup(ReportInstallationLookupStatus.NotFound));
+                : new InstallationTokenLookup(InstallationTokenLookupStatus.NotFound));
         }
 
         public ValueTask<StoredReportResult> StoreAsync(
