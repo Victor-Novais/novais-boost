@@ -28,7 +28,7 @@ $composeFile = Join-Path $repoRoot 'server/deploy/compose.yaml'
 $composeBase = @('--project-name', $projectName, '--env-file', $envFile, '--file', $composeFile, '--file', $composeOverride)
 $composeStarted = $false
 $environmentNames = @(
-    'NOVAIS_E2E', 'NOVAIS_E2E_BASE_URL', 'NOVAIS_E2E_PANEL_HOST', 'NOVAIS_E2E_ADMIN_EMAIL',
+    'NOVAIS_E2E', 'NOVAIS_E2E_BASE_URL', 'NOVAIS_E2E_ADMIN_EMAIL',
     'NOVAIS_E2E_ADMIN_PASSWORD', 'NOVAIS_E2E_TOTP_SECRET', 'NOVAIS_E2E_BETA_CODE'
 )
 
@@ -163,8 +163,7 @@ services:
         throw 'O fake-client não enviou os relatórios sintéticos.'
     }
 
-    $env:NOVAIS_E2E_BASE_URL = "http://localhost:$port"
-    $env:NOVAIS_E2E_PANEL_HOST = 'painel.example.invalid'
+    $env:NOVAIS_E2E_BASE_URL = "http://painel.example.invalid:$port"
     $env:NOVAIS_E2E_ADMIN_EMAIL = $adminEmail
     $env:NOVAIS_E2E_ADMIN_PASSWORD = $credentials.Password
     $env:NOVAIS_E2E_TOTP_SECRET = $credentials.TotpSecret
