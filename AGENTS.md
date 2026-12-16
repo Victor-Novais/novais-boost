@@ -10,6 +10,8 @@ A Parte 4 (fases F33 a F40 e F26 a F32 ampliadas) é especificada em `PLANO_9_5.
 A Parte 5 (fases F41 a F50, produto final 9,5) é especificada em `PLANO_PARTE5.md` e executada por `PROMPT_PARTE5.md`.
 A Parte 6 (fases F51 a F57, beta com relatório por PC) é especificada em `PLANO_PARTE6_BETA.md` e executada por
 `PROMPT_PARTE6.md`; leia o plano completo e os documentos de privacidade antes de cada fase.
+A Parte 7 (fases F58 a F67, servidor próprio de auditoria) é especificada em `PLANO_PARTE7_SERVIDOR.md` e executada por
+`PROMPT_PARTE7.md`; leia o plano completo e `docs/PRIVACIDADE.md` antes de cada fase. A F67 só é executada com o usuário presente.
 
 ## Stack
 - C# / .NET 10 (LTS), app de console, `win-x64`, publicado como exe único e auto-contido.
