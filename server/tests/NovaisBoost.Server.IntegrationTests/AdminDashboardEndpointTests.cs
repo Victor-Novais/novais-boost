@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using NovaisBoost.Server.Api.Data;
 using NovaisBoost.Server.Api.Security;
 using NovaisBoost.Server.Data;
 using Testcontainers.PostgreSql;
@@ -42,6 +44,12 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             {
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(new FixedTimeProvider(_now));
+                var alertJob = services.FirstOrDefault(descriptor =>
+                    descriptor.ServiceType == typeof(IHostedService) && descriptor.ImplementationType == typeof(AlertEvaluationJob));
+                if (alertJob is not null)
+                {
+                    services.Remove(alertJob);
+                }
             });
         });
         _client = _factory.CreateClient();
