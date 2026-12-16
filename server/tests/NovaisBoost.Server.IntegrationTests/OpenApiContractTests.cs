@@ -21,11 +21,18 @@ public sealed class OpenApiContractTests
         Assert.StartsWith("3.1.", root.GetProperty("openapi").GetString());
         Assert.True(root.GetProperty("components").GetProperty("securitySchemes")
             .TryGetProperty("InstallationBearer", out _));
+        Assert.True(root.GetProperty("components").GetProperty("securitySchemes")
+            .TryGetProperty("AdminSession", out _));
         var reportOperation = root.GetProperty("paths").GetProperty("/v1/reports").GetProperty("post");
         Assert.Contains(reportOperation.GetProperty("security").EnumerateArray(), requirement =>
             requirement.TryGetProperty("InstallationBearer", out _));
         Assert.False(root.GetProperty("paths").GetProperty("/health").GetProperty("get")
             .TryGetProperty("security", out _));
+        var overviewOperation = root.GetProperty("paths").GetProperty("/api/overview").GetProperty("get");
+        Assert.Contains(overviewOperation.GetProperty("security").EnumerateArray(), requirement =>
+            requirement.TryGetProperty("AdminSession", out _));
+        var dashboardLoginOperation = root.GetProperty("paths").GetProperty("/api/auth/login").GetProperty("post");
+        Assert.False(dashboardLoginOperation.TryGetProperty("security", out _));
 
         using var productionFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseEnvironment("Production"));

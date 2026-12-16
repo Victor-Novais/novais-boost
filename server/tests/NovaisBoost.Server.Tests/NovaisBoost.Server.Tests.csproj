@@ -6,6 +6,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/NovaisBoost.Server.Api/NovaisBoost.Server.Api.csproj" />
     <ProjectReference Include="../../src/NovaisBoost.Server.Data/NovaisBoost.Server.Data.csproj" />
     <ProjectReference Include="../../src/NovaisBoost.Server.Cli/NovaisBoost.Server.Cli.csproj" />
     <ProjectReference Include="../../../src/NovaisBoost.Contracts/NovaisBoost.Contracts.csproj" />

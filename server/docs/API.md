@@ -20,9 +20,20 @@ Todas as rotas usam JSON UTF-8, exceto respostas `204` e `202` sem corpo. Erros 
 | `GET /v1/community/evidence?cpu={cpu}&gpu={gpu}` | Nenhuma | `200` com lista de evidências | Consulta CPU e GPU; resposta pública armazenável em cache por 5 minutos. |
 | `GET /v1/community/summary` | Nenhuma | `200` com resumo por classe de hardware | Esconde ajustes com menos de 3 resultados. A marca `proven` exige ao menos 30 amostras, limite inferior do intervalo acima de zero e nenhuma amostra `Worse`. Cache de 5 minutos. |
 | `DELETE /v1/installations/me` | `Authorization: Bearer <token>` | `204`, inclusive se a exclusão já tiver ocorrido | Apaga os dados associados à instalação autenticada e registra somente um evento genérico de exclusão. |
+| `POST /api/auth/login` | Nenhuma | `200 { challengeToken }` | Verifica e-mail e senha Argon2id e abre um desafio TOTP de cinco minutos. |
+| `POST /api/auth/totp` | `challengeToken` no JSON | `200 { csrfToken }` e cookie de sessão | Confere TOTP, impede reutilização do mesmo período e cria sessão HttpOnly de oito horas. |
+| `GET /api/me` | Cookie de sessão | `200 { email, csrfToken }` | Confere a sessão do administrador e entrega o token CSRF da sessão. |
+| `POST /api/auth/logout` | Cookie de sessão + `X-CSRF-Token` | `204` | Revoga a sessão, registra `admin.logout` e apaga o cookie. |
+| `GET /api/overview` | Cookie de sessão | `200 { statistics, alerts }` | Indicadores agregados e atividade diária; filtros `from`, `to`, `version`, `hw`, `windows` e `mode`. |
+| `GET /api/runs` | Cookie de sessão | `200 { items, nextCursor, totalCount }` | Lista execuções por cursor; aceita filtros globais, `q`, `installationId` e `pageSize` de 1 a 100. |
+| `GET /api/runs/{id}` | Cookie de sessão | `200 { run, report }` | Projeção e JSON bruto já redigido de uma execução. |
+| `GET /api/runs/{id}/raw` | Cookie de sessão | `200` com JSON redigido | Retorna somente o corpo redigido armazenado para a execução. |
+| `GET /api/installations` | Cookie de sessão | `200 { items, totalCount, page, pageSize }` | PCs com execuções no recorte; paginação por `page`, máximo 100 por página e busca `q`. |
+| `GET /api/installations/{id}` | Cookie de sessão | `200` com a instalação | Hardware, estado, datas e execução mais recente do PC. |
+| `GET /api/filter-options` | Cookie de sessão | `200 { versions, hardware, windows }` | Opções existentes nos relatórios para os filtros do painel. |
 
-Os campos, tipos JSON, parâmetros, autenticação bearer e respostas descritos nos endpoints também estão no arquivo
-[openapi.json](openapi.json). A especificação é consumida pelo gerador do cliente TypeScript do painel nas fases seguintes.
+Os campos, tipos JSON, parâmetros, autenticação bearer/cookie e respostas descritos nos endpoints também estão no arquivo
+[openapi.json](openapi.json). A especificação é consumida pelo gerador do cliente TypeScript do painel.
 
 ## Limites e erros
 
@@ -44,3 +55,10 @@ As rotas de envio exigem token individual. A API valida novamente o relatório, 
 de identidade com o cadastro. Resultados coletivos são associados internamente à instalação apenas para permitir a exclusão
 solicitada por ela; a identificação não integra as consultas públicas. A rota de exclusão remove os dados associados ao
 cadastro. Os limites de requisição são aplicados antes da leitura e da desserialização do corpo.
+
+As rotas `/api/*` exigem sessão de administrador, exceto os dois passos de login. As rotas de leitura do painel consultam
+somente a projeção e os relatórios redigidos; as respostas seguem os filtros e limites documentados no OpenAPI. O login limita tentativas por IP em memória e
+bloqueia a conta por 15 minutos depois de cinco falhas de senha ou TOTP. A sessão opaca dura oito horas; somente seu hash fica
+no banco. O cookie é `HttpOnly`, `Secure`, `SameSite=Strict` e `Path=/`. Solicitações que alteram estado também precisam do
+`X-CSRF-Token`, derivado da sessão e comparado em tempo constante. A chave TOTP fica cifrada no banco com AES-256-GCM e uma
+chave de configuração separada; tanto a senha quanto o segredo de TOTP são provisionados pela CLI, nunca por uma rota pública.

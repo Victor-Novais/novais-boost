@@ -14,22 +14,32 @@ public sealed record RunQueryFilter(
     string? HardwareClass = null,
     string? WindowsBuild = null,
     string? Mode = null,
-    string? Search = null);
+    string? Search = null,
+    Guid? InstallationId = null,
+    Guid? RunId = null);
 
 public sealed record RunDashboardRow(
     Guid Id,
+    Guid InstallationId,
     DateTimeOffset StartedAt,
+    DateTimeOffset ReceivedAt,
     string PcName,
     string AppVersion,
     string Mode,
     string? Level,
+    string HardwareClass,
+    string? Cpu,
+    string? Gpu,
+    string? WindowsVersion,
+    string? WindowsBuild,
     int? HealthBefore,
     int? HealthAfter,
     double? GainIndex,
+    int AppliedTweaks,
     int TweakCount,
     int FailedTweaks);
 
-public sealed record RunDashboardPage(IReadOnlyList<RunDashboardRow> Items, string? NextCursor);
+public sealed record RunDashboardPage(IReadOnlyList<RunDashboardRow> Items, string? NextCursor, long TotalCount);
 
 public readonly record struct RunPageCursor(DateTimeOffset StartedAt, Guid Id)
 {
@@ -119,33 +129,79 @@ public sealed class RunDashboardQueries
 
         try
         {
+            await using var countCommand = connection.CreateCommand();
+            countCommand.CommandText = """
+                SELECT COUNT(*)
+                FROM runs AS r
+                INNER JOIN installations AS i ON i.id = r.installation_id
+                WHERE (@from_utc IS NULL OR r.started_at >= @from_utc)
+                  AND (@to_utc IS NULL OR r.started_at < @to_utc)
+                  AND (@app_version IS NULL OR r.app_version = @app_version)
+                  AND (@hardware_class IS NULL OR
+                       @hardware_class = COALESCE(r.cpu_vendor, 'other') || '/' || COALESCE(r.gpu_vendor, 'other') OR
+                       @hardware_class = COALESCE(r.cpu_vendor, 'other'))
+                  AND (@windows_build IS NULL OR r.windows_build = @windows_build OR r.windows_version = @windows_build)
+                  AND (@mode IS NULL OR r.mode = @mode)
+                  AND (@search IS NULL OR i.pc_name ILIKE '%' || @search || '%' OR
+                       COALESCE(r.cpu, '') ILIKE '%' || @search || '%' OR
+                       COALESCE(r.gpu, '') ILIKE '%' || @search || '%' OR
+                       r.app_version ILIKE '%' || @search || '%')
+                  AND (@installation_id IS NULL OR r.installation_id = @installation_id)
+                  AND (@run_id IS NULL OR r.id = @run_id)
+                """;
+            AddTimestamp(countCommand, "from_utc", filter.From);
+            AddTimestamp(countCommand, "to_utc", filter.To);
+            AddText(countCommand, "app_version", Normalize(filter.AppVersion));
+            AddText(countCommand, "hardware_class", Normalize(filter.HardwareClass));
+            AddText(countCommand, "windows_build", Normalize(filter.WindowsBuild));
+            AddText(countCommand, "mode", Normalize(filter.Mode));
+            AddText(countCommand, "search", Normalize(filter.Search));
+            countCommand.Parameters.Add(new NpgsqlParameter<Guid?>("installation_id", NpgsqlDbType.Uuid) { TypedValue = filter.InstallationId });
+            countCommand.Parameters.Add(new NpgsqlParameter<Guid?>("run_id", NpgsqlDbType.Uuid) { TypedValue = filter.RunId });
+            var totalCount = Convert.ToInt64(await countCommand.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+
             await using var command = connection.CreateCommand();
             command.CommandText = """
                 SELECT r.id,
+                       r.installation_id,
                        r.started_at,
+                       raw.received_at,
                        i.pc_name,
                        r.app_version,
                        r.mode,
                        r.level,
+                       COALESCE(r.cpu_vendor, 'other') || '/' || COALESCE(r.gpu_vendor, 'other') AS hardware_class,
+                       r.cpu,
+                       r.gpu,
+                       r.windows_version,
+                       r.windows_build,
                        r.health_before,
                        r.health_after,
                        r.gain_index,
+                       COUNT(t.id) FILTER (WHERE t.status IN ('appliedVerified', 'appliedUnverified'))::integer AS applied_tweaks,
                        COUNT(t.id)::integer AS tweak_count,
                        COUNT(t.id) FILTER (WHERE t.status = 'failed')::integer AS failed_tweaks
                 FROM runs AS r
                 INNER JOIN installations AS i ON i.id = r.installation_id
+                INNER JOIN reports_raw AS raw ON raw.id = r.report_id
                 LEFT JOIN run_tweaks AS t ON t.run_id = r.id
                 WHERE (@from_utc IS NULL OR r.started_at >= @from_utc)
                   AND (@to_utc IS NULL OR r.started_at < @to_utc)
                   AND (@app_version IS NULL OR r.app_version = @app_version)
                   AND (@hardware_class IS NULL OR
-                       COALESCE(r.cpu_vendor, 'other') || '/' || COALESCE(r.gpu_vendor, 'other') = @hardware_class)
-                  AND (@windows_build IS NULL OR r.windows_build = @windows_build)
+                       @hardware_class = COALESCE(r.cpu_vendor, 'other') || '/' || COALESCE(r.gpu_vendor, 'other') OR
+                       @hardware_class = COALESCE(r.cpu_vendor, 'other'))
+                  AND (@windows_build IS NULL OR r.windows_build = @windows_build OR r.windows_version = @windows_build)
                   AND (@mode IS NULL OR r.mode = @mode)
-                  AND (@search IS NULL OR i.pc_name ILIKE '%' || @search || '%')
+                  AND (@search IS NULL OR i.pc_name ILIKE '%' || @search || '%' OR
+                       COALESCE(r.cpu, '') ILIKE '%' || @search || '%' OR
+                       COALESCE(r.gpu, '') ILIKE '%' || @search || '%' OR
+                       r.app_version ILIKE '%' || @search || '%')
+                  AND (@installation_id IS NULL OR r.installation_id = @installation_id)
+                  AND (@run_id IS NULL OR r.id = @run_id)
                   AND (@has_cursor = FALSE OR r.started_at < @cursor_started_at OR
                        (r.started_at = @cursor_started_at AND r.id < @cursor_id))
-                GROUP BY r.id, i.pc_name
+                GROUP BY r.id, raw.received_at, i.pc_name
                 ORDER BY r.started_at DESC, r.id DESC
                 LIMIT @limit
                 """;
@@ -156,6 +212,8 @@ public sealed class RunDashboardQueries
             AddText(command, "windows_build", Normalize(filter.WindowsBuild));
             AddText(command, "mode", Normalize(filter.Mode));
             AddText(command, "search", Normalize(filter.Search));
+            command.Parameters.Add(new NpgsqlParameter<Guid?>("installation_id", NpgsqlDbType.Uuid) { TypedValue = filter.InstallationId });
+            command.Parameters.Add(new NpgsqlParameter<Guid?>("run_id", NpgsqlDbType.Uuid) { TypedValue = filter.RunId });
             command.Parameters.Add(new NpgsqlParameter<bool>("has_cursor", NpgsqlDbType.Boolean) { TypedValue = decodedCursor is not null });
             AddTimestamp(command, "cursor_started_at", decodedCursor?.StartedAt);
             command.Parameters.Add(new NpgsqlParameter<Guid>("cursor_id", NpgsqlDbType.Uuid)
@@ -170,16 +228,24 @@ public sealed class RunDashboardQueries
             {
                 items.Add(new RunDashboardRow(
                     reader.GetGuid(0),
-                    reader.GetFieldValue<DateTimeOffset>(1),
-                    reader.GetString(2),
-                    reader.GetString(3),
+                    reader.GetGuid(1),
+                    reader.GetFieldValue<DateTimeOffset>(2),
+                    reader.GetFieldValue<DateTimeOffset>(3),
                     reader.GetString(4),
-                    reader.IsDBNull(5) ? null : reader.GetString(5),
-                    reader.IsDBNull(6) ? null : reader.GetInt32(6),
-                    reader.IsDBNull(7) ? null : reader.GetInt32(7),
-                    reader.IsDBNull(8) ? null : reader.GetDouble(8),
-                    reader.GetInt32(9),
-                    reader.GetInt32(10)));
+                    reader.GetString(5),
+                    reader.GetString(6),
+                    reader.IsDBNull(7) ? null : reader.GetString(7),
+                    reader.GetString(8),
+                    reader.IsDBNull(9) ? null : reader.GetString(9),
+                    reader.IsDBNull(10) ? null : reader.GetString(10),
+                    reader.IsDBNull(11) ? null : reader.GetString(11),
+                    reader.IsDBNull(12) ? null : reader.GetString(12),
+                    reader.IsDBNull(13) ? null : reader.GetInt32(13),
+                    reader.IsDBNull(14) ? null : reader.GetInt32(14),
+                    reader.IsDBNull(15) ? null : reader.GetDouble(15),
+                    reader.GetInt32(16),
+                    reader.GetInt32(17),
+                    reader.GetInt32(18)));
             }
 
             var hasMore = items.Count > pageSize;
@@ -191,7 +257,7 @@ public sealed class RunDashboardQueries
             var nextCursor = hasMore && items.Count > 0
                 ? new RunPageCursor(items[^1].StartedAt, items[^1].Id).Encode()
                 : null;
-            return new RunDashboardPage(items, nextCursor);
+            return new RunDashboardPage(items, nextCursor, totalCount);
         }
         finally
         {

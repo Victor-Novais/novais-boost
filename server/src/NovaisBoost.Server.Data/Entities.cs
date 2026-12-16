@@ -191,7 +191,27 @@ public sealed class AdminUserRecord
     public string? TotpSecretEnc { get; set; }
     public int FailedAttempts { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
+    public long? LastTotpStep { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+}
+
+public sealed class AdminLoginChallengeRecord
+{
+    public Guid Id { get; set; }
+    public Guid AdminId { get; set; }
+    public required string TokenHash { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? ConsumedAt { get; set; }
+}
+
+public sealed class AdminAuthSessionRecord
+{
+    public Guid Id { get; set; }
+    public Guid AdminId { get; set; }
+    public required string TokenHash { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
 }
 
 public sealed class AuditLogRecord
