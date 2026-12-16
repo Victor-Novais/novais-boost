@@ -75,6 +75,7 @@ public sealed class PostgresSchemaTests : IAsyncLifetime
             actualViews.Add(viewsReader.GetString(0));
         }
 
+        await viewsReader.DisposeAsync();
         Assert.Equal(expectedViews.Order(), actualViews.Order());
         Assert.Contains(columns, column => column is ("reports_raw", "body", "jsonb"));
         Assert.Contains(columns, column => column is ("reports_raw", "received_at", "timestamp with time zone"));
@@ -152,6 +153,7 @@ public sealed class PostgresSchemaTests : IAsyncLifetime
         Assert.Equal(1L, statsReader.GetInt64(0));
         Assert.Equal(1L, statsReader.GetInt64(1));
         Assert.Equal(1L, statsReader.GetInt64(2));
+        await statsReader.DisposeAsync();
 
         var expiredInstallationId = Guid.NewGuid();
         var expiredReportId = Guid.NewGuid();
