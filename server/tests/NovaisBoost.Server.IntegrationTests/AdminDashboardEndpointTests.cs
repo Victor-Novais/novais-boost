@@ -181,6 +181,7 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
         var diagnostics = await diagnosticsResponse.Content.ReadFromJsonAsync<JsonElement>();
         var diagnostic = Assert.Single(diagnostics.GetProperty("items").EnumerateArray());
         Assert.Equal("gpu-driver", diagnostic.GetProperty("ruleId").GetString());
+        Assert.Equal(1, diagnostic.GetProperty("triggeredBefore").GetInt32());
         Assert.Equal(1, diagnostic.GetProperty("resolved").GetInt32());
         Assert.Equal(100, diagnostic.GetProperty("resolutionPercent").GetDouble());
         Assert.Equal(1, diagnostic.GetProperty("suspectCount").GetInt32());
@@ -392,6 +393,10 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             Planned = true,
             Status = "failed",
             RequiresReboot = false
+        });
+        database.RunProblems.Add(new RunProblemRecord
+        {
+            Id = Guid.NewGuid(), RunId = _runId, Phase = "before", RuleId = "gpu-driver", Severity = "warning", Title = "Driver", State = "continuing"
         });
         database.RunProblems.Add(new RunProblemRecord
         {
