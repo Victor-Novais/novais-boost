@@ -33,7 +33,9 @@ Os campos, tipos JSON, parâmetros, autenticação bearer e respostas descritos 
 
 O IP para quota é lido de `CF-Connecting-IP` quando a API está atrás do túnel Cloudflare; ele permanece somente na memória do
 processo e nunca é gravado em tabelas, relatórios, auditoria ou logs. O token da instalação é armazenado como hash com pepper;
-seu valor original não é persistido.
+seu valor original não é persistido. Instalações, códigos beta, relatórios brutos já redigidos, projeções, erros, resultados
+coletivos e auditoria são persistidos em PostgreSQL. A prontidão consulta o banco real e retorna indisponível quando ele não
+responde.
 
 ## Segurança e privacidade
 

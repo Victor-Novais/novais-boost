@@ -40,15 +40,26 @@ jobs:
         run: npm test
       - name: Build server solution without warnings
         run: dotnet build server/NovaisBoost.Server.sln -c Release -warnaserror
+      - name: Restore EF tools and reject uncommitted model changes
+        working-directory: server
+        run: |
+          dotnet tool restore
+          dotnet tool run dotnet-ef migrations has-pending-model-changes --project src/NovaisBoost.Server.Data/NovaisBoost.Server.Data.csproj --startup-project src/NovaisBoost.Server.Cli/NovaisBoost.Server.Cli.csproj
       - name: Verify committed OpenAPI matches the generated contract
         run: |
           test -s server/docs/openapi.json
           git ls-files --error-unmatch server/docs/openapi.json
           git diff --exit-code -- server/docs/openapi.json
       - name: Test server unit project
-        run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build
+        run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" -p:ExcludeByFile="**/Migrations/*.cs" -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json
       - name: Test server integration project
-        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build
+        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" -p:ExcludeByFile="**/Migrations/*.cs" -p:MergeWith=../NovaisBoost.Server.Tests/TestResults/coverage.json -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json -p:Threshold=85 -p:ThresholdType=line
+      - name: Upload server coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage
+          path: server/tests/NovaisBoost.Server.IntegrationTests/TestResults/coverage.json
       - name: Validate deployment Compose files without starting services
         run: |
           docker compose --project-name "novais-test-${GITHUB_RUN_ID}" --profile cloudflare --profile tailscale --profile backup --env-file server/deploy/.env.example -f server/deploy/compose.yaml config --quiet

@@ -672,3 +672,11 @@ O middleware rejeita antes do bind JSON corpos acima de 1 MiB e converte JSON in
 ## Decisão F59.8 · contrato OpenAPI do servidor (16/12/2026)
 
 A especificação usa os geradores oficiais `Microsoft.AspNetCore.OpenApi` e `Microsoft.Extensions.ApiDescription.Server` 10.0.16. O build gera o documento em `obj/` e copia o resultado para `server/docs/openapi.json`; a CI compara o arquivo gerado com o commit. O token de instalação é documentado como bearer apenas nas rotas de envio e exclusão. A API não mapeia uma rota OpenAPI em runtime, evitando expor um endpoint de documentação desnecessário; `server/docs/API.md` é a referência operacional em linguagem direta.
+
+## Decisão F60 · persistência, retenção e consultas (16/12/2026)
+
+Os relatórios já redigidos são armazenados em `reports_raw`; a projeção em tabelas analíticas, a atualização de hardware da instalação e a inserção do JSON são uma só transação. O SHA-256 do corpo recebido é globalmente único para que reenvios retornem o mesmo `runId`; uma colisão de unicidade faz a API consultar o registro existente depois do rollback. A API nunca persiste IP, e o nome do PC permanece apenas onde a interface autenticada precisa mostrá-lo.
+
+A retenção fica em `settings.retention_months`, começa em 12 meses e aceita 1–120 meses. A limpeza registra somente o corte e as contagens, sem ID de instalação, em `audit_log`. As quatro estatísticas usam views materializadas com índices únicos para permitir refresh concorrente sem indisponibilidade de leitura. Consultas paginadas usam cursor Base64URL opaco e versionado, ordenado de forma estável por `started_at` e `id`, até 100 itens por página.
+
+As chaves de instalação são UUIDs gerados no serviço; o CLI de admin grava senha em Argon2id e cifra o segredo TOTP com AES-GCM usando chave local de 32 bytes. `seed-demo` falha antes de abrir conexão quando `ASPNETCORE_ENVIRONMENT=Production`. A cobertura CI mede em conjunto os testes unitários e de integração, excluindo apenas arquivos de migrations gerados; o mínimo continua em 85% de linhas.

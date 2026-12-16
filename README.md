@@ -29,6 +29,13 @@ interativas continuam exigindo os mesmos passos de confirmação apresentados no
 
 O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura DXGI e uso específico do encoder de vídeo por NVML ou pelo contador PDH VideoEncode. Uso geral da GPU via ADLX não é tratado como utilização do encoder. A integração obs-websocket fica desligada por padrão; para usar, proteja a senha local com `--obs-configurar` e rode `--monitor --obs`. A conexão é somente leitura em `127.0.0.1`; `GetStats` mantém os contadores agregados, enquanto `GetStreamStatus` permite avisar sobre congestionamento na saída de transmissão. O monitor também pode indicar OBS e jogo ativos na mesma GPU quando o jogo está em prioridade normal, sem mudar prioridade. `--obs-custo cs2` compara gravação OBS local com OBS parado usando 3 a 5 rodadas e informa IC 95% do 1% low medido nesse PC, sem iniciar transmissão. [Métricas e fontes](docs/METRICAS.md)
 
+## Servidor beta (em desenvolvimento)
+
+A Parte 7 implementa o receptor próprio de relatórios em `server/`: API .NET 10, PostgreSQL, projeção dos relatórios
+redigidos e CLI `novais-server`. O banco tem retenção configurável e exclusão por instalação. A API ainda está sendo
+validada na CI; servidor de produção e coleta real não foram iniciados. Consulte [a arquitetura](server/docs/ARQUITETURA.md),
+[as rotas](server/docs/API.md) e [o progresso](docs/PROGRESSO.md).
+
 ## Como usar
 
 Duas portas de entrada, com o mesmo motor, backup e reversão:

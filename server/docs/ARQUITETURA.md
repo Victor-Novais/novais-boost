@@ -97,3 +97,15 @@ server/
 Os arquivos são adicionados nas fases indicadas no plano: a API de ingestão em F59, banco e projeção em F60, envio do app
 em F61, painel em F62–F63, operação e backup em F64 e o workflow de publicação e roteiro final em F66. O scaffold de
 backup permanece fail-closed até F64.1.
+
+## Persistência e consultas (F60)
+
+O modelo PostgreSQL mantém as 16 tabelas da seção 6 do plano. As migrations criam o esquema, as quatro visões materializadas
+(`mv_tweak_stats`, `mv_rule_stats`, `mv_version_stats` e `mv_hw_stats`) e a configuração `retention_months=12`. Relatórios
+brutos só entram depois da redação e são gravados na mesma transação das execuções projetadas e da atualização da instalação;
+o SHA-256 único torna o reenvio idempotente. A projeção pode ser refeita pela CLI `novais-server reprocess`.
+
+`StatsRefresher` atualiza as visões a cada cinco minutos; `RetentionJob` executa a limpeza ao iniciar e a cada 24 horas. A
+retenção aceita de 1 a 120 meses, registra contagens genéricas na auditoria e remove dados em cascata sem copiar IDs de
+instalação para o log. Consultas de execuções usam cursor opaco versionado, ordenação estável por `started_at` e `id`, e
+limite máximo de 100 linhas por página.

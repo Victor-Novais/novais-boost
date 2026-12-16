@@ -1,0 +1,2 @@
+#!/bin/sh
+exec dotnet /app/tools/novais-server/NovaisBoost.Server.Cli.dll "$@"

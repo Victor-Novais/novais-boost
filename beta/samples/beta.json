@@ -33,7 +33,7 @@
         "maximumRefreshRate": 360
       }
     ],
-    "formFactor": "notebook",
+    "formFactor": "laptop",
     "onBattery": false,
     "windowsVersion": "Windows 11",
     "windowsBuild": "26100",

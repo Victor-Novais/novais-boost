@@ -138,13 +138,33 @@ public sealed class ReportIngestionTests
         var savedJson = Assert.Single(store.StoredReports).RedactedJson;
         foreach (var privateValue in new[]
         {
-            "CPU-SECRET-7788", @"C:\Users\alice", "alice@example.com", "192.168.1.55", "00:11:22:33:44:55"
+            "Meu PC", "CPU-SECRET-7788", @"C:\Users\alice", "alice@example.com", "192.168.1.55", "00:11:22:33:44:55"
         })
         {
             Assert.DoesNotContain(privateValue, savedJson, StringComparison.OrdinalIgnoreCase);
         }
 
         Assert.Contains("[redigido]", savedJson, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PcNameMatchingProductBrandIsStillRemovedFromRawReport()
+    {
+        var store = new FakeReportIngestionStore();
+        store.AddInstallation(Token, InstallationId, "NOVAIS boost");
+        using var factory = CreateFactory(store);
+        using var client = CreateClient(factory);
+        var report = Report() with
+        {
+            Identification = Report().Identification with { PcName = "NOVAIS boost" }
+        };
+
+        using var response = await PostReportAsync(client, report);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        var savedJson = Assert.Single(store.StoredReports).RedactedJson;
+        Assert.DoesNotContain("NOVAIS boost", savedJson, StringComparison.Ordinal);
+        Assert.Contains("\"pcName\": \"[redigido]\"", savedJson, StringComparison.Ordinal);
     }
 
     [Fact]

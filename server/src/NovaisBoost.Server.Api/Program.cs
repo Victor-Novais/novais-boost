@@ -2,24 +2,41 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 using NovaisBoost.Server.Api.Community;
+using NovaisBoost.Server.Api.Data;
 using NovaisBoost.Server.Api.Health;
 using NovaisBoost.Server.Api.Installations;
 using NovaisBoost.Server.Api.Reports;
 using NovaisBoost.Server.Api.Security;
+using NovaisBoost.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.TryAddSingleton<IDatabaseReadinessProbe, UnconfiguredDatabaseReadinessProbe>();
-builder.Services.TryAddSingleton<IInstallationRegistrationStore, UnavailableInstallationRegistrationStore>();
-builder.Services.TryAddSingleton<IInstallationDeletionStore, UnavailableInstallationDeletionStore>();
-builder.Services.TryAddSingleton<IInstallationTokenStore, UnavailableInstallationTokenStore>();
+var databaseConnectionString = builder.Configuration.GetConnectionString("Database");
+if (string.IsNullOrWhiteSpace(databaseConnectionString))
+{
+    databaseConnectionString = "Host=127.0.0.1;Port=5432;Database=novais;Username=novais;Password=not-configured;Timeout=2;Command Timeout=2";
+}
+
+builder.Services.AddDbContext<NovaisBoostDbContext>(options => options.UseNpgsql(databaseConnectionString));
+builder.Services.TryAddScoped<IDatabaseReadinessProbe, PostgresDatabaseReadinessProbe>();
+builder.Services.TryAddScoped<IInstallationRegistrationStore, PostgresInstallationRegistrationStore>();
+builder.Services.TryAddScoped<IInstallationDeletionStore, PostgresInstallationDeletionStore>();
+builder.Services.TryAddScoped<IInstallationTokenStore, PostgresInstallationTokenStore>();
 builder.Services.TryAddSingleton<IInstallationTokenProtector>(_ =>
     new InstallationTokenProtector(builder.Configuration["InstallationTokens:Pepper"]));
-builder.Services.TryAddSingleton<IReportIngestionStore, UnavailableReportIngestionStore>();
-builder.Services.TryAddSingleton<IErrorReportStore, UnavailableErrorReportStore>();
-builder.Services.TryAddSingleton<ICommunityResultsStore, UnavailableCommunityResultsStore>();
+builder.Services.TryAddScoped<IReportIngestionStore, PostgresReportIngestionStore>();
+builder.Services.TryAddScoped<IErrorReportStore, PostgresErrorReportStore>();
+builder.Services.TryAddScoped<ICommunityResultsStore, PostgresCommunityResultsStore>();
+if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    builder.Services.AddSingleton<StatsRefresher>();
+    builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<StatsRefresher>());
+    builder.Services.AddSingleton<RetentionJob>();
+    builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<RetentionJob>());
+}
 builder.Services.TryAddSingleton<IRequestRateLimiter, InMemoryRequestRateLimiter>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -66,6 +83,12 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<NovaisBoostDbContext>().Database.MigrateAsync();
+}
+
 app.UseMiddleware<ApiRequestGuardMiddleware>();
 var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
 
