@@ -174,7 +174,7 @@ try {
         throw 'Pre-restore backup did not preserve the 30-archive local and remote retention limits.'
     }
     $sourceArchiveName = [IO.Path]::GetFileName($backupPath)
-    $localSourceArchive = Invoke-Compose -ComposeArguments @(
+    $localSourceArchive = Get-Count -ComposeArguments @(
         'run', '--rm', '--no-deps', '--entrypoint', '/bin/sh', 'backup', '-ec',
         "test -f '/backups/$sourceArchiveName' && echo 1 || echo 0"
     )
@@ -182,8 +182,8 @@ try {
         'run', '--rm', '--no-deps', '--entrypoint', '/bin/sh', 'backup',
         '-ec', "rclone --config /test-keys/rclone.conf lsjson --files-only --include 'novais-*.dump.age' retention-test:/rclone/remote | jq --arg name '$sourceArchiveName' '[.[] | select(.Name == `$name)] | length'"
     )
-    if (($localSourceArchive -join '').Trim() -ne '1' -or $remoteSourceArchive -ne '1') {
-        throw 'Restore removed the archive it used from local or remote retention.'
+    if ($localSourceArchive -ne '1' -or $remoteSourceArchive -ne '1') {
+        throw "Restore archive preservation check returned local='$localSourceArchive' and remote='$remoteSourceArchive'; expected both to be 1."
     }
 
     Write-Output 'Encrypted backup, local/remote retention (30), and database restore counts passed.'
