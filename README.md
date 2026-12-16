@@ -32,8 +32,9 @@ O `--monitor` mostra o orçamento de VRAM quando o adaptador oferece a leitura D
 ## Servidor beta (em desenvolvimento)
 
 A Parte 7 implementa o receptor próprio de relatórios em `server/`: API .NET 10, PostgreSQL, projeção dos relatórios
-redigidos e CLI `novais-server`. O banco tem retenção configurável e exclusão por instalação. A API ainda está sendo
-validada na CI; servidor de produção e coleta real não foram iniciados. Consulte [a arquitetura](server/docs/ARQUITETURA.md),
+redigidos e CLI `novais-server`. O banco tem retenção configurável e exclusão por instalação; a base passou pela CI
+com PostgreSQL, teste de desempenho e cobertura acima de 85%. A integração do app está em desenvolvimento; servidor de
+produção e coleta real não foram iniciados. Consulte [a arquitetura](server/docs/ARQUITETURA.md),
 [as rotas](server/docs/API.md) e [o progresso](docs/PROGRESSO.md).
 
 ## Como usar
