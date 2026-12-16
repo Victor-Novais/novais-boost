@@ -25,7 +25,9 @@ function Invoke-Compose {
     $exitCode = $LASTEXITCODE
     $text = @($output | ForEach-Object { $_.ToString() })
     if ($exitCode -ne 0) {
-        throw "docker compose exited with ${exitCode}: $($text -join [Environment]::NewLine)"
+        $command = ($ComposeArguments | ForEach-Object { "'$_'" }) -join ' '
+        $serviceLogs = @(& docker compose @script:composeBase logs --no-color 2>&1 | ForEach-Object { $_.ToString() })
+        throw "docker compose exited with ${exitCode} while running '$command': $($text -join [Environment]::NewLine)`nCompose service logs:`n$($serviceLogs -join [Environment]::NewLine)"
     }
 
     return $text
