@@ -66,6 +66,20 @@ public sealed class BetaInvitationTests
     }
 
     [Fact]
+    public void RetiredAppsScriptReceiverNeverPassesTheConsentGate()
+    {
+        const string server = "https://script.google.com/macros/s/fake/exec";
+        var settings = AppSettings.Default with
+        {
+            Beta = new BetaSettings("PC beta", Guid.NewGuid().ToString("D"), Enabled: true, Prompted: true,
+                server, "fake-beta-code", ConsentEndpoint: server)
+        };
+
+        Assert.True(BetaInvitation.IsLegacyAppsScriptEndpoint(server));
+        Assert.False(BetaConsentGate.IsAllowed(settings));
+    }
+
+    [Fact]
     public void SettingsCannotEnableBetaWithoutConsentBoundToAConfiguredInvite()
     {
         var invalid = AppSettings.Default with { Beta = new BetaSettings(Enabled: true, Prompted: true) };

@@ -74,6 +74,12 @@ public sealed record BetaInvitation(string Endpoint, string Code)
         !string.IsNullOrEmpty(uri.Host) && string.IsNullOrEmpty(uri.UserInfo) &&
         string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment);
 
+    /// <summary>Identifies the retired Apps Script receiver so old settings can never send to it again.</summary>
+    public static bool IsLegacyAppsScriptEndpoint(string? endpoint) =>
+        Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) &&
+        (string.Equals(uri.Host, "script.google.com", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(uri.Host, "script.googleusercontent.com", StringComparison.OrdinalIgnoreCase));
+
     public static bool IsValidCode(string? code) =>
         code is { Length: > 0 and <= 128 } && code.All(character =>
             character is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_');

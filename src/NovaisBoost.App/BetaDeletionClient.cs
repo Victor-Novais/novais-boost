@@ -10,7 +10,8 @@ internal static class BetaDeletionClient
     {
         ArgumentNullException.ThrowIfNull(app);
         var beta = app.Settings.BetaOrDefault;
-        if (!BetaInvitation.IsValidEndpoint(beta.Endpoint) || !BetaInvitation.IsValidCode(beta.Code) ||
+        if (!BetaInvitation.IsValidEndpoint(beta.Endpoint) || BetaInvitation.IsLegacyAppsScriptEndpoint(beta.Endpoint) ||
+            !BetaInvitation.IsValidCode(beta.Code) ||
             !Guid.TryParseExact(beta.InstallationId, "D", out var installationId) || installationId == Guid.Empty)
         {
             AnsiConsole.MarkupLine($"[yellow]{Markup.Escape(Strings.T("beta.deletionUnavailable"))}[/]");

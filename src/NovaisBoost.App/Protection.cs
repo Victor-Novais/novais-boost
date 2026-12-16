@@ -441,7 +441,7 @@ internal static class ErrorReporter
         var folder = Path.Combine(dataDirectory, "reports", "errors");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, $"erro-{DateTime.Now:yyyyMMdd-HHmmss}.json"), json);
-        if (settings.Endpoint is null)
+        if (settings.Endpoint is null || BetaInvitation.IsLegacyAppsScriptEndpoint(settings.Endpoint))
             return;
         try
         {

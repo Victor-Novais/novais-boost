@@ -7,7 +7,8 @@ public static class BetaConsentGate
     {
         var beta = settings.BetaOrDefault;
         return beta.Enabled && beta.Prompted && BetaInvitation.IsValidEndpoint(beta.Endpoint) &&
-            BetaInvitation.IsValidCode(beta.Code) && string.Equals(beta.ConsentEndpoint, beta.Endpoint, StringComparison.Ordinal);
+            !BetaInvitation.IsLegacyAppsScriptEndpoint(beta.Endpoint) && BetaInvitation.IsValidCode(beta.Code) &&
+            string.Equals(beta.ConsentEndpoint, beta.Endpoint, StringComparison.Ordinal);
     }
 
     /// <summary>Runs the supplied transport action only after explicit consent to the currently configured receiver.</summary>

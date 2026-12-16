@@ -298,8 +298,8 @@ internal static class Program
             FirstRun.EnsurePcName(app);
             FirstRun.EnsureInstallationId(app);
             FirstRun.OfferUpdate(app);
-            FirstRun.OfferCommunity(app);
             BuiltInBeta.Apply(app);
+            FirstRun.OfferCommunity(app);
             FirstRun.OfferBeta(app);
             BetaReportQueue.RetryPendingAsync(app, BuiltInBeta.ApproveAutomatically).GetAwaiter().GetResult();
             HardwareCard.Draw(app.HardwareSummary());

@@ -711,6 +711,7 @@
   "beta.status.state.missingInstallationId": "The installation ID is missing. Open the app once to create it.",
   "beta.status.state.ready": "Ready: each report is sent automatically at the end of the run.",
   "beta.builtInApplied": "Built-in beta receiver from the official release configured; consent will still be asked.",
+  "beta.receiverMigrated": "The old Drive receiver was removed. The new server requires consent again.",
   "beta.afterRun.sending": "Sending the report to the beta Drive...",
   "cli.jsonHelp": "Outputs only JSON with --doctor, --diagnostico, --simular, --reparar, --metricas or --analisar-csv.",
   "cli.windowsRequired": "NOVAIS boost requires Windows 11. On Windows 10 22H2 only the read-only modes run (--doctor, --diagnostico, --metricas, --monitor, --simular, --reparar and --analisar-csv).",

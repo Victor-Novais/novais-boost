@@ -13,7 +13,11 @@ internal static class CommunityClient
     /// </summary>
     public const string? DefaultEndpoint = null;
 
-    public static string? Configured(AppSettings settings) => (settings.CommunityOrDefault.Endpoint ?? DefaultEndpoint)?.TrimEnd('/');
+    public static string? Configured(AppSettings settings)
+    {
+        var endpoint = settings.CommunityOrDefault.Endpoint ?? DefaultEndpoint;
+        return BetaInvitation.IsLegacyAppsScriptEndpoint(endpoint) ? null : endpoint?.TrimEnd('/');
+    }
 
     private static string? Endpoint(AppServices app) =>
         app.Settings is var settings && settings.CommunityOrDefault.Enabled ? Configured(settings) : null;

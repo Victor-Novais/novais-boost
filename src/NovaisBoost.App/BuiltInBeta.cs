@@ -19,7 +19,40 @@ internal static class BuiltInBeta
     internal static bool Apply(AppServices app, BetaInvitation? builtIn = null)
     {
         ArgumentNullException.ThrowIfNull(app);
-        if (BetaInvitation.WithBuiltIn(app.Settings, builtIn ?? Invitation) is not { } updated)
+        var settings = app.Settings;
+        var invitation = builtIn ?? Invitation;
+        var beta = settings.BetaOrDefault;
+        var oldBetaReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(beta.Endpoint);
+        var oldCommunityReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(settings.CommunityOrDefault.Endpoint);
+        var oldErrorReceiver = BetaInvitation.IsLegacyAppsScriptEndpoint(settings.ErrorReportsOrDefault.Endpoint);
+
+        if (oldBetaReceiver || oldCommunityReceiver || oldErrorReceiver)
+        {
+            var migrated = settings with
+            {
+                Beta = oldBetaReceiver
+                    ? beta with
+                    {
+                        Endpoint = invitation?.Endpoint,
+                        Code = invitation?.Code,
+                        Enabled = false,
+                        Prompted = false,
+                        ConsentEndpoint = null
+                    }
+                    : beta,
+                Community = oldCommunityReceiver
+                    ? settings.CommunityOrDefault with { Endpoint = null, Enabled = false, Prompted = false }
+                    : settings.Community,
+                ErrorReports = oldErrorReceiver
+                    ? settings.ErrorReportsOrDefault with { Endpoint = null, Enabled = false }
+                    : settings.ErrorReports
+            };
+            migrated.Save(app.DataDirectory);
+            app.Log.Info(Strings.T("beta.receiverMigrated"));
+            return true;
+        }
+
+        if (BetaInvitation.WithBuiltIn(settings, invitation) is not { } updated)
             return false;
         updated.Save(app.DataDirectory);
         app.Log.Info(Strings.T("beta.builtInApplied"));
