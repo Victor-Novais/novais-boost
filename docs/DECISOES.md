@@ -32,6 +32,10 @@ O backup tem perfil opt-in e termina com erro até F64.1 implementar dump, cifra
 
 `server.yml` roda em Ubuntu para mudanças em `server/**`, Contracts ou no próprio workflow. Compila e testa a solução, valida ambos os Compose sem iniciar serviços, rejeita `.env` rastreado, constrói as três imagens e roda Gitleaks. A CI do app exclui mudanças só em `server/**`, mas inclui Contracts e sua suíte com mínimo de 95% de linhas. Gitleaks usa a versão 3 porque o runtime Node 20 da versão 2 deixou de ser suportado pelos runners em setembro de 2026; comentários e upload SARIF ficam desativados, mantendo o token da CI sem permissão de escrita. [Release oficial v3](https://github.com/gitleaks/gitleaks-action/releases/tag/v3.0.0).
 
+## 16/12/2026 · F58.7 · Topologia e estrutura do servidor
+
+`server/docs/ARQUITETURA.md` registra a topologia do Compose e a organização planejada das seções 3 e 4 do plano. Caddy escuta em 8080 como usuário não root; Cloudflare Access, WAF, DNS e limites externos são configuração da conta do usuário e não são provisionados pelo Compose. A aplicação ainda exigirá sua própria sessão para proteger o painel.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

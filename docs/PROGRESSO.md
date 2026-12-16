@@ -4,7 +4,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **Baseline de entrada F58:** 1.081 testes Core + 758 App na CI (Windows 2025, pt-BR); build Release com 0 avisos; cobertura Core/App local 92,72%/79,22%; mutação mais recente 83,04%; auditoria 7,9. Nenhum ajuste real foi executado.
 
-**Próxima ação: fechar F58.6.** F58.1–F58.3 e F58.5 estão concluídas. O workflow do servidor e os filtros estão implementados; falta a CI Linux confirmar build, imagens e secret scan. Compose de produção e desenvolvimento passaram em `config` com `.env.example`; nenhum contêiner foi iniciado. Cobertura Contracts 100% linhas / 97,36% branches; 27 Contracts + 1.081 Core + 760 App passaram em pt-BR e en-US.
+**Próxima ação: revisar F58, commitá-la e abrir a PR.** F58.1–F58.3, F58.5 e F58.7 estão concluídas. F58.4 e F58.6 aguardam a CI Linux confirmar build, testes, imagens e secret scan.
 
 **Parte 7 — estado:** P7.0 ✅C · F58 🛠 em andamento · F59–F66 Pendente · F67 Pendente (assistida).
 
@@ -13,7 +13,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | ID | Estado | Resultado / próxima ação |
 |---|---|---|
 | P7.0 | ✅C | Branch `parte7-p70`; [PR #45, merge `3ca1548`](https://github.com/Victor-Novais/novais-boost/pull/45), [CI verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49708258879). Roadmap P7.2, AGENTS, pendências e decisão de repositório único registrados. |
-| F58 | 🛠 em andamento | Branch `parte7-f58`, base `main` `3ca1548`; baseline 1.081 Core + 758 App, 0 avisos. F58.2 concluída; próxima ação: F58.3. |
+| F58 | 🛠 em andamento | Branch `parte7-f58`, base `main` `3ca1548`; baseline 1.081 Core + 758 App, 0 avisos. F58.2–F58.3, F58.5 e F58.7 concluídas; F58.4/F58.6 fecham com CI Linux verde. |
 
 ### F58 — tarefas
 
@@ -25,7 +25,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F58.4 | 🛠 em andamento | Solução .NET 10 com API, Data, CLI, testes unitários/integração e referência ao Contracts; `Directory.Build.props` isolado com analisadores como erro. Build Release local com 0 avisos; falta confirmar Linux na CI de F58.6. |
 | F58.5 | ✅C | Compose com Postgres interno sem porta, API/Caddy, backup fail-closed opt-in e perfis Cloudflare/Tailscale; tags e digests externos fixos; `.env.example` sem credenciais reais. `compose.yaml` (todos os perfis) e `compose.dev.yaml` passaram em `docker compose config`; `check-no-env.ps1` passou. Nenhum container iniciado. |
 | F58.6 | 🛠 em andamento | `server.yml` compila/testa no Ubuntu, valida Compose sem iniciar serviços, rejeita `.env` rastreado, constrói API/web/backup e roda Gitleaks v3. `ci.yml` ignora `server/**` isolado e executa Contracts com mínimo de 95%; fechar após PR/CI verde. |
-| F58.7 | Pendente | `server/docs/ARQUITETURA.md` cobrindo as seções 3 e 4 do plano. |
+| F58.7 | ✅C | `server/docs/ARQUITETURA.md` documenta topologia, rede, rotas, perfis, componentes e árvore planejada das seções 3 e 4; explicita que Access/WAF/DNS dependem da conta do usuário e que o Caddy interno roda na porta 8080 sem privilégios. |
 
 ---
 
