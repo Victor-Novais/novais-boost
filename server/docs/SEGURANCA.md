@@ -29,14 +29,15 @@ com a razão e eventual controle compensatório. Justificativa não significa qu
 
 ## Imagem web e declaração VEX
 
-A imagem do painel compila Caddy v2.11.9 com Go 1.27.5, `golang.org/x/net` v0.62.0 e `github.com/klauspost/compress` v1.20.2;
+A imagem do painel compila Caddy v2.11.9 com Go 1.27.5, `golang.org/x/net` v0.64.0 e `github.com/klauspost/compress` v1.20.2;
 o runtime `scratch` contém somente o binário, o Caddyfile, os assets, os certificados raiz e a licença upstream. A CI continua
 falhando para achados HIGH/CRITICAL nas imagens e aplica `server/deploy/caddy.vex.json` pelo arquivo `trivy.yaml`.
 
 A declaração única informa que `CVE-2026-116587` não é alcançável na imagem web: o Caddyfile executado só abre HTTP nas portas
 8080 e 8081, não configura site TLS, PKI ou emissor ACME e o Compose não publica o serviço no host. Assim, o parser RSA JWK de `go-jose/v3`
-não recebe entrada por nenhuma rota configurada. `caddy-runtime-policy.tests.ps1` valida a configuração e limita a declaração
-ao pacote e à imagem do painel. Se a configuração passar a ativar site TLS/PKI/ACME ou expuser o admin de Caddy, esse VEX fica
+não recebe entrada por nenhuma rota configurada. A VEX aponta somente ao PURL exato `go-jose/v3@v3.0.5` e a CI usa essa declaração
+somente no scan da imagem web. `caddy-runtime-policy.tests.ps1` valida a configuração e limita a declaração ao pacote. Se a
+configuração passar a ativar site TLS/PKI/ACME ou expuser o admin de Caddy, esse VEX fica
 inválido e a CI volta a tratar o achado como bloqueador até nova avaliação.
 
 ## OWASP ASVS 5.0.0 — nível 1

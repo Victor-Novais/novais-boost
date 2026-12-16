@@ -769,8 +769,9 @@ backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção
 silenciosas nem `continue-on-error`; um achado só pode sair do gate por VEX versionado, específico ao produto e respaldado por
 uma configuração de runtime conferida em teste. A imagem web compila Caddy v2.11.9 com Go 1.27.5, `x/net` v0.62.0 e
 `klauspost/compress` v1.20.2 num runtime `scratch`. A única declaração VEX cobre o parser RSA JWK de `go-jose/v3`, que não
-fica acessível porque o Caddyfile do produto só ativa HTTP e não configura site TLS, PKI ou ACME; `caddy-runtime-policy.tests.ps1` vincula
-essa justificativa à configuração e ao Compose. Qualquer rota TLS/PKI invalida a declaração e deve reabrir o gate. A CI fixa
+fica acessível porque o Caddyfile do produto só ativa HTTP e não configura site TLS, PKI ou ACME; a VEX identifica somente o
+PURL exato do módulo v3.0.5 e a CI a aplica apenas ao scan da imagem web. `caddy-runtime-policy.tests.ps1` vincula essa justificativa
+à configuração e ao Compose. Qualquer rota TLS/PKI invalida a declaração e deve reabrir o gate. A CI fixa
 Trivy em v0.77.0 e a action `aquasecurity/trivy-action` no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`.
 
 ## Decisão F65.4 · destino e linguagem da política beta (16/12/2026)
