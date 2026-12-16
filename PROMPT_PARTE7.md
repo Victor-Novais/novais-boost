@@ -1,6 +1,9 @@
 # Prompt contínuo — Parte 7 inteira (F58 a F66, servidor próprio de auditoria)
 
-Você vai executar o `PLANO_PARTE7_SERVIDOR.md` inteiro, da F58 à F66, **sem parar entre as fases**.
+Você vai executar o `PLANO_PARTE7_SERVIDOR.md` (versão 2.1, servidor sob demanda) inteiro, da F58 à F66, **sem parar entre as fases**. A F67 (entrada
+em produção) não é sua: ela é feita com o usuário presente, pelo roteiro `server/docs/GO-LIVE.md` que você escreve na F66.
+
+Tudo fica neste repositório. A decisão de não dividir em três repositórios está na seção 1 do plano: não a reabra.
 
 ## Regra de continuidade
 
@@ -21,10 +24,12 @@ Você vai executar o `PLANO_PARTE7_SERVIDOR.md` inteiro, da F58 à F66, **sem pa
    Mudança sem commit: entenda antes de mexer.
 4. Nas fases F62 e F63 (painel), carregue antes as skills de front-end exigidas pelo `CLAUDE.md` do usuário:
    `frontend-design`, `impeccable` e `shadcn` antes do código; `web-design-guidelines` e `webapp-testing` antes de fechar.
+5. Onde o plano fixa nome, rota, coluna, limite ou versão, use exatamente esse valor. Onde deixa uma escolha, decida pela
+   opção mais segura e registre em `docs/DECISOES.md`.
 
 ## 1. Estado de partida (15/12/2026)
 
-- `main` em `0e35e71`: Parte 6 completa e envio automático do beta para o receptor do Google Drive.
+- `main` com a Parte 6 completa, o envio automático do beta para o receptor do Google Drive e o plano da Parte 7.
 - O app já tem `RunReport` (12 seções, schema v1), redator de privacidade, consentimento único, ID da instalação, fila de 7
   dias, `--beta-status` e receptor embutido pela CI (`AssemblyMetadata`).
 - `backend/` tem o Worker da base coletiva (nunca publicado, P-07), com testes em Node que servem de referência de regras.
@@ -34,8 +39,8 @@ Você vai executar o `PLANO_PARTE7_SERVIDOR.md` inteiro, da F58 à F66, **sem pa
 
 **P7.0 → F58 → F59 → F60 → F61 → F62 → F63 → F64 → F65 → F66**
 
-P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F66, `Pendente`), seção "Parte 7" no
-`docs/PROGRESSO.md` com "Próxima ação: F58.1", P-14 a P-18 no `docs/PENDENCIAS_USUARIO.md` e a linha da Parte 7 no
+P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F67, `Pendente`; F67 é assistida), seção "Parte 7" no
+`docs/PROGRESSO.md` com "Próxima ação: F58.1", P-14, P-16 a P-18 no `docs/PENDENCIAS_USUARIO.md` e a linha da Parte 7 no
 `AGENTS.md`. PR, CI verde, merge.
 
 ## 3. Ciclo de cada fase
@@ -45,8 +50,10 @@ P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F66,
 3. Uma tarefa por vez, com testes junto; commits com o ID no início (`F59.2 ...`); atualize a "Próxima ação" a cada tarefa.
 4. Fechamento:
    - app: `dotnet build -warnaserror` com 0 avisos; testes verdes em pt-BR e en-US; Core ≥ 90%; App ≥ 75%; mutação ≥ 83%;
-   - servidor: build sem avisos; testes com Postgres em contêiner; cobertura ≥ 85%;
-   - painel: lint, typecheck, Vitest e Playwright verdes;
+   - Contracts: cobertura ≥ 95%;
+   - servidor: build sem avisos; testes com Postgres em contêiner; cobertura ≥ 85%; teste de desempenho verde;
+   - painel: lint, typecheck, Vitest (≥ 80%), Playwright e axe verdes;
+   - ponta a ponta (a partir da F65): Compose de teste + `fake-client.ps1` + Playwright verdes;
    - `docker compose -f server/deploy/compose.yaml config` sem erro;
    - README, CHANGELOG, `docs/DECISOES.md`, docs do `server/` e P7.2 (`✅C`) atualizados; `scripts/audit.ps1` rodado.
 5. `git push -u origin parte7-fXX`, `gh pr create --base main` com resumo, IDs e números antes × depois,
@@ -56,8 +63,8 @@ P7.0, num branch `parte7-p70`: tabela **P7.2** no `PLANO_DE_ACAO.md` (F58 a F66,
 
 ## 4. O que depende do usuário (não pare por isso)
 
-Domínio, conta Cloudflare ou Tailscale, DNS, túnel real, monitor externo, destino do backup, primeiro administrador, energia
-do PC e segredos da CI são do usuário (P-13 a P-18). Deixe tudo pronto, com o passo a passo exato em
+Domínio, conta Cloudflare ou Tailscale, DNS, túnel real, destino do backup, webhook opcional, primeiro administrador e
+segredos da CI são do usuário (P-13, P-14 e P-16 a P-18). Deixe tudo pronto, com o passo a passo exato em
 `server/docs/GO-LIVE.md`, `server/docs/OPERACAO.md` e `docs/PENDENCIAS_USUARIO.md`, marque `⛔ (P-xx)` e siga.
 
 ## 5. Regras inegociáveis
@@ -66,7 +73,7 @@ do PC e segredos da CI são do usuário (P-13 a P-18). Deixe tudo pronto, com o 
 - **Nenhuma credencial real no repositório**: só `.env.example` com valores de exemplo (`example.invalid`, `troque-isto`).
   URL do servidor, códigos, senhas, tokens do túnel e chaves de backup ficam no `.env` local do usuário e nos segredos da CI.
 - **O agente não cria contas, não registra domínio, não altera DNS, não abre túnel de produção, não instala serviços do
-  Windows, não muda o plano de energia e não sobe o servidor de produção.** `docker compose` só em ambiente de teste (CI ou
+  Windows e não sobe o servidor de produção (o projeto Compose `novais`).** `docker compose` só em ambiente de teste (CI ou
   projeto temporário com nome próprio, derrubado ao fim).
 - O app continua sem nenhuma chamada de rede sem consentimento; o redator roda no app e na API; a API não grava IP.
 - O painel nunca fica acessível só com uma camada de login.
@@ -88,26 +95,16 @@ Conserte a causa. Depois de três tentativas honestas, reproduza num teste, regi
 
 ## 7. Condição de parada (só encerre com tudo verdadeiro)
 
-1. P7.0 e F58 a F66 com `✅C` na P7.2.
-2. `server/deploy/compose.yaml` com Postgres, API, painel, backup e perfis de túnel; `/health` verde no teste de ponta a ponta
-   da CI.
-3. API com registro de instalação, relatórios, erros, base coletiva, exclusão e limites, testada com Postgres real; contrato
-   OpenAPI versionado.
-4. Banco com bruto + projeção, comando de reprocessamento e retenção, com testes.
-5. App enviando relatórios, erros e base coletiva ao servidor próprio, com token por instalação, fila de 30 dias e
-   `--beta-status --testar`; teste de "nenhuma rede sem consentimento" verde.
-6. Painel com as páginas da seção 3 do plano, login em duas camadas, filtros, exportação, acessibilidade revisada e Playwright
-   verde em celular e desktop.
-7. Backup com teste de restauração, heartbeat, scripts de operação com `-WhatIf` e `server/docs/OPERACAO.md`.
-8. `server/docs/SEGURANCA.md` com o checklist ASVS nível 1; varredura de dependências, imagens e segredos na CI.
-9. Política de privacidade e guia do testador com o destino novo; consentimento pedido de novo.
-10. Receptor do Drive desligado no app; `server/docs/GO-LIVE.md` com o passo a passo de P-13 a P-18.
-11. Testes verdes, 0 avisos, mínimos de cobertura e mutação, CI verde, PRs mesclados, nenhum branch de trabalho sobrando;
-    `docs/PROGRESSO.md` diz "Parte 7 concluída em código".
+Os 10 itens da seção 18 do `PLANO_PARTE7_SERVIDOR.md`, conferidos um a um no código, nos testes e na CI (não pela memória),
+mais:
+
+1. P7.0 e F58 a F66 com `✅C` na P7.2; F67 marcada `⛔ (P-13, P-14 e P-16 a P-18)` com o roteiro pronto.
+2. `docs/DECISOES.md` com a decisão de um repositório e as escolhas feitas durante a execução.
+3. Nenhum projeto Compose de teste ou contêiner de teste sobrando na máquina.
 
 ## 8. Relatório final (só no fim, numa única mensagem)
 
 - fases: estado, PR e link da CI;
 - como subir o servidor em casa, em ordem, com os comandos;
 - o que cada página do painel responde;
-- o passo a passo de P-13 a P-18.
+- o passo a passo de P-13, P-14 e P-16 a P-18.
