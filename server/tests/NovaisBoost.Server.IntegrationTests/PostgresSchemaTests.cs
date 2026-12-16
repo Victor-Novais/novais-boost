@@ -63,10 +63,19 @@ public sealed class PostgresSchemaTests : IAsyncLifetime
             "reports_raw", "run_errors", "run_metrics", "run_problems", "run_repairs", "run_tweaks", "runs",
             "server_sessions", "settings"
         };
-        Assert.Equal(expectedTables.Order(), columns.Select(column => column.Table)
-            .Where(table => !table.StartsWith("mv_", StringComparison.Ordinal)).Distinct().Order());
+        Assert.Equal(expectedTables.Order(), columns.Select(column => column.Table).Distinct().Order());
         var expectedViews = new[] { "mv_tweak_stats", "mv_rule_stats", "mv_version_stats", "mv_hw_stats" };
-        Assert.All(expectedViews, view => Assert.Contains(columns, column => column.Table == view));
+        await using var viewsCommand = new NpgsqlCommand(
+            "SELECT matviewname FROM pg_matviews WHERE schemaname = 'public' ORDER BY matviewname",
+            connection);
+        await using var viewsReader = await viewsCommand.ExecuteReaderAsync();
+        var actualViews = new List<string>();
+        while (await viewsReader.ReadAsync())
+        {
+            actualViews.Add(viewsReader.GetString(0));
+        }
+
+        Assert.Equal(expectedViews.Order(), actualViews.Order());
         Assert.Contains(columns, column => column is ("reports_raw", "body", "jsonb"));
         Assert.Contains(columns, column => column is ("reports_raw", "received_at", "timestamp with time zone"));
         Assert.Contains(columns, column => column is ("installations", "token_hash", "text"));

@@ -14,19 +14,22 @@ using NovaisBoost.Server.Api.Security;
 using NovaisBoost.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-var databaseConnectionString = builder.Configuration.GetConnectionString("Database");
-if (string.IsNullOrWhiteSpace(databaseConnectionString))
+builder.Services.AddDbContext<NovaisBoostDbContext>((services, options) =>
 {
-    databaseConnectionString = "Host=127.0.0.1;Port=5432;Database=novais;Username=novais;Password=not-configured;Timeout=2;Command Timeout=2";
-}
+    var databaseConnectionString = services.GetRequiredService<IConfiguration>().GetConnectionString("Database");
+    if (string.IsNullOrWhiteSpace(databaseConnectionString))
+    {
+        databaseConnectionString = "Host=127.0.0.1;Port=5432;Database=novais;Username=novais;Password=not-configured;Timeout=2;Command Timeout=2";
+    }
 
-builder.Services.AddDbContext<NovaisBoostDbContext>(options => options.UseNpgsql(databaseConnectionString));
+    options.UseNpgsql(databaseConnectionString);
+});
 builder.Services.TryAddScoped<IDatabaseReadinessProbe, PostgresDatabaseReadinessProbe>();
 builder.Services.TryAddScoped<IInstallationRegistrationStore, PostgresInstallationRegistrationStore>();
 builder.Services.TryAddScoped<IInstallationDeletionStore, PostgresInstallationDeletionStore>();
 builder.Services.TryAddScoped<IInstallationTokenStore, PostgresInstallationTokenStore>();
-builder.Services.TryAddSingleton<IInstallationTokenProtector>(_ =>
-    new InstallationTokenProtector(builder.Configuration["InstallationTokens:Pepper"]));
+builder.Services.TryAddSingleton<IInstallationTokenProtector>(services =>
+    new InstallationTokenProtector(services.GetRequiredService<IConfiguration>()["InstallationTokens:Pepper"]));
 builder.Services.TryAddScoped<IReportIngestionStore, PostgresReportIngestionStore>();
 builder.Services.TryAddScoped<IErrorReportStore, PostgresErrorReportStore>();
 builder.Services.TryAddScoped<ICommunityResultsStore, PostgresCommunityResultsStore>();
