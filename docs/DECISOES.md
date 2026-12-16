@@ -828,3 +828,12 @@ idênticos aos que já estavam fixados. O build web subsequente confirmou HTTP 4
 teste de roteamento mostrou que aquele fixture Compose também precisava receber a variável. Com a correção, todos os pulls das
 imagens oficiais usados pelos testes e builds do pipeline ficam fora dessa dependência.
 Referências: https://gallery.ecr.aws/docker/ e https://dotnet.testcontainers.org/custom_configuration/.
+
+## Decisão F65.2 · atualizar pacotes do backup Alpine antes da varredura (16/12/2026)
+
+O Trivy do run 49902757101 encontrou sete resultados HIGH no backup: BusyBox `1.37.0-r31` e OpenSSL `3.5.9-r0`, incluindo
+duas falhas QUIC. O repositório oficial Alpine v3.24 já publicou BusyBox `1.37.0-r32` e OpenSSL `3.5.10-r0`; a imagem base
+continua fixada por digest, mas o build agora executa `apk upgrade --no-cache` antes de instalar as ferramentas do backup.
+O gate Trivy continua exigindo zero achados HIGH/CRITICAL sem VEX ou exceção. Referências: o
+[índice Alpine v3.24 de BusyBox](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=busybox) e o
+[índice Alpine v3.24 de OpenSSL](https://pkgs.alpinelinux.org/packages?arch=x86_64&branch=v3.24&name=openssl).
