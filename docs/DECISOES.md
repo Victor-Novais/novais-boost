@@ -768,3 +768,12 @@ SHA-256. TLS público, Access e DNS continuam pendentes de P-14 e não são decl
 backup depois do build. O limiar é HIGH/CRITICAL, inclusive quando a correção ainda não foi publicada. Não há exceções
 silenciosas nem `continue-on-error`; se uma base trouxer achado alto, a imagem precisa ser atualizada antes do merge. A CI fixa
 Trivy em v0.77.0 e a action `aquasecurity/trivy-action` no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`.
+
+## Decisão F65.3 · CSP estrita no Caddy (16/12/2026)
+
+A CSP é aplicada pelo Caddy aos hosts do painel, da API e ao listener Tailscale. Scripts, estilos e conexões ficam na mesma
+origem; objetos e enquadramento são proibidos. Imagens e fontes também aceitam `data:`. Como `style-src 'self'` bloqueia
+atributos de estilo inline, o gráfico diário e as barras de saúde usam geometria SVG e classes externas; isso mantém o desenho
+sem abrir exceções `unsafe-inline`. O teste Playwright executado contra o Caddy isolado confere todos os cabeçalhos dos dois
+hosts e prova que um script inline inserido depois do carregamento não executa. HSTS no proxy não comprova TLS público: a borda,
+o certificado, DNS e Access reais continuam pendentes de P-14.

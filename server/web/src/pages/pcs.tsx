@@ -6,6 +6,7 @@ import { ArrowRight, Ban, CheckCircle2, Monitor } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { DataTable } from '@/components/data-table'
 import { PageHeading } from '@/components/page-heading'
+import { HealthTrack } from '@/components/health-track'
 import type { DemoPc } from '@/data/demo'
 import type { DataTableFeatures } from '@/components/table-features'
 import { formatDateTime } from '@/lib/format'
@@ -19,7 +20,7 @@ const columns: ColumnDef<DataTableFeatures, DemoPc>[] = column.columns([
   column.accessor('windows', { header: 'Windows', meta: { label: 'Windows' } }),
   column.accessor('lastRunAt', { header: 'Última execução', meta: { label: 'Última execução' }, cell: (info) => <span className="mono">{formatDateTime(info.getValue())}</span> }),
   column.accessor('runCount', { header: 'Execuções', meta: { label: 'Execuções' }, cell: (info) => <span className="tabular">{info.getValue()}</span> }),
-  column.accessor('health', { header: 'Saúde atual', meta: { label: 'Saúde atual' }, cell: (info) => <span className="health-value"><span className="health-track"><i style={{ width: `${info.getValue()}%` }} /></span>{info.getValue()}</span> }),
+  column.accessor('health', { header: 'Saúde atual', meta: { label: 'Saúde atual' }, cell: (info) => <span className="health-value"><HealthTrack value={info.getValue()} />{info.getValue()}</span> }),
   column.accessor('revoked', { header: 'Instalação', meta: { label: 'Instalação' }, cell: (info) => info.getValue() ? <Badge variant="destructive"><Ban size={12} aria-hidden="true" /> Revogada</Badge> : <span className="success-inline"><CheckCircle2 size={14} aria-hidden="true" /> Ativa</span> }),
 ])
 

@@ -51,7 +51,7 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 |---|---|---|
 | F65.1 | ✅C local | `server/docs/SEGURANCA.md` documenta as ameaças da seção 10 e os 70 requisitos L1 do OWASP ASVS 5.0.0; `security-doc.tests.ps1` confere IDs e justificativas. Release `-warnaserror` sem avisos, 45 testes unitários e verificador documental passaram. Testes PostgreSQL ficam na CI; nenhum contêiner local foi iniciado. |
 | F65.2 | ✅ local | `pnpm audit --audit-level high` e `dotnet list package --vulnerable --include-transitive --format json` não acharam vulnerabilidade HIGH/CRITICAL; parser NuGet aceita MODERATE e rejeita HIGH/CRITICAL em dependências transitivas. Trivy v0.77.0 está fixado para as três imagens na CI; essa varredura roda somente no runner. |
-| F65.3 | Pendente | CSP e cabeçalhos de segurança no Caddy com verificação Playwright. |
+| F65.3 | ✅ local | Caddy aplica CSP estrita e cabeçalhos no painel, API e listener Tailscale; Playwright valida painel/API e bloqueio de script inline no Compose isolado da CI. O gráfico diário e as barras SVG evitam estilos inline. Lint, typecheck, build, Vitest e 6 Playwright locais passaram; 1 spec do Caddy é exclusivo da CI. |
 | F65.4 | Pendente | Atualizar política de privacidade e guia beta para o destino do servidor. |
 | F65.5 | Pendente | Compose E2E isolado na CI, cliente falso e Playwright contra API/painel reais. |
 | F65.6 | Pendente | Verificar dados persistidos após E2E e rejeitar IP, usuário e `MachineName`. |

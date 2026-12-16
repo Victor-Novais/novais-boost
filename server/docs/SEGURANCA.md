@@ -115,10 +115,14 @@ com a razão e eventual controle compensatório. Justificativa não significa qu
 
 ## Cabeçalhos e borda
 
-O Caddy aplica CSP sem `unsafe-inline`, `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`,
-`form-action 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` restritiva,
-`X-Frame-Options: DENY` e HSTS com `max-age=31536000`. O painel usa API same-origin; não precisa de CORS. Cloudflare/Tailscale
-termina TLS público e encaminha ao Caddy em rede privada. O listener Tailscale Funnel é somente para API beta.
+O Caddy aplica em cada host uma CSP sem `unsafe-inline` nem `unsafe-eval`: `default-src 'self'`, `base-uri 'self'`,
+`object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`, `script-src 'self'`, `style-src 'self'`, recursos de
+imagem e fonte em `'self'` ou `data:`, e conexões somente para `'self'`. A política é adequada ao bundle estático: gráficos e
+indicadores usam atributos SVG e classes CSS, sem estilos ou scripts inline. O spec Playwright no Compose isolado confere a CSP,
+HSTS com `max-age=31536000`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` restritiva
+e `X-Frame-Options: DENY` na resposta do painel e da API; também tenta injetar script inline e verifica que não executa. O painel
+usa API same-origin; não precisa de CORS. Cloudflare/Tailscale termina TLS público e encaminha ao Caddy em rede privada. O
+listener Tailscale Funnel é somente para API beta. HSTS e certificado na borda real dependem da configuração operacional P-14.
 
 ## Componentes e resposta a vulnerabilidades
 
