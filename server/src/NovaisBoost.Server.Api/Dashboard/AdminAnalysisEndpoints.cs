@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using NovaisBoost.Server.Api.Security;
+using NovaisBoost.Server.Api.Webhooks;
 using NovaisBoost.Server.Data;
 
 namespace NovaisBoost.Server.Api.Dashboard;
@@ -12,7 +13,7 @@ namespace NovaisBoost.Server.Api.Dashboard;
 public static class AdminAnalysisEndpoints
 {
     private const int MaximumPageSize = 100;
-    private const string WebhookSettingKey = "webhook_url_enc";
+    private const string WebhookSettingKey = WebhookSettings.EncryptedUrlSettingKey;
 
     public static IEndpointRouteBuilder MapAdminAnalysisEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -464,7 +465,8 @@ public static class AdminAnalysisEndpoints
         string? host = null;
         if (!string.IsNullOrEmpty(raw))
         {
-            if (!IsAllowedWebhookUrl(raw, out var uri)) return BadRequest("webhook_url", "Use um webhook HTTPS válido do Discord ou Telegram.");
+            if (!WebhookEndpointParser.TryParse(raw, out var uri, out _, out _))
+                return BadRequest("webhook_url", "Use HTTPS com o caminho do Discord ou Telegram; no Telegram, acrescente ?chat_id=123 ou ?chat_id=@canal.");
             var key = configuration["Webhook:EncryptionKey"];
             if (!HasEncryptionKey(key)) return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
                 type: "https://novais.invalid/problems/webhook_encryption_not_configured", title: "A chave local de proteção do webhook não está configurada.");
@@ -570,61 +572,6 @@ public static class AdminAnalysisEndpoints
 
     private static void AddAudit(NovaisBoostDbContext database, AdminSessionContext session, DateTimeOffset now, string action, string? target, string details) =>
         database.AuditLog.Add(new AuditLogRecord { Id = Guid.NewGuid(), At = now, AdminId = session.AdminId, Action = action, Target = target, Details = details });
-
-    private static bool IsAllowedWebhookUrl(string value, out Uri? uri)
-    {
-        uri = null;
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var parsed)
-            || parsed.Scheme != Uri.UriSchemeHttps
-            || !parsed.IsDefaultPort
-            || !string.IsNullOrEmpty(parsed.UserInfo)
-            || !string.IsNullOrEmpty(parsed.Query)
-            || !string.IsNullOrEmpty(parsed.Fragment)
-            || value.Contains('?')
-            || value.Contains('#')) return false;
-
-        var path = parsed.AbsolutePath;
-        if (path.Contains('%', StringComparison.Ordinal)) return false;
-        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        var discord = parsed.Host.Equals("discord.com", StringComparison.OrdinalIgnoreCase)
-            && segments.Length == 4
-            && segments[0] == "api"
-            && segments[1] == "webhooks"
-            && IsAsciiDigits(segments[2], 1, 25)
-            && IsTokenSegment(segments[3], 8, 256, allowDot: true)
-            && path == $"/api/webhooks/{segments[2]}/{segments[3]}";
-        var telegram = parsed.Host.Equals("api.telegram.org", StringComparison.OrdinalIgnoreCase)
-            && segments.Length == 2
-            && segments[0].StartsWith("bot", StringComparison.Ordinal)
-            && IsTelegramBotToken(segments[0].AsSpan(3))
-            && segments[1] == "sendMessage"
-            && path == $"/{segments[0]}/sendMessage";
-        if (!discord && !telegram) return false;
-        uri = parsed;
-        return true;
-    }
-
-    private static bool IsTelegramBotToken(ReadOnlySpan<char> token)
-    {
-        var separator = token.IndexOf(':');
-        return separator > 0
-            && IsAsciiDigits(token[..separator], 1, 20)
-            && IsTokenSegment(token[(separator + 1)..], 20, 128, allowDot: false);
-    }
-
-    private static bool IsAsciiDigits(ReadOnlySpan<char> value, int minimumLength, int maximumLength) =>
-        value.Length >= minimumLength && value.Length <= maximumLength && value.IndexOfAnyExceptInRange('0', '9') < 0;
-
-    private static bool IsTokenSegment(ReadOnlySpan<char> value, int minimumLength, int maximumLength, bool allowDot)
-    {
-        if (value.Length < minimumLength || value.Length > maximumLength) return false;
-        foreach (var character in value)
-        {
-            if (char.IsAsciiLetterOrDigit(character) || character is '_' or '-' || allowDot && character == '.') continue;
-            return false;
-        }
-        return true;
-    }
 
     private static bool HasEncryptionKey(string? key)
     {

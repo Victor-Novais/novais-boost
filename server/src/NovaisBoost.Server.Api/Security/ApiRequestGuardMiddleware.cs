@@ -19,9 +19,9 @@ public sealed class ApiRequestGuardMiddleware(
     private static readonly TimeSpan InstallationSubmissionWindow = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan IpSubmissionWindow = TimeSpan.FromHours(1);
 
-    public async Task InvokeAsync(HttpContext context, IInstallationTokenStore installations)
+    public async Task InvokeAsync(HttpContext context, IInstallationTokenStore installations, IInstallationRiskStore installationRisks)
     {
-        if (await IsRateLimitedAsync(context, installations))
+        if (await IsRateLimitedAsync(context, installations, installationRisks))
         {
             return;
         }
@@ -71,6 +71,11 @@ public sealed class ApiRequestGuardMiddleware(
         catch (BadHttpRequestException error) when (!context.Response.HasStarted)
         {
             var tooLarge = error.StatusCode == StatusCodes.Status413PayloadTooLarge;
+            if (!tooLarge)
+            {
+                await RecordInvalidSchemaRiskAsync(context, installations, installationRisks);
+            }
+
             await WriteProblemAsync(
                 context,
                 tooLarge ? StatusCodes.Status413PayloadTooLarge : StatusCodes.Status400BadRequest,
@@ -79,6 +84,7 @@ public sealed class ApiRequestGuardMiddleware(
         }
         catch (JsonException) when (!context.Response.HasStarted)
         {
+            await RecordInvalidSchemaRiskAsync(context, installations, installationRisks);
             await WriteProblemAsync(
                 context,
                 StatusCodes.Status400BadRequest,
@@ -97,7 +103,10 @@ public sealed class ApiRequestGuardMiddleware(
         }
     }
 
-    private async ValueTask<bool> IsRateLimitedAsync(HttpContext context, IInstallationTokenStore installations)
+    private async ValueTask<bool> IsRateLimitedAsync(
+        HttpContext context,
+        IInstallationTokenStore installations,
+        IInstallationRiskStore installationRisks)
     {
         var method = context.Request.Method;
         var endpointName = context.GetEndpoint()?.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName;
@@ -140,7 +149,28 @@ public sealed class ApiRequestGuardMiddleware(
             30,
             InstallationSubmissionWindow,
             now);
+        if (!installationDecision.Allowed)
+        {
+            await installationRisks.MarkRateLimitedAsync(installationLookup.Installation.InstallationId, now, context.RequestAborted);
+        }
+
         return await RejectIfLimitedAsync(context, installationDecision);
+    }
+
+    private async ValueTask RecordInvalidSchemaRiskAsync(
+        HttpContext context,
+        IInstallationTokenStore installations,
+        IInstallationRiskStore installationRisks)
+    {
+        var lookup = await InstallationBearerAuthenticator.AuthenticateAsync(
+            context,
+            installations,
+            tokenProtector,
+            context.RequestAborted);
+        if (lookup.Status == InstallationTokenLookupStatus.Active && lookup.Installation is not null)
+        {
+            await installationRisks.RecordInvalidSchemaAsync(lookup.Installation.InstallationId, timeProvider.GetUtcNow(), context.RequestAborted);
+        }
     }
 
     private static bool IsSubmissionRoute(string method, string? endpointName) =>

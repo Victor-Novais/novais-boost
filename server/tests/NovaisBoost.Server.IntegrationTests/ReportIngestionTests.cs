@@ -300,8 +300,10 @@ public sealed class ReportIngestionTests
             {
                 services.RemoveAll<IInstallationTokenStore>();
                 services.RemoveAll<IReportIngestionStore>();
+                services.RemoveAll<IInstallationRiskStore>();
                 services.AddSingleton<IInstallationTokenStore>(store);
                 services.AddSingleton<IReportIngestionStore>(store);
+                services.AddSingleton<IInstallationRiskStore, FakeInstallationRiskStore>();
             });
         }
     }

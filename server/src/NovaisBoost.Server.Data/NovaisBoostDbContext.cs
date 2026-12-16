@@ -72,6 +72,7 @@ public sealed class NovaisBoostDbContext(DbContextOptions<NovaisBoostDbContext> 
 
         modelBuilder.Entity<ErrorReportRecord>().ToTable("error_reports").HasKey(row => row.Id);
         modelBuilder.Entity<ErrorReportRecord>().HasIndex(row => row.StackSignature);
+        modelBuilder.Entity<ErrorReportRecord>().HasIndex(row => row.ReceivedAt);
         modelBuilder.Entity<ErrorReportRecord>().Property(row => row.Body).HasColumnType("jsonb");
         modelBuilder.Entity<ErrorReportRecord>().HasOne<InstallationRecord>().WithMany().HasForeignKey(row => row.InstallationId).OnDelete(DeleteBehavior.Cascade);
 

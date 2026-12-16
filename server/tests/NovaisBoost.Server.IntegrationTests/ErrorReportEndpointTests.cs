@@ -195,6 +195,8 @@ public sealed class ErrorReportEndpointTests
                 services.AddSingleton<IInstallationTokenStore>(new FakeInstallationTokenStore(lookupStatus));
                 services.RemoveAll<IErrorReportStore>();
                 services.AddSingleton<IErrorReportStore>(errorStore);
+                services.RemoveAll<IInstallationRiskStore>();
+                services.AddSingleton<IInstallationRiskStore, FakeInstallationRiskStore>();
             });
         }
     }

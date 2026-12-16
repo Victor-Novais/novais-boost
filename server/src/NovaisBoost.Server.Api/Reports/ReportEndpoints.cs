@@ -49,7 +49,9 @@ public static class ReportEndpoints
         HttpRequest request,
         IInstallationTokenStore installations,
         IReportIngestionStore store,
+        IInstallationRiskStore installationRisks,
         IInstallationTokenProtector tokenProtector,
+        TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
         var installationLookup = await InstallationBearerAuthenticator.AuthenticateAsync(
@@ -89,6 +91,8 @@ public static class ReportEndpoints
         }
         catch (JsonException)
         {
+            await installationRisks.RecordInvalidSchemaAsync(installationLookup.Installation!.InstallationId,
+                timeProvider.GetUtcNow(), cancellationToken);
             CryptographicOperations.ZeroMemory(requestBody);
             return Problem(StatusCodes.Status400BadRequest, "invalid_schema", "O relatório está ausente ou inválido.");
         }
@@ -96,9 +100,12 @@ public static class ReportEndpoints
 
         if (report is null)
         {
+            await installationRisks.RecordInvalidSchemaAsync(installationLookup.Installation!.InstallationId,
+                timeProvider.GetUtcNow(), cancellationToken);
             return Problem(StatusCodes.Status400BadRequest, "invalid_schema", "O relatório está ausente ou inválido.");
         }
 
+        var installation = installationLookup.Installation!;
         var validationErrors = RunReportValidator.Validate(report);
         if (validationErrors.Count > 0)
         {
@@ -110,10 +117,14 @@ public static class ReportEndpoints
             var statusCode = errorType == "payload_too_large"
                 ? StatusCodes.Status413PayloadTooLarge
                 : StatusCodes.Status400BadRequest;
+            if (errorType == "invalid_schema")
+            {
+                await installationRisks.RecordInvalidSchemaAsync(installation.InstallationId,
+                    timeProvider.GetUtcNow(), cancellationToken);
+            }
             return Problem(statusCode, errorType, ValidationTitle(errorType));
         }
 
-        var installation = installationLookup.Installation!;
         if (report.Identification.InstallationId != installation.InstallationId)
         {
             context.Response.Headers.WWWAuthenticate = "Bearer";
@@ -156,6 +167,8 @@ public static class ReportEndpoints
         IInstallationTokenStore installations,
         IInstallationTokenProtector tokenProtector,
         IErrorReportStore store,
+        IInstallationRiskStore installationRisks,
+        TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
         var installationLookup = await InstallationBearerAuthenticator.AuthenticateAsync(
@@ -180,6 +193,8 @@ public static class ReportEndpoints
 
         if (report is null || !IsValidErrorReport(report))
         {
+            await installationRisks.RecordInvalidSchemaAsync(installationLookup.Installation!.InstallationId,
+                timeProvider.GetUtcNow(), cancellationToken);
             return Problem(StatusCodes.Status400BadRequest, "invalid_schema", "O relatório de erro é inválido.");
         }
 

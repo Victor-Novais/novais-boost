@@ -12,9 +12,13 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 
 **F62 concluída em código.** Branch `parte7-f62`, mesclada em `34af1e4`; [PR #50](https://github.com/Victor-Novais/novais-boost/pull/50), [CI do servidor verde](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085689) e [CI do app verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085788). O painel privado usa login Argon2id + TOTP, sessão, CSRF e auditoria; Visão geral, Execuções, detalhe/JSON redigido e PCs consultam a API real autenticada. Os 10 mil registros são fixtures exclusivas dos testes. Passaram 24 testes unitários do servidor, integração PostgreSQL/Testcontainers, teste OpenAPI, cobertura combinada acima de 85%, lint/typecheck/build, 6 Vitest (100% linhas, 94,64% branches), 5 cenários Playwright/axe e a matriz Windows/Linux, idiomas, instalador e arm64. LCP <2,5 s e interação <200 ms; smoke axe confirmou zero violações sérias/críticas em 1280/390 px. Compose, lockfile, `.env`, OpenAPI, migration, imagens e Gitleaks passaram na CI. Docker local permaneceu desligado; nenhum contêiner ou serviço de produção foi iniciado.
 
-**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 ✅C · F63 ✅C · F64–F66 Pendente · F67 Pendente (assistida).
+**Parte 7 — estado:** P7.0 ✅C · F58 ✅C · F59 ✅C · F60 ✅C · F61 ✅C · F62 ✅C · F63 ✅C · F64 🛠 em andamento · F65–F66 Pendente · F67 Pendente (assistida).
 
-**F63 concluída em código.** Branch `parte7-f63`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51), [CI servidor verde, 24 unitários + 51 integrações PostgreSQL, cobertura ≥85% e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49819391159), [CI app verde nos quatro cenários Windows/idioma, Linux, instalador, arm64 e mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49819391195). Ajustes, diagnóstico, ganho, erros, versões, auditoria e administração consultam rotas autenticadas e filtros globais. `audit.json` contém somente contagens agregadas e a ingestão grava evidência de campo separada de evidência de laboratório. Build Release do servidor `-warnaserror` sem avisos; lint/typecheck/build, 6 Vitest (100% linhas), 6 Playwright/axe em desktop e 390 px, detector visual sem achados, testes PowerShell e `scripts/audit.ps1` (nota 7,9) passaram. Docker local permaneceu desligado.
+**F63 concluída em código.** Branch `parte7-f63`, mesclada em `0084b74`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51), [CI servidor verde, 24 unitários + 51 integrações PostgreSQL, cobertura ≥85% e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420293), [CI app verde nos quatro cenários Windows/idioma, Linux, instalador, arm64 e mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420024). Ajustes, diagnóstico, ganho, erros, versões, auditoria e administração consultam rotas autenticadas e filtros globais. `audit.json` contém somente contagens agregadas e a ingestão grava evidência de campo separada de evidência de laboratório. Build Release do servidor `-warnaserror` sem avisos; lint/typecheck/build, 6 Vitest (100% linhas), 6 Playwright/axe em desktop e 390 px, detector visual sem achados, testes PowerShell e `scripts/audit.ps1` (nota 7,9) passaram. Docker local permaneceu desligado.
+
+**F64 — baseline de entrada:** 24 testes unitários + 51 integrações PostgreSQL, cobertura do servidor ≥85%, teste com 10 mil resultados em p95 <300 ms; lint, typecheck, build, 6 Vitest e 6 cenários Playwright/axe; Stryker do Core 83,07%. Nenhum contêiner foi iniciado localmente.
+
+**F64.1 concluída em código.** `AlertEvaluator` abre, atualiza e resolve as 11 regras; ingestões aceitas sinalizam uma fila coalescida, com avaliação na inicialização e a cada cinco minutos. `WebhookNotifier` envia só alertas novos a Discord ou Telegram por HTTPS, com destino AES-GCM, sem redirects, timeout de cinco segundos e logs sem URL ou mensagem de exceção. Três schemas inválidos em 24 horas ou limite por instalação marcam suspeita, armazenando apenas contagem/horários e expirando em sete dias. Build Release `-warnaserror` sem avisos; 42 unitários passaram; painel lint/typecheck/build, Vitest, smoke desktop/mobile axe e detector visual passaram. Integração PostgreSQL/Testcontainers ficará para a CI. Nenhum container local iniciado. **Próxima ação: F64.2 — imagem e fluxo de backup/restauração.**
 
 ## P7.0 — tarefas
 
@@ -26,6 +30,8 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F60 | ✅C | Branch `parte7-f60`; [PR #48, merge `9f8edbe`](https://github.com/Victor-Novais/novais-boost/pull/48). [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636865); [CI servidor, 87,54% linhas, 18 unitários e 46 integrações PostgreSQL](https://github.com/Victor-Novais/novais-boost/actions/runs/49748636679). p95 <300 ms com 10 mil execuções aprovado. Nenhum contêiner iniciado localmente. |
 | F61 | ✅C | Branch `parte7-f61`, merge `aa2f6a2`; [PR #49](https://github.com/Victor-Novais/novais-boost/pull/49), [CI verde, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49761737928). Release `-warnaserror`, 27 Contracts + 1.083 Core + 773 App nos dois idiomas; Core 92,47%/App 79,19%, auditoria 7,9. |
 | F62 | ✅C | Branch `parte7-f62`; [PR #50, merge `34af1e4`](https://github.com/Victor-Novais/novais-boost/pull/50). [Servidor, integração PostgreSQL e cobertura combinada >85%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085689); [CI app, Stryker 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49797085788). Rotas autenticadas usam dados reais; fixtures ficam em testes. |
+| F63 | ✅C | Branch `parte7-f63`, merge `0084b74`; [PR #51](https://github.com/Victor-Novais/novais-boost/pull/51); [servidor: 24 unitários, 51 integrações PostgreSQL, cobertura ≥85% e p95 <300 ms](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420293); [app: quatro cenários Windows/idioma, Linux, instalador, arm64 e mutação 83,07%](https://github.com/Victor-Novais/novais-boost/actions/runs/49823420024). Auditoria 7,9; nenhum contêiner local iniciado. |
+| F64 | 🛠 em andamento | Branch `parte7-f64`; F64.1 concluída em código, 42 testes unitários e build sem avisos; próxima ação F64.2. Baseline: 24 unitários, 51 integrações PostgreSQL, cobertura ≥85%, p95 <300 ms, mutação 83,07%. |
 
 ### F62 — tarefas
 
@@ -51,6 +57,17 @@ Atualizado em 16/12/2026 · P7.0 mesclado na `main` `3ca1548` ([PR #45](https://
 | F63.6 | ✅C | `/auditoria` lista achados e ações sugeridas; `audit.json` exporta só contagens abertas por tipo/gravidade; integração PostgreSQL passou. |
 | F63.7 | ✅C | `/admin` administra códigos beta, revoga/exclui instalações, retenção e webhook; ações mutáveis são auditadas. Código beta só aparece uma vez; webhook HTTPS exato é cifrado e nunca devolvido; integração PostgreSQL passou. |
 | F63.8 | ✅C | CSV e exportação agregada; `lab-ingest.ps1` guarda resumo/hash em `fieldEvidence`, sem tocar `labEvidence`, notas ou promoção. Testes de script, integração, cobertura e desempenho passaram na CI. |
+
+### F64 — tarefas
+
+| ID | Estado local | Resultado / próxima ação |
+|---|---|---|
+| F64.1 | ✅C | `AlertEvaluator` reconcilia as 11 regras e o `WebhookNotifier` envia apenas alertas novos; integração cobre abrir, atualizar, fechar, expiração e falha de entrega. 42 unitários passaram localmente; integração PostgreSQL fica para CI. |
+| F64.2 | Pendente | Imagem de backup com pg_dump + age + rclone, retenção dos 30 últimos e restauração com contagens no Compose de teste. |
+| F64.3 | Pendente | Sessões `start/stop` no CLI e estado da sessão ativa no painel. |
+| F64.4 | Pendente | Scripts start/stop/update/logs/backup-now/dev com `-WhatIf` e testes PowerShell. |
+| F64.5 | Pendente | Configuração Cloudflare/Tailscale via `.env` e regras de host do Caddy testadas. |
+| F64.6 | Pendente | `server/docs/OPERACAO.md` revisado. |
 
 ### F58 — tarefas
 

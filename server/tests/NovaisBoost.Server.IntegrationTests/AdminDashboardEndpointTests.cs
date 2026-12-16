@@ -255,6 +255,8 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             "https://user@discord.com/api/webhooks/123456/example-secret-token",
             "https://api.telegram.org/bot123456:short/sendMessage",
             "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage/extra",
+            "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage",
+            "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage?chat_id=123&text=extra",
         };
         foreach (var rejectedUrl in rejectedWebhookUrls)
         {
@@ -277,7 +279,7 @@ public sealed class AdminDashboardEndpointTests : IAsyncLifetime
             var key = Convert.ToBase64String(Enumerable.Range(0, 32).Select(value => (byte)value).ToArray());
             Assert.Equal(webhookUrl, Encoding.UTF8.GetString(TotpSecretProtector.Unprotect(protectedValue!, key)));
         }
-        using var telegramWebhook = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage" });
+        using var telegramWebhook = await SendAdminAsync(HttpMethod.Put, "/api/admin/webhook", new { url = "https://api.telegram.org/bot123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi/sendMessage?chat_id=@novais_alertas" });
         Assert.Equal(HttpStatusCode.OK, telegramWebhook.StatusCode);
 
         using var createdCodeResponse = await SendAdminAsync(HttpMethod.Post, "/api/admin/beta-codes", new { label = "campo" });
