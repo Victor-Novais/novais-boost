@@ -1,6 +1,6 @@
 # Auditoria das 26 áreas (F50)
 
-Gerado por `scripts/audit.ps1` em 07/12/2026 no commit `f96264c`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
+Gerado por `scripts/audit.ps1` em 16/12/2026 no commit `8a756e3`. Critérios: seção 9 de `PLANO_9_5.md` e seção 8 de `PLANO_PARTE5.md`, em `data/audit.json`.
 Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ critérios. Critério que depende de máquina, conta ou certificado do usuário só conta quando a evidência existir; enquanto isso fica ⛔ com o P-xx que falta. Só chega a 9,5 quem comprova todos.
 
 **Nota média das 26 áreas: 7,9** (antes da Parte 4: 6,2). Áreas em 9,5: 2 de 26.
@@ -10,15 +10,15 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 | Indicador | Valor |
 |---|---|
 | Avisos do build | 0 |
-| Testes (Core + App) | 1829 |
-| Cobertura do Core / App (local) | 92.63% / 79.25% |
+| Testes (Core + App) | 1839 |
+| Cobertura do Core / App (local) | 92.72% / 79.22% |
 | Mutação (última execução na CI) | 83.04% (GitHub Actions mutation.yml run 47721751287) |
 | Métricas | 143 native, 15 bridge, 4 declared de 162 |
 | Regras do diagnóstico | 105 |
 | Reparos | 16 |
 | Ajustes medidos | 0 de 74 |
 | Ajustes com fonte oficial | 69 de 74 |
-| Chaves de idioma (pt-BR = en-US) | 1922 |
+| Chaves de idioma (pt-BR = en-US) | 1949 |
 
 ## Nota por área
 
@@ -129,7 +129,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · 85 regras ou mais — 105 regras (mínimo 85)
 - **✓ ok** · Cada regra com teste — as 105 regras aparecem nos testes
 - **⛔ pendente** · Zero falso positivo nas 6 máquinas do laboratório — P-03: falta resultado de laboratório validado
-- **✓ ok** · Diagnóstico em menos de 15 s — 6.7 s (limite 15 s) neste PC
+- **✓ ok** · Diagnóstico em menos de 15 s — 4.8 s (limite 15 s) neste PC
 - **✓ ok** · Histórico e diferença entre execuções — src/NovaisBoost.Core/Diagnostics.cs contém /HealthScoreDiff/
 
 ### A10 · Modo Reparar · 8,8
@@ -148,7 +148,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A12 · Anti-cheat · 9,2
 
 - **⛔ pendente** · Matriz do Apêndice C completa sem aviso — P-09: falta resultado de laboratório validado
-- **✓ ok** · anticheat.json conferido no último mês — entrada mais antiga conferida há 4 dia(s) (limite 35)
+- **✓ ok** · anticheat.json conferido no último mês — entrada mais antiga conferida há 13 dia(s) (limite 35)
 - **✓ ok** · Processo protegido nunca é tocado sem opt-in (teste) — tests contém /rotected/
 
 ### A13 · Validação em hardware real · 2,5
@@ -207,14 +207,14 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 ### A21 · Engenharia e testes · 9,5
 
 - **✓ ok** · Zero avisos com analisadores — 0 aviso(s)
-- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.63% (mínimo 90), App 79.25% (mínimo 75)
+- **✓ ok** · Cobertura Core ≥ 90% e App ≥ 75% — Core 92.72% (mínimo 90), App 79.22% (mínimo 75)
 - **✓ ok** · Mutação ≥ 83% — 83.04% (GitHub Actions mutation.yml run 47721751287, 2026-12-07)
 - **✓ ok** · Fuzzing dos parsers — tests/NovaisBoost.Tests/ParserFuzzTests.cs
 - **✓ ok** · CI em 2 imagens do Windows e Core no Linux — .github/workflows/ci.yml contém /windows-2022[\s\S]*windows-2025[\s\S]*core-linux/
 
 ### A22 · Transparência · 9,4
 
-- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 280 ids explicáveis (esperado 252)
+- **✓ ok** · --explicar para todo ajuste, reparo e métrica — 273 ids explicáveis (esperado 252)
 - **✓ ok** · Fonte oficial em todo ajuste selecionável por nível — 30 de 30 ajustes selecionáveis por nível com fonte oficial
 - **✓ ok** · RESULTADOS.md e DECISOES.md no repositório — docs/RESULTADOS.md, docs/DECISOES.md
 - **⛔ pendente** · Builds reprodutíveis comprovados — P-01: falta resultado de laboratório validado
@@ -243,7 +243,7 @@ Nota da área = nota de hoje + (9,5 − hoje) × critérios comprovados ÷ crit�
 - **✓ ok** · Zero textos fixos visíveis (teste) — 0 literais em português ainda no código (teste de catraca)
 - **⛔ pendente** · en-US revisado por uma pessoa — P-10: docs/REVISAO_EN.md pronto
 - **✓ ok** · Manual em português e em inglês — docs/MANUAL.md, docs/MANUAL.en.md
-- **✓ ok** · en-US com paridade de chaves e placeholders — pt-BR=1922, en-US=1922, sem chave en-US=0, sem chave pt-BR=0, placeholders divergentes=0, teste=True
+- **✓ ok** · en-US com paridade de chaves e placeholders — pt-BR=1949, en-US=1949, sem chave en-US=0, sem chave pt-BR=0, placeholders divergentes=0, teste=True
 
 ### A26 · Amplitude de métricas · 8,6
 

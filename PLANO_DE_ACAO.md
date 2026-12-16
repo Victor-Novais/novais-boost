@@ -961,3 +961,32 @@ Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verd
 | F55 | Receptor no Drive e envio com fila | ✅C | Branch `parte6-f55`, criado da `main` `b90a4a3`; [PR #38, merge `f1ac611`](https://github.com/Victor-Novais/novais-boost/pull/38), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914). Antes: 1.098 Core + 731 App; cobertura 92,72%/78,98%; mutação 83,04% (CI run 47745254913). Depois local: 1.099 Core + 750 App em pt-BR/en-US; cobertura 92,63%/79,16%; 0 avisos; auditoria 7,9; 162 métricas, 105 regras, 74 ajustes e 16 reparos. F55.1–F55.6 concluídas; 9 testes do receptor, 8 do cliente de relatório, 3 de exclusão, 10 da fila e 24 testes `npm test` aprovados. O Worker alternativo usa `BETA_CODE`, armazena relatórios em D1 e exclui por ID; nada foi implantado. |
 | F56 | Planilha-índice e análise dos dados do beta | ✅C | Branch `parte6-f56`; [PR #39, merge `f392726`](https://github.com/Victor-Novais/novais-boost/pull/39), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47766496784); CI pós-merge [verde](https://github.com/Victor-Novais/novais-boost/actions/runs/47768258914). Ingestão de P-03 beta validada em testes sem persistir identificadores e sem promover ajustes. 1.099 Core + 752 App passaram em pt-BR/en-US; cobertura Core 92,75%/92,66%, App 79,16%; build sem avisos; auditoria 7,9. Nenhum receptor implantado e nenhum ajuste real executado. |
 | F57 | Kit do testador, privacidade e auditoria | ✅C | Branch `parte6-f57`, base `main` `f392726`; [PR #40](https://github.com/Victor-Novais/novais-boost/pull/40), [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/pull/40/checks). F57.1–F57.4 concluídas; Release sem avisos; 1.071 Core + 752 App por idioma; cobertura 92,62%/92,65% Core e 79,16% App; auditoria 7,9. A Parte 6 está concluída em código; implantação do receptor e convites permanecem em P-12/P-13. |
+
+---
+
+# Parte 7 do roadmap — Servidor próprio de auditoria (F58 a F67)
+
+## P7.1 Visão geral
+
+A especificação está em `PLANO_PARTE7_SERVIDOR.md` e a execução contínua em `PROMPT_PARTE7.md`. A Parte 7 migra o beta
+para um servidor próprio sob demanda, com API, PostgreSQL, painel e backups. O trabalho permanece neste repositório; a
+entrada em produção (F67) será assistida com o usuário presente.
+
+Ordem: P7.0 → F58 → F59 → F60 → F61 → F62 → F63 → F64 → F65 → F66 → F67.
+
+## P7.2 Status da Parte 7
+
+Status: `Pendente` · `🛠 em andamento` · `✅C` (código concluído, CI verde) · `✅` (validado em produção) · `⛔ (P-xx)`.
+
+| Fase | Nome | Status | Observações |
+|---|---|---|---|
+| F58 | Fundação: decisão, Contracts, server/, Compose e CI | Pendente | |
+| F59 | API de ingestão e segurança de entrada | Pendente | |
+| F60 | Banco, projeção, estatísticas, retenção e CLI | Pendente | |
+| F61 | App enviando ao servidor | Pendente | |
+| F62 | Painel: base, login, visão geral, execuções e PCs | Pendente | |
+| F63 | Painel: ajustes, diagnóstico, ganho, erros, versões, auditoria e administração | Pendente | |
+| F64 | Alertas, sessões de teste, backup e túnel | Pendente | |
+| F65 | Segurança, LGPD e ponta a ponta | Pendente | |
+| F66 | Prontidão: documentação, imagens e desligamento do Drive | Pendente | |
+| F67 | Entrada em produção assistida | Pendente (assistida) | Executar com o usuário presente; depende de P-13, P-14 e P-16 a P-18. |

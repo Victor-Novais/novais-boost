@@ -1,6 +1,6 @@
 # Pendências do usuário
 
-Esta lista contém somente ações que dependem de acesso, decisão ou validação fora do código. Nenhuma delas impede a trilha de implementação; o estado é refletido na P4.2, na P5.2 e em `docs/PROGRESSO.md`.
+Esta lista contém somente ações que dependem de acesso, decisão ou validação fora do código. Nenhuma delas impede a trilha de implementação; o estado é refletido nas P4.2, P5.2, P7.2 e em `docs/PROGRESSO.md`.
 
 | Prioridade | ID | O que fazer | Tempo estimado | Comando/ação exata | Destrava |
 |---:|---|---|---|---|---|
@@ -15,7 +15,11 @@ Esta lista contém somente ações que dependem de acesso, decisão ou validaç�
 | 9 | P-04 | Decidir modelo de negócio e licença. | 30 min | Registrar a decisão em `docs/DECISOES.md`; conferir a licença antes de qualquer draft. | Gate legal de release e termos F31/F32. |
 | 10 | P-02 | Limpar a máquina de laboratório e remover restos do SilvaBoostFps pelo Modo Reparar. | 30–60 min | No laboratório, abrir `NOVAIS boost.exe --reparar`, revisar o inventário/backup e confirmar a reversão somente após conferir cada item. | Linha de base F26; nenhum item Axx atual. |
 | 11 | P-12 | Implantar o receptor do beta na conta Google do desenvolvedor e autorizar Drive, Docs e Sheets. | 15 min | Siga [`beta/drive-receiver/README.md`](../beta/drive-receiver/README.md): copie `Code.gs` para um projeto Apps Script, configure `BETA_CODE` e opcionalmente `BETA_FOLDER_ID`, rode `authorizeReceiver`, implante como app da Web com execução “eu” e acesso “qualquer pessoa” e guarde a URL `/exec` em local privado. Não publique a URL nem compartilhe a pasta do Drive. | F55 em produção. |
-| 12 | P-13 | Gerar o código do beta e enviar os convites aos testadores. | 10 min | Use o gerador criptográfico do PowerShell no [`README do receptor`](../beta/drive-receiver/README.md#p-13--gerar-o-codigo-e-preparar-convites), salve o valor em gerenciador de senhas e na propriedade `BETA_CODE`; crie um JSON local com a URL `/exec` e esse código e envie-o somente aos participantes escolhidos por canal privado. Nunca grave valores reais no repositório. | Envio consentido dos relatórios beta. |
+| 12 | P-13 | Configurar a URL do servidor e o código do beta para o exe oficial. | 5 min | Depois da F67, guardar `NOVAIS_SERVER_URL` e `NOVAIS_BETA_CODE` nos segredos do GitHub Actions; manter URL, código e arquivos `.env` fora do repositório. Gerar o exe conforme `server/docs/GO-LIVE.md` e conferir `--beta-status --testar`. O preparo de convites do antigo receptor Drive fica substituído pela F66. | App beta envia relatórios consentidos ao servidor próprio. |
+| 13 | P-14 | Registrar domínio e criar conta Cloudflare (ou conta Tailscale, sem custo). | 30 min a 1 dia | Com o domínio decidido, configurar os hostnames `api.<dominio>` e `painel.<dominio>` conforme `server/docs/GO-LIVE.md`; criar o túnel e a política Access somente para o e-mail do responsável. Nenhuma credencial real deve entrar no repositório. | URL fixa, túnel e proteção de acesso ao painel. |
+| 14 | P-16 | Opcional: configurar webhook de alertas (Discord ou Telegram). | 10 min | Criar o webhook e guardar a URL somente no `.env` local (`WEBHOOK_URL`); testar um alerta de demonstração durante a F67. | Notificações de alertas sem abrir o painel. |
+| 15 | P-17 | Definir o destino externo dos backups. | 15 min | Configurar um remote do `rclone` no perfil local do usuário; preencher o nome do remote em `.env` (`RCLONE_REMOTE`) e testar backup e restauração com `server/scripts/restore-test.ps1`. Não versionar tokens nem configuração privada do rclone. | Cópia cifrada fora de casa. |
+| 16 | P-18 | Criar o primeiro administrador e cadastrar TOTP. | 5 min | Durante a F67, executar `docker compose exec api novais-server admin create --email <seu e-mail>` e cadastrar o segredo TOTP no autenticador do usuário. | Acesso autenticado ao painel. |
 
 Complemento P-03 para F46.3: com o jogo catalogado aberto, executar `NOVAIS boost.exe --obs-custo cs2 --rodadas 3`, confirmando as mudanças de estado pedidas. Alternar somente OBS parado e gravação local; não iniciar transmissão. Guardar `reports/obs-cost-*.json` e comparar as três rodadas, as estatísticas e o IC 95% com OBS e PresentMon. Repetir por GPU/encoder disponível. O comando aceita IDs catalogados e de 3 a 5 rodadas.
 
@@ -27,7 +31,7 @@ A F49 recalculou a auditoria a partir de `data/audit.json`: P-03 destrava 18 cri
 
 ## Estado atual
 
-Em 07/12/2026, P-01 a P-13 continuam pendentes e o workspace não contém `lab/` com evidência externa. Código, fixtures e testes estão prontos; rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` depois de trazer os resultados do kit. Não criar contas, aceitar termos, comprar recursos, publicar release ou fazer deploy em nome do usuário.
+Em 16/12/2026, P-01 a P-14 e P-16 a P-18 continuam pendentes; o workspace não contém `lab/` com evidência externa. Código, fixtures e testes de laboratório estão prontos; rode `pwsh .\scripts\lab-ingest.ps1 -ValidateOnly` depois de trazer os resultados do kit. As pendências da Parte 7 são executadas pelo responsável durante a F67, conforme `server/docs/GO-LIVE.md`. Não criar contas, aceitar termos, comprar recursos, publicar release ou fazer deploy em nome do usuário.
 ## Permissão do GitHub Actions para F41.6
 
 O token do workflow atualizou `automation/mutation-evidence`. O GitHub recusou a criação do PR. A opção

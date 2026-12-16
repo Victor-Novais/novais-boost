@@ -1,5 +1,11 @@
 # Decisões de engenharia
 
+## 16/12/2026 · P7.0 · Um repositório para app, contrato, servidor e painel
+
+**Decisão:** manter a Parte 7 no repositório NOVAIS boost, com os serviços e o painel sob `server/` e o contrato compartilhado em `src/NovaisBoost.Contracts`. Não dividir em três repositórios. Assim, o app e a API compilam e testam a mesma versão do contrato, e a CI pode executar o fluxo ponta a ponta num único commit. O acesso ao repositório público não expõe credenciais: URLs, códigos, tokens, senhas e chaves ficam no `.env` local ou nos segredos da CI.
+
+**Condição para rever:** somente se o servidor virar produto separado, outras pessoas precisarem trabalhar nele sem acesso ao app, ou o repositório do app precisar ficar privado; nesse caso, usar `git subtree split` e publicar Contracts como pacote NuGet, conforme a seção 1 do `PLANO_PARTE7_SERVIDOR.md`.
+
 ## 06/12/2026 · F51.5 · Cobertura de resultados por ajuste
 
 **Decisão:** a cobertura conta IDs únicos do plano com um `TweakOutcome`; falha e exclusão são resultados conhecidos, mas não

@@ -1,3 +1,19 @@
+# Progresso da Parte 7
+
+Atualizado em 16/12/2026 · P7.0 iniciado no branch `parte7-p70`, a partir da `main` `8a756e3`; sem alterações locais na retomada e sem PR aberto da Parte 7.
+
+**Próxima ação: F58.1.** A Parte 7 não havia começado. O P7.0 registra F58–F67 na P7.2, mantém este repositório único, documenta a decisão e prepara as pendências externas. F67 será assistida com o usuário presente; nenhuma conta, credencial, DNS, túnel ou servidor de produção será criado nesta execução.
+
+**Parte 7 — estado:** P7.0 🛠 em andamento · F58–F66 Pendente · F67 Pendente (assistida).
+
+## P7.0 — tarefas
+
+| ID | Estado | Resultado / próxima ação |
+|---|---|---|
+| P7.0 | 🛠 em andamento | Branch `parte7-p70`; tabela P7.2, linha da Parte 7 no AGENTS, pendências do novo servidor e decisão de repositório único em atualização. Próxima ação: F58.1 após merge. |
+
+---
+
 # Progresso da Parte 6
 
 Atualizado em 07/12/2026 · P6.0 mesclado na `main` `dc98099` (PR #33; CI run 47692454049 verde). F51 mesclada em `c81d5a1` (PR #34; CI run 47700917953 verde, mutação 83,02%). F52 mesclada em `f290a72` (PR #35; CI run 47713303884 verde, Stryker 83,04%). F53 mesclada em `ff6780c` (PR #36; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47721751287)). F54 mesclada em `b90a4a3` (PR #37; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47745254913)). F55 mesclada em `f1ac611` (PR #38; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47760086914)). F56 mesclada em `f392726` (PR #39; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/actions/runs/47766496784)). F57 na PR #40; [CI verde, Stryker 83,04%](https://github.com/Victor-Novais/novais-boost/pull/40/checks). A CI pós-merge da `main` após F56 também passou ([run 47768258914](https://github.com/Victor-Novais/novais-boost/actions/runs/47768258914)).
