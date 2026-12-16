@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -8,6 +9,7 @@ namespace NovaisBoost.Server.Api.Data;
 public sealed partial class RetentionJob(
     IServiceScopeFactory scopeFactory,
     TimeProvider clock,
+    IConfiguration configuration,
     ILogger<RetentionJob> logger) : BackgroundService
 {
     private static readonly TimeSpan RunInterval = TimeSpan.FromHours(24);
@@ -21,6 +23,11 @@ public sealed partial class RetentionJob(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        {
+            return;
+        }
+
         using var timer = new PeriodicTimer(RunInterval);
         do
         {

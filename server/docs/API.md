@@ -1,7 +1,8 @@
 # API do servidor NOVAIS boost
 
 Contrato HTTP da API beta. O [OpenAPI 3.1](openapi.json) é gerado no build a partir dos metadados dos endpoints. A CI gera
-uma cópia e falha quando ela difere deste arquivo versionado. A API não publica uma rota de documentação em runtime.
+uma cópia e falha quando ela difere deste arquivo versionado. A API não publica uma rota de documentação em runtime; `/openapi/v1.json`
+é mapeada somente no environment isolado `OpenApiTests` para conferir o contrato e a autenticação em testes HTTP.
 
 Todas as rotas usam JSON UTF-8, exceto respostas `204` e `202` sem corpo. Erros usam `application/problem+json` e um campo
 `type` estável em `https://novais.invalid/problems/{código}`; detalhes internos e pilhas não são retornados.

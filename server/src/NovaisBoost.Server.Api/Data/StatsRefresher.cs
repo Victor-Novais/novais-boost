@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -5,7 +6,10 @@ using NovaisBoost.Server.Data;
 
 namespace NovaisBoost.Server.Api.Data;
 
-public sealed partial class StatsRefresher(IServiceScopeFactory scopeFactory, ILogger<StatsRefresher> logger) : BackgroundService
+public sealed partial class StatsRefresher(
+    IServiceScopeFactory scopeFactory,
+    IConfiguration configuration,
+    ILogger<StatsRefresher> logger) : BackgroundService
 {
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(5);
 
@@ -18,8 +22,13 @@ public sealed partial class StatsRefresher(IServiceScopeFactory scopeFactory, IL
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        {
+            return;
+        }
+
         using var timer = new PeriodicTimer(RefreshInterval);
-        while (await timer.WaitForNextTickAsync(stoppingToken))
+        do
         {
             try
             {
@@ -34,6 +43,7 @@ public sealed partial class StatsRefresher(IServiceScopeFactory scopeFactory, IL
                 LogRefreshFailure(logger, exception);
             }
         }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
     [LoggerMessage(EventId = 6001, Level = LogLevel.Error, Message = "Failed to refresh community statistics materialized views.")]

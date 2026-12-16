@@ -51,9 +51,9 @@ jobs:
           git ls-files --error-unmatch server/docs/openapi.json
           git diff --exit-code -- server/docs/openapi.json
       - name: Test server unit project
-        run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" -p:ExcludeByFile="**/Migrations/*.cs" -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json
+        run: dotnet test server/tests/NovaisBoost.Server.Tests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" "-p:ExcludeByFile=**/Migrations/*.cs%2C**/obj/**/*.cs" -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json
       - name: Test server integration project
-        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" -p:ExcludeByFile="**/Migrations/*.cs" -p:MergeWith=../NovaisBoost.Server.Tests/TestResults/coverage.json -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json -p:Threshold=85 -p:ThresholdType=line
+        run: dotnet test server/tests/NovaisBoost.Server.IntegrationTests -c Release --no-build -p:CollectCoverage=true "-p:Include=[NovaisBoost.Server.*]*" "-p:ExcludeByFile=**/Migrations/*.cs%2C**/obj/**/*.cs" -p:MergeWith=../NovaisBoost.Server.Tests/TestResults/coverage.json -p:CoverletOutput=TestResults/coverage -p:CoverletOutputFormat=json -p:Threshold=85 -p:ThresholdType=line
       - name: Upload server coverage
         if: always()
         uses: actions/upload-artifact@v4

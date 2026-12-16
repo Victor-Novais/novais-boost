@@ -2,7 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 using NovaisBoost.Server.Api.Community;
@@ -33,13 +35,10 @@ builder.Services.TryAddSingleton<IInstallationTokenProtector>(services =>
 builder.Services.TryAddScoped<IReportIngestionStore, PostgresReportIngestionStore>();
 builder.Services.TryAddScoped<IErrorReportStore, PostgresErrorReportStore>();
 builder.Services.TryAddScoped<ICommunityResultsStore, PostgresCommunityResultsStore>();
-if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
-{
-    builder.Services.AddSingleton<StatsRefresher>();
-    builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<StatsRefresher>());
-    builder.Services.AddSingleton<RetentionJob>();
-    builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<RetentionJob>());
-}
+builder.Services.AddSingleton<StatsRefresher>();
+builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<StatsRefresher>());
+builder.Services.AddSingleton<RetentionJob>();
+builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<RetentionJob>());
 builder.Services.TryAddSingleton<IRequestRateLimiter, InMemoryRequestRateLimiter>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -117,6 +116,11 @@ app.MapGet("/health/ready", async (
     .WithSummary("Verifica a conexão com o banco")
     .Produces<ReadinessResponse>(StatusCodes.Status200OK)
     .Produces<ReadinessResponse>(StatusCodes.Status503ServiceUnavailable);
+
+if (app.Environment.IsEnvironment("OpenApiTests"))
+{
+    app.MapOpenApi();
+}
 
 app.MapInstallationEndpoints();
 app.MapReportEndpoints();
