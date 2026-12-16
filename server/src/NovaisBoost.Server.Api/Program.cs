@@ -145,6 +145,7 @@ app.MapReportEndpoints();
 app.MapCommunityEndpoints();
 app.MapAdminAuthEndpoints();
 app.MapAdminDashboardEndpoints();
+app.MapAdminAnalysisEndpoints();
 
 app.Run();
 

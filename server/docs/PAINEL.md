@@ -37,6 +37,10 @@ Usamos shadcn/ui no sistema Base para botão, campo, rótulo, cartão, badge, ta
 - Login fica fora do shell autenticado e pede senha e TOTP em etapas distintas.
 - `/api/overview` fornece métricas agregadas e série diária; `/api/runs` usa cursor, `pageSize` máximo 100, filtros e busca; detalhes retornam o JSON bruto já redigido.
 - `/api/installations` usa páginas de até 100 itens e busca; detalhe do PC consulta a instalação e a linha do tempo de execuções no recorte atual. As opções dos filtros vêm de `/api/filter-options`.
+- `/ajustes` e `/ajustes/:id` mostram contagens e taxa de falha, motivos, hardware, build do Windows, versão e execuções recentes por ajuste. `/diagnostico` compara disparos e resolução antes/depois, persistência, novas regras e suspeitas. `/ganho` separa GN-01 do A/B coletivo e só conta limites inferiores de IC acima de zero como ganho comprovado.
+- `/erros` agrupa assinaturas já redigidas; `/versoes` compara a taxa de falha das duas versões mais recentes; `/auditoria` mostra achados abertos e ação sugerida. O botão `audit.json` baixa apenas contagens agregadas de achados ativos, sem identificadores ou detalhes brutos; os CSVs exportam as linhas filtradas carregadas.
+- `/admin` opera códigos beta (o valor novo é exibido uma única vez), revoga/exclui instalações com confirmação, configura retenção e webhook, mostra estado disponível do servidor e registra ações. Webhook aceita apenas host Discord/Telegram, HTTPS na porta padrão e caminho exato sem query/fragmento; a URL só entra cifrada no banco e não retorna pela API. O JSON do log administrativo é uma exportação separada, restrita ao operador.
+- Tabelas de análise têm busca, ordenação, paginação de 50 linhas e estado na URL. A API limita agregados e instalações por página para manter respostas previsíveis.
 - Todos os endpoints do painel exigem a sessão da aplicação. O menu permite sair e envia o CSRF da sessão; falha de API tem estado e tentativa de repetição visíveis.
 
 ## Estados e acessibilidade

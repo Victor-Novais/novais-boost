@@ -31,6 +31,24 @@ Todas as rotas usam JSON UTF-8, exceto respostas `204` e `202` sem corpo. Erros 
 | `GET /api/installations` | Cookie de sessão | `200 { items, totalCount, page, pageSize }` | PCs com execuções no recorte; paginação por `page`, máximo 100 por página e busca `q`. |
 | `GET /api/installations/{id}` | Cookie de sessão | `200` com a instalação | Hardware, estado, datas e execução mais recente do PC. |
 | `GET /api/filter-options` | Cookie de sessão | `200 { versions, hardware, windows }` | Opções existentes nos relatórios para os filtros do painel. |
+| `GET /api/tweaks` | Cookie de sessão | `200 { items }` | Resumo por ajuste: execução, cada resultado, falhas e taxa; aceita filtros globais e `q`. |
+| `GET /api/tweaks/{id}` | Cookie de sessão | `200` com detalhe | Motivos e falhas agrupadas por hardware, build do Windows e versão, mais até 20 execuções recentes. |
+| `GET /api/diagnostics` | Cookie de sessão | `200 { items }` | Disparos antes/depois, resolução percentual, persistência, novos disparos e suspeitas abertas. |
+| `GET /api/gain` | Cookie de sessão | `200 { runs, community, abWithoutProvenGain }` | GN-01 e IC por hardware; resultados A/B por classe, grupo e jogo, sem chamar IC cruzando zero de ganho comprovado. |
+| `GET /api/errors` | Cookie de sessão | `200 { items }` | Assinaturas redigidas agrupadas por tipo, etapa, versão e contagem de instalações/ocorrências. |
+| `GET /api/versions` | Cookie de sessão | `200 { versions, latestDifference }` | Compara as versões mais recentes no recorte e mostra a diferença na taxa de falha. |
+| `GET /api/audit/findings` | Cookie de sessão | `200 { items }` | Achados abertos e ação sugerida; filtro opcional `severity=high|medium|low`. |
+| `GET /api/audit/export` | Cookie de sessão | `200` `audit.json` schema 1 | Agrega achados ativos por tipo/gravidade. Não contém nome de PC, ID de instalação/admin ou detalhe bruto. É evidência de campo informativa, não substitui laboratório. |
+| `GET /api/admin/beta-codes` | Cookie de sessão | `200 { items }` | Lista rótulo e estado dos códigos; nunca retorna hashes nem valores. |
+| `POST /api/admin/beta-codes` | Cookie + CSRF | `201 { id, label, code }` | Cria código aleatório. O valor aparece nesta resposta uma única vez; somente seu hash é salvo. |
+| `POST /api/admin/beta-codes/{id}/revoke` | Cookie + CSRF | `204` | Revoga o código e registra a ação administrativa. |
+| `GET /api/admin/installations` | Cookie de sessão | `200 { items, page, pageSize, totalCount }` | Busca `q` por PC/hardware; página até 100. A tela limita cada página a 50. |
+| `POST /api/admin/installations/{id}/revoke` | Cookie + CSRF | `204` | Revoga a instalação e registra a ação administrativa. |
+| `DELETE /api/admin/installations/{id}` | Cookie + CSRF | `204` | Exclui instalação, relatórios, erros e resultados associados; mantém o evento administrativo de exclusão. |
+| `GET/PUT /api/admin/retention` | Cookie; PUT + CSRF | `200 { months, minimumMonths, maximumMonths }` | Lê/altera a retenção de 1 a 120 meses; cada alteração é auditada. |
+| `GET/PUT /api/admin/webhook` | Cookie; PUT + CSRF | `200 { configured, host }` | Aceita apenas HTTPS na porta 443 e caminhos exatos de webhook Discord/Telegram, sem credenciais na autoridade, query ou fragmento. A API não devolve a URL; persiste valor cifrado e exige chave local. |
+| `GET /api/admin/state` | Cookie de sessão | `200 { databaseReady, sessionActive, sessionStartedAt, latestBackupOk, diskUsagePercent }` | Estado de conexão, sessão, último backup e leitura de disco disponível. Campos ausentes permanecem `null`. |
+| `GET /api/admin/audit-log` | Cookie de sessão | `200 { items, page, pageSize, totalCount }` | Lista até 100 ações administrativas recentes por página. A exportação identificável dessa lista é separada de `audit.json`. |
 
 Os campos, tipos JSON, parâmetros, autenticação bearer/cookie e respostas descritos nos endpoints também estão no arquivo
 [openapi.json](openapi.json). A especificação é consumida pelo gerador do cliente TypeScript do painel.
