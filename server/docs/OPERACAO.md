@@ -194,7 +194,11 @@ pwsh -NoProfile -File .\server\scripts\dev.ps1 -WhatIf
 pwsh -NoProfile -File .\server\scripts\dev.ps1
 pwsh -NoProfile -File .\server\scripts\dev.ps1 -NoSeed
 pwsh -NoProfile -File .\server\scripts\dev.ps1 -SeedCount 500
+pwsh -NoProfile -File .\server\scripts\dev.ps1 -NoSeed -ApiPort 8081
 ```
+
+A API usa 127.0.0.1:8080 por padrão. Se outra aplicação já ocupar essa porta, passe `-ApiPort`; o painel em
+127.0.0.1:5173 encaminha `/api` para a porta escolhida.
 
 Feche as janelas da API e do painel ao terminar. Para parar o Postgres dev e preservar o volume, execute:
 
