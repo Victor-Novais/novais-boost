@@ -1,7 +1,8 @@
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(
     [ValidateRange(1, 10000)][int] $SeedCount = 10000,
-    [switch] $NoSeed
+    [switch] $NoSeed,
+    [ValidateRange(1024, 65535)][int] $ApiPort = 8080
 )
 
 Set-StrictMode -Version Latest
@@ -54,7 +55,8 @@ $totpEncryptionKey = if ($values.ContainsKey('ADMIN_TOTP_ENCRYPTION_KEY')) { $va
 $webhookEncryptionKey = if ($values.ContainsKey('WEBHOOK_ENCRYPTION_KEY')) { $values.WEBHOOK_ENCRYPTION_KEY } else { '' }
 $childEnvironment = @{
     ASPNETCORE_ENVIRONMENT = 'Development'
-    ASPNETCORE_URLS = 'http://127.0.0.1:8080'
+    ASPNETCORE_URLS = "http://127.0.0.1:$ApiPort"
+    VITE_API_PROXY_TARGET = "http://127.0.0.1:$ApiPort"
     ConnectionStrings__Database = $databaseConnection
     InstallationTokens__Pepper = $installationPepper
     Admin__TotpEncryptionKey = $totpEncryptionKey
@@ -63,6 +65,11 @@ $childEnvironment = @{
 
 if (-not $NoSeed) {
     Push-Location $repoRoot
+    $previousEnvironment = @{}
+    foreach ($name in $childEnvironment.Keys) {
+        $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        [Environment]::SetEnvironmentVariable($name, $childEnvironment[$name], 'Process')
+    }
     try {
         & dotnet run --project 'server/src/NovaisBoost.Server.Cli/NovaisBoost.Server.Cli.csproj' --no-launch-profile -- seed-demo --count $SeedCount
         if ($LASTEXITCODE -ne 0) {
@@ -70,6 +77,9 @@ if (-not $NoSeed) {
         }
     }
     finally {
+        foreach ($name in $previousEnvironment.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+        }
         Pop-Location
     }
 }
@@ -78,9 +88,9 @@ $serverDirectory = Join-Path $repoRoot 'server'
 $apiProject = Join-Path (Join-Path (Join-Path $serverDirectory 'src') 'NovaisBoost.Server.Api') 'NovaisBoost.Server.Api.csproj'
 $webDirectory = Join-Path $serverDirectory 'web'
 $apiCommand = 'dotnet watch --project "{0}" run' -f $apiProject
-$webCommand = 'pnpm --dir "{0}" dev -- --host 127.0.0.1' -f $webDirectory
+$webCommand = 'pnpm --dir "{0}" dev --host 127.0.0.1' -f $webDirectory
 $apiProcess = Start-Process -FilePath $env:ComSpec -ArgumentList @('/k', $apiCommand) -WorkingDirectory $repoRoot -PassThru -Environment $childEnvironment
 $webProcess = Start-Process -FilePath $env:ComSpec -ArgumentList @('/k', $webCommand) -WorkingDirectory $repoRoot -PassThru -Environment $childEnvironment
 
-Write-Output "PostgreSQL: 127.0.0.1:5433; API: http://127.0.0.1:8080; painel: http://127.0.0.1:5173"
+Write-Output "PostgreSQL: 127.0.0.1:5433; API: http://127.0.0.1:$ApiPort; painel: http://127.0.0.1:5173"
 Write-Output "Janelas de desenvolvimento abertas (API PID $($apiProcess.Id), painel PID $($webProcess.Id)). Feche-as quando terminar."
