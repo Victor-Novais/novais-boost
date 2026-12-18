@@ -4,6 +4,8 @@ import { demoAlerts, demoPcs, demoRuns, demoAsOf, type DemoRun } from '../src/da
 const pcIds = new Map(demoPcs.map((pc, index) => [pc.id, `f00d0000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`]))
 
 export async function mockDashboardApi(page: Page) {
+  // The demo data ends at demoAsOf; pin the browser clock so relative periods ("últimos 90 dias") stay stable.
+  await page.clock.setFixedTime(new Date(demoAsOf))
   let betaCodes = [{ id: 'b37ac0de-0000-4000-8000-000000000001', label: 'campo-1', createdAt: demoAsOf, revokedAt: null as string | null }]
   let webhookConfigured = false
   let retentionMonths = 12
