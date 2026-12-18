@@ -100,6 +100,20 @@ try {
 catch {
     if ($_.Exception.Message -eq 'The Tailscale profile accepted separate hostnames even though Serve uses one MagicDNS name.') { throw }
 }
+$previousWebApiHost = $env:WEB_API_HOST
+try {
+    $null = Get-NovaisComposeBase -EnvFile 'test.env' -ComposeFile 'test.yaml' -Profile tailscale
+    if ([string]::IsNullOrWhiteSpace($env:WEB_API_HOST) -or $env:WEB_API_HOST -eq $validDeploymentValues.PANEL_DOMAIN) {
+        throw 'The Tailscale profile must give the Caddy API site a host different from the panel.'
+    }
+    $null = Get-NovaisComposeBase -EnvFile 'test.env' -ComposeFile 'test.yaml' -Profile cloudflare
+    if (-not [string]::IsNullOrEmpty($env:WEB_API_HOST)) {
+        throw 'The Cloudflare profile must keep API_DOMAIN as the Caddy API host.'
+    }
+}
+finally {
+    $env:WEB_API_HOST = $previousWebApiHost
+}
 $serveConfiguration = Get-Content -LiteralPath (Join-Path (Join-Path $serverDirectory 'deploy') 'tailscale/serve.json') -Raw | ConvertFrom-Json -AsHashtable
 $apiServeEndpoint = '${TS_CERT_DOMAIN}:443'
 $panelServeEndpoint = '${TS_CERT_DOMAIN}:8443'

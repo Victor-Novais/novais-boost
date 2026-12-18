@@ -70,6 +70,10 @@ function Get-NovaisComposeBase {
         [ValidateSet('cloudflare', 'tailscale')][string] $Profile = 'cloudflare'
     )
 
+    # Compose reads this variable for the Caddy API site. Both public names match on Tailscale, so that site gets an
+    # unused host and the panel keeps the MagicDNS name; Funnel uses the separate :8081 API listener.
+    $env:WEB_API_HOST = if ($Profile -eq 'tailscale') { 'api.tailscale.invalid' } else { $null }
+
     return @('--project-name', 'novais', '--env-file', $EnvFile, '--file', $ComposeFile, '--profile', $Profile)
 }
 

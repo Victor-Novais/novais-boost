@@ -55,6 +55,9 @@ distintas e não devem ser reutilizados. O arquivo `.env.example` contém soment
 - `start.ps1 -Profile tailscale` mostra `https://<host>` para a API e `https://<host>:8443` para o painel. Só o administrador
   precisa estar na tailnet para abrir o painel; os testadores usam a URL pública da API sem instalar Tailscale.
 
+O Caddy não aceita dois sites com o mesmo nome e porta. Por isso, no perfil Tailscale os scripts definem `WEB_API_HOST` com um
+nome interno sem uso. Para subir ou recriar o servidor, use `start.ps1` ou `update.ps1`, e não `docker compose up` direto.
+
 O perfil Cloudflare usa hostnames distintos e o perfil Tailscale usa o mesmo MagicDNS hostname com portas distintas. A CI
 valida o roteamento Caddy de ambos e não precisa de credenciais reais para isso.
 

@@ -50,7 +50,9 @@ services:
     image: ${SERVER_WEB_IMAGE:?Set SERVER_WEB_IMAGE to a published tag and digest in server/deploy/.env}
     restart: unless-stopped
     environment:
-      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in server/deploy/.env}
+      # Tailscale uses one hostname for both sites, which Caddy rejects on the same port. The operation scripts set
+      # WEB_API_HOST to an unused name there; Funnel reaches the API through the :8081 listener instead.
+      API_DOMAIN: ${WEB_API_HOST:-${API_DOMAIN:?Set API_DOMAIN in server/deploy/.env}}
       PANEL_DOMAIN: ${PANEL_DOMAIN:?Set PANEL_DOMAIN in server/deploy/.env}
     expose:
       - "8080"
@@ -112,7 +114,7 @@ services:
       - --no-autoupdate
       - run
       - --token
-      - ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in server/deploy/.env}
+      - ${CLOUDFLARE_TUNNEL_TOKEN:-}
     restart: unless-stopped
     depends_on:
       - web
@@ -129,7 +131,7 @@ services:
     profiles:
       - tailscale
     environment:
-      TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:?Set TAILSCALE_AUTH_KEY in server/deploy/.env}
+      TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
       TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-novais-server}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
