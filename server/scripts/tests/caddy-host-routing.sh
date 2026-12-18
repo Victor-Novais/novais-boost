@@ -86,6 +86,30 @@ fi
 
 echo 'Caddy denied cross-host routes and the Tailscale Funnel API listener denied panel paths; allowed routes reached the API.'
 
+# One MagicDNS name serves both sites on Tailscale; Caddy must start and keep the panel on :8080.
+tailscale_host=novais-server.example-tailnet.ts.net
+API_DOMAIN=$tailscale_host PANEL_DOMAIN=$tailscale_host WEB_API_HOST=api.tailscale.invalid \
+SERVER_API_IMAGE=novais-server-api:ci \
+SERVER_WEB_IMAGE=novais-server-web:ci \
+SERVER_BACKUP_IMAGE=novais-server-backup:ci \
+    "${compose[@]}" up --detach --wait --no-deps web
+shared_host_panel=$(request_code "$tailscale_host" /)
+shared_host_panel_api=$(request_code "$tailscale_host" /api/admin/state)
+shared_host_funnel_health=$(request_code_on_port "$tailscale_api_port" "$tailscale_host" /health)
+shared_host_funnel_panel=$(request_code_on_port "$tailscale_api_port" "$tailscale_host" /)
+if [[ "$shared_host_panel" != "200" || "$shared_host_panel_api" != "401" ||
+    "$shared_host_funnel_health" != "200" || "$shared_host_funnel_panel" != "404" ]]; then
+    echo "Unexpected shared-host routing: panel=$shared_host_panel panelApi=$shared_host_panel_api funnelHealth=$shared_host_funnel_health funnelPanel=$shared_host_funnel_panel" >&2
+    exit 1
+fi
+echo 'Caddy served the panel and the API-only listener with one shared Tailscale hostname.'
+
+# The header checks below need the default hosts again.
+SERVER_API_IMAGE=novais-server-api:ci \
+SERVER_WEB_IMAGE=novais-server-web:ci \
+SERVER_BACKUP_IMAGE=novais-server-backup:ci \
+    "${compose[@]}" up --detach --wait --no-deps web
+
 (
     cd "$repo_root/server/web"
     NOVAIS_CSP_PANEL_URL="http://painel.example.invalid:$test_port/" \

@@ -22,7 +22,7 @@ RUN dotnet publish server/src/NovaisBoost.Server.Cli/NovaisBoost.Server.Cli.cspr
     -p:Version=${SERVER_VERSION} \
     -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:70aed2775011f119f2f2cca25a498b252db7bd67e6a683fd2b76ac729c21e784
+FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4
 WORKDIR /app
 COPY --from=build /out/ ./
 COPY --from=build /out-cli/ /app/tools/novais-server/
