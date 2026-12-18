@@ -51,10 +51,21 @@ try {
     }
 
     if (-not $SkipTests) {
-        & $Dotnet build NovaisBoost.slnx -c Release -warnaserror -p:Version=$Version
-        if ($LASTEXITCODE) { throw "Falha na compilação." }
-        & $Dotnet test NovaisBoost.slnx -c Release --no-build
-        if ($LASTEXITCODE) { throw "Testes falharam." }
+        # Tests run without the embedded beta server: they assume none and must never reach the real one. Publish restores it.
+        $betaSettings = @{}
+        foreach ($name in "NOVAIS_SERVER_URL", "NOVAIS_BETA_CODE") {
+            $betaSettings[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+            [Environment]::SetEnvironmentVariable($name, $null, "Process")
+        }
+        try {
+            & $Dotnet build NovaisBoost.slnx -c Release -warnaserror -p:Version=$Version
+            if ($LASTEXITCODE) { throw "Falha na compilação." }
+            & $Dotnet test NovaisBoost.slnx -c Release --no-build
+            if ($LASTEXITCODE) { throw "Testes falharam." }
+        }
+        finally {
+            foreach ($name in $betaSettings.Keys) { [Environment]::SetEnvironmentVariable($name, $betaSettings[$name], "Process") }
+        }
     }
 
     if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
